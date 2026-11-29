@@ -16,7 +16,7 @@ const expected: Record<string, string[]> = {
   barbarian: ['primal_knowledge', 'instinctive_pounce'],
   bard: ['additional_bard_spells', 'magical_inspiration', 'bardic_versatility'],
   cleric: ['cd_harness_divine_power', 'cantrip_versatility_cleric', 'blessed_strikes'],
-  druid: ['wild_companion', 'cantrip_versatility_druid'],
+  druid: ['additional_druid_spells', 'wild_companion', 'cantrip_versatility_druid'],
   fighter: ['martial_versatility_fighter'],
   monk: ['dedicated_weapon', 'ki_fueled_attack', 'quickened_healing', 'focused_aim'],
   paladin: ['cd_harness_divine_power', 'martial_versatility_paladin'],

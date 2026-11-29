@@ -24,6 +24,16 @@
       "kind": "passive"
     },
     {
+      "id": "additional_druid_spells",
+      "level": 1,
+      "name_ru": "Дополнительные заклинания друида",
+      "name_en": "Additional Druid Spells",
+      "summary_ru": "TCE (опционально): расширяет список заклинаний друида (Protection from Evil and Good, Augury, Continual Flame, Aura of Vitality, Elemental Weapon, Revivify, Speak with Dead, Divination, Fire Shield, Contagion).",
+      "kind": "passive",
+      "optional": true,
+      "source_book": "tcoe"
+    },
+    {
       "id": "druid_circle",
       "level": 2,
       "name_ru": "Круг друидов",
