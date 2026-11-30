@@ -441,12 +441,18 @@ export function useSheetEditorPart1(model: SheetModel, props: MinimalSheetEditor
         known: draft.spells.known,
         slots: draft.spells.slots,
         pactSlots: draft.spells.pact_slots,
+        subclassSlugs: [
+          ...Object.values(subclassSlugByEntryId),
+          ...draft.subclassGrants.map((row) => row.slug),
+        ],
       }),
     [
       draft.classes,
       draft.spells.known,
       draft.spells.slots,
       draft.spells.pact_slots,
+      draft.subclassGrants,
+      subclassSlugByEntryId,
     ],
   )
   model.hasMagicSources = hasMagicSources

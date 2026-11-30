@@ -87,6 +87,7 @@ import { saveBonusFromFeatures } from '../ClassFeaturesPanel'
 import { ensureRaceNaturalWeaponAttacks, raceNaturalWeaponAttacksMatch, syncRaceSpellsForSheetState } from '../raceEffects'
 import { characterHasCasterClass, highestSpellSlotLevelForClasses } from '../../../shared/dnd/casterProgression'
 import { syncSubclassAlwaysPreparedSpells } from '../subclassEffects'
+import { resolveDragonbornAncestryBreath } from '../../../shared/dnd/o06StylesBreathInvocations'
 import { equippedArmorPieces } from '../inventory'
 import { refreshInventoryItemsFromCatalog } from '../gearCatalogRefresh'
 import {
@@ -831,6 +832,29 @@ export function useSheetEditorPart2(model: SheetModel) {
       return model.mergeSubclassSlice(prev, synced)
     })
   }, [model.draft.subclassGrants, model.draft.featurePicks, model.draft.classes])
+
+  // Dragonborn ancestry resistance when create left damageResistances empty
+  // (catalog refresh may not have run yet; o06 table is enough for PHB/FTD colors).
+  useEffect(() => {
+    model.setDraft((prev) => {
+      const grant = prev.raceGrant
+      if (!grant?.ancestryId) return prev
+      if ((grant.damageResistances?.length ?? 0) > 0) return prev
+      const ancestry = resolveDragonbornAncestryBreath({
+        raceSlug: grant.slug,
+        ancestryId: grant.ancestryId,
+      })
+      if (!ancestry?.damage) return prev
+      return {
+        ...prev,
+        raceGrant: { ...grant, damageResistances: [ancestry.damage] },
+      }
+    })
+  }, [
+    model.draft.raceGrant?.slug,
+    model.draft.raceGrant?.ancestryId,
+    model.draft.raceGrant?.damageResistances,
+  ])
 
   // PHB Blessings of Knowledge: chosen skills keep doubled proficiency on old sheets.
   useEffect(() => {

@@ -3,6 +3,7 @@
  * Capability-based — not class-name-based (EK / AT / race / feat / gear count).
  */
 
+import { bonusCantripGrants } from '../../shared/dnd/bonusCantrips'
 import { characterHasCasterClass } from '../../shared/dnd/casterProgression'
 import type { ClassLevelEntry } from '../../shared/dnd/classLevels'
 import type { PactSlotState, SpellSlotState } from '../../shared/dnd/spells'
@@ -31,20 +32,41 @@ function isGrantedOrKnownMagicSpell(spell: SheetSpell): boolean {
   return false
 }
 
+function subclassHasBonusCantrips(
+  slugs: ReadonlyArray<string | null | undefined> | undefined,
+): boolean {
+  if (!slugs?.length) return false
+  for (const raw of slugs) {
+    const slug = String(raw || '')
+      .trim()
+      .toLowerCase()
+    if (!slug) continue
+    if (bonusCantripGrants(slug, { values: {} }).length > 0) return true
+  }
+  return false
+}
+
 /**
  * True when the play desk should treat the character as having magic access:
  * caster class (incl. Eldritch Knight / Arcane Trickster), racial / feat /
  * subclass / gear grants, known spells, or any spell / pact slots.
+ *
+ * Subclass bonus cantrips (Way of Shadow Minor Illusion, …) count even before
+ * the grant sync has written them into `known` — otherwise the spells split
+ * stays hidden on a freshly created monk of shadow.
  */
 export function characterHasMagicSources(input: {
   classes: ClassLevelEntry[]
   known: SheetSpell[]
   slots?: Record<string, SpellSlotState>
   pactSlots?: PactSlotState | null
+  /** Active archetype slugs (from subclassGrants / subclassSlugByEntryId). */
+  subclassSlugs?: ReadonlyArray<string | null | undefined>
 }): boolean {
   if (characterHasCasterClass(input.classes)) return true
   if (input.pactSlots && input.pactSlots.max > 0) return true
   if (hasPositiveSlots(input.slots)) return true
   if (input.known.some(isGrantedOrKnownMagicSpell)) return true
+  if (subclassHasBonusCantrips(input.subclassSlugs)) return true
   return false
 }

@@ -131,4 +131,42 @@ assert.equal(
   'full caster class',
 )
 
+assert.equal(
+  characterHasMagicSources({
+    classes: [
+      {
+        id: '1',
+        name: 'Монах',
+        catalog_id: null,
+        level: 9,
+        subclass_name: 'Путь тени',
+        subclass_catalog_id: null,
+      },
+    ],
+    known: [],
+    subclassSlugs: ['way_of_shadow'],
+  }),
+  true,
+  'way of shadow: bonus cantrip even with empty known',
+)
+
+assert.equal(
+  characterHasMagicSources({
+    classes: [
+      {
+        id: '1',
+        name: 'Монах',
+        catalog_id: null,
+        level: 9,
+        subclass_name: 'Открытая ладонь',
+        subclass_catalog_id: null,
+      },
+    ],
+    known: [],
+    subclassSlugs: ['way_of_the_open_hand'],
+  }),
+  false,
+  'open hand: no bonus cantrips',
+)
+
 console.log('magicSources.selfcheck: ok')
