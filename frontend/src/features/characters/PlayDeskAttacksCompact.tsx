@@ -56,8 +56,10 @@ import type { AppliedFeatGrant } from '../../shared/dnd/featGrants'
 import { equippedArmorPieces } from './inventory'
 import {
   breathWeaponDamageExpr,
+  breathWeaponReset,
   breathWeaponResourceId,
   breathWeaponSaveDc,
+  breathWeaponUses,
   canTwoWeaponBonusAttack,
   chromaticWardingResourceId,
   dragonbornBreathKind,
@@ -750,9 +752,16 @@ export function PlayDeskAttacksCompact({
     ancestryId,
   })
   const breathPool = resources?.find((r) => r.id === breathWeaponResourceId())
+  // Missing pool must not look «already spent» — treat as full uses until sync seeds it.
+  const breathUsesMax =
+    breathKind != null
+      ? breathWeaponUses({ kind: breathKind, proficiencyBonus })
+      : 0
   const breathLeft = breathPool
     ? Math.max(0, breathPool.max - breathPool.used)
-    : 0
+    : breathKind && breathAncestry
+      ? breathUsesMax
+      : 0
   const ftdOk = ftdTableVisible(ftdAllowed)
   const hasChainMaster =
     tceAllowed === true && knownInvocationIds.includes('investment_of_the_chain_master')
@@ -1153,6 +1162,7 @@ export function PlayDeskAttacksCompact({
       if (!explicit && feature.kind !== 'resource') continue
       const group = inferFeatureTiming(feature.summary_ru, explicit)
       const poolId = feature.resource?.pool_id ?? null
+      const spendCost = Math.max(1, Math.floor(feature.resource?.spend_cost ?? 1))
       const pool = poolId
         ? resources.find((row) => {
             const parsed = parseFeatureResourceId(row.id)
@@ -1173,6 +1183,8 @@ export function PlayDeskAttacksCompact({
       const remaining = pool ? resourceShownCurrent(pool) : null
       const max = pool?.max ?? feature.resourceUses ?? null
       const isLayOnHands = poolId === 'lay_on_hands'
+      const notEnough =
+        Boolean(pool && remaining != null && remaining < spendCost)
       out.push({
         id: feature.id,
         nameRu: feature.name_ru,
@@ -1181,11 +1193,10 @@ export function PlayDeskAttacksCompact({
         remaining: isLayOnHands ? remaining : remaining,
         max: isLayOnHands ? max : max,
         poolId,
-        disabled: Boolean(pool && remaining != null && remaining <= 0),
-        disabledReason:
-          pool && remaining != null && remaining <= 0
-            ? 'Нет использований'
-            : undefined,
+        disabled: notEnough,
+        disabledReason: notEnough
+          ? `Нужно ${spendCost} (доступно ${remaining})`
+          : undefined,
         onUse: () => {
           if (!turnEco) return
           const gate = turnEco.canFeature(group)
@@ -1193,20 +1204,24 @@ export function PlayDeskAttacksCompact({
             onToast?.(gate.reason)
             return
           }
-          if (pool && remaining != null && remaining <= 0) {
-            onToast?.(`${feature.name_ru}: нет использований`)
+          if (pool && remaining != null && remaining < spendCost) {
+            onToast?.(
+              `${feature.name_ru}: нужно ${spendCost}, доступно ${remaining}`,
+            )
             return
           }
           turnEco.spendFeature(group)
           if (pool && onSpendResource && !isLayOnHands) {
-            onSpendResource(pool.id)
+            for (let i = 0; i < spendCost; i += 1) {
+              onSpendResource(pool.id)
+            }
           }
           onToast?.(
             isLayOnHands
               ? `${feature.name_ru}: действие · укажи хиты пула (${remaining ?? '—'}/${max ?? '—'})`
               : `${feature.name_ru}${
                   pool && remaining != null && max != null
-                    ? ` · ${Math.max(0, remaining - 1)}/${max}`
+                    ? ` · ${Math.max(0, remaining - spendCost)}/${max}`
                     : ''
                 }`,
           )
@@ -1745,7 +1760,11 @@ export function PlayDeskAttacksCompact({
                     disabled:
                       !turnEco?.canFeature('action').ok || breathLeft <= 0,
                     disabledReason: (() => {
-                      if (breathLeft <= 0) return 'Оружие дыхания уже потрачено'
+                      if (breathLeft <= 0) {
+                        return breathPool
+                          ? 'Оружие дыхания уже потрачено'
+                          : 'Нет использований оружия дыхания'
+                      }
                       const gate = turnEco?.canFeature('action')
                       return gate && !gate.ok ? gate.reason : undefined
                     })(),
@@ -1771,6 +1790,23 @@ export function PlayDeskAttacksCompact({
                                 : row,
                             ),
                           )
+                        } else if (
+                          !breathPool &&
+                          onResourcesChange &&
+                          resources &&
+                          breathKind
+                        ) {
+                          // Seed the race pool on first use if create left resources empty.
+                          onResourcesChange([
+                            ...resources,
+                            {
+                              id: breathWeaponResourceId(),
+                              name: 'Оружие дыхания',
+                              max: breathUsesMax,
+                              used: 1,
+                              reset: breathWeaponReset(breathKind),
+                            },
+                          ])
                         }
                       }
                       const expr = breathWeaponDamageExpr({
@@ -1820,7 +1856,8 @@ export function PlayDeskAttacksCompact({
                 const pool = resources?.find(
                   (r) => r.id === chromaticWardingResourceId(),
                 )
-                const left = pool ? Math.max(0, pool.max - pool.used) : 0
+                // Missing pool ≠ spent (same as breath weapon).
+                const left = pool ? Math.max(0, pool.max - pool.used) : 1
                 extras.push({
                   label: 'Защита цветного дракона',
                   hint: 'Иммунитет к своему типу урона на 1 мин (1/длинный)',

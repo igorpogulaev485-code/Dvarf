@@ -68,8 +68,14 @@ import {
 } from '../../shared/dnd/subclassGrants'
 import {
   proficiencyBonusForTotalLevel,
+  resolveClassFeatureSlug,
   unlockFeaturesForClasses,
 } from '../../shared/dnd/classFeatures'
+import {
+  desiredResourcesFromFeatures,
+  syncFeatureResources,
+} from '../../shared/dnd/featureResources'
+import { appendDragonbornBreathResources } from '../../shared/dnd/o06StylesBreathInvocations'
 import {
   classWalkSpeedBonusFt,
   resolveWalkSpeedFt,
@@ -867,10 +873,44 @@ function serializeSheet(input: {
   sheet.skills = skills
 
   const hitDiceByClass = syncHitDicePools({ classes })
+  // Seed class + race pools at create (ki, breath weapon, …). Leaving
+  // resources [] made FTD breath look «spent» and delayed Shadow Arts until open.
+  const createSubclassSlugByEntryId: Record<string, string> = {}
+  for (const grant of draft.subclassGrants) {
+    if (grant.classEntryId && grant.slug) {
+      createSubclassSlugByEntryId[grant.classEntryId] = grant.slug
+    }
+  }
+  const createUnlocked = unlockFeaturesForClasses({
+    classes,
+    characterLevel: totalLevel,
+    abilities: draft.abilities,
+    subclassSlugByEntryId: createSubclassSlugByEntryId,
+  })
+  const createClassSlugByEntryId: Record<string, string | null> = {}
+  for (const row of classes) {
+    createClassSlugByEntryId[row.id] = resolveClassFeatureSlug(row.name)
+  }
+  let createDesired = desiredResourcesFromFeatures({
+    features: createUnlocked,
+    characterLevel: totalLevel,
+    abilities: draft.abilities,
+    classSlugByEntryId: createClassSlugByEntryId,
+    featurePicks: input.featurePicks,
+  })
+  createDesired = appendDragonbornBreathResources({
+    desired: createDesired,
+    raceSlug: draft.raceGrant?.slug ?? null,
+    ancestryId: draft.raceGrant?.ancestryId ?? null,
+    characterLevel: totalLevel,
+    proficiencyBonus: proficiencyBonusForTotalLevel(totalLevel),
+    ftdAllowed: null,
+  })
+  const createResources = syncFeatureResources([], createDesired)
   const play: PlayState = withSyncedHitDiceSummary({
     conditions: [],
     exhaustion: 0,
-    resources: [],
+    resources: createResources,
     hpTemp: 0,
     hitDie: draft.playHitDie,
     hitDiceCurrent: totalLevel,
