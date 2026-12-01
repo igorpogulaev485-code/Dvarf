@@ -112,6 +112,14 @@ import {
   markReadyPrepared,
 } from '../../shared/dnd/turnEconomy'
 import { parseFeatureResourceId } from '../../shared/dnd/featureResources'
+import {
+  isChannelDivinityTrackerFeatureId,
+  isCombatChannelDivinityOptionFeature,
+} from '../../shared/dnd/channelDivinitySpend'
+import {
+  isCombatKiSpendOptionFeature,
+  isKiPoolTrackerFeatureId,
+} from '../../shared/dnd/monkKiSpend'
 import type { TurnActionGroupId } from './turnActionGroups'
 import {
   findActiveMount,
@@ -1146,13 +1154,9 @@ export function PlayDeskAttacksCompact({
       if (feature.slot_spend) continue
       if (feature.kind === 'passive') continue
       if (feature.choice && !feature.resource) continue
-      /* Named channel options share the pool — show the parent «Божественный канал». */
-      if (
-        feature.id.startsWith('cd_') &&
-        feature.resource?.pool_id === 'channel_divinity'
-      ) {
-        continue
-      }
+      /* Shared-pool options — one parent chip opens the spend dialog (CD / Ки). */
+      if (isCombatChannelDivinityOptionFeature(feature)) continue
+      if (isCombatKiSpendOptionFeature(feature)) continue
       const explicit =
         feature.kind === 'action' ||
         feature.kind === 'bonus' ||
@@ -1163,6 +1167,10 @@ export function PlayDeskAttacksCompact({
       const group = inferFeatureTiming(feature.summary_ru, explicit)
       const poolId = feature.resource?.pool_id ?? null
       const spendCost = Math.max(1, Math.floor(feature.resource?.spend_cost ?? 1))
+      const isPoolPicker =
+        (poolId === 'ki' && isKiPoolTrackerFeatureId(feature.id)) ||
+        (poolId === 'channel_divinity' &&
+          isChannelDivinityTrackerFeatureId(feature.id))
       const pool = poolId
         ? resources.find((row) => {
             const parsed = parseFeatureResourceId(row.id)
@@ -1183,22 +1191,38 @@ export function PlayDeskAttacksCompact({
       const remaining = pool ? resourceShownCurrent(pool) : null
       const max = pool?.max ?? feature.resourceUses ?? null
       const isLayOnHands = poolId === 'lay_on_hands'
-      const notEnough =
-        Boolean(pool && remaining != null && remaining < spendCost)
+      const notEnough = isPoolPicker
+        ? Boolean(pool && remaining != null && remaining <= 0)
+        : Boolean(pool && remaining != null && remaining < spendCost)
       out.push({
         id: feature.id,
         nameRu: feature.name_ru,
-        summaryRu: feature.summary_ru,
+        summaryRu: isPoolPicker
+          ? poolId === 'ki'
+            ? 'Выбери, на что потратить ци (Шквал, Шаг ветра, Искусство тени…)'
+            : 'Выбери опцию Божественного канала'
+          : feature.summary_ru,
         group,
         remaining: isLayOnHands ? remaining : remaining,
         max: isLayOnHands ? max : max,
         poolId,
         disabled: notEnough,
         disabledReason: notEnough
-          ? `Нужно ${spendCost} (доступно ${remaining})`
+          ? isPoolPicker
+            ? 'Нет использований'
+            : `Нужно ${spendCost} (доступно ${remaining})`
           : undefined,
         onUse: () => {
           if (!turnEco) return
+          // Parent chip only opens the picker — timing/cost apply inside the dialog.
+          if (isPoolPicker) {
+            if (pool && remaining != null && remaining <= 0) {
+              onToast?.(`${feature.name_ru}: нет использований`)
+              return
+            }
+            if (pool && onSpendResource) onSpendResource(pool.id)
+            return
+          }
           const gate = turnEco.canFeature(group)
           if (!gate.ok) {
             onToast?.(gate.reason)
@@ -1747,16 +1771,25 @@ export function PlayDeskAttacksCompact({
             }}
             o06Breath={
               breathKind && breathAncestry
-                ? {
-                    label: 'Оружие дыхания',
-                    hint: `${breathAncestry.shapeRu} · ${breathWeaponDamageExpr({
-                      kind: breathKind,
-                      characterLevel,
-                      damageType: breathAncestry.damage,
-                    })} · Сл ${breathWeaponSaveDc({
+                ? (() => {
+                    const breathExpr = displayDiceNotation(
+                      breathWeaponDamageExpr({
+                        kind: breathKind,
+                        characterLevel,
+                        damageType: breathAncestry.damage,
+                      }),
+                    )
+                    const breathDc = breathWeaponSaveDc({
                       conMod: abilityModifier(abilities.con),
                       proficiencyBonus,
-                    })}`,
+                    })
+                    const breathSaveRu =
+                      breathAncestry.save === 'con' ? 'Тел' : 'Лов'
+                    return {
+                    label: `Оружие дыхания · ${breathExpr}`,
+                    hint: `${breathAncestry.shapeRu} · спас ${breathSaveRu} Сл ${breathDc} · ${breathExpr} · ${breathLeft}/${
+                      breathPool?.max ?? breathUsesMax
+                    }`,
                     disabled:
                       !turnEco?.canFeature('action').ok || breathLeft <= 0,
                     disabledReason: (() => {
@@ -1772,12 +1805,8 @@ export function PlayDeskAttacksCompact({
                       if (!turnEco || !breathKind || !breathAncestry) return
                       if (!turnEco.canFeature('action').ok) return
                       if (breathLeft <= 0) return
-                      const dc = breathWeaponSaveDc({
-                        conMod: abilityModifier(abilities.con),
-                        proficiencyBonus,
-                      })
-                      const saveRu =
-                        breathAncestry.save === 'con' ? 'Тел' : 'Лов'
+                      const dc = breathDc
+                      const saveRu = breathSaveRu
                       const spendBreath = () => {
                         turnEco.spendFeature('action')
                         if (breathPool && onSpendResource) {
@@ -1840,6 +1869,7 @@ export function PlayDeskAttacksCompact({
                       )
                     },
                   }
+                  })()
                 : null
             }
             o06FtdExtra={(() => {
