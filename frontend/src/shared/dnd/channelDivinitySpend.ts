@@ -7,6 +7,22 @@ const CHANNEL_DIVINITY_TRACKERS = new Set([
   'channel_divinity_paladin',
 ])
 
+export function isChannelDivinityTrackerFeatureId(id: string): boolean {
+  return CHANNEL_DIVINITY_TRACKERS.has(id)
+}
+
+/**
+ * Named CD options (Turn Undead, domain `cd_*`, …) share the pool — hide in Combat
+ * and pick them from ChannelDivinitySpendDialog on the parent chip.
+ */
+export function isCombatChannelDivinityOptionFeature(feature: {
+  id: string
+  resource?: { pool_id?: string | null } | null
+}): boolean {
+  if (isChannelDivinityTrackerFeatureId(feature.id)) return false
+  return feature.resource?.pool_id === 'channel_divinity'
+}
+
 /**
  * Domain / oath Channel Divinity options + Harness Divine Power.
  * Pass `classEntryId` for a class pool; omit / null for gear free-charges

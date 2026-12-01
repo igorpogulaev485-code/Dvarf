@@ -15,6 +15,24 @@ export type KiSpendOption = {
 
 const KI_POOL_TRACKERS = new Set(['ki', 'perfect_self'])
 
+/** Parent «Ци» / Perfect Self trackers — keep as the single combat chip. */
+export function isKiPoolTrackerFeatureId(id: string): boolean {
+  return KI_POOL_TRACKERS.has(id)
+}
+
+/**
+ * Named ki spends (Flurry, Shadow Arts, …) share the pool — hide them in Combat
+ * the same way Channel Divinity hides `cd_*` and show options in KiSpendDialog.
+ */
+export function isCombatKiSpendOptionFeature(feature: {
+  id: string
+  resource?: { pool_id?: string | null } | null
+}): boolean {
+  return (
+    feature.resource?.pool_id === 'ki' && !isKiPoolTrackerFeatureId(feature.id)
+  )
+}
+
 /** Cost for a feature that spends from the shared Ki pool. */
 export function kiSharedSpendCost(feature: UnlockedFeature): number {
   return Math.max(1, Math.floor(feature.resource?.spend_cost ?? 1))
