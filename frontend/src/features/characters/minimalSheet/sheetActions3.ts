@@ -7,11 +7,14 @@ import { applyBackgroundGrantToDraft, revokeBackgroundGrant } from '../backgroun
 import {
   backgroundGrantNeedsSetupDialog,
   backgroundVariantsForRoot,
+  customBackgroundCatalogData,
+  customBackgroundGrantDef,
   emptyBackgroundPicks,
   isBackgroundComboboxRoot,
   resolveBackgroundGrantDef,
   type BackgroundGrantDef,
   type BackgroundGrantPicks,
+  type CustomBackgroundChoice,
 } from '../../../shared/dnd/backgroundGrants'
 import { reconcileSubclassSpellcasting } from '../reconcileSpellcasting'
 import { listCatalogEntries, type CatalogEntry } from '../../../shared/api/catalog'
@@ -321,29 +324,37 @@ export function installSheetActions3(model: SheetModel) {
     })
   }
 
-  model.applyHomebrewBackground = function applyHomebrewBackground(name: string) {
-    model.setDraft((prev) => {
-      const cleared = revokeBackgroundGrant(model.backgroundSliceFrom(prev))
-      let merged = model.mergeBackgroundSlice(prev, cleared)
-      const prevSlug = prev.identity.backgroundSlug
-      if (prevSlug) {
-        merged = model.mergeFeatSlice(
-          merged,
-          revokeFeatGrantsForBackground({
-            draft: model.featSliceFrom(merged),
-            backgroundSlug: prevSlug,
-          }),
-        )
-      }
-      return {
-        ...merged,
-        identity: { ...merged.identity, background: name, backgroundSlug: null },
-        backgroundCatalogId: null,
-      }
+  model.applyHomebrewBackground = function applyHomebrewBackground(
+    input: CustomBackgroundChoice & {
+      featureEntry: CatalogEntry
+      featureDef: BackgroundGrantDef
+    },
+  ) {
+    const def = customBackgroundGrantDef({
+      name: input.name,
+      skills: input.skills,
+      tools: input.tools,
+      languages: input.languages,
+      featureDef: input.featureDef,
     })
-    model.onToast(
-      `Хомбрю-предыстория «${name}»: название на листе. Остальное заполни сам.`,
-    )
+    const selected: CatalogEntry = {
+      ...input.featureEntry,
+      id: `custom:${input.featureEntry.slug}`,
+      slug: def.slug,
+      name_ru: def.labelRu,
+      parent_id: null,
+      data: customBackgroundCatalogData(def),
+    }
+    const picks = {
+      ...emptyBackgroundPicks(),
+      equipmentPackageId: input.equipmentPackageId,
+      equipmentOrPicks: { ...input.equipmentOrPicks },
+      personalityTraits: [...input.personalityTraits],
+      ideal: input.ideal,
+      bond: input.bond,
+      flaw: input.flaw,
+    }
+    model.commitBackgroundGrant({ selected, picks, def })
   }
 
   model.applyLevelUp = function applyLevelUp(choice: LevelUpChoice) {
