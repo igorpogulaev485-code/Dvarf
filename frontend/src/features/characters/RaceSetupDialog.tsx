@@ -627,18 +627,20 @@ export function RaceSetupDialog({
               autoComplete="off"
             />
             {enableNameGeneration && namingModes.length > 1 ? (
-              <div className="chip-row" role="group" aria-label="Стиль имени">
-                {namingModes.map((mode) => (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    className={`sheet-chip${namingModeId === mode.id ? ' is-on' : ''}`}
-                    onClick={() => setNamingModeId(mode.id)}
-                  >
-                    {mode.labelRu}
-                  </button>
-                ))}
-              </div>
+              <Field label="Стиль имени">
+                <div className="chip-row" role="group" aria-label="Стиль имени">
+                  {namingModes.map((mode) => (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      className={`sheet-chip${namingModeId === mode.id ? ' is-on' : ''}`}
+                      onClick={() => setNamingModeId(mode.id)}
+                    >
+                      {mode.labelRu}
+                    </button>
+                  ))}
+                </div>
+              </Field>
             ) : null}
             {enableNameGeneration ? (
               <>
