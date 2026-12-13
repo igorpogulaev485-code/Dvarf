@@ -31,6 +31,26 @@ assert.match(
   /\.play-desk-compact__list--scroll\s*\{[\s\S]*?align-content:\s*start/,
   'scroll list needs align-content:start so collapsed circles do not stretch',
 )
+assert.match(
+  spellCss,
+  /\.play-desk-compact__list--scroll\s*\{[\s\S]*?grid-auto-rows:\s*max-content/,
+  'scroll list rows size to content so overflow:hidden spell cards do not clip',
+)
+assert.match(
+  spellCss,
+  /\.play-desk__stage-panel\.is-pinned:has\(\.play-desk-compact--spells\)\s*\{[\s\S]*?height:\s*calc\(100dvh\s*-\s*27\.5rem\)/,
+  'pinned spells panel needs definite height so inner list can scroll',
+)
+assert.match(
+  spellCss,
+  /\.play-desk__stage-panel\.is-pinned:has\(\.play-desk-compact--spells\)\s*>\s*\.play-desk-compact--spells\s*\{[\s\S]*?overflow:\s*hidden/,
+  'pinned spells compact must overflow:hidden to bound list--scroll',
+)
+assert.match(
+  spellCss,
+  /\.play-desk__stage-panel\.is-pinned:has\(\.play-desk-compact--spells\)\s*>\s*\.play-desk-compact--spells\s*\{[\s\S]*?flex:\s*1\s+1\s+0/,
+  'pinned spells compact flex-basis 0 fills capped panel',
+)
 
 // Sibling «Свернуть все» panels: not the same flex+grid stretch pattern.
 assert.match(features, /Свернуть все/)

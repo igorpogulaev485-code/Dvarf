@@ -842,20 +842,26 @@ button.play-desk-compact__more--btn:hover {
 /* Desktop split: колонка не выше окна (шапка стола остаётся) — список кругов крутится внутри */
 @media (min-width: 960px) {
   .play-desk--split .play-desk__stage-panel.is-pinned:has(.play-desk-compact--spells) {
-    /* ~шапка+режимы+сцена-хром: панель целиком в первом вьюпорте */
+    /*
+     * Definite height (not only max-height): otherwise height:100%/auto on the
+     * panel stays content-sized, overflow:hidden clips paint, and list--scroll
+     * never gets a bounded flex height — spells cut off mid-card (iPad/Safari).
+     */
+    height: calc(100dvh - 27.5rem);
     max-height: calc(100dvh - 27.5rem);
     overflow: hidden;
     display: flex;
     flex-direction: column;
     align-self: start;
     box-sizing: border-box;
+    min-height: 0;
   }
 
   .play-desk--split .play-desk__stage-panel.is-pinned:has(.play-desk-compact--spells) > .play-desk-compact--spells {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-height: 0;
     max-height: 100%;
-    height: auto;
+    overflow: hidden;
   }
 }
 
@@ -870,10 +876,13 @@ button.play-desk-compact__more--btn:hover {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding-right: 2px;
   /* Fixed flex height + display:grid would stretch collapsed circle rows
      (align-content: stretch). Pack headers to the top; scroll still works when expanded. */
   align-content: start;
+  /* Same as abil-column__list: overflow:hidden spell rows must not shrink — scroll instead. */
+  grid-auto-rows: max-content;
 }
 
 .play-desk-compact__combat-stats--dense {
