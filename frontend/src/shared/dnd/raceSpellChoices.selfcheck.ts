@@ -93,6 +93,27 @@ assert(drow.spellChoices.length === 0, 'drow has no cantrip picker')
 const half = defFor('half_elf_high')
 assert(half.spellChoices[0]?.optionsFrom === 'wizard_cantrips', 'half elf high wizard cantrip')
 
+const mpmmPath = specPath.replace(
+  'phb2014_race_catalog_spec.json',
+  'mpmm_race_catalog_spec.json',
+)
+const mpmm = JSON.parse(readFileSync(mpmmPath, 'utf8')) as {
+  races: Array<Record<string, unknown> & { slug: string; name_ru: string }>
+}
+const koboldRow = mpmm.races.find((row) => row.slug === 'kobold_draconic_sorcery')
+assert(koboldRow, 'kobold draconic sorcery')
+const kobold = raceGrantDefFromCatalog({
+  slug: koboldRow.slug,
+  nameRu: koboldRow.name_ru,
+  data: koboldRow,
+})
+assert(kobold?.spellChoices[0]?.optionsFrom === 'sorcerer_cantrips', 'kobold sorcerer list')
+assert((kobold?.spellChoices[0]?.options.length ?? 0) >= 15, 'sorcerer cantrips expanded')
+assert(
+  kobold?.spellChoices[0]?.castingAbilityChoices.join(',') === 'int,wis,cha',
+  'kobold casting ability choice',
+)
+
 // validateRaceGrantPicks rejects incomplete spell choice when ASI/langs satisfied enough to reach it
 const badSpell = validateRaceGrantPicks({
   def: astral,
