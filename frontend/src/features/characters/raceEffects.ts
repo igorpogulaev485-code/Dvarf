@@ -38,7 +38,7 @@ import {
   type SpellsState,
 } from './spells'
 import { isRacialSpellAbility } from '../../shared/dnd/spells'
-import { vedalkenRollBonuses } from '../../shared/dnd/raceRollBonuses'
+import { vedalkenChoicesForSheet, vedalkenRollBonuses } from '../../shared/dnd/raceRollBonuses'
 import {
   mergeRaceLanguages,
   upsertRaceTraitsBlock,
@@ -902,7 +902,21 @@ export function recalcRaceGrantOnOpen(input: {
     combatBonuses: { ...def.combatBonuses },
     rollBonuses:
       def.slug === 'vedalken'
-        ? vedalkenRollBonuses({ skills: skillsApplied, tools: toolsApplied })
+        ? vedalkenRollBonuses(
+            vedalkenChoicesForSheet({
+              pickSkills: picks.skills,
+              pickTools: picks.tools,
+              grantSkills: grant.skills,
+              grantTools: grant.tools,
+              skills,
+              tools,
+              skillFrom:
+                def.skillChoices && def.skillChoices.from !== 'any'
+                  ? def.skillChoices.from
+                  : undefined,
+              toolFrom: def.toolChoices?.from,
+            }),
+          )
         : [...(def.rollBonuses ?? [])],
     racialSpells,
     racialResources: [...def.racialResources],

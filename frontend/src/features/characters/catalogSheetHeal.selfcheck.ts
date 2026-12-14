@@ -232,6 +232,50 @@ const againGrung = recalcRaceGrantOnOpen({
 })
 assert(againGrung === healedGrung, 'second race heal is a no-op')
 
+const vedalken = loadRace('vedalken')
+const vedalkenDef = resolveRaceGrantDef({
+  raceName: vedalken.name_ru,
+  catalogSlug: vedalken.slug,
+  catalogData: vedalken.data,
+  nameRu: vedalken.name_ru,
+})
+assert(vedalkenDef, 'vedalken def')
+assert(vedalkenDef.skillChoices?.count === 1, 'vedalken skill choice stays in catalog')
+assert(vedalkenDef.toolChoices?.count === 1, 'vedalken tool choice stays in catalog')
+const oldVedalken = raceSlice()
+oldVedalken.raceGrant = staleGrant({
+  slug: 'vedalken',
+  languages: ['Общий', 'Эльфийский'],
+  skills: [],
+  tools: [],
+  rollBonuses: [],
+})
+oldVedalken.raceGrantPicks = null
+oldVedalken.skills.arcana = { is_proficient: true, is_expertise: false }
+oldVedalken.identity.tools = ['Инструменты кузнеца']
+oldVedalken.identity.languages = ['Общий', 'Эльфийский']
+const healedVedalken = recalcRaceGrantOnOpen({
+  draft: oldVedalken,
+  selected: vedalken,
+  catalogDef: vedalkenDef,
+  characterLevel: 1,
+})
+const vedalkenDice = healedVedalken.raceGrant?.rollBonuses ?? []
+assert(vedalkenDice.length === 1 && vedalkenDice[0]?.dice === '1d4', 'old vedalken gains d4')
+assert(vedalkenDice[0]?.skills.join(',') === 'arcana', 'd4 follows the proficient skill')
+assert(vedalkenDice[0]?.tools[0] === 'Инструменты кузнеца', 'd4 follows the owned tool')
+assert(healedVedalken.skills.arcana?.is_proficient === true, 'chosen skill stays')
+const againVedalken = recalcRaceGrantOnOpen({
+  draft: healedVedalken,
+  selected: vedalken,
+  catalogDef: vedalkenDef,
+  characterLevel: 1,
+})
+assert(
+  (againVedalken.raceGrant?.rollBonuses ?? [])[0]?.skills.join(',') === 'arcana',
+  'second vedalken heal keeps the same d4',
+)
+
 const dwarf = loadRace('dwarf')
 const dwarfDef = resolveRaceGrantDef({
   raceName: dwarf.name_ru,

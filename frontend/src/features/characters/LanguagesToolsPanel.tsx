@@ -1,5 +1,5 @@
 import { HoverTipCard, PANEL_HELP, panelExplain } from '../onboarding'
-import { Panel, Stack } from '../../ui'
+import { Button, Panel, Stack } from '../../ui'
 import {
   LANGUAGE_PRESETS,
   TOOL_PRESETS,
@@ -10,12 +10,15 @@ type LanguagesToolsPanelProps = {
   languages: string[]
   tools: string[]
   onChange: (patch: { languages?: string[]; tools?: string[] }) => void
+  /** Roll a tool check. The chip itself still only removes the tool. */
+  onRollTool?: (toolName: string) => void
 }
 
 export function LanguagesToolsPanel({
   languages,
   tools,
   onChange,
+  onRollTool,
 }: LanguagesToolsPanelProps) {
   return (
     <Panel
@@ -39,6 +42,21 @@ export function LanguagesToolsPanel({
           placeholder="Найти инструмент…"
           onChange={(next) => onChange({ tools: next })}
         />
+        {onRollTool && tools.length > 0 ? (
+          <div className="tag-row" aria-label="Проверка инструментом">
+            {tools.map((name) => (
+              <Button
+                key={name}
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => onRollTool(name)}
+              >
+                {name}
+              </Button>
+            ))}
+          </div>
+        ) : null}
       </Stack>
     </Panel>
   )
