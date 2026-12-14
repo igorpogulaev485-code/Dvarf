@@ -50,7 +50,7 @@ import {
   weaponIsThrownStack,
   weaponNeedsAmmunition,
 } from '../../shared/dnd/o09DeathInspirationAmmo'
-import { hasFeatFlag } from '../../shared/dnd/b07FeatCombat'
+import { hasFeatFlag, revenantBladeUsesFinesse } from '../../shared/dnd/b07FeatCombat'
 import { isHalflingLuckyRace } from '../../shared/dnd/b08RaceCombat'
 import { acidSpitDice, acidSpitSaveDc } from '../../shared/dnd/simicEnhancement'
 import {
@@ -407,6 +407,7 @@ type PlayDeskAttacksCompactProps = {
   /**
    * CMB-04: same hook as ClassFeaturesPanel — Second Wind heal / Action Surge side effects.
    */
+  onDwarvenFortitude?: () => void
   onFeatureBuffApply?: (input: {
     featureId: string
     featureNameRu: string
@@ -587,6 +588,7 @@ export function PlayDeskAttacksCompact({
   hpTemp = 0,
   onCombatFeatureToggle,
   onFeatureBuffApply,
+  onDwarvenFortitude,
   onToggleHeld,
   onToggleActivation,
   onSpendResource,
@@ -1081,9 +1083,12 @@ export function PlayDeskAttacksCompact({
   )
   const styleIdsForKit =
     fightingStyleIds ?? (fightingStyleId ? [fightingStyleId] : [])
+  const dragonHideClaws = hasFeatFlag(featGrants, 'dragon_hide')
   const featUnarmedDamage = hasFeatFlag(featGrants, 'tavern_brawler')
     ? (featGrants ?? []).map((g) => g.applied.unarmedDamage).find((d) => Boolean(d))
-    : null
+    : dragonHideClaws
+      ? (featGrants ?? []).map((g) => g.applied.unarmedDamage).find((d) => Boolean(d)) || '1к4'
+      : null
   const named = useMemo(
     () =>
       listDeskCombatAttacks({
@@ -1093,6 +1098,8 @@ export function PlayDeskAttacksCompact({
         styleIds: styleIdsForKit,
         inventoryItems,
         featUnarmedDamage: featUnarmedDamage ?? null,
+        featUnarmedDamageType: dragonHideClaws && !hasFeatFlag(featGrants, 'tavern_brawler') ? 'рубящий' : null,
+        featUnarmedName: dragonHideClaws && !hasFeatFlag(featGrants, 'tavern_brawler') ? 'Когти' : null,
         danceBardicDie,
       }),
     [
@@ -1960,6 +1967,14 @@ export function PlayDeskAttacksCompact({
               shieldInHand,
               telekinetic: hasTelekinetic,
               orcishFury: hasOrcishFury,
+              fadeAway: hasFeatFlag(featGrants, 'fade_away'),
+              secondChance: hasFeatFlag(featGrants, 'second_chance'),
+              dwarvenFortitude: hasFeatFlag(featGrants, 'dwarven_fortitude'),
+              dodgeActive: (activeEffects ?? []).some(
+                (row) => row.slug === 'dodge_action' && !row.inactive,
+              ),
+              cartomancer: hasFeatFlag(featGrants, 'cartomancer'),
+              chromaticInfusion: hasFeatFlag(featGrants, 'gift_of_the_chromatic_dragon'),
               tceAllowed: tceAllowed === true,
             }}
             onO05GwmBonus={() => {
@@ -2017,7 +2032,83 @@ export function PlayDeskAttacksCompact({
             }}
             onO05Telekinetic={() => setTelekineticOpen(true)}
             onO05OrcishFury={() => {
-              onToast?.('Сделай одну атаку тем же оружием (бонусное уже отмечено)')
+              onToast?.(
+                'Орочье буйство: реакцией одна атака оружием. Дополнительная кость урона — 1/короткий отдых, отметьте счётчик на «Бою».',
+              )
+            }}
+            onFadeAway={() => {
+              const pool = resources.find(
+                (row) => row.id.startsWith('feat-grant:') && row.id.endsWith(':fade_away'),
+              )
+              if (!pool || pool.used >= pool.max) {
+                onToast?.('Исчезновение уже использовано до короткого отдыха')
+                return
+              }
+              onResourcesChange?.(
+                resources.map((row) =>
+                  row.id === pool.id ? { ...row, used: row.used + 1 } : row,
+                ),
+              )
+              onToast?.(
+                'Исчезновение: вы невидимы до конца следующего хода, пока не атакуете, не наложите заклинание или снова не получите урон.',
+              )
+            }}
+            onSecondChance={() => {
+              const pool = resources.find(
+                (row) => row.id.startsWith('feat-grant:') && row.id.endsWith(':second_chance'),
+              )
+              if (!pool || pool.used >= pool.max) {
+                onToast?.('Второй шанс уже использован до короткого отдыха')
+                return
+              }
+              onResourcesChange?.(
+                resources.map((row) =>
+                  row.id === pool.id ? { ...row, used: row.used + 1 } : row,
+                ),
+              )
+              onToast?.('Второй шанс: атакующий перебрасывает d20. Новый результат обязателен.')
+            }}
+            onDwarvenFortitude={() => {
+              onDwarvenFortitude?.()
+            }}
+            onCartomancerAce={() => {
+              const pool = resources.find(
+                (row) =>
+                  row.id.startsWith('feat-grant:') && row.id.endsWith(':cartomancer_ace'),
+              )
+              if (!pool || pool.used >= pool.max) {
+                onToast?.('Туз в рукаве уже использован до длинного отдыха')
+                return
+              }
+              onResourcesChange?.(
+                resources.map((row) =>
+                  row.id === pool.id ? { ...row, used: row.used + 1 } : row,
+                ),
+              )
+              onToast?.(
+                'Туз в рукаве: бонусным действием разверните карту и наложите вложенное заклинание. Карта теряет магию.',
+              )
+            }}
+            onChromaticInfusion={() => {
+              const pool = resources.find(
+                (row) =>
+                  row.id.startsWith('feat-grant:') && row.id.endsWith(':chromatic_infusion'),
+              )
+              if (!pool || pool.used >= pool.max) {
+                onToast?.('Хроматическое насыщение уже использовано до длинного отдыха')
+                return
+              }
+              onResourcesChange?.(
+                resources.map((row) =>
+                  row.id === pool.id ? { ...row, used: row.used + 1 } : row,
+                ),
+              )
+              onFeatureBuffApply?.({
+                featureId: 'feat:chromatic_infusion',
+                featureNameRu: 'Хроматическое насыщение',
+                classEntryId: 'feat',
+                classLevel: characterLevel ?? 1,
+              })
             }}
             o03={{
               disarm: Boolean(masterRules.dmg_disarm),
@@ -2947,7 +3038,10 @@ export function PlayDeskAttacksCompact({
                   })
                 : bladesongIntWeapon
                   ? 'int'
-                  : attack.ability
+                  : revenantBladeUsesFinesse(featGrants, attack.name) &&
+                      (abilities.dex ?? 10) >= (abilities.str ?? 10)
+                    ? 'dex'
+                    : attack.ability
             const face = artifactAttackDamage(attack)
             const requirementOk = artifactRequirementMet(attack, abilities)
             const rawBaseDamage = shillelaghOn

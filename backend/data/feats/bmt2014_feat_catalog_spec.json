@@ -30,6 +30,12 @@
         ],
         "grants": {
           "flags": ["cartomancer"],
+          "resource": {
+            "pool_id": "cartomancer_ace",
+            "pool_name_ru": "Туз в рукаве",
+            "uses": 1,
+            "recovery": "long_rest"
+          },
           "spells": [
             {
               "id": "prestidigitation",

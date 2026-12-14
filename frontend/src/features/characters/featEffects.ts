@@ -14,6 +14,7 @@ import {
 } from '../../shared/dnd/featGrants'
 import type { ArmorProficiency, WeaponProficiency } from './identity'
 import type { CatalogEntry } from '../../shared/api/catalog'
+import { featResourcePools } from '../../shared/dnd/featActionPools'
 import type { TextBlock } from './textBlocks'
 import { ritualCasterCastingAbility } from '../../shared/dnd/ritualBooks'
 import { isRacialSpellAbility, type RacialSpellAbility } from '../../shared/dnd/spells'
@@ -421,8 +422,14 @@ function applyPackage(input: {
   }
 
   let resources = [...input.draft.resources]
-  if (input.applied.resource) {
-    const poolId = input.applied.resource.pool_id
+  const grantForPools = input.draft.featGrants.find((row) => row.id === input.grantId)
+  const pools = grantForPools
+    ? featResourcePools(grantForPools)
+    : input.applied.resource
+      ? [input.applied.resource]
+      : []
+  for (const pool of pools) {
+    const poolId = pool.pool_id
     const isAdept = poolId === 'superiority_die_adept'
     const classSuperiority = resources.find((row) =>
       /:superiority_dice:/.test(row.id),
@@ -447,26 +454,22 @@ function applyPackage(input: {
             : row,
         )
       }
-    } else {
-      const id = resourceId(input.grantId, poolId)
-      if (sign > 0) {
-        if (!resources.some((row) => row.id === id)) {
-          const max = resolveFeatResourceMax(
-            input.applied.resource,
-            input.draft.totalLevel,
-          )
-          resources.push({
-            id,
-            name: input.applied.resource.pool_name_ru,
-            max,
-            used: 0,
-            reset:
-              input.applied.resource.recovery === 'short_rest' ? 'short' : 'long',
-          })
-        }
-      } else {
-        resources = resources.filter((row) => row.id !== id)
+      continue
+    }
+    const id = resourceId(input.grantId, poolId)
+    if (sign > 0) {
+      if (!resources.some((row) => row.id === id)) {
+        const max = resolveFeatResourceMax(pool, input.draft.totalLevel)
+        resources.push({
+          id,
+          name: pool.pool_name_ru,
+          max,
+          used: 0,
+          reset: pool.recovery === 'short_rest' ? 'short' : 'long',
+        })
       }
+    } else {
+      resources = resources.filter((row) => row.id !== id)
     }
   }
 
@@ -530,7 +533,7 @@ export function applyFeatGrantToDraft(input: {
     }),
     featGrants: withGrant.featGrants,
   }
-  return syncFeatTraitsText(withSpells)
+  return syncFeatTraitsText(ensureFeatActionResources(withSpells))
 }
 
 export function revokeFeatGrantFromDraft(input: {
@@ -801,6 +804,30 @@ export function recalcFeatGrantsOnOpen(input: {
   return syncFeatTraitsText(withSpells)
 }
 
+/** Add missing feat action pools for grants already on the sheet. */
+export function ensureFeatActionResources(
+  draft: FeatGrantDraftSlice,
+): FeatGrantDraftSlice {
+  let resources = [...draft.resources]
+  let changed = false
+  for (const grant of draft.featGrants) {
+    for (const pool of featResourcePools(grant)) {
+      const id = resourceId(grant.id, pool.pool_id)
+      if (resources.some((row) => row.id === id)) continue
+      const max = resolveFeatResourceMax(pool, draft.totalLevel)
+      resources.push({
+        id,
+        name: pool.pool_name_ru,
+        max,
+        used: 0,
+        reset: pool.recovery === 'short_rest' ? 'short' : 'long',
+      })
+      changed = true
+    }
+  }
+  return changed ? { ...draft, resources } : draft
+}
+
 /** Rescale PB-based feat pools after level-up / level-down. */
 export function syncFeatProficiencyResources(
   draft: FeatGrantDraftSlice,
@@ -808,19 +835,20 @@ export function syncFeatProficiencyResources(
   let resources = [...draft.resources]
   let changed = false
   for (const grant of draft.featGrants) {
-    const resource = grant.applied.resource
-    if (!resource?.usesProficiencyBonus) continue
-    const id = resourceId(grant.id, resource.pool_id)
-    const max = resolveFeatResourceMax(resource, draft.totalLevel)
-    resources = resources.map((row) => {
-      if (row.id !== id || row.max === max) return row
-      changed = true
-      return {
-        ...row,
-        max,
-        used: Math.min(row.used, max),
-      }
-    })
+    for (const resource of featResourcePools(grant)) {
+      if (!resource.usesProficiencyBonus) continue
+      const id = resourceId(grant.id, resource.pool_id)
+      const max = resolveFeatResourceMax(resource, draft.totalLevel)
+      resources = resources.map((row) => {
+        if (row.id !== id || row.max === max) return row
+        changed = true
+        return {
+          ...row,
+          max,
+          used: Math.min(row.used, max),
+        }
+      })
+    }
   }
   return changed ? { ...draft, resources } : draft
 }

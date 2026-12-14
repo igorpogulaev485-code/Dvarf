@@ -373,6 +373,7 @@ type ClassFeaturesPanelProps = {
     classEntryId: string
     classLevel: number
   }) => void
+  onAberrantMarkRoll?: (kind: 'flaw' | 'hit_die') => void
   /** B20: external request to switch filter (e.g. «Нужно настроить»). */
   requestedFilter?: string | null
   onRequestedFilterConsumed?: () => void
@@ -3525,6 +3526,7 @@ export function ClassFeaturesPanel({
   onConcentrationChange,
   edition = '2014',
   onFeatureBuffApply,
+  onAberrantMarkRoll,
   requestedFilter = null,
   onRequestedFilterConsumed,
   tceAllowed = null,
@@ -4327,6 +4329,45 @@ export function ClassFeaturesPanel({
                         >
                           Применить
                         </button>
+                        {String(feat.slug || '').toLowerCase() === 'gift_of_the_chromatic_dragon' ? (
+                          <button
+                            type="button"
+                            className="sheet-chip"
+                            onClick={() =>
+                              onFeatureBuffApply({
+                                featureId: 'feat:chromatic_infusion',
+                                featureNameRu: feat.nameRu,
+                                classEntryId: 'feat',
+                                classLevel: characterLevel,
+                              })
+                            }
+                          >
+                            Насыщение
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {String(feat.slug || '').toLowerCase() === 'aberrant_dragonmark' ? (
+                      <div className="chip-row" style={{ marginTop: 8 }}>
+                        <button
+                          type="button"
+                          className="sheet-chip"
+                          onClick={() => onAberrantMarkRoll?.('flaw')}
+                        >
+                          Бросить изъян
+                        </button>
+                        <button
+                          type="button"
+                          className="sheet-chip"
+                          onClick={() => onAberrantMarkRoll?.('hit_die')}
+                        >
+                          Кость хитов метки
+                        </button>
+                        {feat.picks.enumIds.aberrant_flaw ? (
+                          <span className="feature-card__preview">
+                            Изъян: {feat.picks.enumIds.aberrant_flaw}
+                          </span>
+                        ) : null}
                       </div>
                     ) : null}
                   </div>

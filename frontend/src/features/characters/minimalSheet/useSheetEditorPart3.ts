@@ -61,6 +61,7 @@ import { naturalArmorFromFeatGrants, sumFeatHpPerLevel } from '../../../shared/d
 import {
   applyMediumArmorMasterCap,
   dualWielderAcBonus,
+  revenantBladeAcBonus,
 } from '../../../shared/dnd/b07FeatCombat'
 import {
   proficiencyBonusForTotalLevel,
@@ -1255,6 +1256,14 @@ export function useSheetEditorPart3(model: SheetModel) {
     if (dualWieldAc > 0) {
       coreAc += dualWieldAc
       gearSummary = `${gearSummary} · двуоружие +${dualWieldAc}`
+    }
+    const revenantAc = revenantBladeAcBonus(
+      model.draft.featGrants,
+      model.draft.inventory.items,
+    )
+    if (revenantAc > 0) {
+      coreAc += revenantAc
+      gearSummary = `${gearSummary} · призрачный клинок +${revenantAc}`
     }
     const edition2024 =
       (model.rulesEdition ?? model.baseCharacter?.rules_edition ?? '2014') === '2024'
