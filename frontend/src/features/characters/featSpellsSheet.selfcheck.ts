@@ -157,36 +157,29 @@ assert(
 )
 
 const markPicks = emptyFeatPicks()
-markPicks.enumIds.cast = 'wis'
 markPicks.enumIds.cantrip = 'fire_bolt'
 markPicks.enumIds.l1_spell = 'shield'
 const mark = featRows('aberrant_dragonmark', markPicks)
+assert(mark.rows.length >= 2, 'aberrant spells')
 assert(
-  mark.rows.every((spell) => spell.casting_ability === 'wis'),
-  'aberrant chosen ability',
+  mark.rows.every((spell) => spell.casting_ability === 'con'),
+  'aberrant constitution',
 )
-
-const conGrant = grantFor('aberrant_dragonmark', markPicks)
-conGrant.applied.spells = conGrant.applied.spells.map((spell) => ({
-  ...spell,
-  castingAbility: 'con',
-}))
-const conDraft = applyFeatGrantToDraft({ draft: emptySlice(), grant: conGrant })
-const conRow = conDraft.spells.known.find((spell) => spell.catalog_id === 'shield')
+const conRow = mark.rows.find((spell) => spell.catalog_id === 'shield')
 assert(conRow?.casting_ability === 'con', 'constitution survives sheet row')
-const roundtrip = readSpells({ spells: conDraft.spells })
+const roundtrip = readSpells({ spells: mark.draft.spells })
 const saved = roundtrip.known.find((spell) => spell.catalog_id === 'shield')
 assert(saved?.casting_ability === 'con', 'constitution survives readSpells')
 const conStats = resolveSpellCastStats({
   spell: conRow!,
   profiles: [],
-  abilityModFor: (ability) => abilityModifier(conDraft.abilities[ability]),
+  abilityModFor: (ability) => abilityModifier(mark.draft.abilities[ability]),
   proficiencyBonus: 3,
   fallbackAbility: null,
 })
 assert(conStats.ability === 'con', 'constitution DC ability')
 assert(
-  conStats.saveDc === 8 + 3 + abilityModifier(conDraft.abilities.con),
+  conStats.saveDc === 8 + 3 + abilityModifier(mark.draft.abilities.con),
   `constitution DC ${conStats.saveDc}`,
 )
 
