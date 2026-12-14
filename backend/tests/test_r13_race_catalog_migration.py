@@ -166,4 +166,4 @@ def test_revision_is_single_head() -> None:
     cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     script = ScriptDirectory.from_config(cfg)
     heads = script.get_heads()
-    assert heads == ["b14featch01"]
+    assert heads == ["r14raceimm01"]

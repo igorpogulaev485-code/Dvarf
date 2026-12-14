@@ -170,6 +170,8 @@ function staleGrant(partial: Partial<AppliedRaceGrant> & Pick<AppliedRaceGrant, 
     movement: { walk: 25, climb: null, swim: null, fly: null },
     activatedMovement: [],
     damageResistances: [],
+    damageImmunities: [],
+    conditionImmunities: [],
     combatBonuses: { initiative: null },
     rollBonuses: [],
     racialSpells: [],
@@ -218,6 +220,14 @@ assert(healedGrung.skills.perception?.is_proficient === true, 'grung gains perce
 assert(healedGrung.raceGrant?.skills.includes('perception'), 'grant records perception')
 assert((healedGrung.raceGrant?.traitsText || '').includes('Грунг'), 'trait text refreshed')
 assert(healedGrung.climbSpeed === 25, `grung climb ${healedGrung.climbSpeed}`)
+assert(
+  (healedGrung.raceGrant?.damageImmunities ?? []).some((row) => /яд/i.test(row)),
+  'grung poison damage immunity',
+)
+assert(
+  (healedGrung.raceGrant?.conditionImmunities ?? []).some((row) => /отравлен/i.test(row)),
+  'grung poisoned immunity',
+)
 assert(healedGrung.identity.languages.includes('Эльфийский'), 'chosen language kept')
 assert(
   healedGrung.identity.languages.filter((name) => name === 'Эльфийский').length === 1,

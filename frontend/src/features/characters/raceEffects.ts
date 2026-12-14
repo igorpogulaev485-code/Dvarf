@@ -453,6 +453,8 @@ export function applyRaceGrantToDraft(input: {
       }
       return base
     })(),
+    damageImmunities: [...(def.damageImmunities ?? [])],
+    conditionImmunities: [...(def.conditionImmunities ?? [])],
     combatBonuses: { ...def.combatBonuses },
     rollBonuses:
       def.slug === 'vedalken'
@@ -899,6 +901,8 @@ export function recalcRaceGrantOnOpen(input: {
     movement,
     activatedMovement: def.activatedMovement,
     damageResistances: resists,
+    damageImmunities: [...(def.damageImmunities ?? [])],
+    conditionImmunities: [...(def.conditionImmunities ?? [])],
     combatBonuses: { ...def.combatBonuses },
     rollBonuses:
       def.slug === 'vedalken'

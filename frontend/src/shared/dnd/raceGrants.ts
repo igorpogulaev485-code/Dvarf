@@ -286,6 +286,10 @@ export type RaceGrantDef = {
   /** Temporary movement modes — never written to sheet fly/climb/swim. */
   activatedMovement: RaceActivatedMovement[]
   damageResistances: string[]
+  /** Permanent damage immunities from catalog.data.damage_immunities. */
+  damageImmunities: string[]
+  /** Permanent condition immunities from catalog.data.condition_immunities. */
+  conditionImmunities: string[]
   combatBonuses: RaceCombatBonuses
   /** ERLW marks / pale elf — structured check dice & advantage. */
   rollBonuses: RaceRollBonus[]
@@ -352,6 +356,10 @@ export type AppliedRaceGrant = {
   movement: RaceMovementResolved
   activatedMovement: RaceActivatedMovement[]
   damageResistances: string[]
+  /** Permanent damage immunities from catalog.data.damage_immunities. */
+  damageImmunities: string[]
+  /** Permanent condition immunities from catalog.data.condition_immunities. */
+  conditionImmunities: string[]
   combatBonuses: RaceCombatBonuses
   /** ERLW marks / pale elf — structured check dice & advantage. */
   rollBonuses: RaceRollBonus[]
@@ -1287,6 +1295,12 @@ export function raceGrantDefFromCatalog(input: {
     damageResistances: readStringList(
       data.damage_resistances ?? data.damageResistances,
     ),
+    damageImmunities: readStringList(
+      data.damage_immunities ?? data.damageImmunities,
+    ),
+    conditionImmunities: readStringList(
+      data.condition_immunities ?? data.conditionImmunities,
+    ),
     combatBonuses: readCombatBonuses(
       data.combat_bonuses ?? data.combatBonuses,
     ),
@@ -1987,6 +2001,12 @@ export function readAppliedRaceGrant(raw: unknown): AppliedRaceGrant | null {
     ),
     damageResistances: readStringList(
       row.damageResistances ?? row.damage_resistances,
+    ),
+    damageImmunities: readStringList(
+      row.damageImmunities ?? row.damage_immunities,
+    ),
+    conditionImmunities: readStringList(
+      row.conditionImmunities ?? row.condition_immunities,
     ),
     combatBonuses: readCombatBonuses(row.combatBonuses ?? row.combat_bonuses),
     rollBonuses: readRaceRollBonuses(row.rollBonuses ?? row.roll_bonuses),

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { computeArmorClass, wornArmorBeatsNatural, type NaturalArmor } from './armor.ts'
 import { raceSizeLabel, resolveRaceGrantDef } from './raceGrants.ts'
 import { sheetDamageProfile } from '../../features/characters/gearEffects.ts'
+import { adjustIncomingDamage, formatDefenseSummary } from './damageTypes.ts'
 import { dragonbornAncestryDamage, dragonbornAncestryLabelRu } from './o06StylesBreathInvocations.ts'
 import { fightingStyleAcBonusFromIds } from './fightingStyles.ts'
 
@@ -58,6 +59,36 @@ function resists(slug: string, ancestryId?: string) {
     ancestryDamage: ancestryId ? dragonbornAncestryDamage(ancestryId) : null,
   }).resistances.map((line) => line.type)
 }
+
+const grungGrant = def('grung')
+assert(grungGrant.damageImmunities.includes('яд'), 'grung damage immunity field')
+assert(
+  grungGrant.conditionImmunities.includes('отравленный'),
+  'grung poisoned immunity field',
+)
+const grungProfile = sheetDamageProfile({
+  raceSlug: 'grung',
+  raceImmunities: grungGrant.damageImmunities,
+})
+assert(
+  grungProfile.immunities.some((line) => line.type === 'poison'),
+  'grung poison immunity on defense profile',
+)
+assert(
+  adjustIncomingDamage({ amount: 10, type: 'poison', nonmagical: false, profile: grungProfile })
+    .amount === 0,
+  'grung poison damage is 0',
+)
+assert(
+  formatDefenseSummary(grungProfile).includes('Иммунитеты: яд'),
+  'grung immunity next to resistances summary',
+)
+const forged = def('warforged')
+assert(forged.conditionImmunities.includes('болезнь'), 'warforged disease immunity')
+assert(forged.damageResistances.includes('яд'), 'warforged keeps poison resistance')
+assert(!forged.damageImmunities.length, 'warforged has no damage immunity')
+assert(!def('kender').conditionImmunities.length, 'kender fearless is not an immunity')
+assert(!def('yuan_ti').damageImmunities.length, 'MPMM yuan-ti stays resistance')
 
 assert(resists('tiefling_zariel').includes('fire'), 'MToF tiefling fire')
 assert(resists('mark_of_warding').includes('poison'), 'mark of warding poison')
