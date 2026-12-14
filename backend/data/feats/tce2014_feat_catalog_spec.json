@@ -22,7 +22,9 @@
             "id": "tool",
             "type": "skill_or_tool",
             "count": 1,
-            "label_ru": "Инструмент ремесленника"
+            "label_ru": "Инструмент ремесленника",
+            "skill_count": 0,
+            "tool_count": 1
           },
           {
             "id": "cantrip",
@@ -278,7 +280,7 @@
           {
             "id": "invocation",
             "type": "enum_multi",
-            "label_ru": "Воззвание колдуна (без требований)",
+            "label_ru": "Воззвание колдуна",
             "count": 1,
             "options": [
               {
@@ -504,6 +506,26 @@
               {
                 "id": "two_weapon_fighting",
                 "label_ru": "Сражение двумя оружиями"
+              },
+              {
+                "id": "blind_fighting",
+                "label_ru": "Сражение вслепую"
+              },
+              {
+                "id": "interception",
+                "label_ru": "Перехват"
+              },
+              {
+                "id": "superior_technique",
+                "label_ru": "Превосходная техника"
+              },
+              {
+                "id": "thrown_weapon_fighting",
+                "label_ru": "Сражение метательным оружием"
+              },
+              {
+                "id": "unarmed_fighting",
+                "label_ru": "Сражение голыми руками"
               }
             ]
           }
@@ -793,7 +815,9 @@
             "id": "proficiencies",
             "type": "skill_or_tool",
             "count": 1,
-            "label_ru": "Новый навык (владение)"
+            "label_ru": "Новый навык (владение)",
+            "skill_count": 1,
+            "tool_count": 0
           },
           {
             "id": "expertise",

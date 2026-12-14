@@ -149,15 +149,15 @@
             "options": [
               {
                 "id": "nuitari",
-                "label_ru": "Нуитари — dissonant whispers / false life / hex / ray of sickness"
+                "label_ru": "Нуитари — Диссонирующий шёпот / Псевдожизнь / Сглаз / Луч болезни"
               },
               {
                 "id": "lunitari",
-                "label_ru": "Лунитари — color spray / disguise self / feather fall / longstrider"
+                "label_ru": "Лунитари — Цветной шарик / Маскировка / Падение пёрышком / Длинный шаг"
               },
               {
                 "id": "solinari",
-                "label_ru": "Солинари — comprehend languages / detect evil and good / protection from evil and good / shield"
+                "label_ru": "Солинари — Понимание языков / Обнаружение добра и зла / Защита от зла и добра / Щит"
               }
             ]
           },

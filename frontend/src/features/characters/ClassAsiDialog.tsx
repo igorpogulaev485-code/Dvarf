@@ -40,6 +40,12 @@ type ClassAsiDialogProps = {
   proficientSkills?: string[]
   allowedSources?: string[] | null
   allowUa?: boolean
+  knownLanguages?: string[]
+  knownTools?: string[]
+  takenFightingStyles?: string[]
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
   /** L-08: разрешить выбор черты вместо ASI. */
   allowFeat?: boolean
   onConfirm: (entry: AppliedClassAsi, featGrant?: AppliedFeatGrant) => void
@@ -71,6 +77,12 @@ export function ClassAsiDialog({
   proficientSkills = [],
   allowedSources = null,
   allowUa = false,
+  knownLanguages = [],
+  knownTools = [],
+  takenFightingStyles = [],
+  knownSpellSlugs = [],
+  pactBoon = null,
+  ownedInvocationIds = [],
   allowFeat = true,
   onConfirm,
   onSkip,
@@ -217,6 +229,12 @@ export function ClassAsiDialog({
         proficientSkills={proficientSkills}
         allowedSources={allowedSources}
         allowUa={allowUa}
+        knownLanguages={knownLanguages}
+        knownTools={knownTools}
+        takenFightingStyles={takenFightingStyles}
+        knownSpellSlugs={knownSpellSlugs}
+        pactBoon={pactBoon}
+        ownedInvocationIds={ownedInvocationIds}
         onClose={() => setFeatOpen(false)}
         onConfirm={confirmFeat}
       />

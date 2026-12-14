@@ -6,6 +6,13 @@ import {
   type FeatSpellCatalogRow,
   type FeatSpellListOption,
 } from './featSpellListOptions'
+import {
+  eldritchAdeptInvocationOptions,
+  fightingInitiateStyleOptions,
+  skillToolQuota,
+  type FeatChoiceListContext,
+} from './featChoiceLists'
+import { SKILL_DEFS } from '../../features/characters/sheetTypes'
 
 export type { FeatSpellCatalogRow, FeatSpellListOption }
 export type FeatSpellOneOptionsFrom = 'class_spell_list' | 'class_ritual_list'
@@ -68,6 +75,10 @@ export type FeatChoiceDef =
       id: string
       type: 'skill_or_tool'
       count: number
+      /** Exact skill picks. Null keeps the mixed skill-or-tool count. */
+      skillCount: number | null
+      /** Exact tool picks. Null keeps the mixed skill-or-tool count. */
+      toolCount: number | null
       label_ru: string
     }
   | {
@@ -460,10 +471,23 @@ function parseChoices(raw: unknown): FeatChoiceDef[] {
       continue
     }
     if (type === 'skill_or_tool') {
+      const skillRaw = row.skill_count ?? row.skillCount
+      const toolRaw = row.tool_count ?? row.toolCount
+      const skillCount =
+        typeof skillRaw === 'number' && Number.isFinite(skillRaw)
+          ? Math.max(0, Math.floor(skillRaw))
+          : null
+      const toolCount =
+        typeof toolRaw === 'number' && Number.isFinite(toolRaw)
+          ? Math.max(0, Math.floor(toolRaw))
+          : null
+      const split = (skillCount ?? 0) + (toolCount ?? 0)
       out.push({
         id,
         type: 'skill_or_tool',
-        count: Math.max(1, Math.floor(readNumber(row.count, 1))),
+        count: split > 0 ? split : Math.max(1, Math.floor(readNumber(row.count, 1))),
+        skillCount,
+        toolCount,
         label_ru: label,
       })
       continue
@@ -1035,6 +1059,32 @@ export function featPrerequisitesUnmet(
   return null
 }
 
+function choiceListContext(input: {
+  proficientSkills?: string[]
+  classSlugs?: string[]
+  characterLevel?: number
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
+  takenFightingStyles?: string[]
+  allowedSources?: string[] | null
+  knownLanguages?: string[]
+  knownTools?: string[]
+}): FeatChoiceListContext {
+  return {
+    proficientSkills: input.proficientSkills,
+    knownLanguages: input.knownLanguages,
+    knownTools: input.knownTools,
+    takenFightingStyles: input.takenFightingStyles,
+    classSlugs: input.classSlugs,
+    characterLevel: input.characterLevel,
+    knownSpellSlugs: input.knownSpellSlugs,
+    pactBoon: input.pactBoon,
+    ownedInvocationIds: input.ownedInvocationIds,
+    allowedSources: input.allowedSources,
+  }
+}
+
 export function validateFeatGrantPicks(input: {
   def: FeatGrantDef
   picks: FeatGrantPicks
@@ -1058,6 +1108,13 @@ export function validateFeatGrantPicks(input: {
   proficientSkills?: string[]
   /** Required when a spell_one choice uses options_from class_* lists. */
   spellCatalog?: FeatSpellCatalogRow[] | null
+  knownLanguages?: string[]
+  knownTools?: string[]
+  takenFightingStyles?: string[]
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
+  allowedSources?: string[] | null
 }): string | null {
   const { def, picks } = input
   const prereqFail = featPrerequisitesUnmet(def, input)
@@ -1074,7 +1131,11 @@ export function validateFeatGrantPicks(input: {
     }
     if (choice.type === 'enum') {
       const id = picks.enumIds[choice.id]
-      if (!id || !choice.options.some((opt) => opt.id === id)) {
+      const options =
+        def.slug === 'fighting_initiate' && choice.id === 'style'
+          ? fightingInitiateStyleOptions(choiceListContext(input))
+          : choice.options
+      if (!id || !options.some((opt) => opt.id === id)) {
         return `Выбери: ${choice.label_ru}`
       }
       continue
@@ -1085,7 +1146,11 @@ export function validateFeatGrantPicks(input: {
       if (list.length !== need) {
         return `Выбери ${need}: ${choice.label_ru}`
       }
-      const allowed = new Set(choice.options.map((opt) => opt.id))
+      const allowed = new Set(
+        def.slug === 'eldritch_adept' && choice.id === 'invocation'
+          ? eldritchAdeptInvocationOptions(choiceListContext(input)).map((opt) => opt.id)
+          : choice.options.map((opt) => opt.id),
+      )
       if (list.some((id) => !allowed.has(id))) {
         return `Некорректный выбор: ${choice.label_ru}`
       }
@@ -1137,9 +1202,45 @@ export function validateFeatGrantPicks(input: {
       if (picks.languages.length !== choice.count) {
         return `Выбери ${choice.count} языка`
       }
+      const known = new Set((input.knownLanguages ?? []).map((name) => name.trim().toLowerCase()))
+      if (picks.languages.some((name) => known.has(name.trim().toLowerCase()))) {
+        return 'Этот язык уже известен'
+      }
       continue
     }
     if (choice.type === 'skill_or_tool') {
+      const quota = skillToolQuota(choice)
+      const ownedSkills = new Set((input.proficientSkills ?? []).map((key) => key.trim().toLowerCase()))
+      if (picks.skills.some((key) => ownedSkills.has(key.trim().toLowerCase()))) {
+        return 'Этот навык уже есть'
+      }
+      const ownedTools = new Set((input.knownTools ?? []).map((name) => name.trim().toLowerCase()))
+      if (picks.tools.some((name) => ownedTools.has(name.trim().toLowerCase()))) {
+        return 'Этот инструмент уже есть'
+      }
+      const skillLabels = new Set(SKILL_DEFS.map((skill) => skill.label.trim().toLowerCase()))
+      if (quota.toolCount != null && quota.toolCount > 0 && picks.tools.some((name) => skillLabels.has(name.trim().toLowerCase()))) {
+        return 'Нужен инструмент, а не навык'
+      }
+      if (quota.skillCount != null || quota.toolCount != null) {
+        if (quota.skillCount != null && picks.skills.length !== quota.skillCount) {
+          return quota.skillCount === 1
+            ? 'Выбери один навык'
+            : `Выбери навыки: ${quota.skillCount}`
+        }
+        if (quota.toolCount != null && picks.tools.length !== quota.toolCount) {
+          return quota.toolCount === 1
+            ? 'Выбери один инструмент'
+            : `Выбери инструменты: ${quota.toolCount}`
+        }
+        if (quota.skillCount == null && picks.skills.length + picks.tools.length !== choice.count) {
+          return `Выбери ${choice.count} навыка/инструмента`
+        }
+        if (quota.toolCount == null && quota.skillCount != null && picks.tools.length > 0) {
+          return 'Нужен навык, а не инструмент'
+        }
+        continue
+      }
       if (picks.skills.length + picks.tools.length !== choice.count) {
         return `Выбери ${choice.count} навыка/инструмента`
       }

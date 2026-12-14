@@ -136,6 +136,12 @@ export type GuidedFeatContext = {
   proficientSkills?: string[]
   allowedSources?: string[] | null
   allowUa?: boolean
+  knownLanguages?: string[]
+  knownTools?: string[]
+  takenFightingStyles?: string[]
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
 }
 
 export type GuidedWizardSession = {
@@ -170,6 +176,12 @@ type GuidedWizardDialogProps = {
   featContext?: GuidedFeatContext
   allowedSources?: string[] | null
   allowUa?: boolean
+  knownLanguages?: string[]
+  knownTools?: string[]
+  takenFightingStyles?: string[]
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
   /** Racial / listed feat step — parent writes the grant. */
   onConfirmFeat?: (result: FeatSetupResult) => void
   /** User picked a catalog background — parent opens setup / applies grant. */
@@ -862,6 +874,12 @@ export function GuidedWizardDialog({
   featContext,
   allowedSources = null,
   allowUa = false,
+  knownLanguages = [],
+  knownTools: knownToolsProp,
+  takenFightingStyles = [],
+  knownSpellSlugs = [],
+  pactBoon = null,
+  ownedInvocationIds = [],
   onConfirmFeat,
   onSelectBackground,
   onAdvance,
@@ -1718,6 +1736,12 @@ export function GuidedWizardDialog({
       proficientSkills={feat.proficientSkills}
       allowedSources={feat.allowedSources ?? allowedSources}
       allowUa={feat.allowUa ?? allowUa}
+      knownLanguages={feat.knownLanguages ?? knownLanguages}
+      knownTools={feat.knownTools ?? knownToolsProp ?? tools}
+      takenFightingStyles={feat.takenFightingStyles ?? takenFightingStyles}
+      knownSpellSlugs={feat.knownSpellSlugs ?? knownSpellSlugs}
+      pactBoon={feat.pactBoon ?? pactBoon}
+      ownedInvocationIds={feat.ownedInvocationIds ?? ownedInvocationIds}
       onClose={() => setFeatOpen(false)}
       onConfirm={step.kind === 'asi' ? confirmAsiFeat : confirmListedFeat}
     />

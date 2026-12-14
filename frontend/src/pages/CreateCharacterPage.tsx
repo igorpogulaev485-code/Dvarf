@@ -179,6 +179,9 @@ import {
 import {
   emptyFeaturePicks,
   featurePicksToSheet,
+  getFeaturePick,
+  getFeaturePickList,
+  listFightingStyleIds,
   type FeaturePicksState,
 } from '../shared/dnd/featurePicks'
 import {
@@ -2628,6 +2631,32 @@ function CreateCharacterPage2014() {
         classSlugs={state.classRef ? [state.classRef.slug] : []}
         backgroundSlug={state.backgroundSetup?.entry.slug ?? null}
         proficientSkills={blockedSkillKeys}
+        knownLanguages={blockedLanguageNames}
+        knownTools={blockedToolNames}
+        takenFightingStyles={listFightingStyleIds(state.featurePicks ?? emptyFeaturePicks())}
+        knownSpellSlugs={(spells.known ?? [])
+          .map((spell) => spell.catalog_id)
+          .filter((slug): slug is string => Boolean(slug))}
+        pactBoon={(() => {
+          const warlock = state.classes.find((row) => {
+            const name = row.name.trim().toLowerCase()
+            return name === 'колдун' || name === 'warlock'
+          })
+          if (!warlock) return null
+          return getFeaturePick(state.featurePicks ?? emptyFeaturePicks(), warlock.id, 'pact_boon')
+        })()}
+        ownedInvocationIds={(() => {
+          const warlock = state.classes.find((row) => {
+            const name = row.name.trim().toLowerCase()
+            return name === 'колдун' || name === 'warlock'
+          })
+          if (!warlock) return []
+          return getFeaturePickList(
+            state.featurePicks ?? emptyFeaturePicks(),
+            warlock.id,
+            'eldritch_invocations',
+          )
+        })()}
         allowedSources={lobbyStart?.allowed_sources ?? null}
         allowUa={Boolean(lobbyCampaign?.edition_2014.ua_allowed)}
         forcedSlug={selectedFeat?.slug ?? state.feat?.slug ?? null}
@@ -2690,6 +2719,12 @@ function CreateCharacterPage2014() {
         classSlugs={state.classRef ? [state.classRef.slug] : []}
         backgroundSlug={state.backgroundSetup?.entry.slug ?? null}
         proficientSkills={blockedSkillKeys}
+        knownLanguages={blockedLanguageNames}
+        knownTools={blockedToolNames}
+        takenFightingStyles={listFightingStyleIds(state.featurePicks ?? emptyFeaturePicks())}
+        knownSpellSlugs={(spells.known ?? [])
+          .map((spell) => spell.catalog_id)
+          .filter((slug): slug is string => Boolean(slug))}
         allowedSources={lobbyStart?.allowed_sources ?? null}
         allowUa={Boolean(lobbyCampaign?.edition_2014.ua_allowed)}
         forcedSlug={backgroundFeatPrompt?.forcedSlug ?? null}
@@ -2752,6 +2787,12 @@ function CreateCharacterPage2014() {
         expertiseKeys={expertiseKeys}
         allowedSources={lobbyStart?.allowed_sources ?? null}
         allowUa={Boolean(lobbyCampaign?.edition_2014.ua_allowed)}
+        knownLanguages={blockedLanguageNames}
+        knownTools={blockedToolNames}
+        takenFightingStyles={listFightingStyleIds(state.featurePicks ?? emptyFeaturePicks())}
+        knownSpellSlugs={(spells.known ?? [])
+          .map((spell) => spell.catalog_id)
+          .filter((slug): slug is string => Boolean(slug))}
         backgroundName={state.background?.nameRu ?? ''}
         blockedSkillKeys={blockedSkillKeys}
         blockedToolNames={blockedToolNames}
