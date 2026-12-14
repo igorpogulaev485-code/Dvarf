@@ -145,6 +145,8 @@ export type RaceAncestryOption = {
   labelRu: string
   damage: string
   breath: string
+  /** EGW draconblood / ravenite keep breath but drop ancestry resistance. Default true. */
+  grantsResistance: boolean
 }
 
 /** Custom Lineage-style fork: darkvision OR a skill (etc.). */
@@ -716,6 +718,7 @@ function readAncestries(raw: unknown): RaceAncestryOption[] {
       labelRu: row.label_ru,
       damage: typeof row.damage === 'string' ? row.damage : '',
       breath: typeof row.breath === 'string' ? row.breath : '',
+      grantsResistance: row.grants_resistance !== false && row.grantsResistance !== false,
     })
   }
   return out

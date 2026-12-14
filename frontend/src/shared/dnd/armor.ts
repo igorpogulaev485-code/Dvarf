@@ -158,6 +158,20 @@ const MOD_LABEL: Record<AbilityModKey, string> = {
   cha: 'ХАР',
 }
 
+export function naturalArmorSummary(
+  natural: NaturalArmor,
+  mods: Partial<Record<AbilityModKey, number>>,
+): string {
+  if (!natural.mod) return `${natural.labelRu} ${natural.base}`
+  const modVal = Math.floor(mods[natural.mod] ?? 0)
+  const capped =
+    typeof natural.modCap === 'number' ? Math.min(natural.modCap, modVal) : modVal
+  const capNote = typeof natural.modCap === 'number' ? `≤${natural.modCap}` : ''
+  return `${natural.labelRu} ${natural.base}+${MOD_LABEL[natural.mod]}${capNote} ${
+    capped >= 0 ? '+' : ''
+  }${capped}`
+}
+
 export function naturalArmorValue(
   natural: NaturalArmor,
   mods: Partial<Record<AbilityModKey, number>>,
@@ -300,6 +314,24 @@ function pickCandidate(
   return { ac: winner.scored.ac, summary: winner.scored.summary, winner: winner.candidate }
 }
 
+/**
+ * Worn armor keeps Defense (+1 while wearing armor). Natural armor wins only
+ * when its AC is strictly higher than armor AC plus that style bonus.
+ * A tie keeps the armor so a chain-mail fighter stays on the armor formula.
+ */
+export function wornArmorBeatsNatural(input: {
+  armorAc: number
+  naturalAc: number
+  styleBonus: number
+  preferredFormulaKey?: string | null
+  naturalKey: string
+}): boolean {
+  const preferred = input.preferredFormulaKey?.trim() || ''
+  if (preferred === 'armor') return true
+  if (preferred === input.naturalKey) return false
+  return input.armorAc + Math.max(0, Math.floor(input.styleBonus)) >= input.naturalAc
+}
+
 export function computeArmorClass(input: {
   dexMod: number
   /** Full ability mods when natural armor uses CON/etc. */
@@ -311,8 +343,9 @@ export function computeArmorClass(input: {
   unarmoredDefense?: UnarmoredDefense | null
   /**
    * Extra formulas (robe, mage armor, barrier tattoo, buffs). Ignored while body
-   * armor is worn (except acMinFloor, which always applies). Best wins unless
-   * preferredFormulaKey still names an available candidate (Р3).
+   * armor is worn (except acMinFloor, which always applies). Natural armor still
+   * competes with worn armor; the higher AC wins, and a tie keeps the armor.
+   * Best wins unless preferredFormulaKey still names an available candidate (Р3).
    */
   extraFormulas?: CompetingAcFormula[] | null
   /** Persisted choice (combat.ac_formula_key); ignored if candidate gone. */
@@ -366,41 +399,77 @@ export function computeArmorClass(input: {
       ac += bonus
       parts.push(`щит +${bonus}`)
     }
-    const floored = applyAcFloor(ac, parts.join(' · '), floor)
-    const key = 'armor'
-    return {
-      ac: floored.ac,
-      summary: floored.summary,
-      formulaKey: key,
-      formulaLabel: name,
-      candidates: [
+    const armorFloored = applyAcFloor(ac, parts.join(' · '), floor)
+    const armorKey = 'armor'
+    const armorCandidate: AcFormulaCandidate = {
+      key: armorKey,
+      label: name,
+      ac: armorFloored.ac,
+      summary: armorFloored.summary,
+      allowsShield: true,
+    }
+    // Worn armor still competes with racial natural armor. Tie keeps the armor.
+    // Callers that add Defense (+1 while wearing armor) must count that bonus
+    // on the armor side before treating natural armor as better.
+    if (natural) {
+      const naturalBase = naturalArmorValue(natural, mods)
+      const naturalSummary = naturalArmorSummary(natural, mods)
+      const naturalScored = withShield(
         {
-          key,
-          label: name,
-          ac: floored.ac,
-          summary: floored.summary,
-          allowsShield: true,
+          key: natural.labelRu ? slugKey(natural.labelRu) : 'natural_armor',
+          label: natural.labelRu || 'Природная броня',
+          ac: naturalBase,
+          summary: naturalSummary,
+          allowsShield: natural.allowsShield,
         },
-      ],
-      floorApplied: floored.floorApplied,
+        input.shield,
+      )
+      const naturalFloored = applyAcFloor(naturalScored.ac, naturalScored.summary, floor)
+      const naturalKey = natural.labelRu ? slugKey(natural.labelRu) : 'natural_armor'
+      const naturalCandidate: AcFormulaCandidate = {
+        key: naturalKey,
+        label: natural.labelRu || 'Природная броня',
+        ac: naturalFloored.ac,
+        summary: naturalFloored.summary,
+        allowsShield: natural.allowsShield,
+      }
+      const preferred = input.preferredFormulaKey?.trim() || ''
+      const naturalWins =
+        preferred === naturalKey ||
+        (preferred !== armorKey && naturalFloored.ac > armorFloored.ac)
+      if (naturalWins) {
+        return {
+          ac: naturalFloored.ac,
+          summary: naturalFloored.summary,
+          formulaKey: naturalKey,
+          formulaLabel: naturalCandidate.label,
+          candidates: [armorCandidate, naturalCandidate],
+          floorApplied: naturalFloored.floorApplied,
+        }
+      }
+      return {
+        ac: armorFloored.ac,
+        summary: armorFloored.summary,
+        formulaKey: armorKey,
+        formulaLabel: name,
+        candidates: [armorCandidate, naturalCandidate],
+        floorApplied: armorFloored.floorApplied,
+      }
+    }
+    return {
+      ac: armorFloored.ac,
+      summary: armorFloored.summary,
+      formulaKey: armorKey,
+      formulaLabel: name,
+      candidates: [armorCandidate],
+      floorApplied: armorFloored.floorApplied,
     }
   }
 
   const candidates: AcCandidate[] = []
   if (natural) {
     const ac = naturalArmorValue(natural, mods)
-    let summary: string
-    if (!natural.mod) {
-      summary = `${natural.labelRu} ${natural.base}`
-    } else {
-      const modVal = Math.floor(mods[natural.mod] ?? 0)
-      const capped =
-        typeof natural.modCap === 'number' ? Math.min(natural.modCap, modVal) : modVal
-      const capNote = typeof natural.modCap === 'number' ? `≤${natural.modCap}` : ''
-      summary = `${natural.labelRu} ${natural.base}+${MOD_LABEL[natural.mod]}${capNote} ${
-        capped >= 0 ? '+' : ''
-      }${capped}`
-    }
+    const summary = naturalArmorSummary(natural, mods)
     candidates.push({
       key: natural.labelRu ? slugKey(natural.labelRu) : 'natural_armor',
       label: natural.labelRu || 'Природная броня',

@@ -381,6 +381,24 @@ export function dragonbornBreathKind(
   return null
 }
 
+/** Ancestor color for the header race line. Works for PHB, FTD and EGW ids. */
+export function dragonbornAncestryLabelRu(
+  ancestryId: string | null | undefined,
+): string {
+  const id = String(ancestryId || '').trim().toLowerCase()
+  if (!id) return ''
+  return PHB_ANCESTRY[id]?.labelRu || FTD_GEM[id]?.labelRu || ''
+}
+
+/** Damage type of the chosen ancestor, including EGW where resistance is replaced. */
+export function dragonbornAncestryDamage(
+  ancestryId: string | null | undefined,
+): string {
+  const id = String(ancestryId || '').trim().toLowerCase()
+  if (!id) return ''
+  return PHB_ANCESTRY[id]?.damage || FTD_GEM[id]?.damage || ''
+}
+
 export function resolveDragonbornAncestryBreath(input: {
   raceSlug: string | null | undefined
   ancestryId: string | null | undefined

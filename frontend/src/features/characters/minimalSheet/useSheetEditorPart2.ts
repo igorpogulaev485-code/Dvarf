@@ -205,13 +205,14 @@ export function useSheetEditorPart2(model: SheetModel) {
               const ancestry = catalogDef.ancestryChoices.find(
                 (row) => row.id === nextGrant.ancestryId,
               )
-              if (ancestry?.damage) resists = [ancestry.damage]
+              if (ancestry?.damage && ancestry.grantsResistance) resists = [ancestry.damage]
             }
             const prevResists = nextGrant.damageResistances ?? []
             const same =
               resists.length === prevResists.length &&
               resists.every((row, i) => row === prevResists[i])
-            if (!same && resists.length > 0) {
+            // Catalog is authoritative, including an empty list (EGW drops ancestry resistance).
+            if (!same) {
               nextGrant = { ...nextGrant, damageResistances: resists }
             }
           }
@@ -845,6 +846,8 @@ export function useSheetEditorPart2(model: SheetModel) {
         ancestryId: grant.ancestryId,
       })
       if (!ancestry?.damage) return prev
+      const slug = grant.slug || ''
+      if (slug.includes('draconblood') || slug.includes('ravenite')) return prev
       return {
         ...prev,
         raceGrant: { ...grant, damageResistances: [ancestry.damage] },

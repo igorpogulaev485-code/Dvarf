@@ -1102,17 +1102,19 @@ export function raceResistanceSources(input: {
   /** Dragonborn ancestry damage type when grant list is empty. */
   ancestryDamage?: string | null
 }): string[] {
-  const listed = (input.damageResistances ?? []).map((row) => row.trim()).filter(Boolean)
-  if (listed.length) return listed
   const slug = input.slug?.trim() ?? ''
-  if (slug === 'tiefling' || slug.startsWith('tiefling_')) return [TIEFLING_FIRE]
   const ancestry = (input.ancestryDamage || '').trim()
+  const ancestryReplaced = slug.includes('draconblood') || slug.includes('ravenite')
+  let listed = (input.damageResistances ?? []).map((row) => row.trim()).filter(Boolean)
+  if (ancestryReplaced && ancestry) {
+    listed = listed.filter((row) => row !== ancestry)
+  }
+  if (listed.length) return listed
+  if (ancestryReplaced) return []
+  if (slug === 'tiefling' || slug.startsWith('tiefling_')) return [TIEFLING_FIRE]
   if (
     ancestry &&
-    (slug === 'dragonborn' ||
-      slug.startsWith('dragonborn_') ||
-      slug.includes('draconblood') ||
-      slug.includes('ravenite'))
+    (slug === 'dragonborn' || slug.startsWith('dragonborn_'))
   ) {
     return [ancestry]
   }
