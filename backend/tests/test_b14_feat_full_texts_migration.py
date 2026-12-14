@@ -161,4 +161,4 @@ def test_revision_follows_background_feat_names() -> None:
     assert mod.down_revision == "b14bgnames01"
     cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14fact01"]
+    assert script.get_heads() == ["r15firblg01"]

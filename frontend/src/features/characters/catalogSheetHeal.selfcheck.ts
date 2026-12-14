@@ -318,6 +318,70 @@ assert(
   'dwarf poison resistance',
 )
 assert(healedDwarf.identity.languages.includes('Сильван'), 'manual language kept')
+
+const firbolg = loadRace('firbolg')
+const firbolgDef = resolveRaceGrantDef({
+  raceName: firbolg.name_ru,
+  catalogSlug: firbolg.slug,
+  catalogData: firbolg.data,
+  nameRu: firbolg.name_ru,
+})
+assert(firbolgDef, 'firbolg def')
+assert(
+  firbolgDef.languages.join('|') === 'Общий|Эльфийский|Великаний',
+  `firbolg catalog languages ${firbolgDef.languages.join('|')}`,
+)
+const oldFirbolg = raceSlice()
+oldFirbolg.raceGrant = staleGrant({
+  slug: 'firbolg',
+  languages: ['Общий', 'Гоблинский'],
+})
+oldFirbolg.raceGrantPicks = {
+  ...emptyRacePicks(),
+  languages: ['Гоблинский'],
+}
+oldFirbolg.identity.languages = ['Общий', 'Гоблинский', 'Сильван']
+oldFirbolg.identity.raceAppliedLanguages = ['Общий', 'Гоблинский']
+const healedFirbolg = recalcRaceGrantOnOpen({
+  draft: oldFirbolg,
+  selected: firbolg,
+  catalogDef: firbolgDef,
+})
+assert(healedFirbolg.identity.languages.includes('Эльфийский'), 'old firbolg gains elvish')
+assert(healedFirbolg.identity.languages.includes('Великаний'), 'old firbolg gains giant')
+assert(healedFirbolg.identity.languages.includes('Гоблинский'), 'chosen firbolg language kept')
+assert(healedFirbolg.identity.languages.includes('Сильван'), 'manual firbolg language kept')
+assert(
+  healedFirbolg.identity.languages.filter((name) => name === 'Великаний').length === 1,
+  'giant once',
+)
+const againFirbolg = recalcRaceGrantOnOpen({
+  draft: healedFirbolg,
+  selected: firbolg,
+  catalogDef: firbolgDef,
+})
+assert(againFirbolg === healedFirbolg, 'second firbolg heal is a no-op')
+
+const removedGiant = raceSlice()
+removedGiant.raceGrant = staleGrant({
+  slug: 'firbolg',
+  languages: ['Общий', 'Великанский'],
+})
+removedGiant.raceGrantPicks = {
+  ...emptyRacePicks(),
+  languages: ['Великанский'],
+}
+removedGiant.identity.languages = ['Общий']
+const healedRemoved = recalcRaceGrantOnOpen({
+  draft: removedGiant,
+  selected: firbolg,
+  catalogDef: firbolgDef,
+})
+assert(
+  !healedRemoved.identity.languages.includes('Великаний'),
+  'removed giant stays removed',
+)
+assert(healedRemoved.identity.languages.includes('Эльфийский'), 'missing elvish still heals')
 assert(healedDwarf.skills.history?.is_proficient === true, 'manual skill kept')
 
 const unchecked = {
@@ -472,13 +536,19 @@ const legacyFeatStamp = [
     feat: true,
   },
 ]
-assert(catalogSheetHealDone(legacyFeatStamp, 'race'), 'legacy race stamp stays done')
-assert(catalogSheetHealDone(legacyFeatStamp, 'background'), 'legacy background stamp stays done')
+assert(!catalogSheetHealDone(legacyFeatStamp, 'race'), 'version 1 race stamp heals again')
+assert(!catalogSheetHealDone(legacyFeatStamp, 'background'), 'version 1 background stamp heals again')
 assert(!catalogSheetHealDone(legacyFeatStamp, 'feat'), 'legacy feat stamp refreshes text')
 const refreshedFeatStamp = stampCatalogSheetHeal(legacyFeatStamp, 'feat')
-assert(catalogSheetHealDone(refreshedFeatStamp, 'race'), 'text stamp keeps race')
-assert(catalogSheetHealDone(refreshedFeatStamp, 'background'), 'text stamp keeps background')
+assert(!catalogSheetHealDone(refreshedFeatStamp, 'race'), 'text stamp leaves stale race open')
+assert(!catalogSheetHealDone(refreshedFeatStamp, 'background'), 'text stamp leaves stale background open')
 assert(catalogSheetHealDone(refreshedFeatStamp, 'feat'), 'text stamp marks feat')
 assert(refreshedFeatStamp[0]?.version === 1, 'text stamp leaves race version')
+const raceAfterBump = stampCatalogSheetHeal(legacyFeatStamp, 'race')
+assert(catalogSheetHealDone(raceAfterBump, 'race'), 'race stamp raises version')
+assert(!catalogSheetHealDone(raceAfterBump, 'background'), 'race stamp does not finish background')
+const backgroundAfterBump = stampCatalogSheetHeal(raceAfterBump, 'background')
+assert(catalogSheetHealDone(backgroundAfterBump, 'race'), 'background stamp keeps fresh race')
+assert(catalogSheetHealDone(backgroundAfterBump, 'background'), 'background stamp finishes')
 
 console.log('catalogSheetHeal.selfcheck ok')

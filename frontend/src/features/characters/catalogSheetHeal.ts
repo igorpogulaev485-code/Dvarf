@@ -2,7 +2,7 @@
 
 export const CATALOG_SHEET_HEAL_ID = 'catalog_sheet_heal'
 /** Race and background stay on this version. A feat text pass must not reopen them. */
-export const CATALOG_SHEET_HEAL_VERSION = 1
+export const CATALOG_SHEET_HEAL_VERSION = 2
 /** Feat name and rules text. Version 1 stamps refresh once more, then stay put. */
 export const CATALOG_SHEET_FEAT_HEAL_VERSION = 2
 
@@ -52,12 +52,18 @@ export function stampCatalogSheetHeal(
 ): Array<Record<string, unknown>> {
   const current = Array.isArray(migrations) ? migrations : []
   const prev = healRow(current)
+  const prevVersion = typeof prev?.version === 'number' ? prev.version : 0
+  const sameRaceVersion = prevVersion === CATALOG_SHEET_HEAL_VERSION
   const nextRow: Record<string, unknown> = {
     id: CATALOG_SHEET_HEAL_ID,
+    // Feat text refresh must not raise a stale race/background version.
     version:
-      typeof prev?.version === 'number' ? prev.version : CATALOG_SHEET_HEAL_VERSION,
-    race: side === 'race' ? true : prev?.race === true,
-    background: side === 'background' ? true : prev?.background === true,
+      side === 'feat'
+        ? prevVersion || CATALOG_SHEET_HEAL_VERSION
+        : CATALOG_SHEET_HEAL_VERSION,
+    race: side === 'race' ? true : sameRaceVersion && prev?.race === true,
+    background:
+      side === 'background' ? true : sameRaceVersion && prev?.background === true,
     feat: side === 'feat' ? true : prev?.feat === true,
     featVersion:
       side === 'feat'

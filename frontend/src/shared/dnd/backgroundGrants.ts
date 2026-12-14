@@ -7,6 +7,7 @@ import {
   type StartingGearItem,
 } from './classGrants'
 import { withStartingGearWeight } from './startingGearWeights'
+import { canonicalLanguageList, canonicalLanguageName } from './languages'
 
 export type SkillChoice = {
   count: number
@@ -1303,15 +1304,11 @@ export function mergeBackgroundLanguages(input: {
   previousApplied: string[]
   next: string[]
 }): string[] {
-  const remove = new Set(input.previousApplied.map((item) => item.toLowerCase()))
-  const kept = input.current.filter((item) => !remove.has(item.toLowerCase()))
-  const seen = new Set(kept.map((item) => item.toLowerCase()))
-  const result = [...kept]
-  for (const lang of input.next) {
-    const key = lang.toLowerCase()
-    if (seen.has(key)) continue
-    seen.add(key)
-    result.push(lang)
-  }
-  return result
+  const remove = new Set(
+    input.previousApplied.map((item) => canonicalLanguageName(item).toLowerCase()),
+  )
+  const kept = input.current.filter(
+    (item) => !remove.has(canonicalLanguageName(item).toLowerCase()),
+  )
+  return canonicalLanguageList([...kept, ...input.next])
 }
