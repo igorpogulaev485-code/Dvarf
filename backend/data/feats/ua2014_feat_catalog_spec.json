@@ -1,12 +1,12 @@
 {
   "rules_edition": "2014",
-  "notes_ru": "UA / community_ref. Скрытный (Stealthy) из Unearthed Arcana 38 — Feats for Skills. Не путать с PHB Skulker («Скрытный»).",
+  "notes_ru": "UA / community_ref. Скрытный из Unearthed Arcana 38 — Feats for Skills. PHB Skulker — «Проныра». В имени этой записи стоит пометка UA.",
   "wave": "ua",
   "feats": [
     {
       "id": "f1958173-1c34-569c-ba55-50536f0f5f64",
       "slug": "stealthy",
-      "name_ru": "Скрытный (Stealthy)",
+      "name_ru": "Скрытный (UA)",
       "name_en": "Stealthy",
       "source": "ua",
       "sort_order": 3500,

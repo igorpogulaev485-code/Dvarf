@@ -1,20 +1,7 @@
 {
   "rules_edition": "2014",
-  "notes_ru": "Волна XGE (Руководство Занатара). В файле — только черты, которых ещё не было в PHB/TCE. Большинство расовых черт XGE переизданы в TCE и уже залиты волной tce (Elven Accuracy, Fade Away, Bountiful Luck, Drow High Magic, Dwarven Fortitude, Flames of Phlegethos, Infernal Constitution, Orcish Fury, Prodigy, Squat Nimbleness, Wood Elf Magic). При расхождении dnd.su/ttg — решать с Игорем.",
+  "notes_ru": "Волна XGE (Руководство Занатара) 2014. Расовые черты этой книги лежат в этом файле: Эльфийская точность, Исчезновение, Бездонная удача, Высшая магия дроу, Дварфийская стойкость, Пламя Флегетоса, Инфернальное телосложение, Орочье буйство, Вундеркинд, Низкорослое проворство, Магия лесных эльфов, плюс Драконий страх, Драконья шкура, Телепортация фей и Второй шанс. Магия свирфнеблинов — SCAG, не XGE. Имена — dnd.su.",
   "wave": "xge",
-  "reprints_in_tce": [
-    "bountiful_luck",
-    "drow_high_magic",
-    "dwarven_fortitude",
-    "elven_accuracy",
-    "fade_away",
-    "flames_of_phlegethos",
-    "infernal_constitution",
-    "orcish_fury",
-    "prodigy",
-    "squat_nimbleness",
-    "wood_elf_magic"
-  ],
   "feats": [
     {
       "id": "5739b62b-10c5-54f9-8f75-054c333269c7",
@@ -121,7 +108,7 @@
     {
       "id": "7b54d9c5-afda-5822-843a-a0ddadba8763",
       "slug": "fey_teleportation",
-      "name_ru": "Фейская телепортация",
+      "name_ru": "Телепортация фей",
       "name_en": "Fey Teleportation",
       "source": "xge",
       "sort_order": 3030,
@@ -217,11 +204,11 @@
       "slug": "svirfneblin_magic",
       "name_ru": "Магия свирфнеблинов",
       "name_en": "Svirfneblin Magic",
-      "source": "xge",
+      "source": "scag",
       "sort_order": 3050,
       "data": {
-        "source": "xge",
-        "wave": "xge",
+        "source": "scag",
+        "wave": "scag",
         "prerequisites_ru": "Гном (глубокий / свирфнеблин)",
         "summary_ru": "Необнаружение постоянно; Размытый образ / Слепота / Маскировка 1/длинный отдых.",
         "benefits_ru": "Можете неограниченно накладывать Необнаружение на себя (без материального компонента). Также можете накладывать Слепоту/глухоту, Размытый образ и Маскировку — каждое без ячейки 1/длинный отдых (ИНТ); можете тратить ячейки.",
@@ -270,6 +257,493 @@
               "level": 1,
               "grant": "innate",
               "casting_ability": "int",
+              "notes_ru": "1/длинный отдых без ячейки"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "7001a26b-e916-58e9-babe-b0559680d8dd",
+      "slug": "elven_accuracy",
+      "name_ru": "Эльфийская точность",
+      "name_en": "Elven Accuracy",
+      "source": "xge",
+      "sort_order": 2160,
+      "data": {
+        "source": "xge",
+        "wave": "xge",
+        "prerequisites_ru": "Эльф или полуэльф",
+        "summary_ru": "+1 Лов/Инт/Муд/Хар; при преимуществе на d20 можете перебросить одну кость.",
+        "benefits_ru": "Увеличьте Ловкость, Интеллект, Мудрость или Харизму на 1 (макс. 20). Когда у вас есть преимущество на бросок атаки, проверку характеристики или спасбросок с d20 и используется Лов/Инт/Муд/Хар, можете перебросить одну из костей.",
+        "prerequisites": {
+          "races_any": [
+            "elf",
+            "half_elf"
+          ]
+        },
+        "choices": [
+          {
+            "id": "ability",
+            "type": "ability_one",
+            "amount": 1,
+            "from": [
+              "dex",
+              "int",
+              "wis",
+              "cha"
+            ],
+            "label_ru": "+1 к Лов/Инт/Муд/Хар"
+          }
+        ],
+        "grants": {
+          "flags": [
+            "elven_accuracy"
+          ]
+        }
+      }
+    },
+    {
+      "id": "821d463f-90c8-5558-8793-8aca21515f56",
+      "slug": "fade_away",
+      "name_ru": "Исчезновение",
+      "name_en": "Fade Away",
+      "source": "xge",
+      "sort_order": 2170,
+      "data": {
+        "source": "xge",
+        "wave": "xge",
+        "prerequisites_ru": "Гном",
+        "summary_ru": "+1 Лов или Инт; реакцией становитесь невидимы после урона.",
+        "benefits_ru": "Увеличьте Ловкость или Интеллект на 1 (макс. 20). Сразу после получения урона можете реакцией стать невидимым до конца вашего следующего хода / до атаки / до накладывания заклинания / до урона. Использование снова — после короткого или длинного отдыха.",
+        "prerequisites": {
+          "races_any": [
+            "gnome"
+          ]
+        },
+        "choices": [
+          {
+            "id": "ability",
+            "type": "ability_one",
+            "amount": 1,
+            "from": [
+              "dex",
+              "int"
+            ],
+            "label_ru": "+1 к Лов или Инт"
+          }
+        ],
+        "grants": {
+          "flags": [
+            "fade_away"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ad0ff303-e225-55db-8c95-d9c9c29183df",
+      "slug": "bountiful_luck",
+      "name_ru": "Бездонная удача",
+      "name_en": "Bountiful Luck",
+      "source": "xge",
+      "sort_order": 2180,
+      "data": {
+        "source": "xge",
+        "wave": "xge",
+        "prerequisites_ru": "Полурослик",
+        "summary_ru": "Реакцией даёте союзнику переброс 1 на d20.",
+        "benefits_ru": "Когда союзник в пределах 30 фт, которого вы видите, выбрасывает 1 на d20 для атаки/проверки/спасброска, можете реакцией позволить перебросить d20. Не можете снова использовать до следующего хода после того, как сработала ваша Удачливость полурослика.",
+        "prerequisites": {
+          "races_any": [
+            "halfling"
+          ]
+        },
+        "choices": [],
+        "grants": {
+          "flags": [
+            "bountiful_luck"
+          ]
+        }
+      }
+    },
+    {
+      "id": "4295ff6f-a489-5039-8510-868096d2e032",
+      "slug": "drow_high_magic",
+      "name_ru": "Высшая магия дроу",
+      "name_en": "Drow High Magic",
+      "source": "xge",
+      "sort_order": 2190,
+      "data": {
+        "source": "xge",
+        "wave": "xge",
+        "prerequisites_ru": "Эльф (дроу)",
+        "summary_ru": "Обнаружение магии неограниченно; Левитация и Рассеивание 1/длинный отдых.",
+        "benefits_ru": "Можете неограниченно накладывать Обнаружение магии. Также выучите Левитацию и Рассеивание магии; каждое — без ячейки 1/длинный отдых (ИНТ). Можете тратить ячейки.",
+        "prerequisites": {
+          "races_any": [
+            "drow",
+            "elf_drow"
+          ]
+        },
+        "choices": [],
+        "grants": {
+          "flags": [
+            "drow_high_magic"
+          ],
+          "spells": [
+            {
+              "id": "detect_magic",
+              "spell_slug": "detect_magic",
+              "name_ru": "Обнаружение магии",
+              "level": 1,
+              "grant": "innate",
+              "casting_ability": "int",
+              "notes_ru": "неограниченно"
+            },
+            {
+              "id": "levitate",
+              "spell_slug": "levitate",
+              "name_ru": "Левитация",
+              "level": 2,
+              "grant": "innate",
+              "casting_ability": "int",
+              "notes_ru": "1/длинный отдых без ячейки"
+            },
+            {
+              "id": "dispel_magic",
+              "spell_slug": "dispel_magic",
+              "name_ru": "Рассеивание магии",
+              "level": 3,
+              "grant": "innate",
+              "casting_ability": "int",
+              "notes_ru": "1/длинный отдых без ячейки"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c1ceb39e-0fec-5e17-9d4f-02853dba7e79",
+      "slug": "dwarven_fortitude",
+      "name_ru": "Дварфийская стойкость",
+      "name_en": "Dwarven Fortitude",
+      "source": "xge",
+      "sort_order": 2200,
+      "data": {
+        "source": "xge",
+        "wave": "xge",
+        "prerequisites_ru": "Дварф",
+        "summary_ru": "+1 Тел; при Уклонении можно тратить Кость Хитов.",
+        "benefits_ru": "Увеличьте Телосложение на 1 (макс. 20). Когда в ход действием совершаете Уклонение, можете потратить одну Кость Хитов: бросьте её, добавьте модификатор Тел и восстановите столько хитов.",
+        "prerequisites": {
+          "races_any": [
+            "dwarf"
+          ]
+        },
+        "choices": [],
+        "grants": {
+          "ability_bonuses": {
+            "con": 1
+          },
+          "flags": [
+            "dwarven_fortitude"
+          ]
+        }
+      }
+    },
+    {
+      "id": "f385c0af-b33d-51b3-8717-995b0fe48488",
+      "slug": "flames_of_phlegethos",
+      "name_ru": "Пламя Флегетоса",
+      "name_en": "Flames of Phlegethos",
+      "source": "xge",
+      "sort_order": 2210,
+      "data": {
+        "source": "xge",
+        "wave": "xge",
+        "prerequisites_ru": "Тифлинг",
+        "summary_ru": "+1 Инт или Хар; переброс 1 на огне; ответный огонь.",
+        "benefits_ru": "Увеличьте Интеллект или Харизму на 1 (макс. 20). Когда бросаете кость урона огнём для заклинания, 1 можно перебросить (новый результат обязателен). Когда проваливаете спасбросок и получаете огненный урон, можете реакцией: все в пределах 5 фт (кроме вас) получают огонь = ваш бонус мастерства; пока не погасите (действием), светитесь.",
+        "prerequisites": {
+          "races_any": [
+            "tiefling"
+          ]
+        },
+        "choices": [
+          {
+            "id": "ability",
+            "type": "ability_one",
+            "amount": 1,
+            "from": [
+              "int",
+              "cha"
+            ],
+            "label_ru": "+1 к Инт или Хар"
+          }
+        ],
+        "grants": {
+          "flags": [
+            "flames_of_phlegethos"
+          ]
+        }
+      }
+    },
+    {
+      "id": "183f807c-7369-5af4-88a9-9549e9fa10eb",
+      "slug": "infernal_constitution",
+      "name_ru": "Инфернальное телосложение",
+      "name_en": "Infernal Constitution",
+      "source": "xge",
+      "sort_order": 2220,
+      "data": {
+        "source": "xge",
+        "wave": "xge",
+        "prerequisites_ru": "Тифлинг",
+        "summary_ru": "+1 Тел; сопротивление холоду и яду; преимущество vs яд.",
+        "benefits_ru": "Увеличьте Телосложение на 1 (макс. 20). Сопротивление урону холодом и ядом. Преимущество на спасброски против отравления.",
+        "prerequisites": {
+          "races_any": [
+            "tiefling"
+          ]
+        },
+        "choices": [],
+        "grants": {
+          "ability_bonuses": {
+            "con": 1
+          },
+          "flags": [
+            "infernal_constitution"
+          ]
+        }
+      }
+    },
+    {
+      "id": "a4b35f47-65fc-5d43-b881-324b392c1fe2",
+      "slug": "orcish_fury",
+      "name_ru": "Орочье буйство",
+      "name_en": "Orcish Fury",
+      "source": "xge",
+      "sort_order": 2230,
+      "data": {
+        "source": "xge",
+        "wave": "xge",
+        "prerequisites_ru": "Полуорк",
+        "summary_ru": "+1 Сил или Тел; доп. кость урона; реакция атакой при Непреклонной стойкости.",
+        "benefits_ru": "Увеличьте Силу или Телосложение на 1 (макс. 20). Когда атакой оружием попадаете и наносите урон, можете доп. кость урона оружия (1 раз / короткий или длинный отдых). Сразу после Непреклонной стойкости можете реакцией совершить одну атаку оружием.",
+        "prerequisites": {
+          "races_any": [
+            "half_orc"
+          ]
+        },
+        "choices": [
+          {
+            "id": "ability",
+            "type": "ability_one",
+            "amount": 1,
+            "from": [
+              "str",
+              "con"
+            ],
+            "label_ru": "+1 к Сил или Тел"
+          }
+        ],
+        "grants": {
+          "flags": [
+            "orcish_fury"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bb83dc8c-84ff-5ec5-9bf0-5fe57964b17b",
+      "slug": "prodigy",
+      "name_ru": "Вундеркинд",
+      "name_en": "Prodigy",
+      "source": "xge",
+      "sort_order": 2240,
+      "data": {
+        "source": "xge",
+        "wave": "xge",
+        "prerequisites_ru": "Полуэльф, полуорк или человек",
+        "summary_ru": "Один навык, один инструмент, один язык и экспертиза.",
+        "benefits_ru": "Получаете владение одним навыком, одним инструментом и одним языком на выбор. Выберите один навык, которым владеете: получаете экспертизу.",
+        "prerequisites": {
+          "races_any": [
+            "half_elf",
+            "half_orc",
+            "human"
+          ]
+        },
+        "choices": [
+          {
+            "id": "proficiencies",
+            "type": "skill_or_tool",
+            "count": 2,
+            "skill_count": 1,
+            "tool_count": 1,
+            "label_ru": "Один навык и один инструмент"
+          },
+          {
+            "id": "languages",
+            "type": "languages",
+            "count": 1,
+            "label_ru": "Язык"
+          },
+          {
+            "id": "expertise",
+            "type": "expertise",
+            "count": 1,
+            "label_ru": "Экспертиза (навык, которым владеешь)"
+          }
+        ],
+        "grants": {
+          "flags": [
+            "prodigy"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d7be5a83-82ac-5647-89f2-2c7d4f167864",
+      "slug": "squat_nimbleness",
+      "name_ru": "Низкорослое проворство",
+      "name_en": "Squat Nimbleness",
+      "source": "xge",
+      "sort_order": 2250,
+      "data": {
+        "source": "xge",
+        "wave": "xge",
+        "prerequisites_ru": "Дварф или раса Маленького размера",
+        "summary_ru": "+1 Сил или Лов; +5 скорости; Акробатика или Атлетика; преимущество выбраться из захвата.",
+        "benefits_ru": "Увеличьте Силу или Ловкость на 1 (макс. 20). Скорость увеличивается на 5 футов. Получаете владение Акробатикой или Атлетикой на выбор. Преимущество на проверки Силы (Атлетика) или Ловкости (Акробатика), чтобы выбраться из захвата.",
+        "prerequisites": {
+          "races_any": [
+            "dwarf"
+          ],
+          "size_any": [
+            "small"
+          ]
+        },
+        "choices": [
+          {
+            "id": "ability",
+            "type": "ability_one",
+            "amount": 1,
+            "from": [
+              "str",
+              "dex"
+            ],
+            "label_ru": "+1 к Сил или Лов"
+          },
+          {
+            "id": "skill",
+            "type": "enum",
+            "label_ru": "Акробатика или Атлетика",
+            "options": [
+              {
+                "id": "acrobatics",
+                "label_ru": "Акробатика"
+              },
+              {
+                "id": "athletics",
+                "label_ru": "Атлетика"
+              }
+            ]
+          }
+        ],
+        "grants": {
+          "speed_bonus": 5,
+          "flags": [
+            "squat_nimbleness"
+          ]
+        }
+      }
+    },
+    {
+      "id": "f23b9943-69a9-5930-809d-89b2ccb30dcd",
+      "slug": "wood_elf_magic",
+      "name_ru": "Магия лесных эльфов",
+      "name_en": "Wood Elf Magic",
+      "source": "xge",
+      "sort_order": 2260,
+      "data": {
+        "source": "xge",
+        "wave": "xge",
+        "prerequisites_ru": "Эльф (лесной)",
+        "summary_ru": "Заговор друида; Длинный шаг и Без следов 1/длинный отдых.",
+        "benefits_ru": "Выучите один заговор друида (Муд). Также выучите Длинный шаг и Передвижение без следов; каждое без ячейки 1/длинный отдых (Муд) или за ячейку.",
+        "prerequisites": {
+          "races_any": [
+            "wood_elf",
+            "elf_wood"
+          ]
+        },
+        "choices": [
+          {
+            "id": "bonus_spell",
+            "type": "spell_one",
+            "label_ru": "Заговор друида",
+            "level": 0,
+            "grant": "innate",
+            "casting_ability": "wis",
+            "notes_ru": "заговор друида (Муд)",
+            "options": [
+              {
+                "id": "druidcraft",
+                "label_ru": "Друидизм"
+              },
+              {
+                "id": "guidance",
+                "label_ru": "Наставление"
+              },
+              {
+                "id": "mending",
+                "label_ru": "Починка"
+              },
+              {
+                "id": "poison_spray",
+                "label_ru": "Ядовитые брызги"
+              },
+              {
+                "id": "produce_flame",
+                "label_ru": "Сотворение пламени"
+              },
+              {
+                "id": "resistance",
+                "label_ru": "Сопротивление"
+              },
+              {
+                "id": "shillelagh",
+                "label_ru": "Дубинка"
+              },
+              {
+                "id": "thorn_whip",
+                "label_ru": "Терновый кнут"
+              }
+            ]
+          }
+        ],
+        "grants": {
+          "flags": [
+            "wood_elf_magic"
+          ],
+          "spells": [
+            {
+              "id": "longstrider",
+              "spell_slug": "longstrider",
+              "name_ru": "Длинный шаг",
+              "level": 1,
+              "grant": "innate",
+              "casting_ability": "wis",
+              "notes_ru": "1/длинный отдых без ячейки"
+            },
+            {
+              "id": "pass_without_trace",
+              "spell_slug": "pass_without_trace",
+              "name_ru": "Передвижение без следов",
+              "level": 2,
+              "grant": "innate",
+              "casting_ability": "wis",
               "notes_ru": "1/длинный отдых без ячейки"
             }
           ]

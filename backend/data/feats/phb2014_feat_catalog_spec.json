@@ -28,13 +28,13 @@
     {
       "id": "ce49d8f2-af31-5b95-867e-836043f7f884",
       "slug": "athlete",
-      "name_ru": "Атлет",
+      "name_ru": "Атлетичный",
       "name_en": "Athlete",
       "source": "phb",
       "sort_order": 1020,
       "data": {
         "source": "phb",
-        "prerequisites_ru": "Сил или Лов 1+",
+        "prerequisites_ru": null,
         "summary_ru": "+1 Сил или Лов; лучше встаёте, лазаете и прыгаете.",
         "benefits_ru": "Увеличьте значение Силы или Ловкости на 1, максимум 20. Если вы лежите ничком, вставание требует всего 5 футов перемещения. Лазание не требует дополнительного перемещения. Вы можете совершать прыжок в длину с короткого разбега (не менее 5 футов) и прыжок в высоту с короткого разбега.",
         "prerequisites": {},
@@ -60,7 +60,7 @@
     {
       "id": "65be31e6-3536-537d-925b-c634aa81faab",
       "slug": "actor",
-      "name_ru": "Актёр",
+      "name_ru": "Артистичный",
       "name_en": "Actor",
       "source": "phb",
       "sort_order": 1030,
@@ -151,7 +151,7 @@
     {
       "id": "68fc13e4-8890-5d43-95da-6fc7e20c8769",
       "slug": "dual_wielder",
-      "name_ru": "Мастер двуоружия",
+      "name_ru": "Использование двух оружий",
       "name_en": "Dual Wielder",
       "source": "phb",
       "sort_order": 1070,
@@ -317,7 +317,7 @@
     {
       "id": "337ccbb8-ff12-57dc-aec1-ab5a5f9f8d1d",
       "slug": "healer",
-      "name_ru": "Целитель",
+      "name_ru": "Лекарь",
       "name_en": "Healer",
       "source": "phb",
       "sort_order": 1130,
@@ -338,7 +338,7 @@
     {
       "id": "c01c69d6-553d-51e0-9bad-67e88719c280",
       "slug": "heavily_armored",
-      "name_ru": "Тяжелобронированный",
+      "name_ru": "Знаток тяжёлых доспехов",
       "name_en": "Heavily Armored",
       "source": "phb",
       "sort_order": 1140,
@@ -394,7 +394,7 @@
     {
       "id": "99a677c7-69e8-5470-abd7-f541e4538241",
       "slug": "inspiring_leader",
-      "name_ru": "Вдохновляющий лидер",
+      "name_ru": "Воодушевляющий лидер",
       "name_en": "Inspiring Leader",
       "source": "phb",
       "sort_order": 1160,
@@ -419,7 +419,7 @@
     {
       "id": "fd51752a-bbcf-5385-ae98-869df41b2d17",
       "slug": "keen_mind",
-      "name_ru": "Острый ум",
+      "name_ru": "Отличная память",
       "name_en": "Keen Mind",
       "source": "phb",
       "sort_order": 1170,
@@ -443,7 +443,7 @@
     {
       "id": "ebb5e319-1762-5cdb-a9b7-66cbae27b7b3",
       "slug": "lightly_armored",
-      "name_ru": "Легкобронированный",
+      "name_ru": "Знаток лёгких доспехов",
       "name_en": "Lightly Armored",
       "source": "phb",
       "sort_order": 1180,
@@ -475,7 +475,7 @@
     {
       "id": "a5823e65-8c1e-57ef-994f-26bf462fda04",
       "slug": "linguist",
-      "name_ru": "Лингвист",
+      "name_ru": "Языковед",
       "name_en": "Linguist",
       "source": "phb",
       "sort_order": 1190,
@@ -506,7 +506,7 @@
     {
       "id": "94a5c779-4645-5710-bba2-b229eb447c28",
       "slug": "lucky",
-      "name_ru": "Везучий",
+      "name_ru": "Везунчик",
       "name_en": "Lucky",
       "source": "phb",
       "sort_order": 1200,
@@ -636,7 +636,7 @@
     {
       "id": "1a3db603-d682-5f9a-8c1e-ac205e16a90e",
       "slug": "martial_adept",
-      "name_ru": "Боевой адепт",
+      "name_ru": "Воинский адепт",
       "name_en": "Martial Adept",
       "source": "phb",
       "sort_order": 1230,
@@ -783,7 +783,7 @@
     {
       "id": "ebd9c466-182d-5929-afed-6f94074a518d",
       "slug": "moderately_armored",
-      "name_ru": "Среднебронированный",
+      "name_ru": "Знаток средних доспехов",
       "name_en": "Moderately Armored",
       "source": "phb",
       "sort_order": 1260,
@@ -841,7 +841,7 @@
     {
       "id": "e24bca2c-e738-5f26-bb5a-0e6b2769cb10",
       "slug": "observant",
-      "name_ru": "Наблюдательный",
+      "name_ru": "Внимательный",
       "name_en": "Observant",
       "source": "phb",
       "sort_order": 1280,
@@ -929,7 +929,7 @@
     {
       "id": "768a0142-a887-56a0-82ef-b85761ddf851",
       "slug": "ritual_caster",
-      "name_ru": "Заклинатель ритуалов",
+      "name_ru": "Ритуальный заклинатель",
       "name_en": "Ritual Caster",
       "source": "phb",
       "sort_order": 1310,
@@ -937,7 +937,7 @@
         "source": "phb",
         "prerequisites_ru": "Инт или Муд 13+",
         "summary_ru": "Книга ритуалов: два ритуала 1 круга; можете переписывать новые.",
-        "benefits_ru": "Предпосылка: Инт или Муд 13+. Вы получаете книгу ритуалов со двумя заклинаниями 1 круга со свойством «ритуал» из списка барда, жреца, друида, чародея, колдуна или волшебника. Характеристика сотворения — у списка (Хар у барда, чародея и колдуна; Муд у жреца и друида; Инт у волшебника). Каст только ритуалом. Найденный ритуал того же списка вписывается за 2 часа и 50 зм за круг, не выше половины уровня.",
+        "benefits_ru": "Вы получаете книгу ритуалов со двумя заклинаниями 1 круга со свойством «ритуал» из списка барда, жреца, друида, чародея, колдуна или волшебника. Характеристика сотворения — у списка (Хар у барда, чародея и колдуна; Муд у жреца и друида; Инт у волшебника). Каст только ритуалом. Найденный ритуал того же списка вписывается за 2 часа и 50 зм за круг, не выше половины уровня.",
         "prerequisites": {
           "abilities_one_of": [
             {
@@ -1025,7 +1025,7 @@
     {
       "id": "5094b912-fb7f-5051-a7e4-e7071e152aff",
       "slug": "savage_attacker",
-      "name_ru": "Свирепый атакующий",
+      "name_ru": "Дикий атакующий",
       "name_en": "Savage Attacker",
       "source": "phb",
       "sort_order": 1320,
@@ -1088,7 +1088,7 @@
     {
       "id": "01749138-eefd-5594-8dce-b17253beea7f",
       "slug": "shield_master",
-      "name_ru": "Мастер щита",
+      "name_ru": "Мастер щитов",
       "name_en": "Shield Master",
       "source": "phb",
       "sort_order": 1350,
@@ -1109,7 +1109,7 @@
     {
       "id": "df2ac3df-7c03-52e8-943c-cf20dff23bc6",
       "slug": "skilled",
-      "name_ru": "Умелый",
+      "name_ru": "Одарённый",
       "name_en": "Skilled",
       "source": "phb",
       "sort_order": 1360,
@@ -1133,7 +1133,7 @@
     {
       "id": "6a3d5275-43b3-5159-942a-fefb9e4e1842",
       "slug": "skulker",
-      "name_ru": "Скрытный",
+      "name_ru": "Проныра",
       "name_en": "Skulker",
       "source": "phb",
       "sort_order": 1370,
@@ -1158,7 +1158,7 @@
     {
       "id": "e36a153b-8344-5da7-99c7-9b67d07e4332",
       "slug": "spell_sniper",
-      "name_ru": "Заклинательный снайпер",
+      "name_ru": "Меткие заклинания",
       "name_en": "Spell Sniper",
       "source": "phb",
       "sort_order": 1380,

@@ -34,7 +34,7 @@
         "origin_feat": {
           "id": "aberrant-dragonmark",
           "slug": "aberrant-dragonmark",
-          "name_ru": "Аберрантный драконий знак",
+          "name_ru": "Искажённая метка дракона",
           "name_en": "Aberrant Dragonmark"
         },
         "skill_proficiencies": [
@@ -80,7 +80,7 @@
         "origin_feat": {
           "id": "skilled",
           "slug": "skilled",
-          "name_ru": "Умелый",
+          "name_ru": "Одарённый",
           "name_en": "Skilled"
         },
         "skill_proficiencies": [
@@ -126,7 +126,7 @@
         "origin_feat": {
           "id": "lucky",
           "slug": "lucky",
-          "name_ru": "Везучий",
+          "name_ru": "Везунчик",
           "name_en": "Lucky"
         },
         "skill_proficiencies": [
