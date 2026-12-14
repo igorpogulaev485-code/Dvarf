@@ -11,6 +11,7 @@ import {
   effectiveLanguageNeed,
   effectiveToolNeed,
   emptyBackgroundPicks,
+  equipmentOrChoicesForPicks,
   houseAgentRow,
   languageOptionsForBackground,
   personalityPickCount,
@@ -256,7 +257,7 @@ export function BackgroundSetupDialog({
   const variantOk = !hasVariantFork || Boolean(variantKey)
   const orNeed =
     def && equipmentPackageId && equipmentPackageId !== 'skip'
-      ? def.equipmentOrChoices
+      ? equipmentOrChoicesForPicks(def, { equipmentOrPicks })
       : []
 
   const picksForValidation = picksDraft

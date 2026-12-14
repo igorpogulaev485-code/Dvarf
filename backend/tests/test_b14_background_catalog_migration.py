@@ -126,9 +126,21 @@ def test_spec_catalog_fixes() -> None:
     assert rows["failed-merchant"]["name_en"] == "Failed Merchant"
     assert "сторонний" in rows["diplomat"]["data"]["notes_ru"].lower()
     assert rows["sage"]["data"]["starting_equipment"][0]["coinsGp"] == 10
-    assert rows["haunted-one"]["data"]["starting_equipment"][0]["coinsGp"] == 0
+    haunted_pack = rows["haunted-one"]["data"]["starting_equipment"][0]
+    assert haunted_pack["coinsGp"] == 0
+    assert haunted_pack["coinsSp"] == 1
+    assert all(item["name"] != "1 см" for item in haunted_pack["items"])
     assert rows["boros-legionnaire"]["data"]["starting_equipment"][0]["coinsGp"] == 2
-    assert rows["dimir-operative"]["data"]["starting_equipment"][0]["coinsGp"] == 0
+    dimir = rows["dimir-operative"]["data"]
+    assert dimir["starting_equipment"][0]["coinsGp"] == 0
+    assert all(
+        item["name"] != "Стартовое снаряжение второй гильдии"
+        for item in dimir["starting_equipment"][0]["items"]
+    )
+    assert dimir["equipment_or_choices"][0]["id"] == "second_guild"
+    orzhov_pack = rows["orzhov-representative"]["data"]["starting_equipment"][0]
+    assert orzhov_pack["coinsGp"] == 0
+    assert orzhov_pack["coinsPp"] == 1
     labels = [table["labelRu"] for table in rows["azorius-functionary"]["data"]["choice_tables"]]
     assert labels == ["Связь в гильдии", "Связь вне гильдии"]
     assert rows["lorehold-student"]["data"]["spell_tables"][0]["rows"]
@@ -169,4 +181,4 @@ def test_revision_is_single_head() -> None:
     assert mod.down_revision == "r14racechoice01"
     cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14bgvar01"]
+    assert script.get_heads() == ["b14bggold01"]

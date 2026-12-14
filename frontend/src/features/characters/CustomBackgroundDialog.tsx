@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { CatalogEntry } from '../../shared/api/catalog'
 import {
   customBackgroundBlockingReasons,
+  equipmentOrChoicesForPicks,
   resolveBackgroundGrantDef,
   skillOptionsForBackground,
   type BackgroundGrantDef,
@@ -317,6 +318,8 @@ export function CustomBackgroundDialog({
                 >
                   {pack.labelRu}
                   {pack.coinsGp ? ` · ${pack.coinsGp} зм` : ''}
+                  {pack.coinsSp ? ` · ${pack.coinsSp} см` : ''}
+                  {pack.coinsPp ? ` · ${pack.coinsPp} пм` : ''}
                 </button>
               ))}
               <button
@@ -328,7 +331,7 @@ export function CustomBackgroundDialog({
               </button>
             </div>
             {equipmentPackageId && equipmentPackageId !== 'skip'
-              ? featureDef.equipmentOrChoices.map((fork) => (
+              ? equipmentOrChoicesForPicks(featureDef, { equipmentOrPicks }).map((fork) => (
                   <Field key={fork.id} label={fork.labelRu}>
                     <div className="chip-row">
                       {fork.options.map((option) => (
