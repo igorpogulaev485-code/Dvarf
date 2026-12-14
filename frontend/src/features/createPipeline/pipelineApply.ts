@@ -105,12 +105,14 @@ import {
   applyFeatGrantToDraft,
   type FeatGrantDraftSlice,
 } from '../characters/featEffects'
+import type { SheetResource } from '../../shared/dnd/rest'
 import {
   buildAppliedFeatPackage,
   emptyFeatPicks,
   featGrantDefFromCatalog,
   newFeatGrantId,
   readFeatGrantLedger,
+  sumFeatHpPerLevel,
   sumFeatSpeedBonus,
   type AppliedFeatGrant,
 } from '../../shared/dnd/featGrants'
@@ -217,6 +219,7 @@ type WorkingDraft = {
   raceGrant: RaceGrantDraftSlice['raceGrant']
   raceGrantPicks: RaceGrantDraftSlice['raceGrantPicks']
   featGrants: AppliedFeatGrant[]
+  resources: SheetResource[]
   playHitDie: HitDie | null
   hpMax: number | null
   hpCurrent: number | null
@@ -298,6 +301,7 @@ function createWorkingDraft(baseAbilities: AbilityScores): WorkingDraft {
     raceGrant: null,
     raceGrantPicks: null,
     featGrants: [],
+    resources: [],
     playHitDie: null,
     hpMax: null,
     hpCurrent: null,
@@ -782,7 +786,7 @@ function featSlice(draft: WorkingDraft, totalLevel: number): FeatGrantDraftSlice
       weapons: draft.identity.weapons,
     },
     textBlocks: draft.textBlocks,
-    resources: [],
+    resources: draft.resources,
     spells: draft.spells,
     totalLevel,
   }
@@ -798,6 +802,7 @@ function mergeFeat(draft: WorkingDraft, slice: FeatGrantDraftSlice): WorkingDraf
     hpMax: slice.hpMax,
     hpCurrent: slice.hpCurrent,
     featGrants: slice.featGrants,
+    resources: slice.resources,
     textBlocks: slice.textBlocks,
     spells: slice.spells,
     identity: {
@@ -932,6 +937,10 @@ function serializeSheet(input: {
     ftdAllowed: null,
   })
   const createResources = syncFeatureResources([], createDesired)
+  for (const row of draft.resources) {
+    if (createResources.some((item) => item.id === row.id)) continue
+    createResources.push(row)
+  }
   const play: PlayState = withSyncedHitDiceSummary({
     conditions: [],
     exhaustion: 0,
@@ -1469,6 +1478,7 @@ export async function applyPipelineToSheet(input: {
       ...knowledgeBlessingSkillIds(draft.subclassGrants),
       ...featureLockedExpertiseSkillIds(unlocked),
       ...fighterPlan.expertise,
+      ...draft.featGrants.flatMap((row) => row.applied.expertiseSkills ?? []),
     ],
   })
 
@@ -1487,6 +1497,11 @@ export async function applyPipelineToSheet(input: {
   })
   draft.hpMax = hp
   draft.hpCurrent = hp
+  const featHp = sumFeatHpPerLevel(draft.featGrants) * totalCharacterLevel(classes)
+  if (featHp > 0) {
+    draft.hpMax += featHp
+    draft.hpCurrent += featHp
+  }
   draft.passiveHpBonuses = expectedPassiveHpBonuses({
     classes,
     draconicResilience,
@@ -1709,6 +1724,6 @@ export async function applyPipelineToSheet(input: {
     level,
     class_name: className,
     race_name: raceName,
-    hp,
+    hp: draft.hpMax ?? hp,
   }
 }

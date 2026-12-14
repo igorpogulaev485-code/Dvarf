@@ -479,6 +479,9 @@ export function SheetIdentityDialog({ model }: { model: SheetModel }) {
                                   alsoExpertiseSkillIds: [
                                     ...knowledgeBlessingSkillIds(featBase.subclassGrants),
                                     ...featureLockedExpertiseSkillIds(nextUnlocked),
+                                    ...featBase.featGrants.flatMap(
+                                      (row) => row.applied.expertiseSkills ?? [],
+                                    ),
                                   ],
                                 })
                                 const synced = model.mergeFeatSlice(

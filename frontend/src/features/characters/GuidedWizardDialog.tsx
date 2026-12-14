@@ -174,6 +174,8 @@ type GuidedWizardDialogProps = {
   onConfirmAsi: (entry: AppliedClassAsi, featGrant?: AppliedFeatGrant) => void
   /** Sheet context for the feat catalog (ASI or racial feat step). */
   featContext?: GuidedFeatContext
+  /** Campaign rule «Черты вместо повышения характеристик». */
+  allowFeat?: boolean
   allowedSources?: string[] | null
   allowUa?: boolean
   knownLanguages?: string[]
@@ -872,6 +874,7 @@ export function GuidedWizardDialog({
   onConfirmClassGrant,
   onConfirmAsi,
   featContext,
+  allowFeat = true,
   allowedSources = null,
   allowUa = false,
   knownLanguages = [],
@@ -1159,6 +1162,10 @@ export function GuidedWizardDialog({
 
     if (step.kind === 'asi') {
       if (asiUiMode === 'feat') {
+        if (!allowFeat) {
+          setAsiUiMode('scores')
+          return
+        }
         setFeatOpen(true)
         return
       }
@@ -1405,10 +1412,12 @@ export function GuidedWizardDialog({
               setAsiError(null)
             }}
             onChooseFeat={() => {
+              if (!allowFeat) return
               setAsiUiMode('feat')
               setAsiKeys([])
               setAsiError(null)
             }}
+            allowFeat={allowFeat}
             onToggleKey={(key) => {
               setAsiError(null)
               setAsiKeys((prev) => {
@@ -1728,7 +1737,11 @@ export function GuidedWizardDialog({
       raceSlug={feat.raceSlug}
       raceParentSlug={feat.raceParentSlug}
       size={feat.size}
-      characterLevel={feat.characterLevel}
+      characterLevel={
+        step.kind === 'asi'
+          ? Math.max(step.classLevel, feat.characterLevel ?? 1)
+          : feat.characterLevel
+      }
       takenSlugs={feat.takenFeatSlugs}
       classSlugs={feat.classSlugs}
       backgroundSlug={feat.backgroundSlug}

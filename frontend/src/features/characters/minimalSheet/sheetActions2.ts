@@ -168,6 +168,7 @@ export function installSheetActions2(model: SheetModel) {
           alsoExpertiseSkillIds: [
             ...knowledgeBlessingSkillIds(prev.subclassGrants),
             ...featureLockedExpertiseSkillIds(unlocked),
+            ...prev.featGrants.flatMap((row) => row.applied.expertiseSkills ?? []),
           ],
         }),
       }

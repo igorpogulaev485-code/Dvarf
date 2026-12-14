@@ -19,6 +19,7 @@ import { CHARACTER_GENDER_LABELS } from '../shared/dnd/characterGender'
 import { ClassSetupDialog } from '../features/characters/ClassSetupDialog'
 import {
   GuidedWizardDialog,
+  type GuidedFeatContext,
   type GuidedWizardSession,
 } from '../features/characters/GuidedWizardDialog'
 import { SubclassSetupDialog } from '../features/characters/SubclassSetupDialog'
@@ -106,9 +107,11 @@ import {
 } from '../shared/dnd/backgroundGrants'
 import {
   grantNeedsSetupDialog,
+  packageForMode,
   resolveClassGrantDef,
   type ClassGrantPicks,
 } from '../shared/dnd/classGrants'
+import { resolveClassSlug } from '../shared/dnd/multiclassRules'
 import { createClassLevel, totalCharacterLevel } from '../shared/dnd/classLevels'
 import { emptyPicks as emptyClassGrantPicks } from '../features/characters/classEffects'
 import {
@@ -157,6 +160,8 @@ import {
   raceRequiresFeatPick,
   readFeatGrantLedger,
   featGrantDefFromCatalog,
+  featPrerequisitesUnmet,
+  ownedFeatEnumsFromLedger,
   type AppliedFeatGrant,
 } from '../shared/dnd/featGrants'
 import {
@@ -376,6 +381,9 @@ function buildWizardProficiencies(state: CreatePipelineState): {
     alsoExpertiseSkillIds: [
       ...knowledgeExpert,
       ...featureLockedExpertiseSkillIds(unlocked),
+      ...readFeatGrantLedger(state.sheetDraft.feat_grants).flatMap(
+        (row) => row.applied.expertiseSkills ?? [],
+      ),
     ],
   })
   return { skills, tools }
@@ -951,6 +959,79 @@ function CreateCharacterPage2014() {
     state.backgroundSetup?.picks.skills,
     raceGrantDef?.skillProficiencies,
     state.raceSetup?.picks.skills,
+  ])
+
+  const wizardFeatContext = useMemo((): GuidedFeatContext => {
+    const armor: GuidedFeatContext['armor'] = {}
+    let martial = false
+    const classSlugs: string[] = []
+    for (const row of state.classes) {
+      const catalog =
+        classes.find((item) => item.id === row.catalog_id) ??
+        classes.find(
+          (item) => item.name_ru.trim().toLowerCase() === row.name.trim().toLowerCase(),
+        ) ??
+        null
+      const slug = catalog?.slug ?? resolveClassSlug(row.name)
+      if (slug) classSlugs.push(slug)
+      const def = resolveClassGrantDef({
+        className: row.name,
+        catalogSlug: catalog?.slug ?? null,
+        catalogData: catalog?.data ?? null,
+        nameRu: catalog?.name_ru ?? row.name,
+        rulesEdition: '2014',
+      })
+      if (!def) continue
+      const pack = packageForMode(
+        def,
+        row.id === state.classEntryId ? 'start' : 'multiclass',
+      )
+      for (const key of pack.armor) armor[key] = true
+      if (pack.weapons.includes('martial')) martial = true
+    }
+    const ledger = readFeatGrantLedger(state.sheetDraft.feat_grants)
+    const taken = new Set<string>()
+    if (state.featSetup?.entry.slug) taken.add(state.featSetup.entry.slug)
+    if (state.backgroundFeatSetup?.entry.slug) taken.add(state.backgroundFeatSetup.entry.slug)
+    for (const row of ledger) taken.add(row.slug)
+    const step = guidedWizard?.steps[guidedWizard.index]
+    const asiLevel = step?.kind === 'asi' ? step.classLevel : null
+    return {
+      armor,
+      hasSpellcasting: hasCasterClass,
+      hasAnySpellcasting,
+      hasMartialWeapons: martial,
+      raceSlug: state.subrace?.slug ?? state.race?.slug ?? null,
+      raceParentSlug: state.subrace && state.race ? state.race.slug : null,
+      size: raceGrantDef?.size ?? null,
+      characterLevel: Math.max(
+        totalCharacterLevel(state.classes),
+        startLevel ?? 1,
+        asiLevel ?? 1,
+      ),
+      takenFeatSlugs: [...taken],
+      classSlugs,
+      backgroundSlug: state.backgroundSetup?.entry.slug ?? state.background?.slug ?? null,
+      ownedFeatEnums: ownedFeatEnumsFromLedger(ledger),
+      proficientSkills: blockedSkillKeys,
+    }
+  }, [
+    blockedSkillKeys,
+    classes,
+    guidedWizard,
+    hasAnySpellcasting,
+    hasCasterClass,
+    raceGrantDef?.size,
+    startLevel,
+    state.background?.slug,
+    state.backgroundFeatSetup,
+    state.backgroundSetup?.entry.slug,
+    state.classEntryId,
+    state.classes,
+    state.featSetup,
+    state.race?.slug,
+    state.sheetDraft.feat_grants,
+    state.subrace,
   ])
 
   const blockedToolNames = useMemo(() => {
@@ -1713,6 +1794,37 @@ function CreateCharacterPage2014() {
   const featStepReady = needsCatalogFeat
     ? Boolean(state.featSetup)
     : Boolean(state.feat || state.featAcknowledged)
+  const featStepChoices = useMemo(() => {
+    const raceSlug = state.subrace?.slug ?? state.race?.slug ?? null
+    const raceParentSlug = state.subrace && state.race ? state.race.slug : null
+    const size = raceGrantDef?.size ?? null
+    return feats.filter((entry) => {
+      const def = featGrantDefFromCatalog({
+        slug: entry.slug,
+        nameRu: entry.name_ru,
+        data: entry.data,
+      })
+      if (!def) return false
+      return (
+        featPrerequisitesUnmet(def, {
+          abilities: finalAbilities as Record<AbilityKey, number>,
+          armor: {},
+          hasSpellcasting: false,
+          raceSlug,
+          raceParentSlug,
+          size,
+          characterLevel: startLevel ?? 1,
+        }) == null
+      )
+    })
+  }, [
+    feats,
+    finalAbilities,
+    raceGrantDef?.size,
+    startLevel,
+    state.race?.slug,
+    state.subrace,
+  ])
   /** Phone create hides detail (Сводка only) — open setup from card/footer. */
   const createPhoneLayout =
     typeof window !== 'undefined' && window.matchMedia('(max-width: 860px)').matches
@@ -1957,7 +2069,7 @@ function CreateCharacterPage2014() {
     cards = (
       <CatalogCardList
         resetToken={step}
-        items={feats.map((entry) => ({
+        items={featStepChoices.map((entry) => ({
           id: entry.id,
           title: entry.name_ru,
           subtitle: entry.name_en ?? undefined,
@@ -1965,7 +2077,7 @@ function CreateCharacterPage2014() {
         }))}
         selectedId={selectedFeat?.id ?? state.feat?.id ?? null}
         onSelect={(id) => {
-          const entry = feats.find((row) => row.id === id) ?? null
+          const entry = featStepChoices.find((row) => row.id === id) ?? null
           setSelectedFeat(entry)
           // Phone hides detail (Сводка only) — open setup like race/background/class.
           if (entry && createPhoneLayout) setFeatSetupOpen(true)
@@ -2852,6 +2964,8 @@ function CreateCharacterPage2014() {
         onConfirmClassGrant={() => {
           // Class grants are handled by ClassSetupDialog in the pipeline.
         }}
+        featContext={wizardFeatContext}
+        allowFeat={featsAllowed}
         onConfirmAsi={(entry: AppliedClassAsi, featGrant?: AppliedFeatGrant) => {
           const nextAsi = [...(state.classAsi ?? []), entry]
           const prevFeats = readFeatGrantLedger(state.sheetDraft.feat_grants)

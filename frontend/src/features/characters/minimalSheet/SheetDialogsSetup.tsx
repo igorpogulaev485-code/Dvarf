@@ -11,7 +11,7 @@ import { BackgroundSetupDialog } from '../BackgroundSetupDialog'
 import { CustomBackgroundDialog } from '../CustomBackgroundDialog'
 import { SubclassSetupDialog } from '../SubclassSetupDialog'
 import { SubclassChangeConfirmDialog } from '../SubclassChangeConfirmDialog'
-import { GuidedWizardDialog } from '../GuidedWizardDialog'
+import { GuidedWizardDialog, type GuidedFeatContext } from '../GuidedWizardDialog'
 import { ClassAsiDialog } from '../ClassAsiDialog'
 import { FeatSetupDialog, type FeatSetupResult } from '../FeatSetupDialog'
 import { LevelUpDialog } from '../LevelUpDialog'
@@ -111,6 +111,24 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         tools={model.draft.identity.tools}
         featurePicks={model.draft.featurePicks}
         expertiseKeys={model.expertiseKeys}
+        featContext={
+          {
+            armor: model.draft.identity.armor,
+            hasSpellcasting: hasClassSpellcasting,
+            hasAnySpellcasting,
+            hasMartialWeapons: model.draft.identity.weapons.martial,
+            raceSlug: model.draft.raceGrant?.slug ?? null,
+            raceParentSlug: model.draft.raceGrant?.parentSlug ?? null,
+            size: model.draft.identity.size,
+            characterLevel: model.characterLevel,
+            takenFeatSlugs: model.draft.featGrants.map((row) => row.slug),
+            classSlugs: model.draft.classGrants.map((row) => row.slug),
+            backgroundSlug: model.draft.identity.backgroundSlug,
+            ownedFeatEnums: model.ownedFeatEnums,
+            proficientSkills: model.proficientSkills,
+          } satisfies GuidedFeatContext
+        }
+        allowFeat={campaignRules.edition_2014.feats_instead_of_asi}
         allowedSources={featAllowedSources}
         allowUa={featAllowUa}
         knownLanguages={featKnownLanguages}
