@@ -29,18 +29,11 @@ export function SceneTurnControls({
   if (!te) return null
 
   const showBeginButton = !te.combatActive || te.yourTurn
-  const compact = buttonClassName.includes('mobile-combat-roll')
-  const beginLabel = te.combatActive
-    ? compact
-      ? 'ход'
-      : 'Начало хода'
-    : compact
-      ? 'ход'
-      : 'Новый ход'
+  const beginLabel = te.combatActive ? 'Начало хода' : 'Новый ход'
   const beginTitle = te.combatActive
     ? 'Сбросить отметки действия / бонусного / реакции'
     : 'Сбросить отметки хода (действие, бонусное, реакция…)'
-  const diceLabel = compact ? 'куб.' : 'кубики'
+  const diceLabel = 'кубики'
 
   return (
     <div

@@ -375,7 +375,7 @@
 /* Combat roll mode: норм / преим / помех / броски (M1.4 / SCN-01: без ellipsis) */
 .mobile-combat-roll {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 0;
   border: 1px solid var(--desk-line, var(--line));
   border-radius: 10px;
