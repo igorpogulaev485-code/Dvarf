@@ -31,7 +31,6 @@ export const LANGUAGE_PRESETS = [
   'Акван',
   'Сильван',
   'Подземный',
-  'Друидический',
 ] as const
 
 export const TOOL_PRESETS = [

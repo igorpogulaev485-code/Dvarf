@@ -830,32 +830,32 @@ button.play-desk-compact__more--btn:hover {
 }
 
 
-/* MAG-01: spell column chrome + scroll (kit tokens only) */
+/* MAG-01: spell column chrome — no viewport height cap (page scrolls; list not clipped) */
 .play-desk-compact--spells {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: 100%;
-  height: 100%;
+  max-height: none;
+  height: auto;
 }
 
-/* Desktop split: колонка не выше окна (шапка стола остаётся) — список кругов крутится внутри */
+/* Desktop split: убран height/max-height cap — колонка растёт по контенту, скролл страницы */
 @media (min-width: 960px) {
   .play-desk--split .play-desk__stage-panel.is-pinned:has(.play-desk-compact--spells) {
-    /* ~шапка+режимы+сцена-хром: панель целиком в первом вьюпорте */
-    max-height: calc(100dvh - 27.5rem);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    display: block;
     align-self: start;
     box-sizing: border-box;
   }
 
   .play-desk--split .play-desk__stage-panel.is-pinned:has(.play-desk-compact--spells) > .play-desk-compact--spells {
-    flex: 1 1 auto;
+    flex: none;
     min-height: 0;
-    max-height: 100%;
+    max-height: none;
     height: auto;
+    overflow: visible;
   }
 }
 
@@ -870,10 +870,19 @@ button.play-desk-compact__more--btn:hover {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding-right: 2px;
-  /* Fixed flex height + display:grid would stretch collapsed circle rows
-     (align-content: stretch). Pack headers to the top; scroll still works when expanded. */
+  /* Pack circle headers to the top when used as a grid. */
   align-content: start;
+  /* Same as abil-column__list: overflow:hidden rows must not shrink. */
+  grid-auto-rows: max-content;
+}
+
+/* Spells column: no nested clip — grow with content, page scrolls (ability rail keeps list--scroll). */
+.play-desk-compact--spells .play-desk-compact__list--scroll {
+  flex: none;
+  overflow-y: visible;
+  min-height: 0;
 }
 
 .play-desk-compact__combat-stats--dense {

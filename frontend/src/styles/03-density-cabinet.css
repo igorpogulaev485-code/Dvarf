@@ -420,8 +420,9 @@ body:has(.ui-dialog-backdrop) .ui-toast {
 
 .cabinet-theme-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
   gap: 10px;
+  min-width: 0;
 }
 
 .cabinet-theme-card {
@@ -429,6 +430,7 @@ body:has(.ui-dialog-backdrop) .ui-toast {
   grid-template-columns: 28px minmax(0, 1fr);
   gap: 10px;
   align-items: center;
+  min-width: 0;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -476,9 +478,30 @@ body:has(.ui-dialog-backdrop) .ui-toast {
 .cabinet-theme-card__sub {
   font-size: 0.75rem;
   color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (max-width: 639px) {
+  .page--cabinet > .ui-stack,
+  .cabinet-layout,
+  .cabinet-layout > .ui-panel {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cabinet-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page--cabinet .ui-segmented {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .cabinet-theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .cabinet-ability-mode {

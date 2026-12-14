@@ -1,6 +1,6 @@
 /**
- * Collapsed spell circles must pack to the top of the scroll grid
- * (align-content: start), not stretch to fill the fixed flex height.
+ * Spell circles pack to the top (align-content: start).
+ * Pinned spells must NOT use a viewport height cap — page scrolls, list not clipped.
  *
  * Run: npx tsx --tsconfig tsconfig.app.json src/features/characters/spellsCollapseAlign.selfcheck.ts
  */
@@ -22,14 +22,33 @@ const abilities = read('src/features/characters/AbilitySkillsColumn.tsx')
 const featuresCss = read('src/styles/06-companions-features.css')
 const pinnedCss = read('src/styles/20-pinned-spells.css')
 
-// Spells panel: scroll list is a grid with fixed flex height — must pack to start.
 assert.match(compact, /play-desk-compact__list--scroll/)
 assert.match(compact, /Свернуть все/)
 assert.match(deathCss, /\.play-desk-compact__list\s*\{[\s\S]*?display:\s*grid/)
 assert.match(
   spellCss,
   /\.play-desk-compact__list--scroll\s*\{[\s\S]*?align-content:\s*start/,
-  'scroll list needs align-content:start so collapsed circles do not stretch',
+  'list needs align-content:start so collapsed circles do not stretch',
+)
+assert.match(
+  spellCss,
+  /\.play-desk-compact__list--scroll\s*\{[\s\S]*?grid-auto-rows:\s*max-content/,
+  'list rows size to content',
+)
+assert.match(
+  spellCss,
+  /\.play-desk-compact--spells\s+\.play-desk-compact__list--scroll\s*\{[\s\S]*?overflow-y:\s*visible/,
+  'spell list uses page scroll — no nested overflow clip',
+)
+assert.match(
+  spellCss,
+  /\.play-desk__stage-panel\.is-pinned:has\(\.play-desk-compact--spells\)\s*\{[\s\S]*?max-height:\s*none/,
+  'pinned spells panel must not cap height',
+)
+assert.doesNotMatch(
+  spellCss,
+  /100dvh\s*-\s*27\.5rem/,
+  'no viewport height budget on pinned spells',
 )
 
 // Sibling «Свернуть все» panels: not the same flex+grid stretch pattern.
