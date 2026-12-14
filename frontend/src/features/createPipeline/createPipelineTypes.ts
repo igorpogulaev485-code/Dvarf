@@ -131,6 +131,8 @@ export type CreatePipelineState = {
   feat: PipelineCatalogRef | null
   /** Full feat package when chosen via FeatSetupDialog on the feat step. */
   featSetup: FeatSetupStored | null
+  /** Background origin feat (auto or chosen). Separate from the race feat step. */
+  backgroundFeatSetup: FeatSetupStored | null
   /** User acknowledged racial feat note without a catalog card. */
   featAcknowledged: boolean
   abilityMethod: AbilityMethod
@@ -214,6 +216,7 @@ export function createEmptyPipelineState(): CreatePipelineState {
     raceSetup: null,
     feat: null,
     featSetup: null,
+    backgroundFeatSetup: null,
     featAcknowledged: false,
     abilityMethod: 'standard_array',
     baseAbilities: emptyBaseScores(8),

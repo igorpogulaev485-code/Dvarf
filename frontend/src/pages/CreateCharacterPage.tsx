@@ -155,8 +155,17 @@ import { catalogSourceLabelRu } from '../shared/dnd/catalogSourceLabelRu'
 import {
   raceRequiresFeatPick,
   readFeatGrantLedger,
+  featGrantDefFromCatalog,
   type AppliedFeatGrant,
 } from '../shared/dnd/featGrants'
+import {
+  backgroundFeatNeedsSetupDialog,
+  buildChoicelessBackgroundFeatSetup,
+  featsAllowedByCampaignRules,
+  findFeatCatalogEntry,
+  backgroundFeatPresetEnumIds,
+  grantedFeatSlugsFromCatalog,
+} from '../shared/dnd/backgroundFeatGrant'
 import type {
   SubclassChangeMode,
   SubclassGrantDef,
@@ -522,6 +531,10 @@ function CreateCharacterPage2014() {
   const [selectedRace, setSelectedRace] = useState<CatalogEntry | null>(null)
   const [selectedFeat, setSelectedFeat] = useState<CatalogEntry | null>(null)
   const [featSetupOpen, setFeatSetupOpen] = useState(false)
+  const [backgroundFeatPrompt, setBackgroundFeatPrompt] = useState<{
+    slugs: string[]
+    forcedSlug: string | null
+  } | null>(null)
   const [bgSetup, setBgSetup] = useState<{
     root: CatalogEntry
     variants: CatalogEntry[]
@@ -701,6 +714,11 @@ function CreateCharacterPage2014() {
   }, [lobbyStart])
 
   const featAtLevel1 = Boolean(lobbyCampaign?.homebrew.feat_at_level_1)
+  const featsAllowed = featsAllowedByCampaignRules(lobbyCampaign)
+  const backgroundFeatPreset = useMemo(
+    () => backgroundFeatPresetEnumIds(state.backgroundSetup?.entry.slug),
+    [state.backgroundSetup?.entry.slug],
+  )
   const startLevel = lobbyStart?.level ?? null
   const forcedKit = lobbyStart?.starting_kit.mode ?? null
   const lobbyStartSummary = useMemo(
@@ -1417,6 +1435,7 @@ function CreateCharacterPage2014() {
         step: nextStep,
         background: null,
         backgroundSetup: null,
+        backgroundFeatSetup: null,
         stepDirty: { ...state.stepDirty, background: false },
       })
       setSelectedBackground(null)
@@ -1499,8 +1518,9 @@ function CreateCharacterPage2014() {
         featurePicks: state.featurePicks,
         classAsi: state.classAsi,
         spells,
-        catalog: { backgrounds, races, classes },
-      })
+      catalog: { backgrounds, races, classes, feats: allFeats.length ? allFeats : feats },
+      featsAllowed,
+    })
       const { sheet, name, level, class_name, race_name, hp } = applied
 
       let saved: CharacterDetail
@@ -1605,6 +1625,14 @@ function CreateCharacterPage2014() {
       return 'Закройте шаг черты'
     }
     if (!state.background) return 'Выберите предысторию'
+    if (
+      featsAllowed &&
+      state.backgroundSetup &&
+      grantedFeatSlugsFromCatalog(state.backgroundSetup.entry).length > 0 &&
+      !state.backgroundFeatSetup
+    ) {
+      return 'Настройте черту предыстории'
+    }
     if (!state.classRef) return 'Выберите класс'
     if (!state.classGrantPicks?.[state.classEntryId]) {
       return 'Выберите навыки и снаряжение класса'
@@ -1713,6 +1741,7 @@ function CreateCharacterPage2014() {
       ...state,
       background: { id: '', slug: '', nameRu: name },
       backgroundSetup: null,
+      backgroundFeatSetup: null,
       sheetDraft,
       stepDirty: { ...state.stepDirty, background: true },
       step: 'class',
@@ -1721,6 +1750,56 @@ function CreateCharacterPage2014() {
     setCustomBackgroundSelected(true)
     setHomebrewBackgroundOpen(false)
     setToast(`Своя предыстория «${name}». Далее — класс.`)
+  }
+
+  async function beginCreateBackgroundFeat(
+    entry: { slug: string; name_ru?: string; data?: Record<string, unknown> },
+    base: CreatePipelineState,
+  ) {
+    const slugs = grantedFeatSlugsFromCatalog(entry)
+    if (!featsAllowed || slugs.length === 0) {
+      setState({ ...base, backgroundFeatSetup: null, step: 'class' })
+      setBackgroundFeatPrompt(null)
+      setToast(`Предыстория «${entry.name_ru ?? base.background?.nameRu ?? ''}». Далее — класс.`)
+      return
+    }
+    let rows = allFeats.length ? allFeats : feats
+    if (!rows.length) {
+      try {
+        rows = await listCatalogEntries({ kind: 'feat', edition: '2014' })
+      } catch {
+        rows = []
+      }
+    }
+    const only = slugs.length === 1 ? findFeatCatalogEntry(rows, slugs[0]!) : null
+    const def = only
+      ? featGrantDefFromCatalog({
+          slug: only.slug,
+          nameRu: only.name_ru,
+          data: only.data,
+        })
+      : null
+    if (!backgroundFeatNeedsSetupDialog({ slugs, featDef: def }) && only) {
+      const setup = buildChoicelessBackgroundFeatSetup({
+        entry: only,
+        characterLevel: startLevel ?? 1,
+        proficientSkills: blockedSkillKeys,
+      })
+      if (setup) {
+        setState({ ...base, backgroundFeatSetup: setup, step: 'class' })
+        setBackgroundFeatPrompt(null)
+        setToast(
+          `Предыстория «${entry.name_ru ?? ''}»: черта «${only.name_ru}». Далее — класс.`,
+        )
+        return
+      }
+    }
+    setState({ ...base, backgroundFeatSetup: null, step: 'background' })
+    setBackgroundFeatPrompt({
+      slugs,
+      forcedSlug: slugs.length === 1 ? slugs[0]! : null,
+    })
+    setToast(`Предыстория «${entry.name_ru ?? ''}». Настрой черту.`)
   }
 
   function openClassSetupFor(entry: CatalogEntry) {
@@ -2021,6 +2100,9 @@ function CreateCharacterPage2014() {
         {state.background ? (
           <Text tone="muted">Выбрано: {state.background.nameRu}</Text>
         ) : null}
+        {state.backgroundFeatSetup ? (
+          <Text tone="muted">Черта: {state.backgroundFeatSetup.entry.name_ru}</Text>
+        ) : null}
       </CatalogDetailPanel>
     )
     footer = (
@@ -2028,6 +2110,15 @@ function CreateCharacterPage2014() {
         disabled={!state.background && !selectedBackground && !customBackgroundSelected}
         onClick={() => {
           if (state.background) {
+            const needsFeat =
+              featsAllowed &&
+              state.backgroundSetup &&
+              grantedFeatSlugsFromCatalog(state.backgroundSetup.entry).length > 0 &&
+              !state.backgroundFeatSetup
+            if (needsFeat && state.backgroundSetup) {
+              void beginCreateBackgroundFeat(state.backgroundSetup.entry, state)
+              return
+            }
             advanceFrom('background')
             return
           }
@@ -2379,6 +2470,7 @@ function CreateCharacterPage2014() {
               entry: catalogSnapshot(result.entry),
               picks: result.picks,
             },
+            backgroundFeatSetup: null,
           }
           const classCatalogByEntryId = Object.fromEntries(
             nextState.classes.map((row) => {
@@ -2401,7 +2493,7 @@ function CreateCharacterPage2014() {
             ensureWizardBook: true,
           })
           setSpells(gear.spells)
-          setState({
+          const committed: CreatePipelineState = {
             ...nextState,
             sheetDraft: {
               ...nextState.sheetDraft,
@@ -2413,11 +2505,10 @@ function CreateCharacterPage2014() {
               },
             },
             stepDirty: { ...nextState.stepDirty, background: true },
-            step: 'class',
-          })
+          }
           setBgSetup(null)
           setCustomBackgroundSelected(false)
-          setToast(`Предыстория «${result.entry.name_ru}». Далее — класс.`)
+          void beginCreateBackgroundFeat(result.entry, committed)
         }}
       />
 
@@ -2556,6 +2647,47 @@ function CreateCharacterPage2014() {
           setSelectedFeat(result.entry)
           setFeatSetupOpen(false)
           setToast(`Черта «${result.entry.name_ru}». Далее — предыстория.`)
+        }}
+      />
+
+      <FeatSetupDialog
+        open={backgroundFeatPrompt != null}
+        edition="2014"
+        title="Черта предыстории"
+        abilities={state.baseAbilities as Record<AbilityKey, number>}
+        armor={EMPTY_ARMOR}
+        hasSpellcasting={hasCasterClass}
+        raceSlug={state.subrace?.slug ?? state.race?.slug ?? null}
+        raceParentSlug={state.subrace && state.race ? state.race.slug : null}
+        characterLevel={startLevel ?? 1}
+        takenSlugs={
+          state.featSetup?.entry.slug ? [state.featSetup.entry.slug] : []
+        }
+        classSlugs={state.classRef ? [state.classRef.slug] : []}
+        backgroundSlug={state.backgroundSetup?.entry.slug ?? null}
+        proficientSkills={blockedSkillKeys}
+        forcedSlug={backgroundFeatPrompt?.forcedSlug ?? null}
+        allowedSlugs={
+          backgroundFeatPrompt && !backgroundFeatPrompt.forcedSlug
+            ? backgroundFeatPrompt.slugs
+            : null
+        }
+        presetEnumIds={backgroundFeatPreset}
+        onClose={() => setBackgroundFeatPrompt(null)}
+        onConfirm={(result: FeatSetupResult) => {
+          const allowed = backgroundFeatPrompt?.slugs ?? []
+          if (!allowed.includes(result.entry.slug)) return
+          patchState({
+            backgroundFeatSetup: {
+              entry: catalogSnapshot(result.entry),
+              picks: result.picks,
+              applied: result.applied,
+            },
+            stepDirty: { ...state.stepDirty, background: true },
+            step: 'class',
+          })
+          setBackgroundFeatPrompt(null)
+          setToast(`Черта предыстории «${result.entry.name_ru}». Далее — класс.`)
         }}
       />
 

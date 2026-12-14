@@ -137,6 +137,9 @@ export function useSheetEditorPart1(model: SheetModel, props: MinimalSheetEditor
   const [backgroundFeatSlug, setBackgroundFeatSlug] = useState<string | null>(null)
   model.backgroundFeatSlug = backgroundFeatSlug
   model.setBackgroundFeatSlug = setBackgroundFeatSlug
+  const [backgroundFeatChoices, setBackgroundFeatChoices] = useState<string[] | null>(null)
+  model.backgroundFeatChoices = backgroundFeatChoices
+  model.setBackgroundFeatChoices = setBackgroundFeatChoices
   const [backgroundGrantPicker, setBackgroundGrantPicker] = useState<{
     root: CatalogEntry
     variants: CatalogEntry[]

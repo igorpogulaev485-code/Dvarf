@@ -106,11 +106,20 @@ import {
   type FeatGrantDraftSlice,
 } from '../characters/featEffects'
 import {
+  buildAppliedFeatPackage,
+  emptyFeatPicks,
+  featGrantDefFromCatalog,
   newFeatGrantId,
   readFeatGrantLedger,
   sumFeatSpeedBonus,
   type AppliedFeatGrant,
 } from '../../shared/dnd/featGrants'
+import {
+  buildChoicelessBackgroundFeatSetup,
+  featGrantNeedsPlayerChoices,
+  findFeatCatalogEntry,
+  grantedFeatSlugsFromCatalog,
+} from '../../shared/dnd/backgroundFeatGrant'
 import { buildAsiFeatGrantFromCatalog } from '../characters/asiFeatHydrate'
 import {
   applyClassGrantToDraft,
@@ -1021,6 +1030,8 @@ export async function applyPipelineToSheet(input: {
   classAsi?: AppliedClassAsi[]
   spells?: SpellsState
   catalog?: PipelineApplyCatalogCache
+  /** Campaign «черты разрешены». Default true when create is outside a lobby. */
+  featsAllowed?: boolean
 }): Promise<PipelineApplyResult> {
   const state = input.state
   const classes = state.classes.map((row) =>
@@ -1056,6 +1067,7 @@ export async function applyPipelineToSheet(input: {
     draft.identity = {
       ...draft.identity,
       background: state.background?.nameRu || bgEntry.name_ru,
+      backgroundSlug: bgEntry.slug,
     }
   }
 
@@ -1478,6 +1490,83 @@ export async function applyPipelineToSheet(input: {
     draconicResilience,
     raceSlug: draft.raceGrant?.slug ?? null,
   })
+
+  // Background origin feat after HP so Tough can raise the stored maximum.
+  if (input.featsAllowed !== false && bgEntry) {
+    const slugs = grantedFeatSlugsFromCatalog(bgEntry)
+    const stored = state.backgroundFeatSetup
+    const storedSlug = stored?.entry.slug?.trim() ?? ''
+    let grant: AppliedFeatGrant | null = null
+    if (stored && slugs.includes(storedSlug)) {
+      grant = {
+        id: newFeatGrantId(),
+        featCatalogId: stored.entry.id,
+        slug: stored.entry.slug,
+        nameRu: stored.entry.name_ru,
+        source: { kind: 'background', backgroundSlug: bgEntry.slug },
+        applied: stored.applied,
+        picks: stored.picks,
+      }
+    } else if (slugs.length === 1) {
+      const featRows =
+        input.catalog?.feats ??
+        (await listCatalogEntries({ kind: 'feat', edition: '2014' }).catch(
+          () => [] as CatalogEntry[],
+        ))
+      const featEntry = findFeatCatalogEntry(featRows, slugs[0]!)
+      if (featEntry) {
+        const auto = buildChoicelessBackgroundFeatSetup({
+          entry: featEntry,
+          characterLevel: totalCharacterLevel(classes),
+        })
+        if (auto) {
+          grant = {
+            id: newFeatGrantId(),
+            featCatalogId: featEntry.id,
+            slug: featEntry.slug,
+            nameRu: featEntry.name_ru,
+            source: { kind: 'background', backgroundSlug: bgEntry.slug },
+            applied: auto.applied,
+            picks: auto.picks,
+          }
+        } else {
+          const def = featGrantDefFromCatalog({
+            slug: featEntry.slug,
+            nameRu: featEntry.name_ru,
+            data: featEntry.data,
+          })
+          if (def && !featGrantNeedsPlayerChoices(def)) {
+            const picks = emptyFeatPicks()
+            grant = {
+              id: newFeatGrantId(),
+              featCatalogId: featEntry.id,
+              slug: featEntry.slug,
+              nameRu: featEntry.name_ru,
+              source: { kind: 'background', backgroundSlug: bgEntry.slug },
+              applied: buildAppliedFeatPackage({
+                def,
+                picks,
+                characterLevel: totalCharacterLevel(classes),
+              }),
+              picks,
+            }
+          }
+        }
+      }
+    }
+    if (grant && !draft.featGrants.some((row) => row.slug === grant!.slug)) {
+      Object.assign(
+        draft,
+        mergeFeat(
+          draft,
+          applyFeatGrantToDraft({
+            draft: featSlice(draft, totalCharacterLevel(classes)),
+            grant,
+          }),
+        ),
+      )
+    }
+  }
 
   // 7) Spells merge — re-inject race + feat + subclass rows from draft
   // (player/sheetDraft known must not drop Magic Initiate etc.).
