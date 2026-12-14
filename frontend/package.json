@@ -37,6 +37,7 @@
     "selfcheck:background-setup": "tsx src/shared/dnd/backgroundSetupValidation.selfcheck.ts",
     "selfcheck:race-effects-contract": "tsx src/shared/dnd/raceEffectsContract.selfcheck.ts",
     "selfcheck:racial-spells-sheet": "tsx --tsconfig tsconfig.app.json src/features/characters/racialSpellsSheet.selfcheck.ts",
+    "selfcheck:race-create-choices": "tsx src/shared/dnd/raceCreateChoices.selfcheck.ts",
     "selfcheck:race-roll-bonuses": "tsx src/shared/dnd/raceRollBonuses.selfcheck.ts",
     "selfcheck:create-pipeline-gear": "tsx src/features/createPipeline/createPipelineGear.selfcheck.ts",
     "selfcheck:optional-class-features": "tsx src/shared/dnd/optionalClassFeatures.selfcheck.ts",

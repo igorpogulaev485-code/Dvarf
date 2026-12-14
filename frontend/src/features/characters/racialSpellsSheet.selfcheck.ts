@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { applyRaceGrantToDraft } from './raceEffects.ts'
 import {
   emptyRacePicks,
+  innateCastingAbilityChoices,
   resolveRaceGrantDef,
   type AbilityKey,
   type RaceGrantPicks,
@@ -148,8 +149,13 @@ function picksFor(entry: CatalogEntry): RaceGrantPicks {
       const opt = choice.options.find((row) => row.spellSlug === 'ray_of_frost') || choice.options[0]
       if (opt) picks.spellChoiceIds[choice.id] = opt.spellSlug
       if (choice.castingAbilityFixed) picks.spellChoiceAbility[choice.id] = choice.castingAbilityFixed
+      else if (choice.castingAbilityChoices.length > 1) {
+        picks.spellChoiceAbility[choice.id] = choice.castingAbilityChoices[0] ?? null
+      }
     }
   }
+  const innateAbilities = innateCastingAbilityChoices(def)
+  if (innateAbilities.length > 1) picks.castingAbility = innateAbilities.includes('wis') ? 'wis' : innateAbilities[0] ?? null
   return picks
 }
 
@@ -231,6 +237,17 @@ assert(friendship?.innate_cast_limit === 'unlimited', 'animal friendship unlimit
 assert(!friendship?.grant_cast, 'animal friendship has no long-rest counter')
 assert((friendship?.notes ?? '').includes('только змеи'), 'snake-only note')
 assert(yuan.some((spell) => spell.name === 'Внушение'), 'suggestion at level 5')
+assert(friendship?.casting_ability === 'wis', 'yuan-ti chosen ability')
+const yuanSheet = apply('yuan_ti')
+const yuanStats = resolveSpellCastStats({
+  spell: friendship!,
+  profiles: [],
+  abilityModFor: (ability) => abilityModifier(yuanSheet.abilities[ability]),
+  proficiencyBonus: 3,
+  fallbackAbility: null,
+})
+assert(yuanStats.ability === 'wis', 'yuan-ti DC ability')
+assert(yuanStats.saveDc === 8 + 3 + abilityModifier(yuanSheet.abilities.wis), `yuan-ti DC ${yuanStats.saveDc}`)
 
 const mark = raceSpells('mark_of_detection', false)
 assert(mark.some((spell) => spell.race_grant === 'innate'), 'mark innate spells')

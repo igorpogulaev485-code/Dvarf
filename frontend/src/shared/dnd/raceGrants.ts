@@ -165,6 +165,24 @@ export type VariableTraitChoice = {
   skillChoices: SkillChoice | null
 }
 
+/** SCAG half-elf versatility: exactly one heritage trait. */
+export type LegacyTraitChoice = {
+  id: string
+  labelRu: string
+  summaryRu: string | null
+  speed: number | null
+  weaponProficiencies: string[]
+  /** When true, the race spell_choices list is required for this trait. */
+  requiresSpellChoice: boolean
+}
+
+export type RaceNamedChoice = {
+  id: string
+  labelRu: string
+  summaryRu: string | null
+  fromLevel: number
+}
+
 /** One alt speed: fixed ft or same as walking speed. */
 export type RaceMovementValue = number | 'walk'
 
@@ -273,6 +291,9 @@ export type RaceGrantDef = {
   spellChoices: RaceSpellChoiceDef[]
   racialResources: RaceRacialResourceDef[]
   variableTraitChoices: VariableTraitChoice[]
+  legacyTraitChoices: LegacyTraitChoice[]
+  revelationChoices: RaceNamedChoice[]
+  seasonChoices: RaceNamedChoice[]
 }
 
 export type RaceGrantPicks = {
@@ -297,6 +318,14 @@ export type RaceGrantPicks = {
   spellChoiceIds: Record<string, string>
   /** spell_choices with multiple casting abilities: choice id → ability */
   spellChoiceAbility: Record<string, AbilityKey>
+  /** One Int/Wis/Cha pick for innate spells that list casting_ability_choices. */
+  castingAbility: AbilityKey | null
+  /** SCAG half-elf: one heritage trait id. */
+  legacyTraitId: string | null
+  /** MPMM aasimar celestial revelation. */
+  revelationId: string | null
+  /** MPMM eladrin season. */
+  seasonId: string | null
 }
 
 export type AppliedRaceGrant = {
@@ -332,6 +361,9 @@ export type AppliedRaceGrant = {
   revelationDeferred?: boolean
   /** B-08 / MPMM eladrin season id. */
   seasonId?: string | null
+  /** Chosen Int/Wis/Cha for MPMM innate spells. */
+  castingAbility?: AbilityKey | null
+  legacyTraitId?: string | null
 }
 
 const ABILITY_KEYS: AbilityKey[] = ['str', 'dex', 'con', 'int', 'wis', 'cha']
@@ -664,6 +696,69 @@ export function resolveSelectedAbilityBonusMode(input: {
   if (modes.length === 1) return modes[0] ?? null
   if (!input.modeId) return null
   return modes.find((mode) => mode.id === input.modeId) ?? null
+}
+
+function readNamedChoices(raw: unknown): RaceNamedChoice[] {
+  if (!Array.isArray(raw)) return []
+  const out: RaceNamedChoice[] = []
+  const seen = new Set<string>()
+  for (const item of raw) {
+    const row = asRecord(item)
+    const id = typeof row.id === 'string' ? row.id.trim() : ''
+    if (!id || seen.has(id)) continue
+    const labelRu =
+      typeof row.label_ru === 'string'
+        ? row.label_ru.trim()
+        : typeof row.labelRu === 'string'
+          ? row.labelRu.trim()
+          : id
+    const summaryRaw = row.summary_ru ?? row.summaryRu
+    const summaryRu =
+      typeof summaryRaw === 'string' && summaryRaw.trim() ? summaryRaw.trim() : null
+    const fromRaw = row.from_level ?? row.fromLevel
+    const fromLevel = Math.max(1, Math.floor(readNumber(fromRaw, 1)))
+    seen.add(id)
+    out.push({ id, labelRu, summaryRu, fromLevel })
+  }
+  return out
+}
+
+function readLegacyTraitChoices(raw: unknown): LegacyTraitChoice[] {
+  if (!Array.isArray(raw)) return []
+  const out: LegacyTraitChoice[] = []
+  const seen = new Set<string>()
+  for (const item of raw) {
+    const row = asRecord(item)
+    const id = typeof row.id === 'string' ? row.id.trim() : ''
+    if (!id || seen.has(id)) continue
+    const labelRu =
+      typeof row.label_ru === 'string'
+        ? row.label_ru.trim()
+        : typeof row.labelRu === 'string'
+          ? row.labelRu.trim()
+          : id
+    const summaryRaw = row.summary_ru ?? row.summaryRu
+    const speedRaw = row.speed
+    const speed =
+      typeof speedRaw === 'number' && Number.isFinite(speedRaw) && speedRaw > 0
+        ? Math.floor(speedRaw)
+        : null
+    seen.add(id)
+    out.push({
+      id,
+      labelRu,
+      summaryRu:
+        typeof summaryRaw === 'string' && summaryRaw.trim() ? summaryRaw.trim() : null,
+      speed,
+      weaponProficiencies: readStringList(
+        row.weapon_proficiencies ?? row.weaponProficiencies,
+      ),
+      requiresSpellChoice: Boolean(
+        row.requires_spell_choice ?? row.requiresSpellChoice,
+      ),
+    })
+  }
+  return out
 }
 
 function readVariableTraitChoices(raw: unknown): VariableTraitChoice[] {
@@ -1183,6 +1278,13 @@ export function raceGrantDefFromCatalog(input: {
     variableTraitChoices: readVariableTraitChoices(
       data.variable_trait_choices ?? data.variableTraitChoices,
     ),
+    legacyTraitChoices: readLegacyTraitChoices(
+      data.legacy_trait_choices ?? data.legacyTraitChoices,
+    ),
+    revelationChoices: readNamedChoices(
+      data.revelation_choices ?? data.revelationChoices,
+    ),
+    seasonChoices: readNamedChoices(data.season_choices ?? data.seasonChoices),
   }
 }
 
@@ -1221,6 +1323,10 @@ export function emptyRacePicks(): RaceGrantPicks {
     featCatalogId: null,
     spellChoiceIds: {},
     spellChoiceAbility: {},
+    castingAbility: null,
+    legacyTraitId: null,
+    revelationId: null,
+    seasonId: null,
   }
 }
 
@@ -1275,6 +1381,12 @@ export function readRaceGrantPicks(raw: unknown): RaceGrantPicks {
       typeof row.featCatalogId === 'string' ? row.featCatalogId : base.featCatalogId,
     spellChoiceIds,
     spellChoiceAbility: spellChoiceAbility as Record<string, AbilityKey>,
+    castingAbility: isAbilityKey(row.castingAbility) ? row.castingAbility : null,
+    legacyTraitId:
+      typeof row.legacyTraitId === 'string' ? row.legacyTraitId : base.legacyTraitId,
+    revelationId:
+      typeof row.revelationId === 'string' ? row.revelationId : base.revelationId,
+    seasonId: typeof row.seasonId === 'string' ? row.seasonId : base.seasonId,
   }
 }
 
@@ -1305,6 +1417,94 @@ export function resolveRaceDarkvision(input: {
   const fork = resolveVariableTraitChoice(input)
   if (fork?.darkvision != null) return fork.darkvision
   return input.def.darkvision
+}
+
+export function resolveLegacyTraitChoice(input: {
+  def: Pick<RaceGrantDef, 'legacyTraitChoices'>
+  picks: Pick<RaceGrantPicks, 'legacyTraitId'>
+}): LegacyTraitChoice | null {
+  if (input.def.legacyTraitChoices.length === 0) return null
+  const id = input.picks.legacyTraitId
+  if (!id) return null
+  return input.def.legacyTraitChoices.find((row) => row.id === id) ?? null
+}
+
+export function resolveRaceSpeed(input: {
+  def: Pick<RaceGrantDef, 'speed' | 'legacyTraitChoices'>
+  picks: Pick<RaceGrantPicks, 'legacyTraitId'>
+}): number {
+  const trait = resolveLegacyTraitChoice(input)
+  if (trait?.speed != null) return trait.speed
+  return input.def.speed
+}
+
+export function raceWeaponProficiencies(input: {
+  def: Pick<RaceGrantDef, 'weaponProficiencies' | 'legacyTraitChoices'>
+  picks: Pick<RaceGrantPicks, 'legacyTraitId'>
+}): string[] {
+  const trait = resolveLegacyTraitChoice(input)
+  const extra = trait?.weaponProficiencies ?? []
+  return [...input.def.weaponProficiencies, ...extra]
+}
+
+export function raceSpellChoicesForPicks(
+  def: Pick<RaceGrantDef, 'spellChoices' | 'legacyTraitChoices'>,
+  picks: Pick<RaceGrantPicks, 'legacyTraitId'>,
+): RaceSpellChoiceDef[] {
+  if (def.legacyTraitChoices.length === 0) return def.spellChoices
+  const trait = resolveLegacyTraitChoice({ def, picks })
+  if (!trait?.requiresSpellChoice) return []
+  return def.spellChoices
+}
+
+export function innateCastingAbilityChoices(
+  def: Pick<RaceGrantDef, 'racialSpells' | 'spellChoices'>,
+): AbilityKey[] {
+  const keys: AbilityKey[] = []
+  const add = (key: AbilityKey) => {
+    if (!keys.includes(key)) keys.push(key)
+  }
+  for (const spell of def.racialSpells) {
+    if (spell.castingAbility) continue
+    for (const key of spell.castingAbilityChoices) add(key)
+  }
+  return keys
+}
+
+export function chosenRaceCastingAbility(
+  picks: Pick<RaceGrantPicks, 'castingAbility' | 'spellChoiceAbility'>,
+): AbilityKey | null {
+  if (picks.castingAbility) return picks.castingAbility
+  for (const key of Object.values(picks.spellChoiceAbility ?? {})) {
+    if (isAbilityKey(key)) return key
+  }
+  return null
+}
+
+export function applyChosenCastingAbility(
+  spells: RaceRacialSpell[],
+  ability: AbilityKey | null,
+): RaceRacialSpell[] {
+  return spells.map((spell) => {
+    if (spell.castingAbility) return spell
+    const choices = spell.castingAbilityChoices ?? []
+    if (ability && choices.includes(ability)) {
+      return { ...spell, castingAbility: ability }
+    }
+    if (choices.length === 1) {
+      return { ...spell, castingAbility: choices[0] ?? null }
+    }
+    return spell
+  })
+}
+
+export function revelationChoiceRequired(
+  def: Pick<RaceGrantDef, 'revelationChoices'>,
+  characterLevel: number,
+): boolean {
+  if (def.revelationChoices.length === 0) return false
+  const minLevel = Math.min(...def.revelationChoices.map((row) => row.fromLevel))
+  return characterLevel >= minLevel
 }
 
 export function castingAbilityForSpellChoice(
@@ -1352,13 +1552,16 @@ export function resolveRaceSpellChoicesToRacialSpells(input: {
 /** Fixed ability, a single allowed choice, or the one ability already picked. */
 export function racialSpellCastingAbility(
   spell: Pick<RaceRacialSpell, 'castingAbility' | 'castingAbilityChoices'>,
-  picks?: Pick<RaceGrantPicks, 'spellChoiceAbility'> | null,
+  picks?: Pick<RaceGrantPicks, 'spellChoiceAbility' | 'castingAbility'> | null,
 ): AbilityKey | null {
   if (spell.castingAbility) return spell.castingAbility
   const choices = spell.castingAbilityChoices ?? []
   if (choices.length === 1) return choices[0] ?? null
   if (!picks || choices.length === 0) return null
-  const picked = Object.values(picks.spellChoiceAbility).filter((key) =>
+  if (picks.castingAbility && choices.includes(picks.castingAbility)) {
+    return picks.castingAbility
+  }
+  const picked = Object.values(picks.spellChoiceAbility ?? {}).filter((key) =>
     choices.includes(key),
   )
   const unique = [...new Set(picked)]
@@ -1369,8 +1572,17 @@ export function resolveRacialSpellsForGrant(input: {
   def: RaceGrantDef
   picks: RaceGrantPicks
 }): RaceRacialSpell[] {
-  const chosen = resolveRaceSpellChoicesToRacialSpells(input)
-  return [...input.def.racialSpells, ...chosen].map((spell) => ({
+  const ability = chosenRaceCastingAbility(input.picks)
+  const innate = applyChosenCastingAbility(input.def.racialSpells, ability)
+  const choiceDef = {
+    ...input.def,
+    spellChoices: raceSpellChoicesForPicks(input.def, input.picks),
+  }
+  const chosen = resolveRaceSpellChoicesToRacialSpells({
+    def: choiceDef,
+    picks: input.picks,
+  })
+  return [...innate, ...chosen].map((spell) => ({
     ...spell,
     castingAbility: racialSpellCastingAbility(spell, input.picks),
   }))
@@ -1409,6 +1621,10 @@ export function raceGrantNeedsSetupDialog(def: RaceGrantDef): boolean {
   if ((def.toolChoices?.count ?? 0) > 0) return true
   if (def.ancestryChoices.length > 0) return true
   if (def.spellChoices.length > 0) return true
+  if (innateCastingAbilityChoices(def).length > 1) return true
+  if (def.legacyTraitChoices.length > 0) return true
+  if (def.revelationChoices.length > 0) return true
+  if (def.seasonChoices.length > 0) return true
   if (def.featPick || def.slug === 'custom_lineage' || def.slug === 'human_variant') {
     return true
   }
@@ -1433,9 +1649,12 @@ export function validateRaceGrantPicks(input: {
    * the pick to the dedicated «Черта» step).
    */
   requireFeat?: boolean
+  /** Total character level. Revelation is required from its from_level. */
+  characterLevel?: number
 }): string | null {
   const { def, picks } = input
   const requireFeat = input.requireFeat !== false
+  const characterLevel = Math.max(1, Math.floor(input.characterLevel ?? 1))
   const asi = def.abilityBonusChoices
   const modes = resolveAbilityBonusModes(asi)
   if (modes.length > 0) {
@@ -1522,7 +1741,17 @@ export function validateRaceGrantPicks(input: {
     return 'Лишний выбор черты'
   }
 
-  for (const choice of def.spellChoices) {
+  if (def.legacyTraitChoices.length > 0) {
+    if (!picks.legacyTraitId) return 'Выбери одну черту происхождения'
+    if (!def.legacyTraitChoices.some((row) => row.id === picks.legacyTraitId)) {
+      return 'Неизвестная черта происхождения'
+    }
+  } else if (picks.legacyTraitId) {
+    return 'Лишний выбор черты происхождения'
+  }
+
+  const spellChoices = raceSpellChoicesForPicks(def, picks)
+  for (const choice of spellChoices) {
     const slug = picks.spellChoiceIds[choice.id]?.trim()
     if (!slug) {
       return `Выбери: ${choice.labelRu}`
@@ -1540,16 +1769,47 @@ export function validateRaceGrantPicks(input: {
   const spellChoiceKeys = Object.keys(picks.spellChoiceIds).filter(
     (key) => picks.spellChoiceIds[key]?.trim(),
   )
-  if (
-    spellChoiceKeys.length > 0 &&
-    def.spellChoices.length === 0
-  ) {
+  if (spellChoiceKeys.length > 0 && spellChoices.length === 0) {
     return 'Лишний выбор расового заклинания'
   }
   for (const key of spellChoiceKeys) {
-    if (!def.spellChoices.some((row) => row.id === key)) {
+    if (!spellChoices.some((row) => row.id === key)) {
       return 'Лишний выбор расового заклинания'
     }
+  }
+
+  const innateChoices = innateCastingAbilityChoices(def)
+  if (innateChoices.length > 1) {
+    const ability = chosenRaceCastingAbility(picks)
+    if (!ability || !innateChoices.includes(ability)) {
+      return 'Выбери характеристику заклинаний: Интеллект, Мудрость или Харизма'
+    }
+  } else if (picks.castingAbility && innateChoices.length === 0) {
+    const spellChoiceNeedsAbility = spellChoices.some(
+      (choice) => choice.castingAbilityChoices.length > 1,
+    )
+    if (!spellChoiceNeedsAbility) return 'Лишний выбор характеристики заклинаний'
+  }
+
+  if (def.seasonChoices.length > 0) {
+    if (!picks.seasonId) return 'Выбери сезон'
+    if (!def.seasonChoices.some((row) => row.id === picks.seasonId)) {
+      return 'Неизвестный сезон'
+    }
+  } else if (picks.seasonId) {
+    return 'Лишний выбор сезона'
+  }
+
+  if (revelationChoiceRequired(def, characterLevel)) {
+    if (!picks.revelationId) return 'Выбери небесное откровение'
+    if (!def.revelationChoices.some((row) => row.id === picks.revelationId)) {
+      return 'Неизвестное небесное откровение'
+    }
+  } else if (
+    picks.revelationId &&
+    !def.revelationChoices.some((row) => row.id === picks.revelationId)
+  ) {
+    return 'Неизвестное небесное откровение'
   }
 
   return null
@@ -1578,7 +1838,14 @@ export function buildTraitsWithPicks(input: {
   def: RaceGrantDef
   picks: RaceGrantPicks
 }): string {
-  const parts = [input.def.traitsText]
+  const legacy = resolveLegacyTraitChoice(input)
+  const baseText = legacy
+    ? input.def.traitsText
+        .replace(/Вместо универсальности навыков выбери одну черту:[^.]*\./, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    : input.def.traitsText
+  const parts = [baseText]
   if (input.def.sizeChoices.length > 1) {
     const size = resolveRaceSize(input)
     parts.push(`Размер: ${RACE_SIZE_LABELS[size]}.`)
@@ -1593,11 +1860,41 @@ export function buildTraitsWithPicks(input: {
       )
     }
   }
+  if (legacy) {
+    parts.push(
+      legacy.summaryRu
+        ? `${legacy.labelRu}: ${legacy.summaryRu}`
+        : `Черта происхождения: ${legacy.labelRu}.`,
+    )
+  }
+  const ability = chosenRaceCastingAbility(input.picks)
+  if (ability && innateCastingAbilityChoices(input.def).length > 1) {
+    const label =
+      ability === 'int' ? 'Интеллект' : ability === 'wis' ? 'Мудрость' : 'Харизма'
+    parts.push(`Характеристика заклинаний: ${label}.`)
+  }
+  if (input.picks.seasonId) {
+    const season = input.def.seasonChoices.find((row) => row.id === input.picks.seasonId)
+    if (season) parts.push(`Сезон: ${season.labelRu}.`)
+  }
+  if (input.picks.revelationId) {
+    const revelation = input.def.revelationChoices.find(
+      (row) => row.id === input.picks.revelationId,
+    )
+    if (revelation) {
+      parts.push(
+        revelation.summaryRu
+          ? `Небесное откровение: ${revelation.labelRu}. ${revelation.summaryRu}`
+          : `Небесное откровение: ${revelation.labelRu}.`,
+      )
+    }
+  }
   if (input.def.featNoteRu) {
     parts.push(input.def.featNoteRu)
   }
-  if (input.def.weaponProficiencies.length > 0) {
-    parts.push(`Оружие: ${input.def.weaponProficiencies.join(', ')}.`)
+  const weapons = raceWeaponProficiencies(input)
+  if (weapons.length > 0) {
+    parts.push(`Оружие: ${weapons.join(', ')}.`)
   }
   return parts.filter(Boolean).join(' ')
 }
@@ -1685,6 +1982,17 @@ export function readAppliedRaceGrant(raw: unknown): AppliedRaceGrant | null {
         ? row.seasonId
         : typeof row.season_id === 'string'
           ? row.season_id
+          : null,
+    castingAbility: isAbilityKey(row.castingAbility)
+      ? row.castingAbility
+      : isAbilityKey(row.casting_ability)
+        ? row.casting_ability
+        : null,
+    legacyTraitId:
+      typeof row.legacyTraitId === 'string'
+        ? row.legacyTraitId
+        : typeof row.legacy_trait_id === 'string'
+          ? row.legacy_trait_id
           : null,
   }
 }

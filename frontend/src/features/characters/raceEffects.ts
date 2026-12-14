@@ -12,6 +12,11 @@ import {
   resolveRaceMovement,
   resolveRaceSize,
   racialSpellCastingAbility,
+  resolveRaceSpeed,
+  raceWeaponProficiencies,
+  applyChosenCastingAbility,
+  chosenRaceCastingAbility,
+  revelationChoiceRequired,
   selectActiveRacialSpells,
   resolveRacialSpellsForGrant,
   validateRaceGrantPicks,
@@ -318,6 +323,8 @@ export function applyRaceGrantToDraft(input: {
   hasCasterClass?: boolean
   /** Forwarded to validateRaceGrantPicks (default true). */
   requireFeat?: boolean
+  /** When the chosen feat is already known, race text names it instead of «выбери вручную». */
+  featNameRu?: string | null
 }): { draft: RaceGrantDraftSlice; summary: string } | null {
   const def =
     input.def ??
@@ -335,6 +342,7 @@ export function applyRaceGrantToDraft(input: {
     def,
     picks,
     requireFeat: input.requireFeat,
+    characterLevel: input.characterLevel,
   })
   if (pickError) return null
 
@@ -345,7 +353,15 @@ export function applyRaceGrantToDraft(input: {
     picks.abilityBonusKeys,
     picks.abilityBonusModeId,
   )
-  const traitsText = buildTraitsWithPicks({ def, picks })
+  const featName = input.featNameRu?.trim() || ''
+  const traitsText = [
+    buildTraitsWithPicks({ def, picks }),
+    featName ? `Черта: ${featName}.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const raceSpeed = resolveRaceSpeed({ def, picks })
+  const weaponNames = raceWeaponProficiencies({ def, picks })
   const languagesApplied = uniqueStrings([...def.languages, ...picks.languages])
   const skillsApplied = uniqueStrings([...def.skillProficiencies, ...picks.skills])
   const toolsApplied = uniqueStrings([...def.toolProficiencies, ...picks.tools])
@@ -400,7 +416,7 @@ export function applyRaceGrantToDraft(input: {
   const size = resolveRaceSize({ def, picks })
   const darkvision = resolveRaceDarkvision({ def, picks })
   const movement = resolveRaceMovement({
-    walk: def.speed,
+    walk: raceSpeed,
     movement: def.movement,
   })
 
@@ -408,7 +424,7 @@ export function applyRaceGrantToDraft(input: {
     raceCatalogId: input.selected.id,
     slug: def.slug,
     parentSlug: def.parentSlug,
-    speed: def.speed,
+    speed: raceSpeed,
     size,
     darkvision,
     abilityBonuses: bonuses,
@@ -416,7 +432,7 @@ export function applyRaceGrantToDraft(input: {
     skills: skillsApplied,
     tools: toolsApplied,
     armorKeys: [...def.armorProficiencies],
-    weaponNames: [...def.weaponProficiencies],
+    weaponNames: [...weaponNames],
     traitsText,
     traitCards: def.traitCards,
     ancestryId: picks.ancestryId,
@@ -438,6 +454,14 @@ export function applyRaceGrantToDraft(input: {
     rollBonuses: [...(def.rollBonuses ?? [])],
     racialSpells,
     racialResources: [...def.racialResources],
+    revelationId: picks.revelationId,
+    revelationDeferred: Boolean(
+      picks.revelationId &&
+        !revelationChoiceRequired(def, Math.max(1, Math.floor(input.characterLevel ?? 1))),
+    ),
+    seasonId: picks.seasonId,
+    castingAbility: chosenRaceCastingAbility(picks),
+    legacyTraitId: picks.legacyTraitId,
   }
 
   const draft: RaceGrantDraftSlice = {
@@ -446,7 +470,7 @@ export function applyRaceGrantToDraft(input: {
     raceGrantPicks: picks,
     abilities,
     skills,
-    speed: def.speed,
+    speed: raceSpeed,
     // Permanent movement only — activated fly (Radiant Soul, …) stays off the vitals row.
     climbSpeed: movement.climb,
     swimSpeed: movement.swim,
@@ -464,7 +488,7 @@ export function applyRaceGrantToDraft(input: {
         ...cleared.identity.weapons,
         extras: uniqueStrings([
           ...(cleared.identity.weapons.extras ?? []),
-          ...def.weaponProficiencies,
+          ...weaponNames,
         ]),
       },
       raceAppliedLanguages: [...languagesApplied],
@@ -549,10 +573,14 @@ export function syncRaceSpellsForSheetState(input: {
 }): SpellsState {
   const grant = input.grant
   if (!grant) return input.spells
-  const racialSpells =
+  const catalogOrGrant =
     input.catalogSpells && input.catalogSpells.length > 0
       ? input.catalogSpells
       : grant.racialSpells ?? []
+  const racialSpells = applyChosenCastingAbility(
+    catalogOrGrant,
+    grant.castingAbility ?? null,
+  )
   return syncRaceRacialSpells({
     spells: input.spells,
     raceSlug: grant.slug,

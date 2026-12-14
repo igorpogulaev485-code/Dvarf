@@ -552,6 +552,7 @@ export function installSheetActions2(model: SheetModel) {
         def: input.def,
         characterLevel: totalCharacterLevel(base.classes),
         hasCasterClass: characterHasCasterClass(base.classes),
+        featNameRu: input.featResult?.entry.name_ru ?? null,
       })
       if (!applied) return prev
       summary = applied.summary
