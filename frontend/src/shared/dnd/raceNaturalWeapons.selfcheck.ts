@@ -161,6 +161,8 @@ function emptyGrant(
     movement: { climb: null, swim: null, fly: null },
     activatedMovement: [],
     damageResistances: [],
+    damageImmunities: [],
+    conditionImmunities: [],
     combatBonuses: { initiative: null },
     rollBonuses: [],
     racialSpells: [],

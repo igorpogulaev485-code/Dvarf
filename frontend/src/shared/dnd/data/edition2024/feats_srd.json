@@ -52,7 +52,7 @@
     {
       "kind": "feat",
       "slug": "savage-attacker",
-      "name_ru": "Свирепый атакующий",
+      "name_ru": "Дикий атакующий",
       "name_en": "Savage Attacker",
       "source": "srd-5.2",
       "sort_order": 30,
@@ -74,7 +74,7 @@
     {
       "kind": "feat",
       "slug": "skilled",
-      "name_ru": "Умелый",
+      "name_ru": "Одарённый",
       "name_en": "Skilled",
       "source": "srd-5.2",
       "sort_order": 40,

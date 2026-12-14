@@ -1124,6 +1124,8 @@ export function raceResistanceSources(input: {
 export function sheetDamageProfile(input: {
   raceSlug?: string | null
   raceResistances?: string[] | null
+  /** Permanent race immunities (grung poison). */
+  raceImmunities?: string[] | null
   /** Dragonborn ancestry damage when grant list empty. */
   ancestryDamage?: string | null
   gear?: Pick<AggregatedGearEffects, 'resistances' | 'vulnerabilities' | 'immunities'> | null
@@ -1149,6 +1151,10 @@ export function sheetDamageProfile(input: {
     ancestryDamage: input.ancestryDamage,
   })) {
     addDefense(profile.resistances, raw, 'раса')
+  }
+  for (const raw of input.raceImmunities ?? []) {
+    const type = String(raw || '').trim()
+    if (type) addDefense(profile.immunities, type, 'раса')
   }
   for (const row of gear.resistances) {
     for (const source of row.sources.length ? row.sources : ['предмет']) {

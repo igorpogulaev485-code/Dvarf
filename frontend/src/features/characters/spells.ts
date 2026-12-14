@@ -531,7 +531,10 @@ function readSpell(raw: unknown, index: number): SheetSpell {
   const featureSpend = readFeatureSpend(row.feature_spend ?? row.featureSpend)
   const castingAbilityRaw = row.casting_ability ?? row.castingAbility
   const castingAbility =
-    sourceKind === 'race' || id.startsWith('race-spell:')
+    sourceKind === 'race' ||
+    id.startsWith('race-spell:') ||
+    sourceKind === 'feat' ||
+    id.startsWith('feat-spell:')
       ? isRacialSpellAbility(castingAbilityRaw)
         ? castingAbilityRaw
         : undefined

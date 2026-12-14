@@ -75,6 +75,10 @@ export type StartingEquipmentPackage = {
   summary: string
   items: StartingGearItem[]
   coinsGp?: number
+  /** Silver pieces granted into the wallet. */
+  coinsSp?: number
+  /** Platinum pieces granted into the wallet. */
+  coinsPp?: number
 }
 
 /** Synthetic pack id when the player fills PHB a/b/c equipment lines. */

@@ -47,6 +47,8 @@ function baseGrant(partial: Partial<AppliedRaceGrant> & Pick<AppliedRaceGrant, '
     movement: { climb: null, swim: null, fly: null },
     activatedMovement: [],
     damageResistances: partial.damageResistances ?? [],
+    damageImmunities: partial.damageImmunities ?? [],
+    conditionImmunities: partial.conditionImmunities ?? [],
     combatBonuses: { initiative: null },
     rollBonuses: partial.rollBonuses ?? [],
     racialSpells: [],

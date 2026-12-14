@@ -851,6 +851,7 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
                 languages={model.draft.identity.languages}
                 tools={model.draft.identity.tools}
                 onChange={(patch) => model.patchIdentity(patch)}
+                onRollTool={model.rollModeTool}
               />
             </div>
           </aside>

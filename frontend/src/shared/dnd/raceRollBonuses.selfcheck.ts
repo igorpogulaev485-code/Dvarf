@@ -9,7 +9,10 @@ import { resolveRaceGrantDef } from './raceGrants.ts'
 import {
   raceAdvantageSkillKeys,
   raceBonusDiceForCheck,
+  raceRollBonusesForProficiency,
   readRaceRollBonuses,
+  vedalkenChoicesForSheet,
+  vedalkenRollBonuses,
 } from './raceRollBonuses.ts'
 import {
   rollBonusDiceParts,
@@ -155,6 +158,71 @@ for (const slug of MARK_SLUGS) {
   const rider = payload.diceFaces.find((face) => face.sides === 4)
   assert(rider?.value === 3, 'd4 face value')
   assert(rider?.label === 'Интуиция лукавого', `label ${rider?.label}`)
+}
+
+{
+  const bonuses = vedalkenRollBonuses({
+    skills: ['arcana'],
+    tools: ['Инструменты кузнеца'],
+  })
+  const arcana = raceBonusDiceForCheck({
+    rollBonuses: bonuses,
+    skillKey: 'arcana',
+    rulesEdition: '2014',
+  })
+  assert(arcana.length === 1 && arcana[0]?.dice === '1d4', 'vedalken arcana d4')
+  const history = raceBonusDiceForCheck({
+    rollBonuses: bonuses,
+    skillKey: 'history',
+    rulesEdition: '2014',
+  })
+  assert(history.length === 0, 'vedalken unchosen skill has no d4')
+  const smith = raceBonusDiceForCheck({
+    rollBonuses: bonuses,
+    toolName: 'Инструменты кузнеца',
+    rulesEdition: '2014',
+  })
+  assert(smith.length === 1 && smith[0]?.dice === '1d4', 'vedalken chosen tool d4')
+  const luteBonus = vedalkenRollBonuses({
+    skills: ['performance'],
+    tools: ['Музыкальный инструмент'],
+  })
+  const lute = raceBonusDiceForCheck({
+    rollBonuses: luteBonus,
+    toolName: 'Лютня',
+    rulesEdition: '2014',
+  })
+  assert(lute.length === 1, 'musical instrument choice matches lute')
+  const blocked = raceBonusDiceForCheck({
+    rollBonuses: raceRollBonusesForProficiency({
+      rollBonuses: bonuses,
+      skillKey: 'arcana',
+      skillProficient: false,
+    }),
+    skillKey: 'arcana',
+    rulesEdition: '2014',
+  })
+  assert(blocked.length === 0, 'vedalken d4 needs the chosen proficiency')
+  const recovered = vedalkenChoicesForSheet({
+    skills: {
+      arcana: { is_proficient: true },
+      history: { is_proficient: false },
+    },
+    tools: ['Инструменты кузнеца', 'Воровские инструменты'],
+    skillFrom: ['arcana', 'history', 'investigation', 'medicine', 'performance', 'sleight_of_hand'],
+    toolFrom: ['Инструменты кузнеца', 'Воровские инструменты'],
+  })
+  assert(recovered.skills.join(',') === 'arcana', 'old sheet recovers the one proficient vedalken skill')
+  assert(recovered.tools.length === 0, 'two owned tools are not guessed')
+  const kept = vedalkenChoicesForSheet({
+    pickSkills: ['medicine'],
+    pickTools: ['Набор целителя'],
+    skills: { medicine: { is_proficient: false } },
+    tools: [],
+    skillFrom: ['arcana', 'history', 'investigation', 'medicine', 'performance', 'sleight_of_hand'],
+    toolFrom: ['Набор целителя'],
+  })
+  assert(kept.skills.join(',') === 'medicine', 'stored choice stays even if later unchecked')
 }
 
 console.log('raceRollBonuses.selfcheck: ok')

@@ -122,6 +122,8 @@ const reconciled = reconcileDruidStartWeapons({
       equipmentItemIds: [],
       equipmentAttackIds: [],
       equipmentCoinsGp: 0,
+      equipmentCoinsSp: 0,
+      equipmentCoinsPp: 0,
     },
   ],
   weapons: { simple: true, martial: false, extras: ['Ятаган'] },

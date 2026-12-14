@@ -1,9 +1,12 @@
 /** One-shot catalog heal stamp stored on sheet.migrations. */
 
 export const CATALOG_SHEET_HEAL_ID = 'catalog_sheet_heal'
+/** Race and background stay on this version. A feat text pass must not reopen them. */
 export const CATALOG_SHEET_HEAL_VERSION = 1
+/** Feat name and rules text. Version 1 stamps refresh once more, then stay put. */
+export const CATALOG_SHEET_FEAT_HEAL_VERSION = 2
 
-export type CatalogHealSide = 'race' | 'background'
+export type CatalogHealSide = 'race' | 'background' | 'feat'
 
 function healRow(
   migrations: Array<Record<string, unknown>> | null | undefined,
@@ -14,14 +17,32 @@ function healRow(
   )
 }
 
+function featHealVersion(row: Record<string, unknown>): number {
+  if (typeof row.featVersion === 'number') return row.featVersion
+  // Stamps written before the text pass stored only the shared version.
+  return row.feat === true ? 1 : 0
+}
+
 export function catalogSheetHealDone(
   migrations: Array<Record<string, unknown>> | null | undefined,
   side: CatalogHealSide,
 ): boolean {
   const row = healRow(migrations)
   if (!row) return false
+  if (side === 'feat') {
+    return row.feat === true && featHealVersion(row) === CATALOG_SHEET_FEAT_HEAL_VERSION
+  }
   if (row.version !== CATALOG_SHEET_HEAL_VERSION) return false
   return row[side] === true
+}
+
+/** True when feats were healed before the current text pass. */
+export function catalogSheetFeatTextRefreshDue(
+  migrations: Array<Record<string, unknown>> | null | undefined,
+): boolean {
+  const row = healRow(migrations)
+  if (!row || row.feat !== true) return false
+  return featHealVersion(row) !== CATALOG_SHEET_FEAT_HEAL_VERSION
 }
 
 /** Mark one side healed. The other side keeps its previous flag. */
@@ -33,9 +54,19 @@ export function stampCatalogSheetHeal(
   const prev = healRow(current)
   const nextRow: Record<string, unknown> = {
     id: CATALOG_SHEET_HEAL_ID,
-    version: CATALOG_SHEET_HEAL_VERSION,
+    version:
+      typeof prev?.version === 'number' ? prev.version : CATALOG_SHEET_HEAL_VERSION,
     race: side === 'race' ? true : prev?.race === true,
     background: side === 'background' ? true : prev?.background === true,
+    feat: side === 'feat' ? true : prev?.feat === true,
+    featVersion:
+      side === 'feat'
+        ? CATALOG_SHEET_FEAT_HEAL_VERSION
+        : typeof prev?.featVersion === 'number'
+          ? prev.featVersion
+          : prev?.feat === true
+            ? 1
+            : 0,
   }
   return [...current.filter((row) => row.id !== CATALOG_SHEET_HEAL_ID), nextRow]
 }

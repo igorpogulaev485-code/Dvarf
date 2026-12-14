@@ -35,6 +35,8 @@ import {
 import {
   raceAdvantageSkillKeys,
   raceBonusDiceForCheck,
+  raceRollBonusesForProficiency,
+  raceRollBonusMatches,
 } from '../../../shared/dnd/raceRollBonuses'
 import {
   recordDigitalRoll,
@@ -1876,6 +1878,68 @@ export function installSheetActions4(model: SheetModel) {
     consumeOnceBuffDice('check')
   }
 
+  model.rollModeTool = function rollModeTool(toolName: string) {
+    const name = toolName.trim()
+    if (!name) return
+    const owned = (model.draft.identity.tools ?? []).some(
+      (item) => item.trim().toLowerCase() === name.toLowerCase(),
+    )
+    const pb = owned ? Math.max(0, Math.floor(model.proficiencyBonus ?? 0)) : 0
+    const mode = model.effectiveRollMode()
+    const bonusDice = buffDiceFor('check', { toolName: name })
+    const title = `Проверка · ${name}`
+    const te = model.turnEconomyApi as
+      | {
+          diceOnTable?: boolean
+          openEnterOwnNumber?: (o: {
+            title: string
+            mode?: 'total' | 'd20' | 'formula'
+            modifier?: number
+            advantageMode?: DeskRollMode
+            formula?: string | null
+            bonusDice?: BonusDiePart[] | null
+            onDone?: (total: number) => void
+          }) => void
+        }
+      | undefined
+    if (te?.diceOnTable && te.openEnterOwnNumber) {
+      if (model.inspirationRollArmed) model.spendInspirationForRoll?.()
+      te.openEnterOwnNumber({
+        title,
+        mode: 'd20',
+        modifier: pb,
+        advantageMode: mode,
+        bonusDice,
+        onDone: () => offerHeroicRerollAfter(name, 20),
+      })
+      model.emitToast(`${title}: модификатор характеристики добавьте сами`)
+      return
+    }
+    if (model.inspirationRollArmed) model.spendInspirationForRoll?.()
+    const payload = rollSkillCheck(title, pb, mode, undefined, null, null, bonusDice)
+    const text = `${payload.text} · модификатор характеристики добавьте сами`
+    model.emitToast(text)
+    void recordDigitalRoll({
+      characterId: model.character.id,
+      openSessionId: model.character.open_session_id,
+      title,
+      expression: payload.expression,
+      total: payload.total,
+      dice: payload.diceFaces,
+      modifierTotal: payload.modifierTotal,
+      advantageMode: payload.advantageMode,
+      toastText: text,
+      breakdown: text,
+      category: 'sheet',
+      source: 'sheet',
+      dieLabels: payload.diceFaces
+        .filter((face) => face.label)
+        .map((face) => ({ sides: face.sides, label: String(face.label) })),
+    })
+    offerHeroicRerollAfter(name, 20)
+    consumeOnceBuffDice('check')
+  }
+
   function buffDiceFor(
     rollKind: 'attack' | 'save' | 'check' | 'initiative',
     opts?: { skillKey?: string | null; toolName?: string | null },
@@ -1885,10 +1949,36 @@ export function installSheetActions4(model: SheetModel) {
       label: chip.name,
     }))
     if (rollKind !== 'check') return fromFx
+    const skillKey = opts?.skillKey ?? null
+    const toolName = opts?.toolName ?? null
+    const skillState = skillKey
+      ? (model.draft.skills as Record<
+          string,
+          { is_proficient?: boolean; is_expertise?: boolean }
+        >)[skillKey]
+      : undefined
+    const skillProficient = Boolean(skillState?.is_proficient || skillState?.is_expertise)
+    const ownedTools = model.draft.identity.tools ?? []
+    const toolOwned = toolName
+      ? ownedTools.some((name) => name.trim().toLowerCase() === toolName.trim().toLowerCase()) ||
+        ownedTools.some((name) =>
+          (model.draft.raceGrant?.rollBonuses ?? []).some(
+            (bonus) =>
+              raceRollBonusMatches({ bonus, toolName: name }) &&
+              raceRollBonusMatches({ bonus, toolName }),
+          ),
+        )
+      : false
     const fromRace = raceBonusDiceForCheck({
-      rollBonuses: model.draft.raceGrant?.rollBonuses,
-      skillKey: opts?.skillKey,
-      toolName: opts?.toolName,
+      rollBonuses: raceRollBonusesForProficiency({
+        rollBonuses: model.draft.raceGrant?.rollBonuses,
+        skillKey,
+        toolName,
+        skillProficient: skillKey ? skillProficient : undefined,
+        toolOwned: toolName ? toolOwned : undefined,
+      }),
+      skillKey,
+      toolName,
       rulesEdition: model.rulesEdition,
     })
     return [...fromFx, ...fromRace]

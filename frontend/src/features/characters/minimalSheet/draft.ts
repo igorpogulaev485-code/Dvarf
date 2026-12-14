@@ -402,6 +402,8 @@ export function buildDraft(character: CharacterDetail): Draft {
         movement: { climb: null, swim: null, fly: null },
         activatedMovement: [],
         damageResistances: [],
+        damageImmunities: [],
+        conditionImmunities: [],
         combatBonuses: { initiative: null },
         racialSpells: [],
         rollBonuses: [],

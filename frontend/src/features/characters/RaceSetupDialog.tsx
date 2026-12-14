@@ -62,6 +62,7 @@ type RaceSetupDialogProps = {
   abilities: Record<AbilityKey, number>
   armor: Partial<Record<ArmorProfKey, boolean>>
   hasSpellcasting: boolean
+  hasAnySpellcasting?: boolean
   hasMartialWeapons?: boolean
   characterLevel?: number
   takenSlugs?: string[]
@@ -69,6 +70,14 @@ type RaceSetupDialogProps = {
   backgroundSlug?: string | null
   ownedFeatEnums?: OwnedFeatEnumSnapshot[]
   proficientSkills?: string[]
+  allowedSources?: string[] | null
+  allowUa?: boolean
+  knownLanguages?: string[]
+  knownTools?: string[]
+  takenFightingStyles?: string[]
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
   /** Initial / current character name (required to confirm). */
   characterName?: string
   /**
@@ -112,6 +121,7 @@ export function RaceSetupDialog({
   abilities,
   armor,
   hasSpellcasting,
+  hasAnySpellcasting,
   hasMartialWeapons = false,
   characterLevel = 1,
   takenSlugs = [],
@@ -119,6 +129,14 @@ export function RaceSetupDialog({
   backgroundSlug = null,
   ownedFeatEnums = [],
   proficientSkills = [],
+  allowedSources = null,
+  allowUa = false,
+  knownLanguages = [],
+  knownTools = [],
+  takenFightingStyles = [],
+  knownSpellSlugs = [],
+  pactBoon = null,
+  ownedInvocationIds = [],
   characterName: characterNameProp = '',
   deferFeatPick = false,
   gender: genderProp = null,
@@ -1150,6 +1168,7 @@ export function RaceSetupDialog({
       abilities={abilities}
       armor={armor}
       hasSpellcasting={hasSpellcasting}
+      hasAnySpellcasting={hasAnySpellcasting}
       hasMartialWeapons={hasMartialWeapons}
       raceSlug={effectiveEntry?.slug ?? root.slug}
       raceParentSlug={
@@ -1162,6 +1181,14 @@ export function RaceSetupDialog({
       backgroundSlug={backgroundSlug}
       ownedFeatEnums={ownedFeatEnums}
       proficientSkills={proficientSkills}
+      allowedSources={allowedSources}
+      allowUa={allowUa}
+      knownLanguages={knownLanguages}
+      knownTools={knownTools}
+      takenFightingStyles={takenFightingStyles}
+      knownSpellSlugs={knownSpellSlugs}
+      pactBoon={pactBoon}
+      ownedInvocationIds={ownedInvocationIds}
       onClose={() => setFeatPickerOpen(false)}
       onConfirm={(result) => {
         setFeatResult(result)

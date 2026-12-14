@@ -123,6 +123,7 @@ import { Button, Dialog, Field, Input, Stack, Text } from '../../ui'
 export type GuidedFeatContext = {
   armor: Partial<Record<ArmorProfKey, boolean>>
   hasSpellcasting: boolean
+  hasAnySpellcasting?: boolean
   hasMartialWeapons?: boolean
   raceSlug?: string | null
   raceParentSlug?: string | null
@@ -133,6 +134,14 @@ export type GuidedFeatContext = {
   backgroundSlug?: string | null
   ownedFeatEnums?: OwnedFeatEnumSnapshot[]
   proficientSkills?: string[]
+  allowedSources?: string[] | null
+  allowUa?: boolean
+  knownLanguages?: string[]
+  knownTools?: string[]
+  takenFightingStyles?: string[]
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
 }
 
 export type GuidedWizardSession = {
@@ -167,6 +176,14 @@ type GuidedWizardDialogProps = {
   featContext?: GuidedFeatContext
   /** Campaign rule «Черты вместо повышения характеристик». */
   allowFeat?: boolean
+  allowedSources?: string[] | null
+  allowUa?: boolean
+  knownLanguages?: string[]
+  knownTools?: string[]
+  takenFightingStyles?: string[]
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
   /** Racial / listed feat step — parent writes the grant. */
   onConfirmFeat?: (result: FeatSetupResult) => void
   /** User picked a catalog background — parent opens setup / applies grant. */
@@ -858,6 +875,14 @@ export function GuidedWizardDialog({
   onConfirmAsi,
   featContext,
   allowFeat = true,
+  allowedSources = null,
+  allowUa = false,
+  knownLanguages = [],
+  knownTools: knownToolsProp,
+  takenFightingStyles = [],
+  knownSpellSlugs = [],
+  pactBoon = null,
+  ownedInvocationIds = [],
   onConfirmFeat,
   onSelectBackground,
   onAdvance,
@@ -1707,6 +1732,7 @@ export function GuidedWizardDialog({
       abilities={abilities}
       armor={feat.armor}
       hasSpellcasting={feat.hasSpellcasting}
+      hasAnySpellcasting={feat.hasAnySpellcasting}
       hasMartialWeapons={feat.hasMartialWeapons}
       raceSlug={feat.raceSlug}
       raceParentSlug={feat.raceParentSlug}
@@ -1721,6 +1747,14 @@ export function GuidedWizardDialog({
       backgroundSlug={feat.backgroundSlug}
       ownedFeatEnums={feat.ownedFeatEnums}
       proficientSkills={feat.proficientSkills}
+      allowedSources={feat.allowedSources ?? allowedSources}
+      allowUa={feat.allowUa ?? allowUa}
+      knownLanguages={feat.knownLanguages ?? knownLanguages}
+      knownTools={feat.knownTools ?? knownToolsProp ?? tools}
+      takenFightingStyles={feat.takenFightingStyles ?? takenFightingStyles}
+      knownSpellSlugs={feat.knownSpellSlugs ?? knownSpellSlugs}
+      pactBoon={feat.pactBoon ?? pactBoon}
+      ownedInvocationIds={feat.ownedInvocationIds ?? ownedInvocationIds}
       onClose={() => setFeatOpen(false)}
       onConfirm={step.kind === 'asi' ? confirmAsiFeat : confirmListedFeat}
     />

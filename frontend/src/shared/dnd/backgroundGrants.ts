@@ -18,11 +18,22 @@ export type ToolChoice = {
   from: string[]
 }
 
+/** Kit granted when an OR option stands for a whole equipment package. */
+export type EquipmentOrGrant = {
+  items: StartingGearItem[]
+  coinsGp: number
+  coinsSp: number
+  coinsPp: number
+  equipmentOrChoices: EquipmentOrChoice[]
+}
+
 /** «Молитвенник или молитвенный барабан» style forks inside background gear. */
 export type EquipmentOrChoice = {
   id: string
   labelRu: string
   options: string[]
+  /** Option label → full kit (Dimir second guild). Absent for a single named item. */
+  grantsByOption?: Record<string, EquipmentOrGrant>
 }
 
 /** Extra flavor tables: амплуа, специализация, культура, … */
@@ -102,6 +113,8 @@ export type AppliedBackgroundGrant = {
   /** Attack cards from background gear weapons. */
   equipmentAttackIds: string[]
   equipmentCoinsGp: number
+  equipmentCoinsSp: number
+  equipmentCoinsPp: number
   choiceTablePicks: Record<string, string[]>
   personalityTraits: string[]
   ideal: string | null
@@ -348,8 +361,10 @@ function readEquipmentPackages(raw: unknown): StartingEquipmentPackage[] {
       ? row.items.map(readGearItem).filter((x): x is StartingGearItem => Boolean(x))
       : []
     const coinsGp = Math.max(0, Math.floor(readNumber(row.coinsGp, 0)))
-    if (items.length === 0 && coinsGp <= 0) continue
-    packs.push({ id, labelRu, summary, items, coinsGp })
+    const coinsSp = Math.max(0, Math.floor(readNumber(row.coinsSp, 0)))
+    const coinsPp = Math.max(0, Math.floor(readNumber(row.coinsPp, 0)))
+    if (items.length === 0 && coinsGp <= 0 && coinsSp <= 0 && coinsPp <= 0) continue
+    packs.push({ id, labelRu, summary, items, coinsGp, coinsSp, coinsPp })
   }
   return packs
 }
@@ -366,9 +381,61 @@ function readEquipmentOrChoices(raw: unknown): EquipmentOrChoice[] {
         : ''
     const options = readStringList(row.options)
     if (!id || options.length < 2) continue
-    out.push({ id, labelRu: labelRu || options.join(' или '), options })
+    const choice: EquipmentOrChoice = {
+      id,
+      labelRu: labelRu || options.join(' или '),
+      options,
+    }
+    const grants = readEquipmentOrGrants(row.grantsByOption)
+    if (grants) choice.grantsByOption = grants
+    out.push(choice)
   }
   return out
+}
+
+function readEquipmentOrGrants(raw: unknown): Record<string, EquipmentOrGrant> | null {
+  const row = asRecord(raw)
+  const out: Record<string, EquipmentOrGrant> = {}
+  for (const [option, value] of Object.entries(row)) {
+    const grant = asRecord(value)
+    const items = Array.isArray(grant.items)
+      ? grant.items.map(readGearItem).filter((item): item is StartingGearItem => Boolean(item))
+      : []
+    out[option] = {
+      items,
+      coinsGp: Math.max(0, Math.floor(readNumber(grant.coinsGp, 0))),
+      coinsSp: Math.max(0, Math.floor(readNumber(grant.coinsSp, 0))),
+      coinsPp: Math.max(0, Math.floor(readNumber(grant.coinsPp, 0))),
+      equipmentOrChoices: readEquipmentOrChoices(grant.equipment_or_choices),
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null
+}
+
+/** OR forks that apply after the current option picks, including nested guild forks. */
+export function equipmentOrChoicesForPicks(
+  def: BackgroundGrantDef,
+  picks: Pick<BackgroundGrantPicks, 'equipmentOrPicks'>,
+): EquipmentOrChoice[] {
+  const out: EquipmentOrChoice[] = []
+  const walk = (choices: EquipmentOrChoice[]) => {
+    for (const choice of choices) {
+      out.push(choice)
+      const picked = picks.equipmentOrPicks[choice.id]
+      const nested = picked ? choice.grantsByOption?.[picked]?.equipmentOrChoices : undefined
+      if (nested?.length) walk(nested)
+    }
+  }
+  walk(def.equipmentOrChoices)
+  return out
+}
+
+export function equipmentOrGrantForPick(
+  choice: EquipmentOrChoice,
+  picked: string | undefined,
+): EquipmentOrGrant | null {
+  if (!picked || !choice.grantsByOption) return null
+  return choice.grantsByOption[picked] ?? null
 }
 
 function readChoiceTables(raw: unknown): BackgroundChoiceTable[] {
@@ -584,7 +651,7 @@ export function customBackgroundBlockingReasons(
     choice.equipmentPackageId !== 'skip' &&
     featureDef
   ) {
-    for (const fork of featureDef.equipmentOrChoices) {
+    for (const fork of equipmentOrChoicesForPicks(featureDef, choice)) {
       const picked = choice.equipmentOrPicks[fork.id]
       if (!picked) reasons.push(`Выбери вариант: ${fork.labelRu}.`)
       else if (!fork.options.includes(picked)) {
@@ -652,6 +719,8 @@ export function customBackgroundCatalogData(def: BackgroundGrantDef): Record<str
       summary: pack.summary,
       items: pack.items,
       coinsGp: pack.coinsGp ?? 0,
+      coinsSp: pack.coinsSp ?? 0,
+      coinsPp: pack.coinsPp ?? 0,
     })),
     equipment_or_choices: def.equipmentOrChoices,
     equipment_note_ru: def.equipmentNoteRu,
@@ -905,7 +974,7 @@ export function backgroundSetupBlockingReasons(input: {
     } else if (id !== 'skip' && !def.equipment.some((pack) => pack.id === id)) {
       reasons.push('Неизвестный пакет снаряжения.')
     } else if (id !== 'skip') {
-      for (const choice of def.equipmentOrChoices) {
+      for (const choice of equipmentOrChoicesForPicks(def, picks)) {
         const picked = picks.equipmentOrPicks[choice.id]
         if (!picked) {
           reasons.push(`Выбери вариант: ${choice.labelRu}.`)
@@ -1029,6 +1098,8 @@ export function readAppliedBackgroundGrant(raw: unknown): AppliedBackgroundGrant
     equipmentItemIds: readStringList(row.equipmentItemIds),
     equipmentAttackIds: readStringList(row.equipmentAttackIds),
     equipmentCoinsGp: Math.max(0, Math.floor(readNumber(row.equipmentCoinsGp, 0))),
+    equipmentCoinsSp: Math.max(0, Math.floor(readNumber(row.equipmentCoinsSp, 0))),
+    equipmentCoinsPp: Math.max(0, Math.floor(readNumber(row.equipmentCoinsPp, 0))),
     weaponExtras: readStringList(row.weaponExtras),
     choiceTablePicks: readStringListMap(row.choiceTablePicks),
     personalityTraits: readStringList(row.personalityTraits),

@@ -27,6 +27,7 @@ type ClassAsiDialogProps = {
   abilities: Record<AbilityKey, number>
   armor: Partial<Record<ArmorProfKey, boolean>>
   hasSpellcasting: boolean
+  hasAnySpellcasting?: boolean
   hasMartialWeapons?: boolean
   raceSlug?: string | null
   raceParentSlug?: string | null
@@ -37,6 +38,14 @@ type ClassAsiDialogProps = {
   backgroundSlug?: string | null
   ownedFeatEnums?: OwnedFeatEnumSnapshot[]
   proficientSkills?: string[]
+  allowedSources?: string[] | null
+  allowUa?: boolean
+  knownLanguages?: string[]
+  knownTools?: string[]
+  takenFightingStyles?: string[]
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
   /** L-08: разрешить выбор черты вместо ASI. */
   allowFeat?: boolean
   onConfirm: (entry: AppliedClassAsi, featGrant?: AppliedFeatGrant) => void
@@ -55,6 +64,7 @@ export function ClassAsiDialog({
   abilities,
   armor,
   hasSpellcasting,
+  hasAnySpellcasting,
   hasMartialWeapons = false,
   raceSlug = null,
   raceParentSlug = null,
@@ -65,6 +75,14 @@ export function ClassAsiDialog({
   backgroundSlug = null,
   ownedFeatEnums = [],
   proficientSkills = [],
+  allowedSources = null,
+  allowUa = false,
+  knownLanguages = [],
+  knownTools = [],
+  takenFightingStyles = [],
+  knownSpellSlugs = [],
+  pactBoon = null,
+  ownedInvocationIds = [],
   allowFeat = true,
   onConfirm,
   onSkip,
@@ -198,6 +216,7 @@ export function ClassAsiDialog({
         abilities={abilities}
         armor={armor}
         hasSpellcasting={hasSpellcasting}
+        hasAnySpellcasting={hasAnySpellcasting}
         hasMartialWeapons={hasMartialWeapons}
         raceSlug={raceSlug}
         raceParentSlug={raceParentSlug}
@@ -208,6 +227,14 @@ export function ClassAsiDialog({
         backgroundSlug={backgroundSlug}
         ownedFeatEnums={ownedFeatEnums}
         proficientSkills={proficientSkills}
+        allowedSources={allowedSources}
+        allowUa={allowUa}
+        knownLanguages={knownLanguages}
+        knownTools={knownTools}
+        takenFightingStyles={takenFightingStyles}
+        knownSpellSlugs={knownSpellSlugs}
+        pactBoon={pactBoon}
+        ownedInvocationIds={ownedInvocationIds}
         onClose={() => setFeatOpen(false)}
         onConfirm={confirmFeat}
       />

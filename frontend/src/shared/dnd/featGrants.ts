@@ -6,6 +6,13 @@ import {
   type FeatSpellCatalogRow,
   type FeatSpellListOption,
 } from './featSpellListOptions'
+import {
+  eldritchAdeptInvocationOptions,
+  fightingInitiateStyleOptions,
+  skillToolQuota,
+  type FeatChoiceListContext,
+} from './featChoiceLists'
+import { SKILL_DEFS } from '../../features/characters/sheetTypes'
 
 export type { FeatSpellCatalogRow, FeatSpellListOption }
 export type FeatSpellOneOptionsFrom = 'class_spell_list' | 'class_ritual_list'
@@ -68,6 +75,10 @@ export type FeatChoiceDef =
       id: string
       type: 'skill_or_tool'
       count: number
+      /** Exact skill picks. Null keeps the mixed skill-or-tool count. */
+      skillCount: number | null
+      /** Exact tool picks. Null keeps the mixed skill-or-tool count. */
+      toolCount: number | null
       label_ru: string
     }
   | {
@@ -460,10 +471,23 @@ function parseChoices(raw: unknown): FeatChoiceDef[] {
       continue
     }
     if (type === 'skill_or_tool') {
+      const skillRaw = row.skill_count ?? row.skillCount
+      const toolRaw = row.tool_count ?? row.toolCount
+      const skillCount =
+        typeof skillRaw === 'number' && Number.isFinite(skillRaw)
+          ? Math.max(0, Math.floor(skillRaw))
+          : null
+      const toolCount =
+        typeof toolRaw === 'number' && Number.isFinite(toolRaw)
+          ? Math.max(0, Math.floor(toolRaw))
+          : null
+      const split = (skillCount ?? 0) + (toolCount ?? 0)
       out.push({
         id,
         type: 'skill_or_tool',
-        count: Math.max(1, Math.floor(readNumber(row.count, 1))),
+        count: split > 0 ? split : Math.max(1, Math.floor(readNumber(row.count, 1))),
+        skillCount,
+        toolCount,
         label_ru: label,
       })
       continue
@@ -875,6 +899,8 @@ export type FeatPrereqContext = {
   abilities: Record<AbilityKey, number>
   armor: Partial<Record<ArmorProfKey, boolean>>
   hasSpellcasting: boolean
+  /** Racial spells, feat spells, or class magic. Class-only feats ignore this. */
+  hasAnySpellcasting?: boolean
   hasMartialWeapons?: boolean
   raceSlug?: string | null
   raceParentSlug?: string | null
@@ -904,6 +930,14 @@ export function ownedFeatEnumsFromLedger(
     return { slug: row.slug, enumIds }
   })
 }
+
+/** These feats need the Spellcasting or Pact Magic class feature, not race or feat spells. */
+const CLASS_SPELLCASTING_FEAT_SLUGS = new Set([
+  'eldritch_adept',
+  'metamagic_adept',
+  'cartomancer',
+  'rune_shaper',
+])
 
 /** Prerequisites only (no choice picks). Used to hide ineligible feats in the picker. */
 export function featPrerequisitesUnmet(
@@ -944,7 +978,10 @@ export function featPrerequisitesUnmet(
     accessPaths.push(Boolean(bg) && need.backgroundsAny.includes(bg))
   }
   if (need.flagsAny?.includes('spellcasting')) {
-    accessPaths.push(hasSpellcasting)
+    const classOnly = CLASS_SPELLCASTING_FEAT_SLUGS.has(def.slug.trim().toLowerCase())
+    accessPaths.push(
+      classOnly ? hasSpellcasting : (input.hasAnySpellcasting ?? hasSpellcasting),
+    )
   }
   if (need.flagsAny?.includes('martial_weapon_prof')) {
     accessPaths.push(Boolean(input.hasMartialWeapons))
@@ -1022,12 +1059,39 @@ export function featPrerequisitesUnmet(
   return null
 }
 
+function choiceListContext(input: {
+  proficientSkills?: string[]
+  classSlugs?: string[]
+  characterLevel?: number
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
+  takenFightingStyles?: string[]
+  allowedSources?: string[] | null
+  knownLanguages?: string[]
+  knownTools?: string[]
+}): FeatChoiceListContext {
+  return {
+    proficientSkills: input.proficientSkills,
+    knownLanguages: input.knownLanguages,
+    knownTools: input.knownTools,
+    takenFightingStyles: input.takenFightingStyles,
+    classSlugs: input.classSlugs,
+    characterLevel: input.characterLevel,
+    knownSpellSlugs: input.knownSpellSlugs,
+    pactBoon: input.pactBoon,
+    ownedInvocationIds: input.ownedInvocationIds,
+    allowedSources: input.allowedSources,
+  }
+}
+
 export function validateFeatGrantPicks(input: {
   def: FeatGrantDef
   picks: FeatGrantPicks
   abilities: Record<AbilityKey, number>
   armor: Partial<Record<ArmorProfKey, boolean>>
   hasSpellcasting: boolean
+  hasAnySpellcasting?: boolean
   /** Martial weapon proficiency (Fighting Initiate). */
   hasMartialWeapons?: boolean
   raceSlug?: string | null
@@ -1044,6 +1108,13 @@ export function validateFeatGrantPicks(input: {
   proficientSkills?: string[]
   /** Required when a spell_one choice uses options_from class_* lists. */
   spellCatalog?: FeatSpellCatalogRow[] | null
+  knownLanguages?: string[]
+  knownTools?: string[]
+  takenFightingStyles?: string[]
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
+  allowedSources?: string[] | null
 }): string | null {
   const { def, picks } = input
   const prereqFail = featPrerequisitesUnmet(def, input)
@@ -1060,7 +1131,11 @@ export function validateFeatGrantPicks(input: {
     }
     if (choice.type === 'enum') {
       const id = picks.enumIds[choice.id]
-      if (!id || !choice.options.some((opt) => opt.id === id)) {
+      const options =
+        def.slug === 'fighting_initiate' && choice.id === 'style'
+          ? fightingInitiateStyleOptions(choiceListContext(input))
+          : choice.options
+      if (!id || !options.some((opt) => opt.id === id)) {
         return `Выбери: ${choice.label_ru}`
       }
       continue
@@ -1071,7 +1146,11 @@ export function validateFeatGrantPicks(input: {
       if (list.length !== need) {
         return `Выбери ${need}: ${choice.label_ru}`
       }
-      const allowed = new Set(choice.options.map((opt) => opt.id))
+      const allowed = new Set(
+        def.slug === 'eldritch_adept' && choice.id === 'invocation'
+          ? eldritchAdeptInvocationOptions(choiceListContext(input)).map((opt) => opt.id)
+          : choice.options.map((opt) => opt.id),
+      )
       if (list.some((id) => !allowed.has(id))) {
         return `Некорректный выбор: ${choice.label_ru}`
       }
@@ -1123,9 +1202,45 @@ export function validateFeatGrantPicks(input: {
       if (picks.languages.length !== choice.count) {
         return `Выбери ${choice.count} языка`
       }
+      const known = new Set((input.knownLanguages ?? []).map((name) => name.trim().toLowerCase()))
+      if (picks.languages.some((name) => known.has(name.trim().toLowerCase()))) {
+        return 'Этот язык уже известен'
+      }
       continue
     }
     if (choice.type === 'skill_or_tool') {
+      const quota = skillToolQuota(choice)
+      const ownedSkills = new Set((input.proficientSkills ?? []).map((key) => key.trim().toLowerCase()))
+      if (picks.skills.some((key) => ownedSkills.has(key.trim().toLowerCase()))) {
+        return 'Этот навык уже есть'
+      }
+      const ownedTools = new Set((input.knownTools ?? []).map((name) => name.trim().toLowerCase()))
+      if (picks.tools.some((name) => ownedTools.has(name.trim().toLowerCase()))) {
+        return 'Этот инструмент уже есть'
+      }
+      const skillLabels = new Set(SKILL_DEFS.map((skill) => skill.label.trim().toLowerCase()))
+      if (quota.toolCount != null && quota.toolCount > 0 && picks.tools.some((name) => skillLabels.has(name.trim().toLowerCase()))) {
+        return 'Нужен инструмент, а не навык'
+      }
+      if (quota.skillCount != null || quota.toolCount != null) {
+        if (quota.skillCount != null && picks.skills.length !== quota.skillCount) {
+          return quota.skillCount === 1
+            ? 'Выбери один навык'
+            : `Выбери навыки: ${quota.skillCount}`
+        }
+        if (quota.toolCount != null && picks.tools.length !== quota.toolCount) {
+          return quota.toolCount === 1
+            ? 'Выбери один инструмент'
+            : `Выбери инструменты: ${quota.toolCount}`
+        }
+        if (quota.skillCount == null && picks.skills.length + picks.tools.length !== choice.count) {
+          return `Выбери ${choice.count} навыка/инструмента`
+        }
+        if (quota.toolCount == null && quota.skillCount != null && picks.tools.length > 0) {
+          return 'Нужен навык, а не инструмент'
+        }
+        continue
+      }
       if (picks.skills.length + picks.tools.length !== choice.count) {
         return `Выбери ${choice.count} навыка/инструмента`
       }
@@ -1175,6 +1290,8 @@ export function matchRacePrerequisite(input: {
   for (const slug of candidates) {
     for (const allow of allowed) {
       if (slug.startsWith(`${allow}_`)) return true
+      // half_elf_drow ends with _drow and _elf_drow; half-elf is not a drow or wood elf.
+      if (slug.startsWith('half_')) continue
       if (slug.endsWith(`_${allow}`) && allow !== 'elf') return true
     }
   }
@@ -1383,6 +1500,10 @@ export function buildAppliedFeatPackage(input: {
       : { ...spell, castingAbility },
   )
 
+  const choiceFlags = choiceResistanceFlags(def.slug, enumPicks)
+  const brawlerWeapons =
+    def.slug === 'tavern_brawler' ? ['Импровизированное оружие'] : []
+
   return emptyPackage({
     ...def.fixedGrants,
     abilityBonuses,
@@ -1395,12 +1516,162 @@ export function buildAppliedFeatPackage(input: {
     ]),
     tools: uniqueStrings([...def.fixedGrants.tools, ...picks.tools]),
     languages: uniqueStrings([...def.fixedGrants.languages, ...picks.languages]),
-    weaponNames: uniqueStrings([...def.fixedGrants.weaponNames, ...picks.weapons]),
+    weaponNames: uniqueStrings([
+      ...def.fixedGrants.weaponNames,
+      ...picks.weapons,
+      ...brawlerWeapons,
+    ]),
+    flags: uniqueStrings([...def.fixedGrants.flags, ...choiceFlags]),
     spells: allSpells,
     expertiseSkills: uniqueStrings(expertiseSkills),
     enumPicks,
     enumMultiPicks,
   })
+}
+
+/** Resistance flags from a feat choice. The sheet already maps these flags. */
+function choiceResistanceFlags(
+  slug: string,
+  enumPicks: Record<string, string>,
+): string[] {
+  if (slug === 'scion_of_the_outer_planes') {
+    const plane = enumPicks.plane
+    const byPlane: Record<string, string> = {
+      chaos: 'resist_poison',
+      evil: 'resist_necrotic',
+      good: 'resist_radiant',
+      law: 'resist_force',
+      outlands: 'resist_psychic',
+    }
+    const flag = plane ? byPlane[plane] : undefined
+    return flag ? [flag] : []
+  }
+  if (slug === 'planar_wanderer') {
+    const adapt = enumPicks.adapt
+    const byAdapt: Record<string, string> = {
+      acid: 'resist_acid',
+      cold: 'resist_cold',
+      fire: 'resist_fire',
+    }
+    const flag = adapt ? byAdapt[adapt] : undefined
+    return flag ? [flag] : []
+  }
+  return []
+}
+
+const ABILITY_LABEL_RU: Record<AbilityKey, string> = {
+  str: 'Сила',
+  dex: 'Ловкость',
+  con: 'Телосложение',
+  int: 'Интеллект',
+  wis: 'Мудрость',
+  cha: 'Харизма',
+}
+
+function shortChoiceLabel(label: string): string {
+  const cut = label.split(' — ')[0]?.trim()
+  return cut || label.trim()
+}
+
+function choiceOptionLabel(
+  def: FeatGrantDef | null | undefined,
+  choiceId: string,
+  optionId: string,
+): string {
+  const choice = def?.choices.find((row) => row.id === choiceId)
+  if (choice && (choice.type === 'enum' || choice.type === 'enum_multi')) {
+    const hit = choice.options.find((opt) => opt.id === optionId)
+    if (hit?.label_ru) return shortChoiceLabel(hit.label_ru)
+  }
+  if (choice?.type === 'spell_one') {
+    const hit = choice.options.find((opt) => opt.id === optionId)
+    if (hit?.label_ru) return hit.label_ru
+  }
+  return optionId
+}
+
+/**
+ * Chosen feat options for the existing feature card.
+ * College, moon, plane, strike, invocation, metamagic, fighting style, mascot form.
+ */
+export function featChoiceSummaryRu(
+  grant: AppliedFeatGrant,
+  input?: {
+    def?: FeatGrantDef | null
+    ledger?: readonly AppliedFeatGrant[]
+    defsBySlug?: ReadonlyMap<string, FeatGrantDef>
+  },
+): string {
+  const def = input?.def ?? input?.defsBySlug?.get(grant.slug) ?? null
+  const parts: string[] = []
+  const enumPicks = { ...grant.picks.enumIds, ...grant.applied.enumPicks }
+  const enumLists = { ...grant.picks.enumLists, ...grant.applied.enumMultiPicks }
+
+  if (def) {
+    for (const choice of def.choices) {
+      if (choice.type === 'enum') {
+        const id = enumPicks[choice.id]
+        if (!id) continue
+        parts.push(`${choice.label_ru}: ${choiceOptionLabel(def, choice.id, id)}`)
+        continue
+      }
+      if (choice.type === 'enum_multi') {
+        const list = enumLists[choice.id] ?? []
+        if (!list.length) continue
+        const labels = list.map((id) => choiceOptionLabel(def, choice.id, id))
+        parts.push(`${choice.label_ru}: ${labels.join(', ')}`)
+        continue
+      }
+      if (choice.type === 'spell_one') {
+        const id = enumPicks[choice.id]
+        if (!id) continue
+        const spell = grant.applied.spells.find((row) => row.id === `${choice.id}:${id}`)
+        parts.push(`${choice.label_ru}: ${spell?.nameRu || choiceOptionLabel(def, choice.id, id)}`)
+        continue
+      }
+      if (choice.type === 'ability_one') {
+        const key = grant.picks.abilityKeys[choice.id]
+        if (!key) continue
+        parts.push(`${choice.label_ru}: ${ABILITY_LABEL_RU[key]}`)
+      }
+    }
+  } else {
+    for (const [choiceId, id] of Object.entries(enumPicks)) {
+      if (!id) continue
+      parts.push(`${choiceId}: ${id}`)
+    }
+    for (const [choiceId, list] of Object.entries(enumLists)) {
+      if (!list?.length) continue
+      parts.push(`${choiceId}: ${list.join(', ')}`)
+    }
+  }
+
+  if (grant.applied.weaponNames.length) {
+    parts.push(`оружие: ${grant.applied.weaponNames.join(', ')}`)
+  }
+  if (grant.picks.languages.length || grant.applied.languages.length) {
+    const langs = grant.applied.languages.length
+      ? grant.applied.languages
+      : grant.picks.languages
+    parts.push(`языки: ${langs.join(', ')}`)
+  }
+  if (grant.applied.tools.length) {
+    parts.push(`инструменты: ${grant.applied.tools.join(', ')}`)
+  }
+
+  if (grant.slug === 'strixhaven_mascot') {
+    const initiate = (input?.ledger ?? []).find((row) => row.slug === 'strixhaven_initiate')
+    const collegeId =
+      initiate?.applied.enumPicks.college ?? initiate?.picks.enumIds.college ?? ''
+    if (collegeId) {
+      const initiateDef = input?.defsBySlug?.get('strixhaven_initiate') ?? null
+      parts.push(
+        `форма талисмана: ${choiceOptionLabel(initiateDef, 'college', collegeId)}`,
+      )
+    }
+  }
+
+  return parts.join(' · ')
 }
 
 function parseEnumMultiMap(raw: unknown): Record<string, string[]> {

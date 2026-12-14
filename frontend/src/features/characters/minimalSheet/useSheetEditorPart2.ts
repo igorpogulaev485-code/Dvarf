@@ -12,7 +12,7 @@ import {
   resolveRaceGrantDef,
   resolveRaceMovement,
 } from '../../../shared/dnd/raceGrants'
-import { vedalkenRollBonuses } from '../../../shared/dnd/raceRollBonuses'
+import { vedalkenChoicesForSheet, vedalkenRollBonuses } from '../../../shared/dnd/raceRollBonuses'
 import { mergeRaceLanguages } from '../../../shared/dnd/race'
 import {
   formatRaceSaveAdvantageNote,
@@ -26,7 +26,7 @@ import { buildAsiFeatGrantFromCatalog, findMissingAsiFeatEntries, matchFeatCatal
 import { hydrateManeuversFromSubclassGrants } from '../../../shared/dnd/battleMasterManeuverBridge'
 import { hydrateSwordsFightingStyleFromGrants } from '../../../shared/dnd/swordsFightingStyleBridge'
 import { knowledgeBlessingSkillIds } from '../../../shared/dnd/expertise'
-import { applyFeatGrantToDraft, ensureFeatSpellsFromLedger, featSpellsMissingFromKnown } from '../featEffects'
+import { applyFeatGrantToDraft, ensureFeatSpellsFromLedger, featSpellRowsStale, featSpellsMissingFromKnown, recalcFeatGrantsOnOpen, refreshFeatCatalogTextOnOpen } from '../featEffects'
 import { syncFeatureResources } from '../../../shared/dnd/featureResources'
 import { desiredRaceResources, syncRaceResources } from '../../../shared/dnd/raceResources'
 import {
@@ -93,7 +93,7 @@ import {
 } from '../../../shared/dnd/wizardBook2024Features'
 import { saveBonusFromFeatures } from '../ClassFeaturesPanel'
 import { ensureRaceNaturalWeaponAttacks, raceNaturalWeaponAttacksMatch, recalcRaceGrantOnOpen, syncRaceSpellsForSheetState } from '../raceEffects'
-import { catalogSheetHealDone, stampCatalogSheetHeal } from '../catalogSheetHeal'
+import { catalogSheetFeatTextRefreshDue, catalogSheetHealDone, stampCatalogSheetHeal } from '../catalogSheetHeal'
 import { characterHasCasterClass, highestSpellSlotLevelForClasses } from '../../../shared/dnd/casterProgression'
 import { syncSubclassAlwaysPreparedSpells } from '../subclassEffects'
 import { resolveDragonbornAncestryBreath } from '../../../shared/dnd/o06StylesBreathInvocations'
@@ -273,11 +273,25 @@ export function useSheetEditorPart2(model: SheetModel) {
             nextGrant = { ...nextGrant, racialResources: catalogDef.racialResources }
           }
           if (catalogDef?.slug === 'vedalken') {
+            const skillFrom =
+              catalogDef.skillChoices && catalogDef.skillChoices.from !== 'any'
+                ? catalogDef.skillChoices.from
+                : undefined
+            const recovered = vedalkenChoicesForSheet({
+              pickSkills: prev.raceGrantPicks?.skills,
+              pickTools: prev.raceGrantPicks?.tools,
+              grantSkills: nextGrant.skills,
+              grantTools: nextGrant.tools,
+              skills: nextSkills,
+              tools: nextIdentity.tools,
+              skillFrom,
+              toolFrom: catalogDef.toolChoices?.from,
+            })
             nextGrant = {
               ...nextGrant,
               rollBonuses: vedalkenRollBonuses({
-                skills: nextGrant.skills,
-                tools: nextGrant.tools,
+                skills: recovered.skills,
+                tools: recovered.tools,
               }),
             }
           } else if (catalogDef?.rollBonuses) {
@@ -361,6 +375,22 @@ export function useSheetEditorPart2(model: SheetModel) {
             // Catalog is authoritative, including an empty list (EGW drops ancestry resistance).
             if (!same) {
               nextGrant = { ...nextGrant, damageResistances: resists }
+            }
+            const immunities = [...(catalogDef.damageImmunities ?? [])]
+            const prevImmunities = nextGrant.damageImmunities ?? []
+            const immunitiesSame =
+              immunities.length === prevImmunities.length &&
+              immunities.every((row, i) => row === prevImmunities[i])
+            if (!immunitiesSame) {
+              nextGrant = { ...nextGrant, damageImmunities: immunities }
+            }
+            const conditions = [...(catalogDef.conditionImmunities ?? [])]
+            const prevConditions = nextGrant.conditionImmunities ?? []
+            const conditionsSame =
+              conditions.length === prevConditions.length &&
+              conditions.every((row, i) => row === prevConditions[i])
+            if (!conditionsSame) {
+              nextGrant = { ...nextGrant, conditionImmunities: conditions }
             }
           }
 
@@ -819,12 +849,60 @@ export function useSheetEditorPart2(model: SheetModel) {
   )
   model.proficiencyBonus = proficiencyBonus
 
+  // Feat journal: first open still repairs missing proficiencies. A later
+  // text pass rewrites name and benefitsRu only. Race, background, and gold stay.
+  const featCatalogHealAttemptedRef = useRef(false)
+  useEffect(() => {
+    if (featCatalogHealAttemptedRef.current) return
+    if (catalogSheetHealDone(model.draft.migrations, 'feat')) {
+      featCatalogHealAttemptedRef.current = true
+      return
+    }
+    if (!model.draft.featGrants.length) {
+      featCatalogHealAttemptedRef.current = true
+      model.setDraft((prev) => {
+        if (catalogSheetHealDone(prev.migrations, 'feat')) return prev
+        return { ...prev, migrations: stampCatalogSheetHeal(prev.migrations, 'feat') }
+      })
+      return
+    }
+    featCatalogHealAttemptedRef.current = true
+    let active = true
+    listCatalogEntries({ kind: 'feat', edition: model.rulesEdition })
+      .then((rows) => {
+        if (!active) return
+        model.setDraft((prev) => {
+          if (catalogSheetHealDone(prev.migrations, 'feat')) return prev
+          const slice = model.featSliceFrom(prev)
+          const next = catalogSheetFeatTextRefreshDue(prev.migrations)
+            ? refreshFeatCatalogTextOnOpen({ draft: slice, catalog: rows })
+            : recalcFeatGrantsOnOpen({
+                draft: slice,
+                catalog: rows,
+                characterLevel: totalCharacterLevel(prev.classes),
+              })
+          const merged = next === slice ? prev : model.mergeFeatSlice(prev, next)
+          return {
+            ...merged,
+            migrations: stampCatalogSheetHeal(merged.migrations, 'feat'),
+          }
+        })
+      })
+      .catch(() => {
+        featCatalogHealAttemptedRef.current = false
+      })
+    return () => {
+      active = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot catalog heal
+  }, [model.draft.featGrants, model.draft.migrations, model.rulesEdition])
+
   // Older create dropped feat spells (Magic Initiate) from known while keeping ledger.
   useEffect(() => {
     if (model.featSpellsHydrateAttemptedRef.current) return
     const level = totalCharacterLevel(model.draft.classes)
     if (
-      !featSpellsMissingFromKnown({
+      !featSpellRowsStale({
         known: model.draft.spells.known,
         featGrants: model.draft.featGrants,
         characterLevel: level,
@@ -836,7 +914,7 @@ export function useSheetEditorPart2(model: SheetModel) {
     model.setDraft((prev) => {
       const againLevel = totalCharacterLevel(prev.classes)
       if (
-        !featSpellsMissingFromKnown({
+        !featSpellRowsStale({
           known: prev.spells.known,
           featGrants: prev.featGrants,
           characterLevel: againLevel,
@@ -844,12 +922,17 @@ export function useSheetEditorPart2(model: SheetModel) {
       ) {
         return prev
       }
+      const missing = featSpellsMissingFromKnown({
+        known: prev.spells.known,
+        featGrants: prev.featGrants,
+        characterLevel: againLevel,
+      })
       const nextSpells = ensureFeatSpellsFromLedger({
         spells: prev.spells,
         featGrants: prev.featGrants,
         characterLevel: againLevel,
       })
-      model.onToast('Восстановлены заклинания от черт')
+      if (missing) model.onToast('Восстановлены заклинания от черт')
       return { ...prev, spells: nextSpells }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot backfill

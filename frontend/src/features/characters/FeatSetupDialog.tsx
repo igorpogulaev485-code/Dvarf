@@ -19,6 +19,20 @@ import {
   type OwnedFeatEnumSnapshot,
 } from '../../shared/dnd/featGrants'
 import { CatalogCombobox } from '../catalog'
+import {
+  featAllowedByLobby,
+  featComboboxLabel,
+} from '../../shared/dnd/featPickerFilter'
+import {
+  artisanToolChoices,
+  eldritchAdeptInvocationOptions,
+  fightingInitiateStyleOptions,
+  skillToolQuota,
+  toolAlreadyKnown,
+  visibleLanguageChoices,
+  visibleSkillChoices,
+  type FeatChoiceListContext,
+} from '../../shared/dnd/featChoiceLists'
 import { ABILITY_LABELS, SKILL_DEFS } from './sheetTypes'
 import { Button, Dialog, Field, Stack, Text } from '../../ui'
 
@@ -76,6 +90,8 @@ type FeatSetupDialogProps = {
   abilities: Record<AbilityKey, number>
   armor: Partial<Record<ArmorProfKey, boolean>>
   hasSpellcasting: boolean
+  /** Race or feat spells. Class-only feats still use hasSpellcasting. */
+  hasAnySpellcasting?: boolean
   hasMartialWeapons?: boolean
   raceSlug?: string | null
   raceParentSlug?: string | null
@@ -96,6 +112,16 @@ type FeatSetupDialogProps = {
   presetEnumIds?: Record<string, string> | null
   /** Prefill selection when opening from a catalog card (create pipeline). */
   initialEntry?: CatalogEntry | null
+  /** Lobby books. Null or omitted: no book cut (character outside a lobby). */
+  allowedSources?: string[] | null
+  /** UA feats. Hidden unless a lobby switch allows them. */
+  allowUa?: boolean
+  knownLanguages?: string[]
+  knownTools?: string[]
+  takenFightingStyles?: string[]
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
   onConfirm: (result: FeatSetupResult) => void
   onClose: () => void
 }
@@ -107,6 +133,7 @@ export function FeatSetupDialog({
   abilities,
   armor,
   hasSpellcasting,
+  hasAnySpellcasting,
   hasMartialWeapons = false,
   raceSlug = null,
   raceParentSlug = null,
@@ -121,6 +148,14 @@ export function FeatSetupDialog({
   allowedSlugs = null,
   presetEnumIds = null,
   initialEntry = null,
+  allowedSources = null,
+  allowUa = false,
+  knownLanguages = [],
+  knownTools = [],
+  takenFightingStyles = [],
+  knownSpellSlugs = [],
+  pactBoon = null,
+  ownedInvocationIds = [],
   onConfirm,
   onClose,
 }: FeatSetupDialogProps) {
@@ -207,6 +242,7 @@ export function FeatSetupDialog({
       abilities,
       armor,
       hasSpellcasting,
+      hasAnySpellcasting,
       hasMartialWeapons,
       raceSlug,
       raceParentSlug,
@@ -221,6 +257,7 @@ export function FeatSetupDialog({
       abilities,
       armor,
       hasSpellcasting,
+      hasAnySpellcasting,
       hasMartialWeapons,
       raceSlug,
       raceParentSlug,
@@ -242,6 +279,7 @@ export function FeatSetupDialog({
     (entry: CatalogEntry) => {
       if (forcedSlug) return entry.slug === forcedSlug
       if (allowedSlugSet && !allowedSlugSet.has(entry.slug)) return false
+      if (!featAllowedByLobby(entry.source, { allowedSources, allowUa })) return false
       if (takenSlugs.includes(entry.slug)) return false
       if (allowedSlugSet) return true
       const entryDef = featGrantDefFromCatalog({
@@ -252,7 +290,7 @@ export function FeatSetupDialog({
       if (!entryDef) return false
       return featPrerequisitesUnmet(entryDef, prereqContext) == null
     },
-    [forcedSlug, allowedSlugSet, takenSlugs, prereqContext],
+    [forcedSlug, allowedSlugSet, takenSlugs, prereqContext, allowedSources, allowUa],
   )
 
   useEffect(() => {
@@ -316,10 +354,24 @@ export function FeatSetupDialog({
 
   const languageNeed =
     def?.choices.find((choice) => choice.type === 'languages')?.count ?? 0
-  const skillToolNeed =
-    def?.choices.find((choice) => choice.type === 'skill_or_tool')?.count ?? 0
+  const skillToolChoice = def?.choices.find((choice) => choice.type === 'skill_or_tool')
+  const skillToolNeed = skillToolChoice?.type === 'skill_or_tool' ? skillToolChoice.count : 0
+  const skillToolQuotaNow =
+    skillToolChoice?.type === 'skill_or_tool' ? skillToolQuota(skillToolChoice) : null
   const weaponNeed =
     def?.choices.find((choice) => choice.type === 'weapons')?.count ?? 0
+  const choiceListContext: FeatChoiceListContext = {
+    proficientSkills,
+    knownLanguages,
+    knownTools,
+    takenFightingStyles,
+    classSlugs,
+    characterLevel,
+    knownSpellSlugs,
+    pactBoon,
+    ownedInvocationIds,
+    allowedSources,
+  }
 
   function setAbilityPick(choiceId: string, key: AbilityKey) {
     setError(null)
@@ -386,6 +438,9 @@ export function FeatSetupDialog({
       if (prev.languages.includes(name)) {
         return { ...prev, languages: prev.languages.filter((row) => row !== name) }
       }
+      if (knownLanguages.some((known) => known.trim().toLowerCase() === name.trim().toLowerCase())) {
+        return prev
+      }
       if (prev.languages.length >= languageNeed) {
         return prev
       }
@@ -399,8 +454,12 @@ export function FeatSetupDialog({
       if (prev.skills.includes(key)) {
         return { ...prev, skills: prev.skills.filter((row) => row !== key) }
       }
-      const total = prev.skills.length + prev.tools.length
-      if (total >= skillToolNeed) return prev
+      if (skillToolQuotaNow?.skillCount != null) {
+        if (prev.skills.length >= skillToolQuotaNow.skillCount) return prev
+      } else {
+        const total = prev.skills.length + prev.tools.length
+        if (total >= skillToolNeed) return prev
+      }
       return { ...prev, skills: [...prev.skills, key] }
     })
   }
@@ -413,8 +472,13 @@ export function FeatSetupDialog({
       if (prev.tools.some((row) => row.toLowerCase() === name.toLowerCase())) {
         return prev
       }
-      const total = prev.skills.length + prev.tools.length
-      if (total >= skillToolNeed) return prev
+      if (toolAlreadyKnown(name, knownTools)) return prev
+      if (skillToolQuotaNow?.toolCount != null) {
+        if (prev.tools.length >= skillToolQuotaNow.toolCount) return prev
+      } else {
+        const total = prev.skills.length + prev.tools.length
+        if (total >= skillToolNeed) return prev
+      }
       return { ...prev, tools: [...prev.tools, name] }
     })
     setCustomTool('')
@@ -451,6 +515,7 @@ export function FeatSetupDialog({
       abilities,
       armor,
       hasSpellcasting,
+      hasAnySpellcasting,
       hasMartialWeapons,
       raceSlug,
       raceParentSlug,
@@ -462,6 +527,13 @@ export function FeatSetupDialog({
       ownedFeatEnums,
       proficientSkills,
       spellCatalog,
+      knownLanguages,
+      knownTools,
+      takenFightingStyles,
+      knownSpellSlugs,
+      pactBoon,
+      ownedInvocationIds,
+      allowedSources,
     })
     if (check) {
       setError(check)
@@ -540,6 +612,7 @@ export function FeatSetupDialog({
               value={value}
               placeholder="Начни вводить название…"
               filterEntry={filterEligibleFeat}
+            optionLabel={(entry) => featComboboxLabel(entry.name_ru, entry.source)}
               onChange={(next, entry) => {
                 setValue(next)
                 setSelected(entry)
@@ -586,10 +659,14 @@ export function FeatSetupDialog({
               }
               if (choice.type === 'enum') {
                 const current = picks.enumIds[choice.id]
+                const options =
+                  def.slug === 'fighting_initiate' && choice.id === 'style'
+                    ? fightingInitiateStyleOptions(choiceListContext)
+                    : choice.options
                 return (
                   <Field key={choice.id} label={choice.label_ru}>
                     <div className="chip-row" role="group">
-                      {choice.options.map((opt) => (
+                      {options.map((opt) => (
                         <Button
                           key={opt.id}
                           type="button"
@@ -706,13 +783,17 @@ export function FeatSetupDialog({
               if (choice.type === 'enum_multi') {
                 const need = resolveEnumMultiCount(choice, characterLevel)
                 const selectedIds = picks.enumLists[choice.id] ?? []
+                const options =
+                  def.slug === 'eldritch_adept' && choice.id === 'invocation'
+                    ? eldritchAdeptInvocationOptions(choiceListContext)
+                    : choice.options
                 return (
                   <Field
                     key={choice.id}
                     label={`${choice.label_ru} (${selectedIds.length}/${need})`}
                   >
                     <div className="chip-row" role="group">
-                      {choice.options.map((opt) => (
+                      {options.map((opt) => (
                         <Button
                           key={opt.id}
                           type="button"
@@ -766,7 +847,7 @@ export function FeatSetupDialog({
                     label={`${choice.label_ru} (${picks.languages.length}/${choice.count})`}
                   >
                     <div className="chip-row" role="group">
-                      {commonLanguageOptions().map((name) => (
+                      {visibleLanguageChoices(commonLanguageOptions(), knownLanguages).map((name) => (
                         <Button
                           key={name}
                           type="button"
@@ -791,48 +872,88 @@ export function FeatSetupDialog({
                 )
               }
               if (choice.type === 'skill_or_tool') {
+                const quota = skillToolQuota(choice)
+                const skillsOnly = quota.skillCount != null && (quota.toolCount ?? 0) === 0
+                const toolsOnly = quota.toolCount != null && (quota.skillCount ?? 0) === 0
+                const skillChoices = visibleSkillChoices(proficientSkills)
+                const artisanChoices = toolsOnly ? artisanToolChoices(knownTools) : []
+                const picked = skillsOnly
+                  ? picks.skills.length
+                  : toolsOnly
+                    ? picks.tools.length
+                    : picks.skills.length + picks.tools.length
+                const need = skillsOnly
+                  ? quota.skillCount ?? choice.count
+                  : toolsOnly
+                    ? quota.toolCount ?? choice.count
+                    : choice.count
                 return (
                   <Field
                     key={choice.id}
-                    label={`${choice.label_ru} (${picks.skills.length + picks.tools.length}/${choice.count})`}
+                    label={`${choice.label_ru} (${picked}/${need})`}
                   >
-                    <div className="chip-row" role="group">
-                      {SKILL_DEFS.map((skill) => (
-                        <Button
-                          key={skill.key}
-                          type="button"
-                          variant={picks.skills.includes(skill.key) ? 'primary' : 'ghost'}
-                          onClick={() => toggleSkill(skill.key)}
-                        >
-                          {skill.label}
+                    {toolsOnly ? null : (
+                      <div className="chip-row" role="group">
+                        {skillChoices.map((skill) => (
+                          <Button
+                            key={skill.key}
+                            type="button"
+                            variant={picks.skills.includes(skill.key) ? 'primary' : 'ghost'}
+                            onClick={() => toggleSkill(skill.key)}
+                          >
+                            {skill.label}
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                    {skillsOnly ? null : (
+                      <div className="chip-row" style={{ marginTop: toolsOnly ? 0 : 8 }}>
+                        {artisanChoices.map((tool) => (
+                          <Button
+                            key={tool}
+                            type="button"
+                            variant={picks.tools.includes(tool) ? 'primary' : 'ghost'}
+                            onClick={() => {
+                              setError(null)
+                              setPicks((prev) => {
+                                if (prev.tools.includes(tool)) {
+                                  return { ...prev, tools: prev.tools.filter((row) => row !== tool) }
+                                }
+                                if ((quota.toolCount ?? choice.count) <= prev.tools.length) return prev
+                                return { ...prev, tools: [...prev.tools, tool] }
+                              })
+                            }}
+                          >
+                            {tool}
+                          </Button>
+                        ))}
+                        {picks.tools
+                          .filter((tool) => !artisanChoices.includes(tool))
+                          .map((tool) => (
+                            <Button
+                              key={tool}
+                              type="button"
+                              variant="primary"
+                              onClick={() =>
+                                setPicks((prev) => ({
+                                  ...prev,
+                                  tools: prev.tools.filter((row) => row !== tool),
+                                }))
+                              }
+                            >
+                              {tool} ×
+                            </Button>
+                          ))}
+                        <input
+                          value={customTool}
+                          onChange={(event) => setCustomTool(event.target.value)}
+                          placeholder="Инструмент"
+                        />
+                        <Button type="button" variant="ghost" onClick={addTool}>
+                          + инструмент
                         </Button>
-                      ))}
-                    </div>
-                    <div className="chip-row" style={{ marginTop: 8 }}>
-                      {picks.tools.map((tool) => (
-                        <Button
-                          key={tool}
-                          type="button"
-                          variant="primary"
-                          onClick={() =>
-                            setPicks((prev) => ({
-                              ...prev,
-                              tools: prev.tools.filter((row) => row !== tool),
-                            }))
-                          }
-                        >
-                          {tool} ×
-                        </Button>
-                      ))}
-                      <input
-                        value={customTool}
-                        onChange={(event) => setCustomTool(event.target.value)}
-                        placeholder="Инструмент"
-                      />
-                      <Button type="button" variant="ghost" onClick={addTool}>
-                        + инструмент
-                      </Button>
-                    </div>
+                      </div>
+                    )}
                   </Field>
                 )
               }

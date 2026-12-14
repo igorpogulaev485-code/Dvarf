@@ -17,6 +17,7 @@ import { FeatSetupDialog, type FeatSetupResult } from '../FeatSetupDialog'
 import { LevelUpDialog } from '../LevelUpDialog'
 import { buildPendingWizardSteps, isWizardClassName, withWizardSpellbookPicksStep, type GuidedWizardStep } from '../../../shared/dnd/pendingFeatureChoices'
 import { newFeatGrantId, type AppliedFeatGrant } from '../../../shared/dnd/featGrants'
+import { getFeaturePick, getFeaturePickList } from '../../../shared/dnd/featurePicks'
 import { backgroundFeatPresetEnumIds } from '../../../shared/dnd/backgroundFeatGrant'
 import { applyFeatGrantToDraft } from '../featEffects'
 import { resolveSubclassFeatureSlug, unlockFeaturesForClasses } from '../../../shared/dnd/classFeatures'
@@ -42,6 +43,41 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
     () => backgroundFeatPresetEnumIds(model.draft.identity.backgroundSlug),
     [model.draft.identity.backgroundSlug],
   )
+  const featAllowedSources =
+    model.campaignRulesRaw == null ? null : campaignRules.start.allowed_sources
+  const featAllowUa =
+    model.campaignRulesRaw != null && campaignRules.edition_2014.ua_allowed
+  const featKnownLanguages = model.draft.identity.languages ?? []
+  const featKnownTools = model.draft.identity.tools ?? []
+  const featTakenStyles = model.fightingStyleIds ?? []
+  const featKnownSpells = [
+    ...model.draft.spells.known
+      .map((spell) => spell.catalog_id)
+      .filter((slug): slug is string => Boolean(slug)),
+    ...model.draft.featGrants.flatMap((row) =>
+      (row.applied.spells ?? [])
+        .map((spell) => spell.spellSlug)
+        .filter((slug): slug is string => Boolean(slug)),
+    ),
+  ]
+  const warlockRow = model.draft.classes.find((row) => {
+    const name = row.name.trim().toLowerCase()
+    return name === 'колдун' || name === 'warlock'
+  })
+  const featPactBoon = warlockRow
+    ? getFeaturePick(model.draft.featurePicks, warlockRow.id, 'pact_boon')
+    : null
+  const featInvocations = warlockRow
+    ? getFeaturePickList(model.draft.featurePicks, warlockRow.id, 'eldritch_invocations')
+    : []
+  const hasClassSpellcasting = characterHasCasterClass(model.draft.classes)
+  const hasAnySpellcasting =
+    hasClassSpellcasting ||
+    (model.draft.raceGrant?.racialSpells?.length ?? 0) > 0 ||
+    model.draft.featGrants.some((row) => (row.applied.spells ?? []).length > 0) ||
+    model.draft.spells.known.some(
+      (row) => row.source_kind === 'race' || row.source_kind === 'feat',
+    )
   return (
     <>
       <LevelUpDialog
@@ -78,7 +114,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         featContext={
           {
             armor: model.draft.identity.armor,
-            hasSpellcasting: characterHasCasterClass(model.draft.classes),
+            hasSpellcasting: hasClassSpellcasting,
+            hasAnySpellcasting,
             hasMartialWeapons: model.draft.identity.weapons.martial,
             raceSlug: model.draft.raceGrant?.slug ?? null,
             raceParentSlug: model.draft.raceGrant?.parentSlug ?? null,
@@ -92,6 +129,14 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
           } satisfies GuidedFeatContext
         }
         allowFeat={campaignRules.edition_2014.feats_instead_of_asi}
+        allowedSources={featAllowedSources}
+        allowUa={featAllowUa}
+        knownLanguages={featKnownLanguages}
+        knownTools={featKnownTools}
+        takenFightingStyles={featTakenStyles}
+        knownSpellSlugs={featKnownSpells}
+        pactBoon={featPactBoon}
+        ownedInvocationIds={featInvocations}
         onFeaturePicksChange={model.applyFeaturePicksWithExpertise}
         onConfirmClassGrant={(picks) => {
           if (!model.guidedWizard?.grant || !model.guidedWizard.steps[model.guidedWizard.index]) return
@@ -368,7 +413,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         classEntryId={model.pendingAsi?.classEntryId ?? ''}
         abilities={model.draft.abilities}
         armor={model.draft.identity.armor}
-        hasSpellcasting={characterHasCasterClass(model.draft.classes)}
+        hasSpellcasting={hasClassSpellcasting}
+        hasAnySpellcasting={hasAnySpellcasting}
         hasMartialWeapons={model.draft.identity.weapons.martial}
         raceSlug={model.draft.raceGrant?.slug ?? null}
         raceParentSlug={model.draft.raceGrant?.parentSlug ?? null}
@@ -379,6 +425,14 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         backgroundSlug={model.draft.identity.backgroundSlug}
         ownedFeatEnums={model.ownedFeatEnums}
         proficientSkills={model.proficientSkills}
+        knownLanguages={featKnownLanguages}
+        knownTools={featKnownTools}
+        takenFightingStyles={featTakenStyles}
+        knownSpellSlugs={featKnownSpells}
+        pactBoon={featPactBoon}
+        ownedInvocationIds={featInvocations}
+        allowedSources={featAllowedSources}
+        allowUa={featAllowUa}
         allowFeat={campaignRules.edition_2014.feats_instead_of_asi}
         onConfirm={model.confirmClassAsi}
         onSkip={() => model.setPendingAsi(null)}
@@ -434,7 +488,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         subraceRequired={model.raceGrantPicker?.subraceRequired ?? false}
         abilities={model.draft.abilities}
         armor={model.draft.identity.armor}
-        hasSpellcasting={characterHasCasterClass(model.draft.classes)}
+        hasSpellcasting={hasClassSpellcasting}
+        hasAnySpellcasting={hasAnySpellcasting}
         hasMartialWeapons={model.draft.identity.weapons.martial}
         characterLevel={model.characterLevel}
         takenSlugs={model.draft.featGrants.map((row) => row.slug)}
@@ -442,6 +497,14 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         backgroundSlug={model.draft.identity.backgroundSlug}
         ownedFeatEnums={model.ownedFeatEnums}
         proficientSkills={model.proficientSkills}
+        knownLanguages={featKnownLanguages}
+        knownTools={featKnownTools}
+        takenFightingStyles={featTakenStyles}
+        knownSpellSlugs={featKnownSpells}
+        pactBoon={featPactBoon}
+        ownedInvocationIds={featInvocations}
+        allowedSources={featAllowedSources}
+        allowUa={featAllowUa}
         characterName={model.draft.name}
         gender={model.draft.identity.gender}
         initialPicks={model.draft.raceGrantPicks}
@@ -469,7 +532,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         title="Черта предыстории"
         abilities={model.draft.abilities}
         armor={model.draft.identity.armor}
-        hasSpellcasting={characterHasCasterClass(model.draft.classes)}
+        hasSpellcasting={hasClassSpellcasting}
+        hasAnySpellcasting={hasAnySpellcasting}
         hasMartialWeapons={model.draft.identity.weapons.martial}
         raceSlug={model.draft.raceGrant?.slug ?? null}
         raceParentSlug={model.draft.raceGrant?.parentSlug ?? null}
@@ -480,6 +544,14 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         backgroundSlug={model.draft.identity.backgroundSlug}
         ownedFeatEnums={model.ownedFeatEnums}
         proficientSkills={model.proficientSkills}
+        knownLanguages={featKnownLanguages}
+        knownTools={featKnownTools}
+        takenFightingStyles={featTakenStyles}
+        knownSpellSlugs={featKnownSpells}
+        pactBoon={featPactBoon}
+        ownedInvocationIds={featInvocations}
+        allowedSources={featAllowedSources}
+        allowUa={featAllowUa}
         forcedSlug={model.backgroundFeatSlug}
         allowedSlugs={model.backgroundFeatChoices}
         presetEnumIds={backgroundFeatPreset}
@@ -521,7 +593,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         title="Черта от мастера"
         abilities={model.draft.abilities}
         armor={model.draft.identity.armor}
-        hasSpellcasting={characterHasCasterClass(model.draft.classes)}
+        hasSpellcasting={hasClassSpellcasting}
+        hasAnySpellcasting={hasAnySpellcasting}
         hasMartialWeapons={model.draft.identity.weapons.martial}
         raceSlug={model.draft.raceGrant?.slug ?? null}
         raceParentSlug={model.draft.raceGrant?.parentSlug ?? null}
@@ -532,6 +605,14 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         backgroundSlug={model.draft.identity.backgroundSlug}
         ownedFeatEnums={model.ownedFeatEnums}
         proficientSkills={model.proficientSkills}
+        knownLanguages={featKnownLanguages}
+        knownTools={featKnownTools}
+        takenFightingStyles={featTakenStyles}
+        knownSpellSlugs={featKnownSpells}
+        pactBoon={featPactBoon}
+        ownedInvocationIds={featInvocations}
+        allowedSources={featAllowedSources}
+        allowUa={featAllowUa}
         onClose={() => model.setGiftFeatOpen(false)}
         onConfirm={(result: FeatSetupResult) => {
           const grant: AppliedFeatGrant = {

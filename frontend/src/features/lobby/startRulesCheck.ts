@@ -22,6 +22,7 @@ export function checkSheetStartRules(opts: {
   level: number
   sheet: unknown
   start: unknown
+  uaAllowed?: boolean
 }): string[] {
   const start: StartRules = normalizeStartRules(opts.start)
   const sheet = asRecord(opts.sheet)
@@ -87,7 +88,17 @@ export function checkSheetStartRules(opts: {
     })
   }
 
+  const uaAllowed = Boolean(opts.uaAllowed)
   for (const row of sourceRows) {
+    const src = String(row.source ?? '')
+      .trim()
+      .toLowerCase()
+    if (src === 'ua' || src === 'unearthed arcana') {
+      if (!uaAllowed) {
+        mismatches.push(`${row.label} из Unearthed Arcana выключены правилами лобби`)
+      }
+      continue
+    }
     if (!sourceMatchesAllowed(row.source, start.allowed_sources)) {
       mismatches.push(
         `${row.label} из книги ${String(row.source)} вне разрешённых`,

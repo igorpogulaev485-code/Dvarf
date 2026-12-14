@@ -170,6 +170,8 @@ function staleGrant(partial: Partial<AppliedRaceGrant> & Pick<AppliedRaceGrant, 
     movement: { walk: 25, climb: null, swim: null, fly: null },
     activatedMovement: [],
     damageResistances: [],
+    damageImmunities: [],
+    conditionImmunities: [],
     combatBonuses: { initiative: null },
     rollBonuses: [],
     racialSpells: [],
@@ -218,6 +220,14 @@ assert(healedGrung.skills.perception?.is_proficient === true, 'grung gains perce
 assert(healedGrung.raceGrant?.skills.includes('perception'), 'grant records perception')
 assert((healedGrung.raceGrant?.traitsText || '').includes('Грунг'), 'trait text refreshed')
 assert(healedGrung.climbSpeed === 25, `grung climb ${healedGrung.climbSpeed}`)
+assert(
+  (healedGrung.raceGrant?.damageImmunities ?? []).some((row) => /яд/i.test(row)),
+  'grung poison damage immunity',
+)
+assert(
+  (healedGrung.raceGrant?.conditionImmunities ?? []).some((row) => /отравлен/i.test(row)),
+  'grung poisoned immunity',
+)
 assert(healedGrung.identity.languages.includes('Эльфийский'), 'chosen language kept')
 assert(
   healedGrung.identity.languages.filter((name) => name === 'Эльфийский').length === 1,
@@ -231,6 +241,50 @@ const againGrung = recalcRaceGrantOnOpen({
   characterLevel: 1,
 })
 assert(againGrung === healedGrung, 'second race heal is a no-op')
+
+const vedalken = loadRace('vedalken')
+const vedalkenDef = resolveRaceGrantDef({
+  raceName: vedalken.name_ru,
+  catalogSlug: vedalken.slug,
+  catalogData: vedalken.data,
+  nameRu: vedalken.name_ru,
+})
+assert(vedalkenDef, 'vedalken def')
+assert(vedalkenDef.skillChoices?.count === 1, 'vedalken skill choice stays in catalog')
+assert(vedalkenDef.toolChoices?.count === 1, 'vedalken tool choice stays in catalog')
+const oldVedalken = raceSlice()
+oldVedalken.raceGrant = staleGrant({
+  slug: 'vedalken',
+  languages: ['Общий', 'Эльфийский'],
+  skills: [],
+  tools: [],
+  rollBonuses: [],
+})
+oldVedalken.raceGrantPicks = null
+oldVedalken.skills.arcana = { is_proficient: true, is_expertise: false }
+oldVedalken.identity.tools = ['Инструменты кузнеца']
+oldVedalken.identity.languages = ['Общий', 'Эльфийский']
+const healedVedalken = recalcRaceGrantOnOpen({
+  draft: oldVedalken,
+  selected: vedalken,
+  catalogDef: vedalkenDef,
+  characterLevel: 1,
+})
+const vedalkenDice = healedVedalken.raceGrant?.rollBonuses ?? []
+assert(vedalkenDice.length === 1 && vedalkenDice[0]?.dice === '1d4', 'old vedalken gains d4')
+assert(vedalkenDice[0]?.skills.join(',') === 'arcana', 'd4 follows the proficient skill')
+assert(vedalkenDice[0]?.tools[0] === 'Инструменты кузнеца', 'd4 follows the owned tool')
+assert(healedVedalken.skills.arcana?.is_proficient === true, 'chosen skill stays')
+const againVedalken = recalcRaceGrantOnOpen({
+  draft: healedVedalken,
+  selected: vedalken,
+  catalogDef: vedalkenDef,
+  characterLevel: 1,
+})
+assert(
+  (againVedalken.raceGrant?.rollBonuses ?? [])[0]?.skills.join(',') === 'arcana',
+  'second vedalken heal keeps the same d4',
+)
 
 const dwarf = loadRace('dwarf')
 const dwarfDef = resolveRaceGrantDef({
@@ -402,9 +456,29 @@ assert(healedBgAgain.inventory.coins.gp === 4, 'second heal keeps gold')
 
 let migrations = stampCatalogSheetHeal([], 'race')
 migrations = stampCatalogSheetHeal(migrations, 'background')
+migrations = stampCatalogSheetHeal(migrations, 'feat')
 assert(catalogSheetHealDone(migrations, 'race'), 'race stamp')
 assert(catalogSheetHealDone(migrations, 'background'), 'background stamp')
+assert(catalogSheetHealDone(migrations, 'feat'), 'feat stamp')
 assert(migrations.filter((row) => row.id === 'catalog_sheet_heal').length === 1, 'one stamp row')
 assert(migrations[0]?.version === CATALOG_SHEET_HEAL_VERSION, 'stamp version')
+
+const legacyFeatStamp = [
+  {
+    id: 'catalog_sheet_heal',
+    version: 1,
+    race: true,
+    background: true,
+    feat: true,
+  },
+]
+assert(catalogSheetHealDone(legacyFeatStamp, 'race'), 'legacy race stamp stays done')
+assert(catalogSheetHealDone(legacyFeatStamp, 'background'), 'legacy background stamp stays done')
+assert(!catalogSheetHealDone(legacyFeatStamp, 'feat'), 'legacy feat stamp refreshes text')
+const refreshedFeatStamp = stampCatalogSheetHeal(legacyFeatStamp, 'feat')
+assert(catalogSheetHealDone(refreshedFeatStamp, 'race'), 'text stamp keeps race')
+assert(catalogSheetHealDone(refreshedFeatStamp, 'background'), 'text stamp keeps background')
+assert(catalogSheetHealDone(refreshedFeatStamp, 'feat'), 'text stamp marks feat')
+assert(refreshedFeatStamp[0]?.version === 1, 'text stamp leaves race version')
 
 console.log('catalogSheetHeal.selfcheck ok')

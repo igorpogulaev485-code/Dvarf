@@ -216,4 +216,177 @@ const customRecalc = recalcBackgroundGrantOnOpen(customApplied.draft, null, null
 assert(customRecalc.inventory.coins.gp === customApplied.draft.inventory.coins.gp, 'custom recalc keeps gold')
 assert(customRecalc.backgroundGrant?.slug === 'custom', 'custom grant stays')
 
+function rowOf(slug: string) {
+  const row = spec.backgrounds.find((item) => item.slug === slug)
+  assert(row, `${slug} in catalog`)
+  return row
+}
+
+function defOf(slug: string) {
+  const row = rowOf(slug)
+  const def = resolveBackgroundGrantDef({
+    backgroundName: row.name_ru,
+    catalogSlug: row.slug,
+    catalogData: row.data,
+    nameRu: row.name_ru,
+  })
+  assert(def, `${slug} def`)
+  return { row, def }
+}
+
+function firstTablePicks(def: NonNullable<ReturnType<typeof resolveBackgroundGrantDef>>) {
+  const picks: Record<string, string[]> = {}
+  for (const table of def.choiceTables) {
+    picks[table.id] = table.options.slice(0, table.count)
+  }
+  return picks
+}
+
+const haunted = defOf('haunted-one')
+assert(haunted.def.equipment[0]?.coinsSp === 1, 'haunted silver in pack')
+assert(
+  !haunted.def.equipment[0]?.items.some((item) => item.name === '1 см'),
+  'haunted coin is not an inventory item',
+)
+const hauntedApplied = applyBackgroundGrantToDraft({
+  draft: emptySlice(0),
+  selected: entryOf(haunted.row),
+  def: haunted.def,
+  picks: {
+    ...emptyBackgroundPicks(),
+    skills: ['arcana', 'survival'],
+    languages: ['Эльфийский', 'Драконий'],
+    equipmentPackageId: haunted.def.equipment[0]?.id ?? 'pack',
+    choiceTablePicks: firstTablePicks(haunted.def),
+  },
+})
+assert(hauntedApplied, 'haunted apply')
+assert(hauntedApplied.draft.inventory.coins.sp === 1, 'haunted grants 1 sp')
+assert(hauntedApplied.draft.inventory.coins.gp === 0, 'haunted grants no gold')
+assert(
+  !hauntedApplied.draft.inventory.items.some((item) => item.name === '1 см'),
+  'haunted inventory has no coin item',
+)
+assert(hauntedApplied.draft.backgroundGrant?.equipmentCoinsSp === 1, 'haunted silver ledger')
+
+const orzhov = defOf('orzhov-representative')
+assert(orzhov.def.equipment[0]?.coinsPp === 1, 'orzhov platinum in pack')
+assert((orzhov.def.equipment[0]?.coinsGp ?? 0) === 0, 'orzhov does not also grant gold')
+const orzhovApplied = applyBackgroundGrantToDraft({
+  draft: emptySlice(0),
+  selected: entryOf(orzhov.row),
+  def: orzhov.def,
+  picks: {
+    ...emptyBackgroundPicks(),
+    languages: ['Эльфийский', 'Дварфийский'],
+    equipmentPackageId: orzhov.def.equipment[0]?.id ?? 'pack',
+    choiceTablePicks: firstTablePicks(orzhov.def),
+  },
+})
+assert(orzhovApplied, 'orzhov apply')
+assert(orzhovApplied.draft.inventory.coins.pp === 1, 'orzhov grants 1 pp')
+assert(orzhovApplied.draft.inventory.coins.gp === 0, 'orzhov wallet stays platinum')
+
+const dimir = defOf('dimir-operative')
+assert(
+  !dimir.def.equipment[0]?.items.some((item) => item.name.includes('второй гильдии')),
+  'dimir stub removed',
+)
+const dimirMissing = applyBackgroundGrantToDraft({
+  draft: emptySlice(0),
+  selected: entryOf(dimir.row),
+  def: dimir.def,
+  picks: {
+    ...emptyBackgroundPicks(),
+    languages: ['Эльфийский'],
+    equipmentPackageId: dimir.def.equipment[0]?.id ?? 'pack',
+    choiceTablePicks: firstTablePicks(dimir.def),
+  },
+})
+assert(!dimirMissing, 'dimir requires second guild')
+
+const dimirOrzhov = applyBackgroundGrantToDraft({
+  draft: emptySlice(0),
+  selected: entryOf(dimir.row),
+  def: dimir.def,
+  picks: {
+    ...emptyBackgroundPicks(),
+    languages: ['Эльфийский'],
+    equipmentPackageId: dimir.def.equipment[0]?.id ?? 'pack',
+    equipmentOrPicks: { second_guild: 'Представитель Орзовов' },
+    choiceTablePicks: firstTablePicks(dimir.def),
+  },
+})
+assert(dimirOrzhov, 'dimir orzhov apply')
+assert(dimirOrzhov.draft.inventory.coins.pp === 1, 'dimir orzhov wallet is platinum')
+assert(dimirOrzhov.draft.inventory.coins.gp === 0, 'dimir orzhov does not convert platinum to gold')
+assert(
+  dimirOrzhov.draft.inventory.items.some((item) => item.name === 'Инсигния Орзовов'),
+  'dimir receives second guild insignia',
+)
+
+const dimirBoros = applyBackgroundGrantToDraft({
+  draft: emptySlice(0),
+  selected: entryOf(dimir.row),
+  def: dimir.def,
+  picks: {
+    ...emptyBackgroundPicks(),
+    languages: ['Эльфийский'],
+    equipmentPackageId: dimir.def.equipment[0]?.id ?? 'pack',
+    equipmentOrPicks: { second_guild: 'Легионер Боросов' },
+    choiceTablePicks: firstTablePicks(dimir.def),
+  },
+})
+assert(dimirBoros, 'dimir boros apply')
+assert(dimirBoros.draft.inventory.coins.gp === 2, 'dimir boros wallet is 2 gp')
+
+const dimirGolgari = applyBackgroundGrantToDraft({
+  draft: emptySlice(0),
+  selected: entryOf(dimir.row),
+  def: dimir.def,
+  picks: {
+    ...emptyBackgroundPicks(),
+    languages: ['Эльфийский'],
+    equipmentPackageId: dimir.def.equipment[0]?.id ?? 'pack',
+    equipmentOrPicks: { second_guild: 'Агент Голгари', or_1: 'Паук' },
+    choiceTablePicks: firstTablePicks(dimir.def),
+  },
+})
+assert(dimirGolgari, 'dimir golgari apply')
+assert(dimirGolgari.draft.inventory.coins.gp === 10, 'dimir golgari wallet is 10 gp')
+assert(
+  dimirGolgari.draft.inventory.items.some((item) => item.name === 'Паук'),
+  'dimir golgari pet chosen',
+)
+
+const switched = applyBackgroundGrantToDraft({
+  draft: dimirOrzhov.draft,
+  selected: entryOf(dimir.row),
+  def: dimir.def,
+  picks: {
+    ...emptyBackgroundPicks(),
+    languages: ['Эльфийский'],
+    equipmentPackageId: dimir.def.equipment[0]?.id ?? 'pack',
+    equipmentOrPicks: { second_guild: 'Инженер Иззетов' },
+    choiceTablePicks: firstTablePicks(dimir.def),
+  },
+})
+assert(switched, 'dimir switch guild')
+assert(switched.draft.inventory.coins.pp === 0, 'switch removes previous platinum')
+assert(switched.draft.inventory.coins.gp === 5, 'switch grants izzet gold')
+
+const spentSilver = {
+  ...hauntedApplied.draft,
+  inventory: {
+    ...hauntedApplied.draft.inventory,
+    coins: { ...hauntedApplied.draft.inventory.coins, sp: 0 },
+  },
+}
+const hauntedRecalc = recalcBackgroundGrantOnOpen(
+  spentSilver,
+  entryOf(haunted.row),
+  haunted.def,
+)
+assert(hauntedRecalc.inventory.coins.sp === 0, 'open recalc keeps spent silver')
+
 console.log('backgroundSheetApply.selfcheck ok')
