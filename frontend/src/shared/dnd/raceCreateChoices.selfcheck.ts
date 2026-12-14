@@ -9,10 +9,14 @@ import {
   emptyRacePicks,
   innateCastingAbilityChoices,
   raceGrantDefFromCatalog,
+  raceMovementSpecForPicks,
+  raceTraitCardsForPicks,
+  resolveRaceMovement,
   resolveRaceSpeed,
   resolveRacialSpellsForGrant,
   validateRaceGrantPicks,
 } from './raceGrants.ts'
+import { raceFlightArmorGate, resolveDisplayFlySpeed } from './b08RaceCombat.ts'
 
 function assert(cond: unknown, message: string): asserts cond {
   if (!cond) throw new Error(message)
@@ -105,5 +109,68 @@ assert(protector.selectable, 'protector selectable')
 
 const eladrin = defOf(phb.races, 'eladrin_mpmm')
 assert(eladrin.seasonChoices.length === 4, 'eladrin seasons')
+
+const tiefling = defOf(phb.races, 'tiefling')
+assert(tiefling.legacyTraitChoices.map((row) => row.id).join(',') === 'infernal_legacy,devils_tongue,hellfire,winged', 'tiefling scag choices')
+assert(tiefling.abilityBonuses.cha === 2 && tiefling.abilityBonuses.int === 1, 'phb tiefling asi')
+const missingLegacy = validateRaceGrantPicks({
+  def: tiefling,
+  picks: emptyRacePicks(),
+  requireFeat: false,
+})
+assert(missingLegacy === 'Выбери вариант наследия', `tiefling needs heritage: ${missingLegacy}`)
+
+function tieflingPicks(id: string) {
+  return { ...emptyRacePicks(), legacyTraitId: id }
+}
+
+const tongue = resolveRacialSpellsForGrant({ def: tiefling, picks: tieflingPicks('devils_tongue') })
+assert(tongue.map((row) => row.spellSlug).join(',') === 'vicious_mockery,charm_person,enthrall', 'devils tongue spells')
+assert(tongue.every((row) => row.castingAbility === 'cha'), 'devils tongue cha')
+assert(tongue.find((row) => row.spellSlug === 'charm_person')?.unlockLevel === 3, 'charm at 3')
+assert(tongue.find((row) => row.spellSlug === 'enthrall')?.unlockLevel === 5, 'enthrall at 5')
+
+const hellfire = resolveRacialSpellsForGrant({ def: tiefling, picks: tieflingPicks('hellfire') })
+assert(hellfire.map((row) => row.spellSlug).join(',') === 'thaumaturgy,burning_hands,darkness', 'hellfire keeps legacy except rebuke')
+
+const wingedSpells = resolveRacialSpellsForGrant({ def: tiefling, picks: tieflingPicks('winged') })
+assert(wingedSpells.length === 0, 'winged replaces infernal legacy')
+const wingedFly = resolveRaceMovement({
+  walk: 30,
+  movement: raceMovementSpecForPicks({ def: tiefling, picks: tieflingPicks('winged') }),
+})
+assert(wingedFly.fly === 30, 'winged fly 30')
+assert(raceFlightArmorGate('tiefling', 'winged') === 'heavy', 'winged heavy gate')
+const mediumOk = resolveDisplayFlySpeed({
+  baseFly: 30,
+  walkSpeed: 30,
+  armorKind: 'medium',
+  armorGate: 'heavy',
+})
+assert(mediumOk.fly === 30, 'winged flies in medium armor')
+const heavyBlocked = resolveDisplayFlySpeed({
+  baseFly: 30,
+  walkSpeed: 30,
+  armorKind: 'heavy',
+  armorGate: 'heavy',
+})
+assert(heavyBlocked.fly === 0, 'winged blocked in heavy armor')
+assert(heavyBlocked.note === 'полёт недоступен в тяжёлом доспехе', 'winged heavy note')
+assert(
+  raceTraitCardsForPicks({ def: tiefling, picks: tieflingPicks('winged') }).some((row) => row.id === 'winged'),
+  'winged card',
+)
+
+const oldSheet = resolveRacialSpellsForGrant({ def: tiefling, picks: emptyRacePicks() })
+assert(oldSheet.map((row) => row.spellSlug).join(',') === 'thaumaturgy,hellish_rebuke,darkness', 'old tiefling keeps phb legacy')
+
+const feral = defOf(phb.races, 'tiefling_feral')
+assert(feral.abilityBonuses.dex === 2 && feral.abilityBonuses.int === 1, 'feral asi')
+assert(feral.legacyTraitChoices.length === 4, 'feral has the same heritage choices')
+const feralTongue = resolveRacialSpellsForGrant({ def: feral, picks: tieflingPicks('devils_tongue') })
+assert(feralTongue[0]?.spellSlug === 'vicious_mockery', 'feral can take devils tongue')
+
+const zariel = defOf(phb.races, 'tiefling_zariel')
+assert(zariel.legacyTraitChoices.length === 0, 'mtof bloodline has no scag heritage choice')
 
 console.log('raceCreateChoices.selfcheck: ok')

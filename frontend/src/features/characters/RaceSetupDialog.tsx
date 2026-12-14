@@ -774,7 +774,10 @@ export function RaceSetupDialog({
             ) : null}
 
             {legacyTraitNeed ? (
-              <Field label="Черта происхождения" hint="Выбери одну">
+              <Field
+                label={def.legacyTraitLabelRu || 'Черта происхождения'}
+                hint={def.legacyTraitHintRu || 'Выбери одну'}
+              >
                 <Stack gap={8}>
                   {legacyTraitChoices.map((row) => {
                     const on = legacyTraitId === row.id

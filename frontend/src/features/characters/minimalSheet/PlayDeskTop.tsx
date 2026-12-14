@@ -8,7 +8,7 @@ import {
 } from '../../../shared/dnd/o06StylesBreathInvocations'
 import { speedModsFromActiveEffects } from '../../../shared/dnd/activeEffects'
 import {
-  raceFlightUsesArmorGate,
+  raceFlightArmorGate,
   resolveDisplayFlySpeed,
 } from '../../../shared/dnd/b08RaceCombat'
 import { syncAttacksHeldFromInventory } from '../AttacksPanel'
@@ -120,7 +120,10 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
       flyEqualWalk: mods.flyEqualWalk,
       flySpeedFt: mods.flySpeedFt,
       armorKind: wornArmorKind ?? null,
-      applyArmorGate: raceFlightUsesArmorGate(model.draft.raceGrant?.slug),
+      armorGate: raceFlightArmorGate(
+        model.draft.raceGrant?.slug,
+        model.draft.raceGrant?.legacyTraitId ?? model.draft.raceGrantPicks?.legacyTraitId,
+      ),
     }).note
   }, [
     model.draft.play.effects,
@@ -128,6 +131,8 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
     model.displaySpeed,
     model.draft.speed,
     model.draft.raceGrant?.slug,
+    model.draft.raceGrant?.legacyTraitId,
+    model.draft.raceGrantPicks?.legacyTraitId,
     wornArmorKind,
   ])
   const damageProfile = sheetDamageProfile({

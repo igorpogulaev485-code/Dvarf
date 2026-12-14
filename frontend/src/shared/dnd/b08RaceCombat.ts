@@ -15,6 +15,10 @@ export function racialFlyBlockedByArmor(
 export const RACIAL_FLY_BLOCKED_NOTE =
   'полёт недоступен в среднем/тяжёлом доспехе'
 
+export const RACIAL_FLY_HEAVY_NOTE = 'полёт недоступен в тяжёлом доспехе'
+
+export type RacialFlyArmorGate = 'medium' | 'heavy'
+
 /**
  * Effective fly speed after armor gate.
  * Medium/heavy armor zeros **racial** permanent fly (aarakocra/fairy/owlin/EEPC).
@@ -28,9 +32,15 @@ export function resolveDisplayFlySpeed(input: {
   armorKind?: ArmorKind | null
   /** When true, apply medium/heavy armor gate to racial base fly. */
   applyArmorGate?: boolean
+  /** `heavy` blocks only heavy armor (SCAG winged tiefling). */
+  armorGate?: RacialFlyArmorGate | null
 }): { fly: number | null; note: string | null } {
+  const gate: RacialFlyArmorGate | null =
+    input.armorGate ?? (input.applyArmorGate ? 'medium' : null)
   const blocked =
-    Boolean(input.applyArmorGate) && racialFlyBlockedByArmor(input.armorKind)
+    gate === 'heavy'
+      ? input.armorKind === 'heavy'
+      : gate === 'medium' && racialFlyBlockedByArmor(input.armorKind)
 
   let fromEffects: number | null = null
   if (input.flyEqualWalk) fromEffects = input.walkSpeed
@@ -41,7 +51,7 @@ export function resolveDisplayFlySpeed(input: {
   let note: string | null = null
   if (blocked && fromRace != null) {
     fromRace = 0
-    note = RACIAL_FLY_BLOCKED_NOTE
+    note = gate === 'heavy' ? RACIAL_FLY_HEAVY_NOTE : RACIAL_FLY_BLOCKED_NOTE
   }
 
   if (fromEffects != null && fromEffects > 0) {
@@ -63,6 +73,21 @@ const ARMOR_GATED_FLY_SLUGS = new Set([
 export function raceFlightUsesArmorGate(slug: string | null | undefined): boolean {
   if (!slug) return false
   return ARMOR_GATED_FLY_SLUGS.has(slug)
+}
+
+/** Armor gate for permanent racial flight. Winged is heavy-only; other flyers stay medium/heavy. */
+export function raceFlightArmorGate(
+  slug: string | null | undefined,
+  legacyTraitId?: string | null,
+): RacialFlyArmorGate | null {
+  if (raceFlightUsesArmorGate(slug)) return 'medium'
+  if (
+    (slug === 'tiefling' || slug === 'tiefling_feral') &&
+    legacyTraitId === 'winged'
+  ) {
+    return 'heavy'
+  }
+  return null
 }
 
 export type RaceSaveAdvantage = {

@@ -156,6 +156,7 @@ function picksFor(entry: CatalogEntry): RaceGrantPicks {
   }
   const innateAbilities = innateCastingAbilityChoices(def)
   if (innateAbilities.length > 1) picks.castingAbility = innateAbilities.includes('wis') ? 'wis' : innateAbilities[0] ?? null
+  if (def.legacyTraitChoices.length > 0) picks.legacyTraitId = def.legacyTraitChoices[0]?.id ?? null
   return picks
 }
 
