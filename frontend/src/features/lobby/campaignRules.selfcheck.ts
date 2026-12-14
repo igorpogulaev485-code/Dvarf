@@ -83,6 +83,32 @@ assert(sourceMatchesAllowed('xgte', ['xge']), 'xge alias')
 assert(canonicalizeSource('ToH HB') === 'toh', 'ToH HB → toh')
 assert(sourceMatchesAllowed('toh', ['toh']), 'toh allowed')
 assert(BOOK_SOURCE_CATALOG.length >= 4, 'book catalog')
+
+const T13_BOOKS = [
+  'gos',
+  'toa',
+  'vrgr',
+  'wbw',
+  'scc',
+  'aag',
+  'bgg',
+  'sat',
+  'sotdq',
+  'bgdia',
+  'bmt',
+] as const
+for (const id of T13_BOOKS) {
+  const entry = BOOK_SOURCE_CATALOG.find((b) => b.id === id)
+  assert(entry, `missing book ${id}`)
+  assert(entry.label_ru.length > 0, `${id} label_ru`)
+  assert(sourceMatchesAllowed(id, [id]), `${id} allowed`)
+  assert(!sourceMatchesAllowed(id, ['phb', 'scag']), `${id} blocked by PHB+SCAG`)
+}
+assert(canonicalizeSource('bpgg') === 'bgg', 'bpgg → bgg')
+assert(canonicalizeSource('sdq') === 'sotdq', 'sdq → sotdq')
+assert(canonicalizeSource('dragonlance') === 'sotdq', 'dragonlance → sotdq')
+assert(sourceMatchesAllowed('gos', ['phb', 'scag', 'gos']), 'GoS unlocks gos')
+assert(!sourceMatchesAllowed('totally-unknown-book', ['phb']), 'unknown source stays blocked')
 assert(
   BOOK_SOURCE_CATALOG.some((b) => b.id === 'toh' && b.label_ru === 'Том героев'),
   'toh book chip',
