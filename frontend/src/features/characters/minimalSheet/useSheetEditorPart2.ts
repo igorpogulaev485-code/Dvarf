@@ -12,7 +12,7 @@ import {
   resolveRaceGrantDef,
   resolveRaceMovement,
 } from '../../../shared/dnd/raceGrants'
-import { vedalkenRollBonuses } from '../../../shared/dnd/raceRollBonuses'
+import { vedalkenChoicesForSheet, vedalkenRollBonuses } from '../../../shared/dnd/raceRollBonuses'
 import { mergeRaceLanguages } from '../../../shared/dnd/race'
 import {
   formatRaceSaveAdvantageNote,
@@ -273,11 +273,25 @@ export function useSheetEditorPart2(model: SheetModel) {
             nextGrant = { ...nextGrant, racialResources: catalogDef.racialResources }
           }
           if (catalogDef?.slug === 'vedalken') {
+            const skillFrom =
+              catalogDef.skillChoices && catalogDef.skillChoices.from !== 'any'
+                ? catalogDef.skillChoices.from
+                : undefined
+            const recovered = vedalkenChoicesForSheet({
+              pickSkills: prev.raceGrantPicks?.skills,
+              pickTools: prev.raceGrantPicks?.tools,
+              grantSkills: nextGrant.skills,
+              grantTools: nextGrant.tools,
+              skills: nextSkills,
+              tools: nextIdentity.tools,
+              skillFrom,
+              toolFrom: catalogDef.toolChoices?.from,
+            })
             nextGrant = {
               ...nextGrant,
               rollBonuses: vedalkenRollBonuses({
-                skills: nextGrant.skills,
-                tools: nextGrant.tools,
+                skills: recovered.skills,
+                tools: recovered.tools,
               }),
             }
           } else if (catalogDef?.rollBonuses) {

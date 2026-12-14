@@ -57,7 +57,11 @@ import type { WildShapeForkRequest } from '../ClassFeaturesPanel'
 import { activeBeastWildShape, healSelfForm, rollDice, starryFormDice } from '../wildShape'
 import { TextBlocksPanel } from '../TextBlocksPanel'
 import { PlayDeskAttacksCompact } from '../PlayDeskAttacksCompact'
-import { formatCheckRoll, rollCheck } from '../deskRolls'
+import { rollSkillCheck } from '../deskRolls'
+import {
+  raceBonusDiceForCheck,
+  raceRollBonusesForProficiency,
+} from '../../../shared/dnd/raceRollBonuses'
 import {
   medicineStabilizes,
   stabilizePlayPatch,
@@ -605,13 +609,30 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
             onMedicineStabilize={(targetId) => {
               const mod = model.skillModFor?.('medicine') ?? 0
               const mode = model.effectiveRollMode?.('medicine') ?? model.deskRollMode
-              const check = rollCheck(mod, mode)
+              const medicine = model.draft.skills?.medicine
+              const proficient = Boolean(medicine?.is_proficient || medicine?.is_expertise)
+              const bonusDice = raceBonusDiceForCheck({
+                rollBonuses: raceRollBonusesForProficiency({
+                  rollBonuses: model.draft.raceGrant?.rollBonuses,
+                  skillKey: 'medicine',
+                  skillProficient: proficient,
+                }),
+                skillKey: 'medicine',
+                rulesEdition: model.rulesEdition,
+              })
+              const payload = rollSkillCheck(
+                'Медицина (стабилизация)',
+                mod,
+                mode,
+                undefined,
+                null,
+                null,
+                bonusDice,
+              )
               if (model.inspirationRollArmed) model.spendInspirationForRoll?.()
-              const ok = medicineStabilizes(check.total)
+              const ok = medicineStabilizes(payload.total)
               model.onToast?.(
-                `${formatCheckRoll('Медицина (стабилизация)', check)} vs 10 · ${
-                  ok ? 'успех' : 'провал'
-                }`,
+                `${payload.text} vs 10 · ${ok ? 'успех' : 'провал'}`,
               )
               if (!ok) return
               model.setDraft((prev) => {
