@@ -362,6 +362,22 @@ export function useSheetEditorPart2(model: SheetModel) {
             if (!same) {
               nextGrant = { ...nextGrant, damageResistances: resists }
             }
+            const immunities = [...(catalogDef.damageImmunities ?? [])]
+            const prevImmunities = nextGrant.damageImmunities ?? []
+            const immunitiesSame =
+              immunities.length === prevImmunities.length &&
+              immunities.every((row, i) => row === prevImmunities[i])
+            if (!immunitiesSame) {
+              nextGrant = { ...nextGrant, damageImmunities: immunities }
+            }
+            const conditions = [...(catalogDef.conditionImmunities ?? [])]
+            const prevConditions = nextGrant.conditionImmunities ?? []
+            const conditionsSame =
+              conditions.length === prevConditions.length &&
+              conditions.every((row, i) => row === prevConditions[i])
+            if (!conditionsSame) {
+              nextGrant = { ...nextGrant, conditionImmunities: conditions }
+            }
           }
 
           const nextSpells = syncRaceSpellsForSheetState({

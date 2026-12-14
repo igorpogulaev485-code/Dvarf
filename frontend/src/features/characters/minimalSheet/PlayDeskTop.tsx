@@ -133,6 +133,7 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
   const damageProfile = sheetDamageProfile({
     raceSlug: model.draft.raceGrant?.slug,
     raceResistances: model.draft.raceGrant?.damageResistances,
+    raceImmunities: model.draft.raceGrant?.damageImmunities,
     ancestryDamage: dragonbornAncestryDamage(model.draft.raceGrant?.ancestryId),
     gear: model.gearEffects,
     effects: model.draft.play.effects,

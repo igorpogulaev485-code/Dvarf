@@ -1444,6 +1444,7 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
               sheetDamageProfile({
                 raceSlug: model.draft.raceGrant?.slug,
                 raceResistances: model.draft.raceGrant?.damageResistances,
+                raceImmunities: model.draft.raceGrant?.damageImmunities,
                 ancestryDamage: dragonbornAncestryDamage(model.draft.raceGrant?.ancestryId),
                 gear: model.gearEffects,
                 effects: model.draft.play.effects,
@@ -1477,7 +1478,12 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
                 )
               : '',
           ),
-          model.gearEffects.conditionImmunities,
+          [
+            ...model.gearEffects.conditionImmunities,
+            ...(model.draft.raceGrant?.conditionImmunities ?? []).map((name) => ({
+              name,
+            })),
+          ],
         )}
         raceName={model.draft.raceName}
         raceSizeLabel={raceSizeLabel(
