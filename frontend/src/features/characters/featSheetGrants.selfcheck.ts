@@ -19,10 +19,12 @@ import { featResistanceTypes } from '../../shared/dnd/b07FeatCombat'
 import {
   applyFeatGrantToDraft,
   recalcFeatGrantsOnOpen,
+  refreshFeatCatalogTextOnOpen,
   revokeFeatGrantFromDraft,
   type FeatGrantDraftSlice,
 } from './featEffects'
 import {
+  catalogSheetFeatTextRefreshDue,
   catalogSheetHealDone,
   stampCatalogSheetHeal,
 } from './catalogSheetHeal'
@@ -40,6 +42,7 @@ const FEAT_FILES = [
   'pam2014_feat_catalog_spec.json',
   'scc2014_feat_catalog_spec.json',
   'bpgg2014_feat_catalog_spec.json',
+  'xge2014_feat_catalog_spec.json',
 ]
 
 function loadRow(slug: string): { entry: CatalogEntry; def: FeatGrantDef } {
@@ -269,6 +272,41 @@ assert(
   'second recalc does not duplicate weapons',
 )
 
+const prodigy = loadRow('prodigy')
+const staleText = emptySlice()
+const staleProdigy = grantOf('prodigy', emptyFeatPicks(), 'Старое имя')
+staleProdigy.applied = {
+  ...staleProdigy.applied,
+  benefitsRu: 'старый короткий текст',
+  summaryRu: 'старое',
+}
+staleText.featGrants = [staleProdigy]
+staleText.identity.weapons.extras = ['Длинный меч']
+staleText.identity.languages = ['Общий', 'Сильван']
+const textHealed = refreshFeatCatalogTextOnOpen({
+  draft: staleText,
+  catalog,
+})
+assert(textHealed.featGrants[0]?.nameRu === prodigy.entry.name_ru, 'text heal renames feat')
+assert(
+  textHealed.featGrants[0]?.applied.benefitsRu === prodigy.def.fixedGrants.benefitsRu,
+  'text heal writes catalog benefits',
+)
+assert(
+  (textHealed.featGrants[0]?.applied.benefitsRu || '').includes('компетентность'),
+  'text heal keeps full prodigy rules',
+)
+assert(
+  textHealed.identity.weapons.extras.join() === 'Длинный меч',
+  'text heal leaves manual weapon extras',
+)
+assert(textHealed.identity.languages.includes('Сильван'), 'text heal leaves manual language')
+const textHealedAgain = refreshFeatCatalogTextOnOpen({
+  draft: textHealed,
+  catalog,
+})
+assert(textHealedAgain === textHealed, 'second text heal is a no-op')
+
 let migrations = stampCatalogSheetHeal(
   stampCatalogSheetHeal([], 'race'),
   'background',
@@ -277,5 +315,15 @@ assert(!catalogSheetHealDone(migrations, 'feat'), 'old stamp does not mark feats
 migrations = stampCatalogSheetHeal(migrations, 'feat')
 assert(catalogSheetHealDone(migrations, 'race'), 'feat stamp keeps race')
 assert(catalogSheetHealDone(migrations, 'feat'), 'feat stamp')
+const legacyFeat = [
+  { id: 'catalog_sheet_heal', version: 1, race: true, background: true, feat: true },
+]
+assert(catalogSheetFeatTextRefreshDue(legacyFeat), 'version 1 feat stamp needs text refresh')
+assert(!catalogSheetHealDone(legacyFeat, 'feat'), 'version 1 feat stamp is not current')
+assert(catalogSheetHealDone(legacyFeat, 'race'), 'version 1 race stamp stays done')
+assert(
+  !catalogSheetFeatTextRefreshDue(stampCatalogSheetHeal(legacyFeat, 'feat')),
+  'text stamp ends the refresh',
+)
 
 console.log('featSheetGrants.selfcheck ok')

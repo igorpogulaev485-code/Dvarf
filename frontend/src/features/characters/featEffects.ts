@@ -619,6 +619,52 @@ function nameKey(value: string): string {
 }
 
 /**
+ * Rewrite stored feat name and rules text from the catalog.
+ * Proficiencies, resources, spells, and gold stay as the sheet already has them.
+ */
+export function refreshFeatCatalogTextOnOpen(input: {
+  draft: FeatGrantDraftSlice
+  catalog: readonly CatalogEntry[]
+}): FeatGrantDraftSlice {
+  if (!input.draft.featGrants.length) return input.draft
+  const byId = new Map(input.catalog.map((row) => [row.id, row]))
+  const bySlug = new Map(input.catalog.map((row) => [row.slug, row]))
+  let changed = false
+  const nextGrants = input.draft.featGrants.map((grant) => {
+    const entry = byId.get(grant.featCatalogId) ?? bySlug.get(grant.slug)
+    if (!entry) return grant
+    const def = featGrantDefFromCatalog({
+      slug: entry.slug,
+      nameRu: entry.name_ru,
+      data: entry.data,
+    })
+    if (!def) return grant
+    const nameRu = entry.name_ru
+    const benefitsRu = def.fixedGrants.benefitsRu
+    const summaryRu = def.fixedGrants.summaryRu
+    if (
+      grant.nameRu === nameRu &&
+      grant.applied.benefitsRu === benefitsRu &&
+      grant.applied.summaryRu === summaryRu
+    ) {
+      return grant
+    }
+    changed = true
+    return {
+      ...grant,
+      nameRu,
+      applied: {
+        ...grant.applied,
+        benefitsRu,
+        summaryRu,
+      },
+    }
+  })
+  if (!changed) return input.draft
+  return syncFeatTraitsText({ ...input.draft, featGrants: nextGrants })
+}
+
+/**
  * Refresh feat journal name and text from the catalog.
  * Adds a proficiency the stored package never put on the sheet.
  * A name the player removed after it was already granted stays off.
