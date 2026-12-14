@@ -21,7 +21,7 @@
             "martial_weapon_prof"
           ],
           "backgrounds_any": [
-            "giant_foundling"
+            "giant-foundling"
           ]
         },
         "choices": [
@@ -82,7 +82,7 @@
             "spellcasting"
           ],
           "backgrounds_any": [
-            "runecarver"
+            "rune-carver"
           ]
         },
         "choices": [

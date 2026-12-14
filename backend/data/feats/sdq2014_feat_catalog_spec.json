@@ -136,7 +136,7 @@
             "wizard"
           ],
           "backgrounds_any": [
-            "mage_of_high_sorcery"
+            "mage-of-high-sorcery"
           ]
         },
         "choices": [
@@ -453,7 +453,7 @@
             "paladin"
           ],
           "backgrounds_any": [
-            "knight_of_solamnia"
+            "knight-of-solamnia"
           ]
         },
         "choices": [],
