@@ -26,7 +26,7 @@ import { buildAsiFeatGrantFromCatalog, findMissingAsiFeatEntries, matchFeatCatal
 import { hydrateManeuversFromSubclassGrants } from '../../../shared/dnd/battleMasterManeuverBridge'
 import { hydrateSwordsFightingStyleFromGrants } from '../../../shared/dnd/swordsFightingStyleBridge'
 import { knowledgeBlessingSkillIds } from '../../../shared/dnd/expertise'
-import { applyFeatGrantToDraft, ensureFeatSpellsFromLedger, featSpellRowsStale, featSpellsMissingFromKnown, recalcFeatGrantsOnOpen } from '../featEffects'
+import { applyFeatGrantToDraft, ensureFeatSpellsFromLedger, featSpellRowsStale, featSpellsMissingFromKnown, recalcFeatGrantsOnOpen, refreshFeatCatalogTextOnOpen } from '../featEffects'
 import { syncFeatureResources } from '../../../shared/dnd/featureResources'
 import { desiredRaceResources, syncRaceResources } from '../../../shared/dnd/raceResources'
 import {
@@ -93,7 +93,7 @@ import {
 } from '../../../shared/dnd/wizardBook2024Features'
 import { saveBonusFromFeatures } from '../ClassFeaturesPanel'
 import { ensureRaceNaturalWeaponAttacks, raceNaturalWeaponAttacksMatch, recalcRaceGrantOnOpen, syncRaceSpellsForSheetState } from '../raceEffects'
-import { catalogSheetHealDone, stampCatalogSheetHeal } from '../catalogSheetHeal'
+import { catalogSheetFeatTextRefreshDue, catalogSheetHealDone, stampCatalogSheetHeal } from '../catalogSheetHeal'
 import { characterHasCasterClass, highestSpellSlotLevelForClasses } from '../../../shared/dnd/casterProgression'
 import { syncSubclassAlwaysPreparedSpells } from '../subclassEffects'
 import { resolveDragonbornAncestryBreath } from '../../../shared/dnd/o06StylesBreathInvocations'
@@ -819,8 +819,8 @@ export function useSheetEditorPart2(model: SheetModel) {
   )
   model.proficiencyBonus = proficiencyBonus
 
-  // Feat journal: refresh name and text from the catalog, and put missing
-  // weapon proficiencies on the sheet. Same stamp as race/background heal.
+  // Feat journal: first open still repairs missing proficiencies. A later
+  // text pass rewrites name and benefitsRu only. Race, background, and gold stay.
   const featCatalogHealAttemptedRef = useRef(false)
   useEffect(() => {
     if (featCatalogHealAttemptedRef.current) return
@@ -844,11 +844,13 @@ export function useSheetEditorPart2(model: SheetModel) {
         model.setDraft((prev) => {
           if (catalogSheetHealDone(prev.migrations, 'feat')) return prev
           const slice = model.featSliceFrom(prev)
-          const next = recalcFeatGrantsOnOpen({
-            draft: slice,
-            catalog: rows,
-            characterLevel: totalCharacterLevel(prev.classes),
-          })
+          const next = catalogSheetFeatTextRefreshDue(prev.migrations)
+            ? refreshFeatCatalogTextOnOpen({ draft: slice, catalog: rows })
+            : recalcFeatGrantsOnOpen({
+                draft: slice,
+                catalog: rows,
+                characterLevel: totalCharacterLevel(prev.classes),
+              })
           const merged = next === slice ? prev : model.mergeFeatSlice(prev, next)
           return {
             ...merged,

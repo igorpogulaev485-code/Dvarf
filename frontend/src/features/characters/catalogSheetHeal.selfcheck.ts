@@ -409,4 +409,22 @@ assert(catalogSheetHealDone(migrations, 'feat'), 'feat stamp')
 assert(migrations.filter((row) => row.id === 'catalog_sheet_heal').length === 1, 'one stamp row')
 assert(migrations[0]?.version === CATALOG_SHEET_HEAL_VERSION, 'stamp version')
 
+const legacyFeatStamp = [
+  {
+    id: 'catalog_sheet_heal',
+    version: 1,
+    race: true,
+    background: true,
+    feat: true,
+  },
+]
+assert(catalogSheetHealDone(legacyFeatStamp, 'race'), 'legacy race stamp stays done')
+assert(catalogSheetHealDone(legacyFeatStamp, 'background'), 'legacy background stamp stays done')
+assert(!catalogSheetHealDone(legacyFeatStamp, 'feat'), 'legacy feat stamp refreshes text')
+const refreshedFeatStamp = stampCatalogSheetHeal(legacyFeatStamp, 'feat')
+assert(catalogSheetHealDone(refreshedFeatStamp, 'race'), 'text stamp keeps race')
+assert(catalogSheetHealDone(refreshedFeatStamp, 'background'), 'text stamp keeps background')
+assert(catalogSheetHealDone(refreshedFeatStamp, 'feat'), 'text stamp marks feat')
+assert(refreshedFeatStamp[0]?.version === 1, 'text stamp leaves race version')
+
 console.log('catalogSheetHeal.selfcheck ok')
