@@ -64,7 +64,8 @@ assert.match(layout, /SceneTurnControls/)
 assert.doesNotMatch(strip, /data-sc06-turn-row="idle"/)
 assert.doesNotMatch(strip, /aria-label="Кубики|turn-economy-strip__dice/)
 assert.equal(/play-desk-compact__dice-toggle/.test(attacks), false)
-assert.match(shell, /mobile-combat-roll \.scene-turn-controls[\s\S]*?display:\s*contents/)
+assert.match(shell, /mobile-combat-roll \.scene-turn-controls[\s\S]*?display:\s*flex/)
+assert.match(shell, /mobile-combat-roll \.scene-turn-controls[\s\S]*?flex-wrap:\s*nowrap/)
 
 // Нижняя навигация не перекрывает: padding M-02
 assert.match(shell, /padding-bottom:\s*calc\(72px/)
