@@ -1,12 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { CatalogEntry } from '../../shared/api/catalog'
 import {
+  EXTRA_LANGUAGE,
+  HOUSE_AGENT_ROWS,
+  HOUSE_CHOICE_TABLE_ID,
+  NAVIGATOR_OR_LANGUAGE_ID,
+  NAVIGATOR_TOOLS,
   backgroundHasRoleplayTables,
   backgroundSetupBlockingReasons,
+  effectiveLanguageNeed,
+  effectiveToolNeed,
   emptyBackgroundPicks,
+  houseAgentRow,
+  languageOptionsForBackground,
   personalityPickCount,
   resolveBackgroundGrantDef,
   skillOptionsForBackground,
+  toolOptionsForBackground,
   type BackgroundGrantDef,
   type BackgroundGrantPicks,
 } from '../../shared/dnd/backgroundGrants'
@@ -121,23 +131,15 @@ export function BackgroundSetupDialog({
   }, [blockedLanguageNames])
 
   const skillNeed = def?.skillChoices?.count ?? 0
-  const toolNeed = def?.toolChoices?.count ?? 0
-  const langNeed = def?.languagesChoose ?? 0
   const traitNeed = def ? personalityPickCount(def) : 0
   const skillOptions = useMemo(
     () => (def ? skillOptionsForBackground(def) : []),
     [def],
   )
-  const toolOptions = def?.toolChoices?.from ?? []
   const languageOptions = useMemo(() => {
-    const fixed = new Set((def?.languages ?? []).map((item) => normLang(item)))
-    return LANGUAGE_PRESETS.filter((name) => {
-      const key = normLang(name)
-      if (key === COMMON_LANGUAGE) return false
-      if (fixed.has(key)) return false
-      return true
-    })
-  }, [def])
+    if (!def) return []
+    return languageOptionsForBackground(def, LANGUAGE_PRESETS, blockedLanguageNames)
+  }, [def, blockedLanguageNames])
   const equipmentPackages = def?.equipment ?? []
   const hasRp = def ? backgroundHasRoleplayTables(def) : false
   const choiceTables = def?.choiceTables ?? []
@@ -157,6 +159,26 @@ export function BackgroundSetupDialog({
   const [bond, setBond] = useState<string | null>(null)
   const [flaw, setFlaw] = useState<string | null>(null)
 
+  const picksDraft: BackgroundGrantPicks = {
+    skills,
+    tools,
+    languages,
+    equipmentPackageId:
+      equipmentPackages.length > 0 ? equipmentPackageId : null,
+    equipmentOrPicks,
+    choiceTablePicks,
+    personalityTraits,
+    ideal,
+    bond,
+    flaw,
+  }
+  const toolNeed = def ? effectiveToolNeed(def, picksDraft) : 0
+  const langNeed = def ? effectiveLanguageNeed(def, picksDraft) : 0
+  const toolOptions = def ? toolOptionsForBackground(def, picksDraft) : []
+  const houseLabel = choiceTablePicks[HOUSE_CHOICE_TABLE_ID]?.[0] ?? null
+  const house = houseAgentRow(houseLabel)
+  const navigatorFork = choiceTablePicks[NAVIGATOR_OR_LANGUAGE_ID]?.[0] ?? null
+
   useEffect(() => {
     if (!open) return
     setVariantKey(hasVariantFork ? null : KEEP_ROOT)
@@ -175,6 +197,15 @@ export function BackgroundSetupDialog({
     setBond(null)
     setFlaw(null)
   }, [open, effectiveEntry?.id])
+
+  useEffect(() => {
+    if (!open || !def || def.slug !== 'clan-crafter') return
+    if (languageOptions.length !== 1) return
+    const only = languageOptions[0]
+    if (!only) return
+    if (blockedLanguages.has(normLang(only))) return
+    setLanguages((prev) => (prev.length === 1 && prev[0] === only ? prev : [only]))
+  }, [open, def, languageOptions, blockedLanguages])
 
   function toggleSkill(key: string) {
     setSkills((prev) => {
@@ -228,24 +259,13 @@ export function BackgroundSetupDialog({
       ? def.equipmentOrChoices
       : []
 
-  const picksForValidation: BackgroundGrantPicks = {
-    skills,
-    tools,
-    languages,
-    equipmentPackageId:
-      equipmentPackages.length > 0 ? equipmentPackageId : null,
-    equipmentOrPicks,
-    choiceTablePicks,
-    personalityTraits,
-    ideal,
-    bond,
-    flaw,
-  }
+  const picksForValidation = picksDraft
 
   const blockingReasons = backgroundSetupBlockingReasons({
     def: variantOk ? def : null,
     picks: picksForValidation,
     variantPending: hasVariantFork && !variantKey,
+    knownLanguages: blockedLanguageNames,
   })
   // When variant not yet chosen, helper returns only the variant line (def is null).
   // After variant, list every open fork (languages + gear + OR + partial traits…).
@@ -262,7 +282,7 @@ export function BackgroundSetupDialog({
   return (
     <Dialog
       open={open}
-      title={`${root.name_ru}: настройка предыстории`}
+      title={`${(effectiveEntry ?? root).name_ru}: настройка предыстории`}
       primaryLabel="Применить"
       secondaryLabel="Отмена"
       size="wide"
@@ -367,8 +387,71 @@ export function BackgroundSetupDialog({
               </Field>
             ) : null}
 
-            {toolNeed > 0 ? (
-              <Field label={`Инструменты на выбор (${tools.length}/${toolNeed})`}>
+            {def.houseAgent ? (
+              <Field label="Дом" hint="Сначала дом, затем инструменты этой строки таблицы.">
+                <div className="chip-row">
+                  {HOUSE_AGENT_ROWS.map((row) => {
+                    const on = houseLabel === row.labelRu
+                    return (
+                      <button
+                        key={row.id}
+                        type="button"
+                        className={`sheet-chip${on ? ' is-on' : ''}`}
+                        onClick={() => {
+                          setChoiceTablePicks((prev) => ({
+                            ...prev,
+                            [HOUSE_CHOICE_TABLE_ID]: [row.labelRu],
+                          }))
+                          setTools([...row.fixed])
+                        }}
+                      >
+                        {row.labelRu}
+                      </button>
+                    )
+                  })}
+                </div>
+              </Field>
+            ) : null}
+
+            {def.houseAgent && house ? (
+              <Text>
+                Инструменты дома {house.labelRu}: {house.fixed.join(', ')}
+                {house.chooseFrom ? ' и один на выбор' : ''}
+              </Text>
+            ) : null}
+
+            {def.navigatorOrLanguage ? (
+              <Field
+                label="Владение купца"
+                hint="Инструменты навигатора или ещё один язык вместо них."
+              >
+                <div className="chip-row">
+                  {[NAVIGATOR_TOOLS, EXTRA_LANGUAGE].map((option) => {
+                    const on = navigatorFork === option
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        className={`sheet-chip${on ? ' is-on' : ''}`}
+                        onClick={() => {
+                          setChoiceTablePicks((prev) => ({
+                            ...prev,
+                            [NAVIGATOR_OR_LANGUAGE_ID]: [option],
+                          }))
+                          setTools(option === NAVIGATOR_TOOLS ? [NAVIGATOR_TOOLS] : [])
+                          setLanguages([])
+                        }}
+                      >
+                        {option}
+                      </button>
+                    )
+                  })}
+                </div>
+              </Field>
+            ) : null}
+
+            {toolNeed > 0 && toolOptions.length > 0 ? (
+              <Field label={`Инструменты на выбор (${Math.min(tools.length, toolNeed)}/${toolNeed})`}>
                 <div className="chip-row">
                   {toolOptions.map((name) => {
                     const on = tools.includes(name)

@@ -290,6 +290,18 @@ export const BOOK_SOURCE_CATALOG: BookSourceEntry[] = [
     label_ru: 'Книга многих вещей',
     aliases: ['bmt', 'BMT', 'BMT 2014', 'bmt-2014', 'ttg:BMT'],
   },
+  {
+    id: 'psa',
+    label: 'Plane Shift: Amonkhet',
+    label_ru: 'Сдвиг плана: Амонхет',
+    aliases: ['psa', 'PSA', 'psa-2014', 'plane shift amonkhet', 'amonkhet'],
+  },
+  {
+    id: 'psi',
+    label: 'Plane Shift: Innistrad',
+    label_ru: 'Сдвиг плана: Иннистрад',
+    aliases: ['psi', 'PSI', 'psi-2014', 'plane shift innistrad', 'innistrad'],
+  },
 ]
 
 const ALIAS_TO_CANON: Record<string, string> = (() => {

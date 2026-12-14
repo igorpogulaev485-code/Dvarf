@@ -157,7 +157,14 @@ def test_phb_scag_background_filter_keeps_core_list():
         if source_matches_allowed(row.get("source"), ["phb", "scag"])
     ]
     slugs = {row["slug"] for row in allowed}
-    variant_slugs = {"spy", "gladiator", "guild-merchant", "knight", "pirate"}
+    variant_slugs = {
+        "spy",
+        "gladiator",
+        "guild-merchant",
+        "knight",
+        "pirate",
+        "city-watch-investigator",
+    }
     assert variant_slugs <= slugs
     assert "fisher" not in slugs
     assert "anthropologist" not in slugs

@@ -40,7 +40,7 @@ def test_alembic_head_is_chain_lightning_rename():
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["r14setrace01"]
+    assert script.get_heads() == ["b14bgvar01"]
     rev = script.get_revision("p24n01r03")
     assert rev is not None
     assert rev.down_revision == "p24n01r02"
@@ -87,6 +87,12 @@ def test_alembic_head_is_chain_lightning_rename():
     assert choices is not None
     assert choices.down_revision == "r14yuanuses01"
     backgrounds = script.get_revision("b14bgcat01")
+    variants = script.get_revision("b14bgvar01")
+    assert variants is not None
+    setting = script.get_revision("r14setrace01")
+    assert setting is not None
+    assert setting.down_revision == "b14bgcat01"
+    assert variants.down_revision == "r14setrace01"
     assert backgrounds is not None
     assert backgrounds.down_revision == "r14racechoice01"
     text = (VERSIONS / "p24n01r03_chain_lightning_ru.py").read_text(encoding="utf-8")
