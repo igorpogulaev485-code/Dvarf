@@ -149,6 +149,33 @@ const notCrit = formatAttackRoll({
   rng: seq([0.999, 0, 0.5]), // 20 and 1, keep 1, one damage die
 })
 assert(!notCrit.includes('критическое'), `disadvantage 20 is not a crit: ${notCrit}`)
+const savageHint = resolveAttackRoll({
+  name: 'Топор',
+  attackBonus: 5,
+  damageExpr: '1d8+3',
+  damageType: 'рубящий',
+  savageAttacksHint: true,
+  meleeWeapon: true,
+  rng: seq([0.999, 0.1, 0.2]),
+})
+assert(savageHint.crit, 'savage hint roll is a crit')
+assert(
+  savageHint.text.includes('Свирепые атаки'),
+  `savage hint missing: ${savageHint.text}`,
+)
+assert(
+  savageHint.text.includes('добавьте ещё одну кость'),
+  'savage hint asks the player to add the die',
+)
+const rangedHint = resolveAttackRoll({
+  name: 'Лук',
+  attackBonus: 5,
+  damageExpr: '1d8+3',
+  savageAttacksHint: true,
+  meleeWeapon: false,
+  rng: seq([0.999, 0.1, 0.2]),
+})
+assert(!rangedHint.text.includes('Свирепые атаки'), 'ranged crit has no savage hint')
 assert(notCrit.includes('1d8:'), `disadvantage keeps one die: ${notCrit}`)
 
 const stackedCrit = resolveAttackRoll({

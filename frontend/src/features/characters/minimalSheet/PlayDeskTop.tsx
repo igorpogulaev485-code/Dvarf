@@ -663,8 +663,13 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
                         (m) => m.condition === 'relentless_endurance_spent',
                       ),
                   )
+                  const pool = (prev.play.resources ?? []).find(
+                    (row) => row.id === 'race-res:relentless_endurance',
+                  )
+                  const poolSpent = Boolean(pool && pool.used >= pool.max)
                   if (
                     !spent &&
+                    !poolSpent &&
                     (slug === 'half_orc' ||
                       slug === 'orc' ||
                       slug.startsWith('half_orc'))
@@ -901,8 +906,13 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
                       (m) => m.condition === 'relentless_endurance_spent',
                     ),
                 )
+                const pool = (prev.play.resources ?? []).find(
+                  (row) => row.id === 'race-res:relentless_endurance',
+                )
+                const poolSpent = Boolean(pool && pool.used >= pool.max)
                 if (
                   !spent &&
+                  !poolSpent &&
                   (slug === 'half_orc' ||
                     slug === 'orc' ||
                     slug.startsWith('half_orc'))

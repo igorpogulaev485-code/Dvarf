@@ -475,6 +475,51 @@ export const B08_BUFF_SPEC_BUILDERS: Record<string, SpecBuilder> = {
     duration: untilLongRest(),
     mods: [{ target: 'label', op: 'set', condition: 'earth_walk' }],
   }),
+
+  draconic_cry: (_ctx) => ({
+    name: 'Драконий рёв',
+    slug: 'draconic_cry',
+    kind: 'race',
+    concentration: false,
+    duration: untilSourceTurn(),
+    mods: [{ target: 'label', op: 'set', condition: 'draconic_cry' }],
+  }),
+
+  charge: (_ctx) => ({
+    name: 'Заряд',
+    slug: 'charge',
+    kind: 'race',
+    concentration: false,
+    duration: untilSourceTurn(),
+    mods: [{ target: 'label', op: 'set', condition: 'charge' }],
+  }),
+
+  nimble_escape: (_ctx) => ({
+    name: 'Проворный побег',
+    slug: 'nimble_escape',
+    kind: 'race',
+    concentration: false,
+    duration: untilSourceTurn(),
+    mods: [{ target: 'label', op: 'set', condition: 'nimble_escape' }],
+  }),
+
+  shapechanger: (_ctx) => ({
+    name: 'Перевёртыш',
+    slug: 'shapechanger',
+    kind: 'race',
+    concentration: false,
+    duration: manual(),
+    mods: [{ target: 'label', op: 'set', condition: 'shapechanger' }],
+  }),
+
+  shell_defense: (_ctx) => ({
+    name: 'Укрытие в панцире',
+    slug: 'shell_defense',
+    kind: 'race',
+    concentration: false,
+    duration: manual(),
+    mods: [{ target: 'label', op: 'set', condition: 'shell_defense' }],
+  }),
 }
 
 export function buildB08BuffSpec(
@@ -515,5 +560,11 @@ export const B08_NAME_TO_SLUG: Array<{ re: RegExp; slug: string }> = [
   { re: /^панцирь/i, slug: 'simic_carapace' },
   { re: /^нескончаем.*дыхан/i, slug: 'unending_breath' },
   { re: /^оружие\s*дыхани/i, slug: 'breath_weapon' },
+  { re: /^драконий\s*р[её]в|^р[её]в\s*дракон/i, slug: 'draconic_cry' },
+  { re: /^заряд$/i, slug: 'charge' },
+  { re: /^проворн.*побег/i, slug: 'nimble_escape' },
+  { re: /^перев[её]ртыш/i, slug: 'shapechanger' },
+  { re: /^укрыти.*панцир/i, slug: 'shell_defense' },
+  { re: /^скрытый\s*шаг/i, slug: 'hidden_step' },
   { re: /^хождение\s*по\s*земле/i, slug: 'earth_walk' },
 ]

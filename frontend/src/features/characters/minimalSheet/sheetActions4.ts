@@ -2118,14 +2118,18 @@ export function installSheetActions4(model: SheetModel) {
       // Physical: ввод к20 + мод (как навыки). «Спас/Провал» только при выкл. галке — не здесь.
       if (model.inspirationRollArmed && !isHeroicSave) model.spendInspirationForRoll?.()
       teSave.openEnterOwnNumber({
-        title: saveTitle,
+        title: spellAdvantage ? `${saveTitle} · ${spellAdvantage}` : saveTitle,
         mode: 'd20',
         modifier: saveRollMod,
         advantageMode: model.saveRollMode(key),
         bonusDice,
         onDone: () => offerHeroicRerollAfter(saveTitle, 20),
       })
-      if (saveProfNote) model.emitToast(`${saveTitle}${saveProfNote}`)
+      if (saveProfNote || spellAdvantage) {
+        model.emitToast(
+          `${saveTitle}${saveProfNote}${spellAdvantage ? ` · ${spellAdvantage}. Преимущество включите сами` : ''}`,
+        )
+      }
     } else {
       const suffix = `${note}${songNote}${coverNote}${spellNote}${saveProfNote}${
         model.inspirationRollArmed ? ' · вдохновение' : ''

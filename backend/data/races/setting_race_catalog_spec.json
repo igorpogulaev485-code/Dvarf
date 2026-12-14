@@ -34,7 +34,32 @@
       "movement": {
         "climb": "walk"
       },
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "dexterous_feet",
+          "name_ru": "Ловкие ступни",
+          "summary_ru": "Бонусным действием можно предметом, который держите ногами, совершить простое действие вроде открыть дверь."
+        },
+        {
+          "id": "glide",
+          "name_ru": "Планирование",
+          "summary_ru": "Реакцией при падении не меньше 10 фт можно сместиться по горизонтали на расстояние скорости и не получить урон от падения."
+        },
+        {
+          "id": "hadozee_dodge",
+          "name_ru": "Уклонение хадози",
+          "summary_ru": "Реакцией, когда получаете урон, снизить его на 1к6 + бонус мастерства. Использований равно бонусу мастерства, длинный отдых."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "hadozee_dodge",
+          "name_ru": "Уклонение хадози",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        }
+      ]
     },
     {
       "slug": "plasmoid",
@@ -66,6 +91,28 @@
       "damage_resistances": [
         "кислота",
         "яд"
+      ],
+      "trait_cards": [
+        {
+          "id": "amorphous",
+          "name_ru": "Аморфный",
+          "summary_ru": "Можно протиснуться в щель шириной 1 дюйм, если нет снаряжения."
+        },
+        {
+          "id": "hold_breath",
+          "name_ru": "Задержка дыхания",
+          "summary_ru": "Можно задерживать дыхание на 1 час."
+        },
+        {
+          "id": "natural_resilience",
+          "name_ru": "Природная устойчивость",
+          "summary_ru": "Сопротивление кислоте и яду. Преимущество на спасброски от отравления."
+        },
+        {
+          "id": "shape_self",
+          "name_ru": "Форма себя",
+          "summary_ru": "Действием отрастить или убрать псевдоподию и изменить лицо и окрас."
+        }
       ]
     },
     {
@@ -100,7 +147,29 @@
         "medium",
         "small"
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "chameleon_carapace",
+          "name_ru": "Хамелеоновый панцирь",
+          "summary_ru": "Без доспеха КД 13 + модификатор Ловкости. Действием сменить окрас и получить преимущество на Скрытность."
+        },
+        {
+          "id": "secondary_arms",
+          "name_ru": "Вторичные руки",
+          "summary_ru": "Дополнительная пара рук. Ими можно держать лёгкое оружие или предмет, но не щит и не двуручное оружие."
+        },
+        {
+          "id": "sleepless",
+          "name_ru": "Бессонный",
+          "summary_ru": "Не нужно спать. Долгий отдых — 6 часов бездействия."
+        },
+        {
+          "id": "thri_kreen_telepathy",
+          "name_ru": "Телепатия три-крина",
+          "summary_ru": "Телепатия 120 фт с существом, которое видите."
+        }
+      ]
     },
     {
       "slug": "autognome",
@@ -161,7 +230,37 @@
           "Набор отравителя",
           "Воровские инструменты"
         ]
-      }
+      },
+      "trait_cards": [
+        {
+          "id": "armored_casing",
+          "name_ru": "Броня автогнома",
+          "summary_ru": "Без доспеха КД 13 + модификатор Ловкости."
+        },
+        {
+          "id": "built_for_success",
+          "name_ru": "Построен для успеха",
+          "summary_ru": "До броска атаки, проверки или спасброска можно добавить к20. Использований равно бонусу мастерства, длинный отдых."
+        },
+        {
+          "id": "healing_machine",
+          "name_ru": "Исцеляющая машина",
+          "summary_ru": "Можно накладывать Починку на себя и восстанавливать 1к8 × бонус мастерства хитов."
+        },
+        {
+          "id": "mechanical_nature",
+          "name_ru": "Механическая природа",
+          "summary_ru": "Сопротивление яду. Преимущество на спасброски от паралича и отравления. Не нужно есть, пить и дышать."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "built_for_success",
+          "name_ru": "Построен для успеха",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        }
+      ]
     },
     {
       "slug": "dhampir",
@@ -207,7 +306,32 @@
       "movement": {
         "climb": "walk"
       },
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "ancestral_legacy",
+          "name_ru": "Наследие предка",
+          "summary_ru": "Навыки из наследия предка."
+        },
+        {
+          "id": "spider_climb",
+          "name_ru": "Паучья ходьба",
+          "summary_ru": "Скорость лазания равна скорости ходьбы. С 3 уровня можно лазать по потолку, руки свободны."
+        },
+        {
+          "id": "vampiric_bite",
+          "name_ru": "Укус вампира",
+          "summary_ru": "Безоружный удар 1к4 + Телосложение. При попадании можно восстановить хиты или получить бонус к следующей проверке. Использований равно бонусу мастерства, длинный отдых."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "vampiric_bite",
+          "name_ru": "Укус вампира",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        }
+      ]
     },
     {
       "slug": "hexblood",
@@ -269,7 +393,24 @@
           "notes_ru": "1/длинный отдых"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "ancestral_legacy",
+          "name_ru": "Наследие предка",
+          "summary_ru": "Два навыка из наследия предка."
+        },
+        {
+          "id": "hex_magic",
+          "name_ru": "Магия сглаза",
+          "summary_ru": "Маскировка и Сглаз, каждое 1/длинный отдых. Характеристика Интеллект, Мудрость или Харизма."
+        },
+        {
+          "id": "magic_token",
+          "name_ru": "Жетон ведьмы",
+          "summary_ru": "Можно создать жетон из части тела. Через него можно видеть или слышать."
+        }
+      ]
     },
     {
       "slug": "reborn",
@@ -304,6 +445,31 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "яд"
+      ],
+      "trait_cards": [
+        {
+          "id": "ancestral_legacy",
+          "name_ru": "Наследие предка",
+          "summary_ru": "Навыки из наследия предка."
+        },
+        {
+          "id": "deathless_nature",
+          "name_ru": "Знание смерти",
+          "summary_ru": "Сопротивление яду. Преимущество на спасброски от болезней и отравления. Еда, питьё и сон не обязательны."
+        },
+        {
+          "id": "knowledge_from_a_past_life",
+          "name_ru": "Знание прошлой жизни",
+          "summary_ru": "Когда бросаете проверку навыка или инструмента, можно добавить к6. Использований равно бонусу мастерства, длинный отдых."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "knowledge_from_a_past_life",
+          "name_ru": "Знание прошлой жизни",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        }
       ]
     },
     {
@@ -331,6 +497,28 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "психический"
+      ],
+      "trait_cards": [
+        {
+          "id": "dual_mind",
+          "name_ru": "Двойной разум",
+          "summary_ru": "Преимущество на спасброски Мудрости."
+        },
+        {
+          "id": "mental_discipline",
+          "name_ru": "Ментальная дисциплина",
+          "summary_ru": "Сопротивление психическому урону."
+        },
+        {
+          "id": "mind_link",
+          "name_ru": "Связь с духом",
+          "summary_ru": "Телепатия 60 фт. Можно дать существу ответить тем же."
+        },
+        {
+          "id": "severed_from_dreams",
+          "name_ru": "Раскол разума",
+          "summary_ru": "Нельзя спать магией, сны заменяет общение с духом."
+        }
       ]
     },
     {
@@ -369,6 +557,23 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "яд"
+      ],
+      "trait_cards": [
+        {
+          "id": "integrated_protection",
+          "name_ru": "Встроенная защита",
+          "summary_ru": "Без доспеха КД 11 + Ловкость. В доспехе +1 КД. Доспех можно встроить."
+        },
+        {
+          "id": "specialized_design",
+          "name_ru": "Специализированный дизайн",
+          "summary_ru": "Владение одним навыком и одним инструментом."
+        },
+        {
+          "id": "constructed_resilience",
+          "name_ru": "Неутомимый",
+          "summary_ru": "Сопротивление яду. Преимущество на спасброски от отравления. Иммунитет к болезням. Не нужно есть, пить и дышать. Долгий отдых — 6 часов бездействия."
+        }
       ]
     },
     {
@@ -399,7 +604,29 @@
         "allows_shield": true,
         "label_ru": "Природная броня"
       },
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "powerful_build",
+          "name_ru": "Мощное телосложение",
+          "summary_ru": "Считаетесь на размер больше при переносе, толкании и подъёме."
+        },
+        {
+          "id": "loxodon_serenity",
+          "name_ru": "Спокойный",
+          "summary_ru": "Преимущество на спасброски от испуга и очарования."
+        },
+        {
+          "id": "natural_armor",
+          "name_ru": "Природная броня",
+          "summary_ru": "Без доспеха КД 12 + модификатор Телосложения."
+        },
+        {
+          "id": "trunk",
+          "name_ru": "Хобот",
+          "summary_ru": "Хоботом можно брать предметы, толкать и чуять. Преимущество на проверки Восприятия, Выживания и Расследования, связанные с запахом."
+        }
+      ]
     },
     {
       "slug": "vedalken",
@@ -423,7 +650,24 @@
       "languages_choose": 1,
       "traits_text": "Ведалкен (GGR): ASI гибкий. Ведалкенская внимательность (преимущество к ИНТ/МУД/ХАР спас. от магии). Неутомимая сосредоточенность (1к4 к проваленной проверке ИНТ/МУД/навыка/инструмента, ПБ раз). Частично амфибия (дыхание под водой 1 час).",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "vedalken_dispassion",
+          "name_ru": "Бесстрастие ведалкена",
+          "summary_ru": "Преимущество на спасброски Интеллекта, Мудрости и Харизмы."
+        },
+        {
+          "id": "tireless_precision",
+          "name_ru": "Неутомимая сосредоточенность",
+          "summary_ru": "Владение навыком и инструментом. К проверке этого навыка или инструмента можно добавить к4."
+        },
+        {
+          "id": "partially_amphibious",
+          "name_ru": "Частично амфибия",
+          "summary_ru": "Дышать под водой до 1 часа. Затем нужен короткий отдых."
+        }
+      ]
     },
     {
       "slug": "simic_hybrid",
@@ -447,7 +691,19 @@
       "languages_choose": 1,
       "traits_text": "Гибрид Симик (GGR): ASI гибкий. Тёмное зрение 60. Зверские улучшения 1 ур. (лазание ИЛИ плавание+амфибия ИЛИ прыжок×2). Доп. улучшение с 5 ур. (панцирь / кислотное жало / подводная адаптация / нюх).",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "animal_enhancement",
+          "name_ru": "Зверское улучшение",
+          "summary_ru": "На 1 уровне: лазание, или плавание и амфибия, либо удвоенный прыжок."
+        },
+        {
+          "id": "simic_carapace",
+          "name_ru": "Улучшение 5 уровня",
+          "summary_ru": "Панцирь, кислотное жало, подводная адаптация или нюх."
+        }
+      ]
     },
     {
       "slug": "leonin",
@@ -536,7 +792,24 @@
       "movement": {
         "fly": "walk"
       },
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "flight",
+          "name_ru": "Полёт",
+          "summary_ru": "Скорость полёта равна скорости ходьбы. Недоступна в среднем или тяжёлом доспехе."
+        },
+        {
+          "id": "silent_feathers",
+          "name_ru": "Тихие перья",
+          "summary_ru": "Владение Скрытностью."
+        },
+        {
+          "id": "darkvision",
+          "name_ru": "Тёмное зрение",
+          "summary_ru": "Тёмное зрение 120 фт."
+        }
+      ]
     },
     {
       "slug": "grung",
@@ -563,7 +836,29 @@
       "movement": {
         "climb": 25
       },
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "poisonous_skin",
+          "name_ru": "Ядовитая кожа",
+          "summary_ru": "Существо, коснувшееся вас, должно преуспеть в спасброске Телосложения, иначе отравится. Можно нанести яд на оружие."
+        },
+        {
+          "id": "standing_leap",
+          "name_ru": "Прыгун",
+          "summary_ru": "Прыжок в длину до 25 фт и в высоту до 15 фт."
+        },
+        {
+          "id": "water_dependency",
+          "name_ru": "Водная зависимость",
+          "summary_ru": "Если не погрузиться в воду хотя бы на час в сутки, к концу дня получаете истощение."
+        },
+        {
+          "id": "poison_immunity",
+          "name_ru": "Иммунитет к яду",
+          "summary_ru": "Иммунитет к урону ядом и состоянию отравления. Амфибия. Маленький."
+        }
+      ]
     },
     {
       "slug": "locathah",
@@ -599,7 +894,24 @@
       "movement": {
         "swim": 30
       },
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "natural_armor",
+          "name_ru": "Природная броня",
+          "summary_ru": "Без доспеха КД 12 + модификатор Ловкости."
+        },
+        {
+          "id": "observant",
+          "name_ru": "Острое зрение и слух",
+          "summary_ru": "Владение Восприятием. Преимущество на проверки Восприятия, основанные на зрении или слухе."
+        },
+        {
+          "id": "limited_amphibiousness",
+          "name_ru": "Ограниченная амфибия",
+          "summary_ru": "Можно дышать воздухом и водой. Если не погрузиться в воду, со временем получаете отравление."
+        }
+      ]
     },
     {
       "slug": "verdan",
@@ -671,7 +983,32 @@
       "languages_choose": 1,
       "traits_text": "Кендер (Dragonlance): ASI гибкий. Маленький. Бесстрашный (иммунитет к испуганности). Кендерская ловкость (реакция: 1к8+ПБ снижение урона, ПБ раз). Таена (бонус: малый полезный предмет «оказывается» у вас).",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "fearless",
+          "name_ru": "Бесстрашие",
+          "summary_ru": "Преимущество на спасброски от испуга. Книга кендера даёт иммунитет; в каталоге остаётся текст преимущества, пока нет поля иммунитета."
+        },
+        {
+          "id": "kender_ace",
+          "name_ru": "Кендерская ловкость",
+          "summary_ru": "Реакцией, когда получаете урон, снизить его на 1к8 + бонус мастерства. Использований равно бонусу мастерства."
+        },
+        {
+          "id": "taunt",
+          "name_ru": "Насмешка",
+          "summary_ru": "Бонусным действием существо в 60 фт должно преуспеть в спасброске Мудрости, иначе до конца вашего следующего хода атакует только вас и с помехой по другим."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "kender_ace",
+          "name_ru": "Кендерская ловкость",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        }
+      ]
     },
     {
       "slug": "custom_lineage",
@@ -717,7 +1054,24 @@
         }
       ],
       "feat_pick": true,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "variable_trait",
+          "name_ru": "Переменная черта",
+          "summary_ru": "Тёмное зрение 60 фт или владение одним навыком."
+        },
+        {
+          "id": "lineage_feat",
+          "name_ru": "Черта",
+          "summary_ru": "Одна черта на выбор."
+        },
+        {
+          "id": "lineage_language",
+          "name_ru": "Язык",
+          "summary_ru": "Общий и ещё один язык."
+        }
+      ]
     },
     {
       "slug": "aarakocra_eepc",
@@ -810,6 +1164,15 @@
           "casting_ability": "con",
           "notes_ru": "1/длинный отдых"
         }
+      ],
+      "racial_resources": [
+        {
+          "id": "mingle_with_the_wind",
+          "name_ru": "Слияние с ветром",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "long"
+        }
       ]
     },
     {
@@ -857,6 +1220,15 @@
           "unlock_level": 1,
           "casting_ability": "con",
           "notes_ru": "1/длинный отдых; без материальных компонентов"
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "merge_with_stone",
+          "name_ru": "Слияние с камнем",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "long"
         }
       ]
     },
@@ -1074,6 +1446,15 @@
           "name_ru": "Сила личности",
           "summary_ru": "1/короткий отдых: преимущество на одну проверку Харизмы (Запугивание или Убеждение)."
         }
+      ],
+      "racial_resources": [
+        {
+          "id": "forceful_presence",
+          "name_ru": "Властное присутствие",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "short"
+        }
       ]
     },
     {
@@ -1176,6 +1557,15 @@
           "id": "vengeful_assault",
           "name_ru": "Мстительный удар",
           "summary_ru": "Реакция после урона от существа в досягаемости: одна атака оружием (1/короткий отдых)."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "vengeful_assault",
+          "name_ru": "Мстительный удар",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "short"
         }
       ]
     }

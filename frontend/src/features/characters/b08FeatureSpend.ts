@@ -313,6 +313,59 @@ export function resolveB08FeatureSpend(input: {
     }
   }
 
+  if (id === 'draconic_cry' || /драконий\s*р[её]в|р[её]в\s*дракон/i.test(name)) {
+    return {
+      kind: 'buff',
+      slug: 'draconic_cry',
+      name: 'Драконий рёв',
+      targetsSelf: true,
+    }
+  }
+
+  if (id === 'charge' || /^заряд$/i.test(name)) {
+    return {
+      kind: 'buff',
+      slug: 'charge',
+      name: 'Заряд',
+      targetsSelf: true,
+    }
+  }
+
+  if (id === 'nimble_escape' || /проворн.*побег/i.test(name)) {
+    return {
+      kind: 'buff',
+      slug: 'nimble_escape',
+      name: 'Проворный побег',
+      targetsSelf: true,
+    }
+  }
+
+  if (id === 'adrenaline_rush' || /прилив\s*адреналин/i.test(name)) {
+    return {
+      kind: 'temp_hp',
+      amount: pb,
+      label: `Прилив адреналина: ${pb} временных хитов`,
+    }
+  }
+
+  if (id === 'shapechanger' || /перев[её]ртыш/i.test(name)) {
+    return {
+      kind: 'buff',
+      slug: 'shapechanger',
+      name: 'Перевёртыш',
+      targetsSelf: true,
+    }
+  }
+
+  if (id === 'shell_defense' || /укрыти.*панцир|панцир/i.test(name)) {
+    return {
+      kind: 'buff',
+      slug: 'shell_defense',
+      name: 'Укрытие в панцире',
+      targetsSelf: true,
+    }
+  }
+
   if (id === 'simic_carapace' || /панцирь/i.test(name)) {
     return {
       kind: 'buff',

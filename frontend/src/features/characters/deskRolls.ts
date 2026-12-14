@@ -450,6 +450,13 @@ export function resolveAttackRoll(input: {
   lucky?: boolean
   /** B-07: Savage Attacker — once/turn reroll weapon damage parts, keep any. */
   savageAttacker?: boolean
+  /**
+   * Half-orc Savage Attacks: hint only. The extra weapon die is not rolled
+   * until the player adds it.
+   */
+  savageAttacksHint?: boolean
+  /** Melee weapon hit — Savage Attacks does not apply to ranged attacks. */
+  meleeWeapon?: boolean
   /** B-07: Flames of Phlegethos — reroll 1s on fire damage. */
   flamesOfPhlegethos?: boolean
   /**
@@ -607,9 +614,13 @@ export function resolveAttackRoll(input: {
   const damageTotal = (dmg?.total ?? 0) + extraTotal
   const attackHit =
     bonus.total > 0 ? { ...hit, total: hit.total + bonus.total } : hit
+  const savageHint =
+    crit && input.savageAttacksHint && input.meleeWeapon
+      ? ' · Свирепые атаки: добавьте ещё одну кость урона оружия'
+      : ''
   const text = !dmg
-    ? `${formatCheckRoll(input.name, attackHit)}${bonus.text}${critBit} · урон ${input.damageExpr || '—'}${typeBit}${extraBit}`
-    : `${formatCheckRoll(input.name, attackHit)}${bonus.text}${critBit} · урон ${dmg.total}${typeBit} (${dmg.detail})${extraBit}`
+    ? `${formatCheckRoll(input.name, attackHit)}${bonus.text}${critBit} · урон ${input.damageExpr || '—'}${typeBit}${extraBit}${savageHint}`
+    : `${formatCheckRoll(input.name, attackHit)}${bonus.text}${critBit} · урон ${dmg.total}${typeBit} (${dmg.detail})${extraBit}${savageHint}`
   return {
     text,
     crit,

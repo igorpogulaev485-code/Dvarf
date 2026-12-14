@@ -198,12 +198,51 @@ export function raceSaveAdvantageSources(input: {
   }
   if (has('yuan_ti', 'satyr')) out.push(MAGIC_RESIST)
   if (has('githzerai')) out.push(MENTAL_DISC)
-  if (has('duergar')) out.push(PSIONIC_FORT)
-  if (has('kalashtar')) out.push(DUAL_MIND)
+  if (has('duergar')) {
+    out.push({
+      labelRu: 'Устойчивость дуэргара',
+      noteRu:
+        'Преимущество на спасброски от иллюзий, очарования и паралича (дуэргар SCAG)',
+      against: 'illusion_charm_paralysis',
+    })
+  }
+  if (has('duergar_mpmm')) out.push(PSIONIC_FORT)
+  if (has('kalashtar')) {
+    out.push(DUAL_MIND)
+    out.push({
+      labelRu: 'Двойной разум',
+      noteRu: 'Преимущество на спасброски от очарования (калаштар)',
+      against: 'charmed',
+    })
+  }
   if (has('vedalken')) out.push(VEDALKEN)
-  if (has('reborn')) out.push(DEATHLESS)
+  if (has('reborn')) {
+    out.push(DEATHLESS)
+    out.push({
+      labelRu: 'Знание смерти',
+      noteRu: 'Преимущество на спасброски от болезней и отравления (возрождённый)',
+      against: 'disease_poison',
+    })
+  }
   if (has('locathah')) out.push(LEVIATHAN)
   if (has('kender')) out.push(KENDER)
+  if (has('hobgoblin', 'bugbear', 'goblin')) out.push(CHARM_SAVE)
+  if (has('kobold_defiance')) {
+    out.push({
+      labelRu: 'Неповиновение',
+      noteRu: 'Преимущество на спасброски от испуга (кобольд неповиновения)',
+      against: 'frightened',
+    })
+  }
+  if (has('loxodon')) {
+    out.push({
+      labelRu: 'Спокойный',
+      noteRu: 'Преимущество на спасброски от испуга и очарования (локсодон)',
+      against: 'frightened_charmed',
+    })
+  }
+  if (has('plasmoid')) out.push(POISON_SAVE)
+  if (has('warforged')) out.push(POISON_SAVE)
 
   return out
 }

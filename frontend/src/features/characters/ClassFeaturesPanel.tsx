@@ -200,6 +200,8 @@ import type { AppliedFeatGrant } from '../../shared/dnd/featGrants'
 import type { BackgroundFeatureCard } from '../../shared/dnd/backgroundGrants'
 import type { RaceTraitCard } from '../../shared/dnd/raceTraitCards'
 import { raceTraitCardsFromText } from '../../shared/dnd/raceTraitCards'
+import { RACE_ACTIVATABLE_TRAIT_IDS } from '../../shared/dnd/raceCombatActions'
+import { raceResourceId } from '../../shared/dnd/raceResources'
 import type { ConcentrationState } from '../../shared/dnd/concentration'
 import type { SheetResource } from '../../shared/dnd/rest'
 import { displayResourceLabel } from '../../shared/dnd/rest'
@@ -326,6 +328,9 @@ type ClassFeaturesPanelProps = {
   /** Structured race traits (catalog trait_cards) or fallback from traitsText. */
   raceTraitCards?: RaceTraitCard[]
   raceTraitsText?: string
+  /** Save-advantage hints. Shown on this tab; the player turns advantage on. */
+  raceSaveAdvantageNote?: string
+  raceSlug?: string | null
   /** Background name + PHB feature card (e.g. Криминальные связи). */
   backgroundName?: string
   backgroundFeature?: BackgroundFeatureCard | null
@@ -3480,6 +3485,8 @@ export function ClassFeaturesPanel({
   raceName = '',
   raceTraitCards = [],
   raceTraitsText = '',
+  raceSaveAdvantageNote = '',
+  raceSlug = null,
   backgroundName = '',
   backgroundFeature = null,
   customFeatures = [],
@@ -3628,13 +3635,27 @@ export function ClassFeaturesPanel({
 
   const resolvedRaceTraits = useMemo(() => {
     const base = raceTraitCards.length > 0 ? raceTraitCards : raceTraitCardsFromText(raceTraitsText)
+    const withFeat =
+      raceSlug === 'human_variant' && namedFeats.length > 0
+        ? base.map((trait) =>
+            trait.id === 'variant_feat'
+              ? {
+                  ...trait,
+                  summaryRu: `Выбрана черта: ${namedFeats.map((feat) => feat.nameRu).join(', ')}.`,
+                }
+              : trait,
+          )
+        : base
     // ABL-01: one darkvision card — drop trait duplicates when prop card is shown.
-    if (darkvision <= 0) return base
-    return base.filter((trait) => !isDarkvisionTrait(trait))
-  }, [raceTraitCards, raceTraitsText, darkvision])
+    if (darkvision <= 0) return withFeat
+    return withFeat.filter((trait) => !isDarkvisionTrait(trait))
+  }, [raceTraitCards, raceTraitsText, darkvision, raceSlug, namedFeats])
 
   const showRace =
-    (darkvision > 0 || resolvedRaceTraits.length > 0 || Boolean(defenseSummary)) &&
+    (darkvision > 0 ||
+      resolvedRaceTraits.length > 0 ||
+      Boolean(defenseSummary) ||
+      Boolean(raceSaveAdvantageNote)) &&
     (filter === 'all' || filter === 'passive')
   const showBackground =
     Boolean(backgroundFeature) && (filter === 'all' || filter === 'passive')
@@ -3788,6 +3809,18 @@ export function ClassFeaturesPanel({
                   </div>
                 </div>
               ) : null}
+              {raceSaveAdvantageNote ? (
+                <div className="feature-card feature-card--compact feature-card--static">
+                  <div className="feature-card__glance">
+                    <b className="feature-card__name">Спасброски</b>
+                    <span className="inventory-role inventory-role--other">раса</span>
+                    <span className="inventory-card__glance-spacer" aria-hidden />
+                    <span className="feature-card__preview">
+                      {raceSaveAdvantageNote}. Преимущество включаете на броске сами.
+                    </span>
+                  </div>
+                </div>
+              ) : null}
               {darkvision > 0 ? (
                 <div className="feature-card feature-card--compact feature-card--static">
                   <div className="feature-card__glance">
@@ -3804,33 +3837,13 @@ export function ClassFeaturesPanel({
                 const key = `race-trait:${trait.id}`
                 const open = openKeys.has(key)
                 const preview = previewSummary(trait.summaryRu)
-                const activatableRace = [
-                  'healing_hands',
-                  'celestial_revelation',
-                  'radiant_soul',
-                  'fey_step',
-                  'blessing_of_the_raven_queen',
-                  'stones_endurance',
-                  'shifting',
-                  'hungry_jaws',
-                  'feline_agility',
-                  'hidden_step',
-                  'fey_gift',
-                  'built_for_success',
-                  'starlight_step',
-                  'lucky_footwork',
-                  'rabbit_hop',
-                  'mingle_with_the_wind',
-                  'merge_with_stone',
-                  'forceful_presence',
-                  'vengeful_assault',
-                  'chromatic_warding',
-                  'gem_flight',
-                  'breath_weapon',
-                  'metallic_breath_weapon',
-                  'githzerai_shield',
-                  'simic_carapace',
-                ].includes(trait.id)
+                const activatableRace = RACE_ACTIVATABLE_TRAIT_IDS.has(trait.id)
+                const racePool = resources.find(
+                  (row) => row.id === raceResourceId(trait.id),
+                )
+                const raceLeft = racePool
+                  ? Math.max(0, racePool.max - racePool.used)
+                  : null
                 if (!open) {
                   return (
                     <div key={key} className="feature-card feature-card--compact">
@@ -3842,7 +3855,11 @@ export function ClassFeaturesPanel({
                         <b className="feature-card__name">{trait.nameRu}</b>
                         <span className="inventory-role inventory-role--other">раса</span>
                         <span className="inventory-card__glance-spacer" aria-hidden />
-                        <span className="feature-card__preview">{preview}</span>
+                        <span className="feature-card__preview">
+                          {racePool && raceLeft != null
+                            ? `${raceLeft}/${racePool.max} · ${preview}`
+                            : preview}
+                        </span>
                       </button>
                       <div className="inventory-card__glance-actions">
                         <button
@@ -3879,6 +3896,19 @@ export function ClassFeaturesPanel({
                           type="button"
                           className="sheet-chip"
                           onClick={() => {
+                            if (racePool && raceLeft != null && raceLeft <= 0) {
+                              onToast?.(`${trait.nameRu}: нет использований`)
+                              return
+                            }
+                            if (racePool) {
+                              onResourcesChange(
+                                resources.map((row) =>
+                                  row.id === racePool.id
+                                    ? { ...row, used: Math.min(row.max, row.used + 1) }
+                                    : row,
+                                ),
+                              )
+                            }
                             onFeatureBuffApply({
                               featureId: `race:${trait.id}`,
                               featureNameRu: trait.nameRu,
@@ -3887,7 +3917,9 @@ export function ClassFeaturesPanel({
                             })
                           }}
                         >
-                          Применить
+                          {racePool && raceLeft != null
+                            ? `Применить · ${raceLeft}/${racePool.max}`
+                            : 'Применить'}
                         </button>
                       </div>
                     ) : null}
