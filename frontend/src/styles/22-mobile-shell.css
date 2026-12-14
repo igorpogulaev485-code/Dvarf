@@ -848,3 +848,86 @@
   }
 }
 
+/*
+ * Phone/tablet ownership panel. Desktop left drawer in 21-ability-rail.css stays.
+ * Above Характеристики (70), dice FAB (72) and the roll sheet (74).
+ */
+@media (max-width: 959px) {
+  .play-desk-drawer-backdrop {
+    z-index: 78;
+    background: rgba(20, 28, 24, 0.35);
+    animation: ownership-backdrop-in var(--motion-sheet, 220ms) ease;
+  }
+
+  .play-desk-drawer {
+    top: 0;
+    right: 0;
+    left: auto;
+    bottom: 0;
+    width: min(360px, calc(100vw - 36px));
+    z-index: 79;
+    border-right: 0;
+    border-left: 1px solid var(--line);
+    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.12);
+    padding-bottom: calc(var(--nav-h, 56px) + env(safe-area-inset-bottom, 0px));
+    animation: ownership-drawer-in var(--motion-sheet, 220ms) ease;
+  }
+
+  .play-desk-drawer__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-top: max(12px, env(safe-area-inset-top, 0px));
+    background: var(--panel, #faf8f2);
+  }
+
+  .play-desk-drawer__head .ui-button {
+    min-width: var(--tap-min, 44px);
+    min-height: var(--tap-min, 44px);
+  }
+
+  /* Roll toast sits above the ownership panel (drawer z-index 79). */
+  body:has(.play-desk-drawer) .ui-toast {
+    z-index: 82;
+  }
+
+  .play-desk-drawer__body {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding-bottom: 16px;
+  }
+
+  .play-desk-drawer .tag-chip--split .tag-chip__name,
+  .play-desk-drawer .tag-chip--split .tag-chip__x {
+    min-height: var(--tap-min, 44px);
+  }
+
+  @keyframes ownership-drawer-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes ownership-backdrop-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .play-desk-drawer,
+    .play-desk-drawer-backdrop {
+      animation: none;
+    }
+  }
+}
+
