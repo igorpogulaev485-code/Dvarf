@@ -66,6 +66,31 @@ assert.equal(
   raceDarkvisionFallbackFt({ grantDarkvision: 120, raceName: 'Человек' }),
   120,
 )
+assert.equal(
+  raceDarkvisionFallbackFt({ slug: 'drow', parentSlug: 'elf' }),
+  120,
+  'drow empty grant → 120 ft',
+)
+assert.equal(
+  raceDarkvisionFallbackFt({ slug: 'duergar', parentSlug: 'dwarf' }),
+  120,
+  'duergar empty grant → 120 ft',
+)
+assert.equal(
+  raceDarkvisionFallbackFt({ slug: 'deep_gnome', parentSlug: 'gnome' }),
+  120,
+  'deep_gnome empty grant → 120 ft',
+)
+assert.equal(
+  raceDarkvisionFallbackFt({ raceName: 'Эльф (дроу)' }),
+  120,
+  'drow name → 120 ft',
+)
+assert.equal(
+  raceDarkvisionFallbackFt({ slug: 'dragonborn_ravenite_egw' }),
+  60,
+  'ravenite empty grant → 60 ft',
+)
 
 const part2 = readFileSync(
   join(root, 'src/features/characters/minimalSheet/useSheetEditorPart2.ts'),

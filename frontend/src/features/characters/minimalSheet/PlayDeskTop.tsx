@@ -6,6 +6,11 @@ import {
   dragonbornAncestryDamage,
   dragonbornAncestryLabelRu,
 } from '../../../shared/dnd/o06StylesBreathInvocations'
+import { speedModsFromActiveEffects } from '../../../shared/dnd/activeEffects'
+import {
+  raceFlightUsesArmorGate,
+  resolveDisplayFlySpeed,
+} from '../../../shared/dnd/b08RaceCombat'
 import { syncAttacksHeldFromInventory } from '../AttacksPanel'
 import { canWearArmor, armorProficiencyHint } from '../equipmentProficiency'
 import { listShieldItems, toggleShieldInHand } from '../heldEquip'
@@ -107,6 +112,24 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
   const raceLine = ancestryLabel
     ? `${model.draft.raceName.trim() || 'Раса'} · ${ancestryLabel}`
     : model.draft.raceName
+  const flyBlockedNote = useMemo(() => {
+    const mods = speedModsFromActiveEffects(model.draft.play.effects)
+    return resolveDisplayFlySpeed({
+      baseFly: model.draft.flySpeed,
+      walkSpeed: model.displaySpeed ?? model.draft.speed ?? 0,
+      flyEqualWalk: mods.flyEqualWalk,
+      flySpeedFt: mods.flySpeedFt,
+      armorKind: wornArmorKind ?? null,
+      applyArmorGate: raceFlightUsesArmorGate(model.draft.raceGrant?.slug),
+    }).note
+  }, [
+    model.draft.play.effects,
+    model.draft.flySpeed,
+    model.displaySpeed,
+    model.draft.speed,
+    model.draft.raceGrant?.slug,
+    wornArmorKind,
+  ])
   const damageProfile = sheetDamageProfile({
     raceSlug: model.draft.raceGrant?.slug,
     raceResistances: model.draft.raceGrant?.damageResistances,
@@ -536,10 +559,11 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
             climbSpeed={model.displayClimbSpeed ?? model.draft.climbSpeed}
             swimSpeed={model.displaySwimSpeed ?? model.draft.swimSpeed}
             flySpeed={model.displayFlySpeed ?? model.draft.flySpeed}
+            flyBlockedNote={flyBlockedNote}
             jumpLongFt={model.jump.longFt}
             jumpHighFt={model.jump.highFt}
             movementHint={
-              [model.classSpeedHint, model.displayFlySpeedNote]
+              [model.classSpeedHint, flyBlockedNote]
                 .filter(Boolean)
                 .join(' · ') || null
             }
@@ -845,10 +869,11 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
               fly: model.displayFlySpeed ?? model.draft.flySpeed,
             }),
             model.classSpeedHint,
-            model.displayFlySpeedNote,
+            flyBlockedNote,
           ]
             .filter(Boolean)
             .join(' · ') || null}
+          flyBlockedNote={flyBlockedNote}
           climbSpeed={model.displayClimbSpeed ?? model.draft.climbSpeed}
           swimSpeed={model.displaySwimSpeed ?? model.draft.swimSpeed}
           flySpeed={model.displayFlySpeed ?? model.draft.flySpeed}

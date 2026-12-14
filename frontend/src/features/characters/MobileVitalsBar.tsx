@@ -108,6 +108,8 @@ type MobileVitalsBarProps = {
   climbSpeed?: number | null
   swimSpeed?: number | null
   flySpeed?: number | null
+  /** Visible when racial fly is blocked by medium/heavy armor. */
+  flyBlockedNote?: string | null
   /** LP-01: edit climb/swim/fly base inside the existing +N menu only. */
   onAltSpeedChange?: (patch: {
     climbSpeed?: number | null
@@ -206,6 +208,7 @@ export function MobileVitalsBar({
   climbSpeed = null,
   swimSpeed = null,
   flySpeed = null,
+  flyBlockedNote = null,
   onAltSpeedChange,
   jumpLongFt = null,
   jumpHighFt = null,
@@ -305,6 +308,7 @@ export function MobileVitalsBar({
       shownSpeed != null ? `ход ${shownSpeed} фт` : null,
       ...altModes.map((mode) => `${mode.label} ${mode.value} фт`),
       withoutExhaustionLine,
+      flyBlockedNote,
       speedExhaustNote,
     ]
       .filter(Boolean)
@@ -660,6 +664,7 @@ export function MobileVitalsBar({
               climbSpeed={climbSpeed}
               swimSpeed={swimSpeed}
               flySpeed={flySpeed}
+              flyBlockedNote={flyBlockedNote}
               withoutExhaustionLine={withoutExhaustionLine}
               speedExhaustNote={speedExhaustNote}
               onAltSpeedChange={onAltSpeedChange}
@@ -668,6 +673,11 @@ export function MobileVitalsBar({
             />
           }
         />
+        {flyBlockedNote ? (
+          <p className="mobile-vitals__fly-note" role="note">
+            {flyBlockedNote}
+          </p>
+        ) : null}
         {jumpLongFt != null && jumpHighFt != null ? (
           <div
             className="mobile-vitals__chip mobile-vitals__chip--jump"

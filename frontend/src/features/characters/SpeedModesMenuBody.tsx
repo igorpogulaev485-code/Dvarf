@@ -12,6 +12,8 @@ type SpeedModesMenuBodyProps = {
   climbSpeed?: number | null
   swimSpeed?: number | null
   flySpeed?: number | null
+  /** Visible reason when racial fly is 0 in medium/heavy armor. */
+  flyBlockedNote?: string | null
   withoutExhaustionLine?: string | null
   speedExhaustNote?: string | null
   onAltSpeedChange?: (patch: AltPatch) => void
@@ -26,6 +28,7 @@ export function SpeedModesMenuBody({
   climbSpeed = null,
   swimSpeed = null,
   flySpeed = null,
+  flyBlockedNote = null,
   withoutExhaustionLine = null,
   speedExhaustNote = null,
   onAltSpeedChange,
@@ -86,6 +89,9 @@ export function SpeedModesMenuBody({
           </li>
         ))}
       </ul>
+      {flyBlockedNote ? (
+        <p className="ui-vital-menu__note">{flyBlockedNote}</p>
+      ) : null}
       {withoutExhaustionLine ? (
         <p className="ui-vital-menu__note">{withoutExhaustionLine}</p>
       ) : null}

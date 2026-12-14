@@ -170,6 +170,17 @@
   height: 100%;
 }
 
+.mobile-vitals__fly-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 4px 2px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+  text-align: center;
+}
+
 .mobile-vitals__chip--btn {
   border: 1px solid var(--line);
   background: var(--card);
