@@ -11,6 +11,8 @@ import {
   picksFromAppliedGrant,
   readAppliedBackgroundGrant,
   resolveBackgroundGrantDef,
+  equipmentOrChoicesForPicks,
+  equipmentOrGrantForPick,
   upsertBackgroundFeatureBlock,
   upsertMarkedTextBlock,
   validateBackgroundGrantPicks,
@@ -222,6 +224,12 @@ export function revokeBackgroundGrant(
   if (previous.equipmentCoinsGp > 0) {
     inventory.coins.gp = Math.max(0, inventory.coins.gp - previous.equipmentCoinsGp)
   }
+  if ((previous.equipmentCoinsSp ?? 0) > 0) {
+    inventory.coins.sp = Math.max(0, inventory.coins.sp - previous.equipmentCoinsSp)
+  }
+  if ((previous.equipmentCoinsPp ?? 0) > 0) {
+    inventory.coins.pp = Math.max(0, inventory.coins.pp - previous.equipmentCoinsPp)
+  }
 
   const textBlocks = draft.textBlocks.map((block) => {
     if (block.key === 'traits') {
@@ -318,6 +326,8 @@ export function applyBackgroundGrantToDraft(input: {
     pp: input.draft.inventory.coins.pp,
   }
   const previousCoinsGp = input.draft.backgroundGrant?.equipmentCoinsGp ?? 0
+  const previousCoinsSp = input.draft.backgroundGrant?.equipmentCoinsSp ?? 0
+  const previousCoinsPp = input.draft.backgroundGrant?.equipmentCoinsPp ?? 0
   const cleared = revokeBackgroundGrant(input.draft)
   const skillsApplied = uniqueStrings([...def.skillProficiencies, ...picks.skills])
   let toolsApplied = uniqueStrings([...def.toolProficiencies, ...picks.tools])
@@ -350,6 +360,8 @@ export function applyBackgroundGrantToDraft(input: {
   const equipmentItemIds: string[] = []
   const equipmentAttackIds: string[] = []
   let equipmentCoinsGp = 0
+  let equipmentCoinsSp = 0
+  let equipmentCoinsPp = 0
   let inventory: InventoryState = {
     coins: { ...cleared.inventory.coins },
     items: [...cleared.inventory.items],
@@ -404,9 +416,32 @@ export function applyBackgroundGrantToDraft(input: {
           addNamedGear(name, spec)
         }
       }
-      for (const choice of def.equipmentOrChoices) {
+      const addGrantCoins = (coins: { gp?: number; sp?: number; pp?: number }) => {
+        const gp = Math.max(0, Math.floor(coins.gp ?? 0))
+        const sp = Math.max(0, Math.floor(coins.sp ?? 0))
+        const pp = Math.max(0, Math.floor(coins.pp ?? 0))
+        equipmentCoinsGp += gp
+        equipmentCoinsSp += sp
+        equipmentCoinsPp += pp
+        if (input.preserveCoins) return
+        if (gp > 0) inventory.coins.gp += gp
+        if (sp > 0) inventory.coins.sp += sp
+        if (pp > 0) inventory.coins.pp += pp
+      }
+      for (const choice of equipmentOrChoicesForPicks(def, picks)) {
         const picked = picks.equipmentOrPicks[choice.id]
         if (!picked) continue
+        const grant = equipmentOrGrantForPick(choice, picked)
+        if (grant) {
+          for (const spec of grant.items) {
+            if (packItemCoveredByEquipmentOr(spec.name, grant.equipmentOrChoices)) continue
+            for (const name of resolveBoundGearNames(spec.name, chosenTools, usedTools)) {
+              addNamedGear(name, spec)
+            }
+          }
+          addGrantCoins({ gp: grant.coinsGp, sp: grant.coinsSp, pp: grant.coinsPp })
+          continue
+        }
         for (const name of resolveBoundGearNames(picked, chosenTools, usedTools)) {
           addNamedGear(name)
         }
@@ -414,10 +449,7 @@ export function applyBackgroundGrantToDraft(input: {
       for (const name of inventoryNamesFromChoiceTables(def, picks)) {
         addNamedGear(name, { notes: 'Предмет предыстории' })
       }
-      if (pack.coinsGp && pack.coinsGp > 0) {
-        equipmentCoinsGp = pack.coinsGp
-        if (!input.preserveCoins) inventory.coins.gp += pack.coinsGp
-      }
+      addGrantCoins({ gp: pack.coinsGp, sp: pack.coinsSp, pp: pack.coinsPp })
       nextWeapons = mergeStartingWeaponAttacksByIdentity(nextWeapons)
       equipmentAttackIds.splice(
         0,
@@ -477,6 +509,8 @@ export function applyBackgroundGrantToDraft(input: {
   if (input.preserveCoins) {
     inventory = { ...inventory, coins: { ...coinsBefore } }
     equipmentCoinsGp = previousCoinsGp
+    equipmentCoinsSp = previousCoinsSp
+    equipmentCoinsPp = previousCoinsPp
   }
 
   const nextGrant: AppliedBackgroundGrant = {
@@ -494,6 +528,8 @@ export function applyBackgroundGrantToDraft(input: {
     equipmentItemIds,
     equipmentAttackIds,
     equipmentCoinsGp,
+    equipmentCoinsSp,
+    equipmentCoinsPp,
     choiceTablePicks: { ...picks.choiceTablePicks },
     personalityTraits: [...picks.personalityTraits],
     ideal: picks.ideal,

@@ -107,6 +107,8 @@ const emptySlice = (): BackgroundGrantDraftSlice => ({
     equipmentItemIds: [],
     equipmentAttackIds: [],
     equipmentCoinsGp: 0,
+    equipmentCoinsSp: 0,
+    equipmentCoinsPp: 0,
     choiceTablePicks: {},
     personalityTraits: [],
     ideal: null,
