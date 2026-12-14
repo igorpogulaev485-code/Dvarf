@@ -26,7 +26,7 @@ import { buildAsiFeatGrantFromCatalog, findMissingAsiFeatEntries, matchFeatCatal
 import { hydrateManeuversFromSubclassGrants } from '../../../shared/dnd/battleMasterManeuverBridge'
 import { hydrateSwordsFightingStyleFromGrants } from '../../../shared/dnd/swordsFightingStyleBridge'
 import { knowledgeBlessingSkillIds } from '../../../shared/dnd/expertise'
-import { applyFeatGrantToDraft, ensureFeatSpellsFromLedger, featSpellsMissingFromKnown } from '../featEffects'
+import { applyFeatGrantToDraft, ensureFeatSpellsFromLedger, featSpellRowsStale, featSpellsMissingFromKnown } from '../featEffects'
 import { syncFeatureResources } from '../../../shared/dnd/featureResources'
 import { desiredRaceResources, syncRaceResources } from '../../../shared/dnd/raceResources'
 import {
@@ -824,7 +824,7 @@ export function useSheetEditorPart2(model: SheetModel) {
     if (model.featSpellsHydrateAttemptedRef.current) return
     const level = totalCharacterLevel(model.draft.classes)
     if (
-      !featSpellsMissingFromKnown({
+      !featSpellRowsStale({
         known: model.draft.spells.known,
         featGrants: model.draft.featGrants,
         characterLevel: level,
@@ -836,7 +836,7 @@ export function useSheetEditorPart2(model: SheetModel) {
     model.setDraft((prev) => {
       const againLevel = totalCharacterLevel(prev.classes)
       if (
-        !featSpellsMissingFromKnown({
+        !featSpellRowsStale({
           known: prev.spells.known,
           featGrants: prev.featGrants,
           characterLevel: againLevel,
@@ -844,12 +844,17 @@ export function useSheetEditorPart2(model: SheetModel) {
       ) {
         return prev
       }
+      const missing = featSpellsMissingFromKnown({
+        known: prev.spells.known,
+        featGrants: prev.featGrants,
+        characterLevel: againLevel,
+      })
       const nextSpells = ensureFeatSpellsFromLedger({
         spells: prev.spells,
         featGrants: prev.featGrants,
         characterLevel: againLevel,
       })
-      model.onToast('Восстановлены заклинания от черт')
+      if (missing) model.onToast('Восстановлены заклинания от черт')
       return { ...prev, spells: nextSpells }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot backfill

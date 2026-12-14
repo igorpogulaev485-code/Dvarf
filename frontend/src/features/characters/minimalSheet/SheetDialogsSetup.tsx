@@ -42,6 +42,14 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
     () => backgroundFeatPresetEnumIds(model.draft.identity.backgroundSlug),
     [model.draft.identity.backgroundSlug],
   )
+  const hasClassSpellcasting = characterHasCasterClass(model.draft.classes)
+  const hasAnySpellcasting =
+    hasClassSpellcasting ||
+    (model.draft.raceGrant?.racialSpells?.length ?? 0) > 0 ||
+    model.draft.featGrants.some((row) => (row.applied.spells ?? []).length > 0) ||
+    model.draft.spells.known.some(
+      (row) => row.source_kind === 'race' || row.source_kind === 'feat',
+    )
   return (
     <>
       <LevelUpDialog
@@ -351,7 +359,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         classEntryId={model.pendingAsi?.classEntryId ?? ''}
         abilities={model.draft.abilities}
         armor={model.draft.identity.armor}
-        hasSpellcasting={characterHasCasterClass(model.draft.classes)}
+        hasSpellcasting={hasClassSpellcasting}
+        hasAnySpellcasting={hasAnySpellcasting}
         hasMartialWeapons={model.draft.identity.weapons.martial}
         raceSlug={model.draft.raceGrant?.slug ?? null}
         raceParentSlug={model.draft.raceGrant?.parentSlug ?? null}
@@ -417,7 +426,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         subraceRequired={model.raceGrantPicker?.subraceRequired ?? false}
         abilities={model.draft.abilities}
         armor={model.draft.identity.armor}
-        hasSpellcasting={characterHasCasterClass(model.draft.classes)}
+        hasSpellcasting={hasClassSpellcasting}
+        hasAnySpellcasting={hasAnySpellcasting}
         hasMartialWeapons={model.draft.identity.weapons.martial}
         characterLevel={model.characterLevel}
         takenSlugs={model.draft.featGrants.map((row) => row.slug)}
@@ -452,7 +462,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         title="Черта предыстории"
         abilities={model.draft.abilities}
         armor={model.draft.identity.armor}
-        hasSpellcasting={characterHasCasterClass(model.draft.classes)}
+        hasSpellcasting={hasClassSpellcasting}
+        hasAnySpellcasting={hasAnySpellcasting}
         hasMartialWeapons={model.draft.identity.weapons.martial}
         raceSlug={model.draft.raceGrant?.slug ?? null}
         raceParentSlug={model.draft.raceGrant?.parentSlug ?? null}
@@ -504,7 +515,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         title="Черта от мастера"
         abilities={model.draft.abilities}
         armor={model.draft.identity.armor}
-        hasSpellcasting={characterHasCasterClass(model.draft.classes)}
+        hasSpellcasting={hasClassSpellcasting}
+        hasAnySpellcasting={hasAnySpellcasting}
         hasMartialWeapons={model.draft.identity.weapons.martial}
         raceSlug={model.draft.raceGrant?.slug ?? null}
         raceParentSlug={model.draft.raceGrant?.parentSlug ?? null}

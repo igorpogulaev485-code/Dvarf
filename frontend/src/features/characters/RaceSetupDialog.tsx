@@ -62,6 +62,7 @@ type RaceSetupDialogProps = {
   abilities: Record<AbilityKey, number>
   armor: Partial<Record<ArmorProfKey, boolean>>
   hasSpellcasting: boolean
+  hasAnySpellcasting?: boolean
   hasMartialWeapons?: boolean
   characterLevel?: number
   takenSlugs?: string[]
@@ -112,6 +113,7 @@ export function RaceSetupDialog({
   abilities,
   armor,
   hasSpellcasting,
+  hasAnySpellcasting,
   hasMartialWeapons = false,
   characterLevel = 1,
   takenSlugs = [],
@@ -1150,6 +1152,7 @@ export function RaceSetupDialog({
       abilities={abilities}
       armor={armor}
       hasSpellcasting={hasSpellcasting}
+      hasAnySpellcasting={hasAnySpellcasting}
       hasMartialWeapons={hasMartialWeapons}
       raceSlug={effectiveEntry?.slug ?? root.slug}
       raceParentSlug={

@@ -76,6 +76,8 @@ type FeatSetupDialogProps = {
   abilities: Record<AbilityKey, number>
   armor: Partial<Record<ArmorProfKey, boolean>>
   hasSpellcasting: boolean
+  /** Race or feat spells. Class-only feats still use hasSpellcasting. */
+  hasAnySpellcasting?: boolean
   hasMartialWeapons?: boolean
   raceSlug?: string | null
   raceParentSlug?: string | null
@@ -107,6 +109,7 @@ export function FeatSetupDialog({
   abilities,
   armor,
   hasSpellcasting,
+  hasAnySpellcasting,
   hasMartialWeapons = false,
   raceSlug = null,
   raceParentSlug = null,
@@ -207,6 +210,7 @@ export function FeatSetupDialog({
       abilities,
       armor,
       hasSpellcasting,
+      hasAnySpellcasting,
       hasMartialWeapons,
       raceSlug,
       raceParentSlug,
@@ -221,6 +225,7 @@ export function FeatSetupDialog({
       abilities,
       armor,
       hasSpellcasting,
+      hasAnySpellcasting,
       hasMartialWeapons,
       raceSlug,
       raceParentSlug,
@@ -451,6 +456,7 @@ export function FeatSetupDialog({
       abilities,
       armor,
       hasSpellcasting,
+      hasAnySpellcasting,
       hasMartialWeapons,
       raceSlug,
       raceParentSlug,

@@ -27,6 +27,7 @@ type ClassAsiDialogProps = {
   abilities: Record<AbilityKey, number>
   armor: Partial<Record<ArmorProfKey, boolean>>
   hasSpellcasting: boolean
+  hasAnySpellcasting?: boolean
   hasMartialWeapons?: boolean
   raceSlug?: string | null
   raceParentSlug?: string | null
@@ -55,6 +56,7 @@ export function ClassAsiDialog({
   abilities,
   armor,
   hasSpellcasting,
+  hasAnySpellcasting,
   hasMartialWeapons = false,
   raceSlug = null,
   raceParentSlug = null,
@@ -198,6 +200,7 @@ export function ClassAsiDialog({
         abilities={abilities}
         armor={armor}
         hasSpellcasting={hasSpellcasting}
+        hasAnySpellcasting={hasAnySpellcasting}
         hasMartialWeapons={hasMartialWeapons}
         raceSlug={raceSlug}
         raceParentSlug={raceParentSlug}

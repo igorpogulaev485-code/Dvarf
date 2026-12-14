@@ -875,6 +875,8 @@ export type FeatPrereqContext = {
   abilities: Record<AbilityKey, number>
   armor: Partial<Record<ArmorProfKey, boolean>>
   hasSpellcasting: boolean
+  /** Racial spells, feat spells, or class magic. Class-only feats ignore this. */
+  hasAnySpellcasting?: boolean
   hasMartialWeapons?: boolean
   raceSlug?: string | null
   raceParentSlug?: string | null
@@ -904,6 +906,14 @@ export function ownedFeatEnumsFromLedger(
     return { slug: row.slug, enumIds }
   })
 }
+
+/** These feats need the Spellcasting or Pact Magic class feature, not race or feat spells. */
+const CLASS_SPELLCASTING_FEAT_SLUGS = new Set([
+  'eldritch_adept',
+  'metamagic_adept',
+  'cartomancer',
+  'rune_shaper',
+])
 
 /** Prerequisites only (no choice picks). Used to hide ineligible feats in the picker. */
 export function featPrerequisitesUnmet(
@@ -944,7 +954,10 @@ export function featPrerequisitesUnmet(
     accessPaths.push(Boolean(bg) && need.backgroundsAny.includes(bg))
   }
   if (need.flagsAny?.includes('spellcasting')) {
-    accessPaths.push(hasSpellcasting)
+    const classOnly = CLASS_SPELLCASTING_FEAT_SLUGS.has(def.slug.trim().toLowerCase())
+    accessPaths.push(
+      classOnly ? hasSpellcasting : (input.hasAnySpellcasting ?? hasSpellcasting),
+    )
   }
   if (need.flagsAny?.includes('martial_weapon_prof')) {
     accessPaths.push(Boolean(input.hasMartialWeapons))
@@ -1028,6 +1041,7 @@ export function validateFeatGrantPicks(input: {
   abilities: Record<AbilityKey, number>
   armor: Partial<Record<ArmorProfKey, boolean>>
   hasSpellcasting: boolean
+  hasAnySpellcasting?: boolean
   /** Martial weapon proficiency (Fighting Initiate). */
   hasMartialWeapons?: boolean
   raceSlug?: string | null

@@ -13,6 +13,8 @@ import {
 import type { ArmorProficiency } from './identity'
 import type { TextBlock } from './textBlocks'
 import { ritualCasterCastingAbility } from '../../shared/dnd/ritualBooks'
+import { isRacialSpellAbility, type RacialSpellAbility } from '../../shared/dnd/spells'
+import { bundledSpellBySlug } from './alwaysPreparedSpellEnrichment'
 import {
   featSpellId,
   proficiencyBonusForLevel,
@@ -21,6 +23,16 @@ import {
   type SheetSpell,
   type SpellsState,
 } from './spells'
+
+const FEAT_LIST_CASTING_ABILITY: Partial<Record<string, RacialSpellAbility>> = {
+  bard: 'cha',
+  cleric: 'wis',
+  druid: 'wis',
+  warlock: 'cha',
+  wizard: 'int',
+  sorcerer: 'cha',
+  artificer: 'int',
+}
 
 export type FeatGrantDraftSlice = {
   abilities: Record<AbilityKey, number>
@@ -82,16 +94,27 @@ function resourceId(grantId: string, poolId: string): string {
   return `${FEAT_RESOURCE_PREFIX}${grantId}:${poolId}`
 }
 
+function spellAbility(value: unknown): RacialSpellAbility | null {
+  return isRacialSpellAbility(value) ? value : null
+}
+
 function resolveFeatSpellCastingAbility(
   spell: FeatSpell,
   grant: AppliedFeatGrant,
-): AbilityKey | null {
-  if (spell.castingAbility) return spell.castingAbility
-  const fromAbility = grant.picks.abilityKeys.ability
+): RacialSpellAbility | null {
+  const direct = spellAbility(spell.castingAbility)
+  if (direct) return direct
+  const fromCast =
+    spellAbility(grant.picks.enumIds.cast) ?? spellAbility(grant.applied.enumPicks.cast)
+  if (fromCast) return fromCast
+  const fromAbility = spellAbility(grant.picks.abilityKeys.ability)
   if (fromAbility) return fromAbility
   for (const key of Object.values(grant.picks.abilityKeys)) {
-    if (key) return key
+    const ability = spellAbility(key)
+    if (ability) return ability
   }
+  const list = grant.picks.enumIds.list ?? grant.applied.enumPicks.list
+  if (list && FEAT_LIST_CASTING_ABILITY[list]) return FEAT_LIST_CASTING_ABILITY[list] ?? null
   return null
 }
 
@@ -111,10 +134,12 @@ function featSpellToSheetSpell(
     .filter(Boolean)
     .join(' · ')
   const innate = spell.grant === 'innate'
+  const slug = spell.spellSlug?.trim() || null
+  const catalog = slug ? bundledSpellBySlug(slug) : null
   return {
     id: featSpellId(grant.id, spell.id),
-    name: spell.nameRu,
-    catalog_id: null,
+    name: catalog?.name_ru || spell.nameRu,
+    catalog_id: catalog?.slug ?? slug,
     level: spell.level,
     prepared: innate || spell.level <= 0,
     notes,
@@ -127,6 +152,7 @@ function featSpellToSheetSpell(
     feat_grant: spell.grant,
     prepare_source_label: grant.nameRu || 'Черта',
     ...(innate ? { prepared_locked: true as const } : {}),
+    ...(casting ? { casting_ability: casting } : {}),
   }
 }
 
@@ -211,6 +237,37 @@ export function featSpellsMissingFromKnown(input: {
   return expectedFeatSpellIds(input.featGrants, input.characterLevel).some(
     (id) => !have.has(id),
   )
+}
+
+/** True when ledger feat rows are present but still miss catalog slug, Russian name, or casting ability. */
+export function featSpellRowsStale(input: {
+  known: readonly SheetSpell[]
+  featGrants: readonly AppliedFeatGrant[]
+  characterLevel: number
+}): boolean {
+  if (!input.featGrants.length) return false
+  if (featSpellsMissingFromKnown(input)) return true
+  const rebuilt = ensureFeatSpellsFromLedger({
+    spells: {
+      casting_ability: null,
+      max_prepared: null,
+      slots: {},
+      pact_slots: null,
+      known: [...input.known],
+    },
+    featGrants: input.featGrants,
+    characterLevel: input.characterLevel,
+  })
+  const byId = new Map(rebuilt.known.map((row) => [row.id, row]))
+  for (const row of input.known) {
+    if (row.source_kind !== 'feat' && !row.id.startsWith('feat-spell:')) continue
+    const next = byId.get(row.id)
+    if (!next) return true
+    if ((row.catalog_id ?? null) !== (next.catalog_id ?? null)) return true
+    if (row.name !== next.name) return true
+    if ((row.casting_ability ?? null) !== (next.casting_ability ?? null)) return true
+  }
+  return false
 }
 
 /** Rematerialize all ledger feat spells into the sheet spell list. */
