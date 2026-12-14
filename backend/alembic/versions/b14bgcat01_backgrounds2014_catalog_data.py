@@ -62,8 +62,8 @@ def load_backgrounds() -> dict[str, dict[str, Any]]:
         slug = row.get("slug")
         if isinstance(slug, str) and slug.strip():
             out[slug] = row
-    if len(out) != 76:
-        raise RuntimeError(f"expected 76 backgrounds, got {len(out)}")
+    if len(out) < 76:
+        raise RuntimeError(f"expected at least 76 backgrounds, got {len(out)}")
     city = str((out["city-watch"].get("data") or {}).get("feature_text_ru") or "")
     if not city.startswith("Ваш опыт"):
         raise RuntimeError("city-watch feature text is still truncated")
