@@ -196,7 +196,13 @@ import {
 import { fightingStyleById, isTceFightingStyle } from '../../shared/dnd/fightingStyles'
 import { filterTceCatalogOptions } from '../../shared/dnd/filterTceCatalogOptions'
 import { TCE_OPTIONAL_BADGE_RU } from '../../shared/dnd/tceOptions'
-import type { AppliedFeatGrant } from '../../shared/dnd/featGrants'
+import {
+  featChoiceSummaryRu,
+  featGrantDefFromCatalog,
+  type AppliedFeatGrant,
+  type FeatGrantDef,
+} from '../../shared/dnd/featGrants'
+import { listCatalogEntries } from '../../shared/api/catalog'
 import type { BackgroundFeatureCard } from '../../shared/dnd/backgroundGrants'
 import type { RaceTraitCard } from '../../shared/dnd/raceTraitCards'
 import { raceTraitCardsFromText } from '../../shared/dnd/raceTraitCards'
@@ -3522,6 +3528,34 @@ export function ClassFeaturesPanel({
   const [openKeys, setOpenKeys] = useState<Set<string>>(() => new Set())
   const [customDraftName, setCustomDraftName] = useState('')
   const [customDraftSummary, setCustomDraftSummary] = useState('')
+  const [featDefsBySlug, setFeatDefsBySlug] = useState<Map<string, FeatGrantDef>>(
+    () => new Map(),
+  )
+
+  useEffect(() => {
+    if (!featGrants.length) return
+    let active = true
+    listCatalogEntries({ kind: 'feat', edition })
+      .then((rows) => {
+        if (!active) return
+        const next = new Map<string, FeatGrantDef>()
+        for (const row of rows) {
+          const def = featGrantDefFromCatalog({
+            slug: row.slug,
+            nameRu: row.name_ru,
+            data: row.data,
+          })
+          if (def) next.set(row.slug, def)
+        }
+        setFeatDefsBySlug(next)
+      })
+      .catch(() => {
+        /* card still shows the feat text */
+      })
+    return () => {
+      active = false
+    }
+  }, [edition, featGrants.length])
 
   useEffect(() => {
     if (!requestedFilter) return
@@ -4180,10 +4214,15 @@ export function ClassFeaturesPanel({
               {namedFeats.map((feat) => {
                 const key = `feat:${feat.id}`
                 const open = openKeys.has(key)
+                const choiceLine = featChoiceSummaryRu(feat, {
+                  def: featDefsBySlug.get(feat.slug) ?? null,
+                  ledger: namedFeats,
+                  defsBySlug: featDefsBySlug,
+                })
                 const body =
                   feat.applied.benefitsRu || feat.applied.summaryRu || featSourceLabel(feat.source)
                 const preview =
-                  previewSummary(feat.applied.summaryRu || feat.applied.benefitsRu) ||
+                  previewSummary(choiceLine || feat.applied.summaryRu || feat.applied.benefitsRu) ||
                   featSourceLabel(feat.source)
                 if (!open) {
                   return (
@@ -4227,6 +4266,7 @@ export function ClassFeaturesPanel({
                       </button>
                     </div>
                     <h3 className="feature-card__title">{feat.nameRu}</h3>
+                    {choiceLine ? <Text tone="muted">{choiceLine}</Text> : null}
                     <Text>{body}</Text>
                     {onFeatureBuffApply &&
                     [

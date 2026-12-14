@@ -65,6 +65,7 @@ function emptyFeatSlice(): FeatGrantDraftSlice {
       languages: [],
       tools: [],
       armor: { light: false, medium: false, heavy: false, shields: false },
+      weapons: { simple: false, martial: false, extras: [] },
     },
     textBlocks: [],
     resources: [],

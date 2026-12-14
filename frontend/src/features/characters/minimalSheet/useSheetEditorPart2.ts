@@ -26,7 +26,7 @@ import { buildAsiFeatGrantFromCatalog, findMissingAsiFeatEntries, matchFeatCatal
 import { hydrateManeuversFromSubclassGrants } from '../../../shared/dnd/battleMasterManeuverBridge'
 import { hydrateSwordsFightingStyleFromGrants } from '../../../shared/dnd/swordsFightingStyleBridge'
 import { knowledgeBlessingSkillIds } from '../../../shared/dnd/expertise'
-import { applyFeatGrantToDraft, ensureFeatSpellsFromLedger, featSpellRowsStale, featSpellsMissingFromKnown } from '../featEffects'
+import { applyFeatGrantToDraft, ensureFeatSpellsFromLedger, featSpellRowsStale, featSpellsMissingFromKnown, recalcFeatGrantsOnOpen } from '../featEffects'
 import { syncFeatureResources } from '../../../shared/dnd/featureResources'
 import { desiredRaceResources, syncRaceResources } from '../../../shared/dnd/raceResources'
 import {
@@ -818,6 +818,52 @@ export function useSheetEditorPart2(model: SheetModel) {
     [model.characterLevel],
   )
   model.proficiencyBonus = proficiencyBonus
+
+  // Feat journal: refresh name and text from the catalog, and put missing
+  // weapon proficiencies on the sheet. Same stamp as race/background heal.
+  const featCatalogHealAttemptedRef = useRef(false)
+  useEffect(() => {
+    if (featCatalogHealAttemptedRef.current) return
+    if (catalogSheetHealDone(model.draft.migrations, 'feat')) {
+      featCatalogHealAttemptedRef.current = true
+      return
+    }
+    if (!model.draft.featGrants.length) {
+      featCatalogHealAttemptedRef.current = true
+      model.setDraft((prev) => {
+        if (catalogSheetHealDone(prev.migrations, 'feat')) return prev
+        return { ...prev, migrations: stampCatalogSheetHeal(prev.migrations, 'feat') }
+      })
+      return
+    }
+    featCatalogHealAttemptedRef.current = true
+    let active = true
+    listCatalogEntries({ kind: 'feat', edition: model.rulesEdition })
+      .then((rows) => {
+        if (!active) return
+        model.setDraft((prev) => {
+          if (catalogSheetHealDone(prev.migrations, 'feat')) return prev
+          const slice = model.featSliceFrom(prev)
+          const next = recalcFeatGrantsOnOpen({
+            draft: slice,
+            catalog: rows,
+            characterLevel: totalCharacterLevel(prev.classes),
+          })
+          const merged = next === slice ? prev : model.mergeFeatSlice(prev, next)
+          return {
+            ...merged,
+            migrations: stampCatalogSheetHeal(merged.migrations, 'feat'),
+          }
+        })
+      })
+      .catch(() => {
+        featCatalogHealAttemptedRef.current = false
+      })
+    return () => {
+      active = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot catalog heal
+  }, [model.draft.featGrants, model.draft.migrations, model.rulesEdition])
 
   // Older create dropped feat spells (Magic Initiate) from known while keeping ledger.
   useEffect(() => {
