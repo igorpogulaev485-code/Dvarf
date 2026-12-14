@@ -163,6 +163,8 @@ export type VariableTraitChoice = {
   labelRu: string
   darkvision: number | null
   skillChoices: SkillChoice | null
+  /** Permanent alt speeds granted by this fork (Simic Hybrid animal enhancement). */
+  movement: RaceMovementSpec | null
 }
 
 /** SCAG half-elf versatility: exactly one heritage trait. */
@@ -533,6 +535,21 @@ function readMovementResolved(raw: unknown): RaceMovementResolved {
 }
 
 /** Resolve catalog movement against walk speed (for apply). */
+/** Catalog movement, plus the chosen variable trait when that fork grants a speed. */
+export function raceMovementSpecForPicks(input: {
+  def: Pick<RaceGrantDef, 'movement' | 'variableTraitChoices'>
+  picks: Pick<RaceGrantPicks, 'variableTraitId'>
+}): RaceMovementSpec {
+  const fork = resolveVariableTraitChoice(input)
+  const extra = fork?.movement
+  if (!extra) return input.def.movement
+  return {
+    climb: extra.climb ?? input.def.movement.climb,
+    swim: extra.swim ?? input.def.movement.swim,
+    fly: extra.fly ?? input.def.movement.fly,
+  }
+}
+
 export function resolveRaceMovement(input: {
   walk: number
   movement: RaceMovementSpec
@@ -779,11 +796,15 @@ function readVariableTraitChoices(raw: unknown): VariableTraitChoice[] {
         ? Math.floor(dvRaw)
         : null
     const skillChoices = readSkillChoice(row.skill_choices ?? row.skillChoices)
+    const movementRaw = row.movement
+    const movement =
+      movementRaw && typeof movementRaw === 'object' ? readMovementSpec(movementRaw) : null
     out.push({
       id: row.id.trim(),
       labelRu,
       darkvision,
       skillChoices,
+      movement: movement && movementSpecHasAny(movement) ? movement : null,
     })
   }
   return out
@@ -1391,7 +1412,7 @@ export function readRaceGrantPicks(raw: unknown): RaceGrantPicks {
 }
 
 export function resolveVariableTraitChoice(input: {
-  def: RaceGrantDef
+  def: Pick<RaceGrantDef, 'variableTraitChoices'>
   picks: Pick<RaceGrantPicks, 'variableTraitId'>
 }): VariableTraitChoice | null {
   if (input.def.variableTraitChoices.length === 0) return null
@@ -1918,7 +1939,10 @@ export function formatRaceGrantSummary(input: {
       : null
   const size = resolveRaceSize(input)
   const movementHint = formatRaceMovementHint(
-    resolveRaceMovement({ walk: input.def.speed, movement: input.def.movement }),
+    resolveRaceMovement({
+      walk: input.def.speed,
+      movement: raceMovementSpecForPicks({ def: input.def, picks: input.picks }),
+    }),
   )
   const bits = [
     `скорость ${input.def.speed}`,

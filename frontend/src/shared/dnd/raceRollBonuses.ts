@@ -154,6 +154,37 @@ export function raceAdvantageSkillKeys(input: {
   return out
 }
 
+const VEDALKEN_SKILLS = new Set([
+  'arcana',
+  'history',
+  'investigation',
+  'medicine',
+  'performance',
+  'sleight_of_hand',
+])
+
+/** Tireless Precision follows the skill and tool chosen at create, not the whole list. */
+export function vedalkenRollBonuses(input: {
+  skills?: readonly string[] | null
+  tools?: readonly string[] | null
+}): RaceRollBonus[] {
+  const skills = (input.skills ?? [])
+    .map((skill) => skill.trim().toLowerCase())
+    .filter((skill) => VEDALKEN_SKILLS.has(skill))
+  const tools = (input.tools ?? []).map((tool) => tool.trim()).filter(Boolean)
+  if (skills.length === 0 && tools.length === 0) return []
+  return [
+    {
+      id: 'tireless_precision',
+      nameRu: 'Неутомимая сосредоточенность',
+      dice: '1d4',
+      skills,
+      tools,
+      advantage: false,
+    },
+  ]
+}
+
 /** Format expression fragment for journal: `+1к4`. */
 export function formatRaceBonusDiceExpr(dice: string): string {
   const t = dice.trim().toLowerCase().replace('к', 'd')

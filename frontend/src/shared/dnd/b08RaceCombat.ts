@@ -243,6 +243,20 @@ export function raceSaveAdvantageSources(input: {
   }
   if (has('plasmoid')) out.push(POISON_SAVE)
   if (has('warforged')) out.push(POISON_SAVE)
+  if (has('autognome')) {
+    out.push({
+      labelRu: 'Механическая природа',
+      noteRu: 'Преимущество на спасброски от паралича (автогном)',
+      against: 'paralyzed',
+    })
+  }
+  if (has('verdan')) {
+    out.push({
+      labelRu: 'Телепатическое чутьё',
+      noteRu: 'Преимущество на спасброски Мудрости и Харизмы (вердан)',
+      abilityKeys: ['wis', 'cha'],
+    })
+  }
 
   return out
 }

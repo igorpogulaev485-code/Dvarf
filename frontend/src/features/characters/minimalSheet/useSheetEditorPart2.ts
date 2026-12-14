@@ -5,7 +5,15 @@ import { createSheetSyncChannel, publishSheetSync } from '../../../shared/sync/c
 import { totalCharacterLevel } from '../../../shared/dnd/classLevels'
 import { hydrateAlwaysPreparedFromSubclassCatalog, hydrateAlwaysPreparedMechanics } from '../hydrateAlwaysPrepared'
 import { listCatalogEntries } from '../../../shared/api/catalog'
-import { resolveRaceGrantDef, resolveRaceMovement } from '../../../shared/dnd/raceGrants'
+import {
+  emptyRacePicks,
+  raceMovementSpecForPicks,
+  resolveRaceDarkvision,
+  resolveRaceGrantDef,
+  resolveRaceMovement,
+} from '../../../shared/dnd/raceGrants'
+import { vedalkenRollBonuses } from '../../../shared/dnd/raceRollBonuses'
+import { mergeRaceLanguages } from '../../../shared/dnd/race'
 import {
   formatRaceSaveAdvantageNote,
   raceFlightUsesArmorGate,
@@ -147,10 +155,13 @@ export function useSheetEditorPart2(model: SheetModel) {
           let climbSpeed = prev.climbSpeed
           let swimSpeed = prev.swimSpeed
           let flySpeed = prev.flySpeed
+          let nextIdentity = prev.identity
+          let nextSkills = prev.skills
           if (catalogDef) {
+            const picks = prev.raceGrantPicks ?? emptyRacePicks()
             const movement = resolveRaceMovement({
               walk: catalogDef.speed,
-              movement: catalogDef.movement,
+              movement: raceMovementSpecForPicks({ def: catalogDef, picks }),
             })
             const grantMove = prev.raceGrant.movement
             const grantEmpty =
@@ -201,9 +212,70 @@ export function useSheetEditorPart2(model: SheetModel) {
           if (catalogDef?.racialResources && catalogDef.racialResources.length > 0) {
             nextGrant = { ...nextGrant, racialResources: catalogDef.racialResources }
           }
-          if (catalogDef?.rollBonuses) {
+          if (catalogDef?.slug === 'vedalken') {
+            nextGrant = {
+              ...nextGrant,
+              rollBonuses: vedalkenRollBonuses({
+                skills: nextGrant.skills,
+                tools: nextGrant.tools,
+              }),
+            }
+          } else if (catalogDef?.rollBonuses) {
             // Always refresh from catalog so mark d4 / pale-elf advantage reach older sheets.
             nextGrant = { ...nextGrant, rollBonuses: catalogDef.rollBonuses }
+          }
+          if (catalogDef) {
+            const picks = prev.raceGrantPicks ?? emptyRacePicks()
+            const catalogDv = resolveRaceDarkvision({ def: catalogDef, picks })
+            if (nextGrant.darkvision !== catalogDv) {
+              const identityFollowsRace =
+                nextIdentity.darkvision === nextGrant.darkvision || nextIdentity.darkvision === 0
+              nextGrant = { ...nextGrant, darkvision: catalogDv }
+              if (identityFollowsRace) {
+                nextIdentity = { ...nextIdentity, darkvision: catalogDv }
+              }
+            }
+            const fixedLanguages = catalogDef.languages ?? []
+            const missingLanguages = fixedLanguages.filter(
+              (name) =>
+                !nextGrant.languages.some(
+                  (item) => item.trim().toLowerCase() === name.trim().toLowerCase(),
+                ),
+            )
+            if (missingLanguages.length > 0) {
+              const languages = mergeRaceLanguages({
+                current: nextIdentity.languages,
+                previousApplied: [],
+                next: missingLanguages,
+              })
+              nextIdentity = {
+                ...nextIdentity,
+                languages,
+                raceAppliedLanguages: mergeRaceLanguages({
+                  current: nextIdentity.raceAppliedLanguages ?? [],
+                  previousApplied: [],
+                  next: missingLanguages,
+                }),
+              }
+              nextGrant = {
+                ...nextGrant,
+                languages: mergeRaceLanguages({
+                  current: nextGrant.languages,
+                  previousApplied: [],
+                  next: missingLanguages,
+                }),
+              }
+            }
+            const fixedSkills = catalogDef.skillProficiencies ?? []
+            const missingSkills = fixedSkills.filter((key) => !nextGrant.skills.includes(key))
+            if (missingSkills.length > 0) {
+              nextGrant = { ...nextGrant, skills: [...nextGrant.skills, ...missingSkills] }
+              nextSkills = { ...nextSkills }
+              for (const key of missingSkills) {
+                const current = nextSkills[key] ?? { is_proficient: false, is_expertise: false }
+                nextSkills[key] = { ...current, is_proficient: true }
+              }
+            }
           }
           if (catalogDef?.traitsText && !nextGrant.traitsText?.trim()) {
             nextGrant = { ...nextGrant, traitsText: catalogDef.traitsText }
@@ -246,6 +318,8 @@ export function useSheetEditorPart2(model: SheetModel) {
             nextWeapons === prev.weapons &&
             nextGrant === prev.raceGrant &&
             nextSpells === prev.spells &&
+            nextIdentity === prev.identity &&
+            nextSkills === prev.skills &&
             climbSpeed === prev.climbSpeed &&
             swimSpeed === prev.swimSpeed &&
             flySpeed === prev.flySpeed
@@ -257,6 +331,8 @@ export function useSheetEditorPart2(model: SheetModel) {
             weapons: nextWeapons,
             spells: nextSpells,
             raceGrant: nextGrant,
+            identity: nextIdentity,
+            skills: nextSkills,
             climbSpeed,
             swimSpeed,
             flySpeed,
