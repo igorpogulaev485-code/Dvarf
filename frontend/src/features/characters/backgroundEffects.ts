@@ -41,6 +41,14 @@ import {
   filterAttackIdsAfterMerge,
   mergeStartingWeaponAttacksByIdentity,
 } from './startingGearAttacks'
+import {
+  bindableChosenTools,
+  equipmentOrPickAddsToolProficiency,
+  inventoryNamesFromChoiceTables,
+  isStoryKnifeName,
+  packItemCoveredByEquipmentOr,
+  resolveBoundGearNames,
+} from './backgroundGearBind'
 const FEATURE_START = '<!-- dvarf-background-feature -->'
 
 export type SkillState = Record<string, { is_proficient: boolean; is_expertise: boolean }>
@@ -99,7 +107,11 @@ function addGearItem(input: {
   created.base_ac = input.base_ac ?? null
   created.weight_lb = input.weight_lb ?? startingGearWeightLb(input.name)
   created.notes = input.notes ?? 'Снаряжение предыстории'
-  if (created.armor_kind === 'none' && findWeaponPreset(created.name)) {
+  if (
+    created.armor_kind === 'none' &&
+    !isStoryKnifeName(created.name) &&
+    findWeaponPreset(created.name)
+  ) {
     created.weapon_grip = resolveWeaponGrip({ name: created.name })
   }
   created.spell_tooling = classifySpellTooling({ name: created.name })
@@ -126,14 +138,16 @@ function addGearItem(input: {
   }
 
   let weapons = [...input.weapons]
-  const built = buildStartingWeaponAttacks({
-    name: input.name,
-    qty: created.qty,
-    makeId: (index, cardCount) =>
-      backgroundEquipmentAttackIdAt(input.backgroundSlug, created.id, index, cardCount),
-    inventoryItemId: created.id,
-    held: false,
-  })
+  const built = isStoryKnifeName(input.name)
+    ? { attacks: [] as WeaponAttack[], attackIds: [] as string[] }
+    : buildStartingWeaponAttacks({
+        name: input.name,
+        qty: created.qty,
+        makeId: (index, cardCount) =>
+          backgroundEquipmentAttackIdAt(input.backgroundSlug, created.id, index, cardCount),
+        inventoryItemId: created.id,
+        held: false,
+      })
   const withProf = built.attacks.map((attack) => ({
     ...attack,
     is_proficient: isWeaponProficient({
@@ -311,11 +325,12 @@ export function applyBackgroundGrantToDraft(input: {
   const weaponExtras = weaponExtrasFromPicks(def, picks)
   const featureText = buildBackgroundFeatureText(def)
 
-  // OR pick of musical instrument → tool proficiency for entertainer/gladiator.
+  // A specific tool OR pick is a proficiency. A generic category is not:
+  // the chosen instrument already sits in picks.tools.
   for (const choice of def.equipmentOrChoices) {
     const picked = picks.equipmentOrPicks[choice.id]
     if (!picked) continue
-    if (/инструмент/i.test(picked) && !findWeaponPreset(picked)) {
+    if (equipmentOrPickAddsToolProficiency(picked) && !findWeaponPreset(picked)) {
       toolsApplied = uniqueStrings([...toolsApplied, picked])
     }
   }
@@ -353,16 +368,27 @@ export function applyBackgroundGrantToDraft(input: {
   if (equipmentPackageId && equipmentPackageId !== 'skip') {
     const pack = def.equipment.find((row) => row.id === equipmentPackageId)
     if (pack) {
-      for (const spec of pack.items) {
+      const chosenTools = bindableChosenTools(def, picks)
+      const usedTools = new Set<string>()
+      const addNamedGear = (
+        name: string,
+        spec?: {
+          qty?: number
+          armor_kind?: 'none' | 'light' | 'medium' | 'heavy' | 'shield'
+          base_ac?: number | null
+          weight_lb?: number | null
+          notes?: string
+        },
+      ) => {
         const added = addGearItem({
           inventory,
           weapons: nextWeapons,
-          name: spec.name,
-          qty: spec.qty,
-          armor_kind: spec.armor_kind,
-          base_ac: spec.base_ac,
-          weight_lb: spec.weight_lb,
-          notes: spec.notes ?? 'Снаряжение предыстории',
+          name,
+          qty: spec?.qty,
+          armor_kind: spec?.armor_kind,
+          base_ac: spec?.base_ac,
+          weight_lb: spec?.weight_lb,
+          notes: spec?.notes ?? 'Снаряжение предыстории',
           backgroundSlug: def.slug,
           armorProficiency: gearArmorProf,
           weaponProficiency: gearWeaponProf,
@@ -372,22 +398,21 @@ export function applyBackgroundGrantToDraft(input: {
         equipmentItemIds.push(added.itemId)
         equipmentAttackIds.push(...added.attackIds)
       }
+      for (const spec of pack.items) {
+        if (packItemCoveredByEquipmentOr(spec.name, def.equipmentOrChoices)) continue
+        for (const name of resolveBoundGearNames(spec.name, chosenTools, usedTools)) {
+          addNamedGear(name, spec)
+        }
+      }
       for (const choice of def.equipmentOrChoices) {
         const picked = picks.equipmentOrPicks[choice.id]
         if (!picked) continue
-        const added = addGearItem({
-          inventory,
-          weapons: nextWeapons,
-          name: picked,
-          notes: 'Снаряжение предыстории',
-          backgroundSlug: def.slug,
-          armorProficiency: gearArmorProf,
-          weaponProficiency: gearWeaponProf,
-        })
-        inventory = added.inventory
-        nextWeapons = added.weapons
-        equipmentItemIds.push(added.itemId)
-        equipmentAttackIds.push(...added.attackIds)
+        for (const name of resolveBoundGearNames(picked, chosenTools, usedTools)) {
+          addNamedGear(name)
+        }
+      }
+      for (const name of inventoryNamesFromChoiceTables(def, picks)) {
+        addNamedGear(name, { notes: 'Предмет предыстории' })
       }
       if (pack.coinsGp && pack.coinsGp > 0) {
         equipmentCoinsGp = pack.coinsGp
