@@ -56,6 +56,23 @@
           ],
           "notes_ru": "Зов ветра; ПБ раз / длинный отдых"
         }
+      ],
+      "trait_cards": [
+        {
+          "id": "flight",
+          "name_ru": "Полёт",
+          "summary_ru": "Скорость полёта равна скорости ходьбы. Недоступна в среднем или тяжёлом доспехе."
+        },
+        {
+          "id": "talons",
+          "name_ru": "Когти",
+          "summary_ru": "Безоружный удар когтями: 1к4 рубящего урона."
+        },
+        {
+          "id": "wind_caller",
+          "name_ru": "Зов ветра",
+          "summary_ru": "С 3 уровня Порыв ветра. Использований равно бонусу мастерства, длинный отдых."
+        }
       ]
     },
     {
@@ -147,6 +164,22 @@
       "rules_version": "mpmm",
       "alternate_slugs": [
         "aasimar_vgtm"
+      ],
+      "racial_resources": [
+        {
+          "id": "healing_hands",
+          "name_ru": "Исцеляющие руки",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "long"
+        },
+        {
+          "id": "celestial_revelation",
+          "name_ru": "Небесное откровение",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "long"
+        }
       ]
     },
     {
@@ -191,6 +224,28 @@
       "rules_version": "vgtm",
       "alternate_slugs": [
         "aasimar"
+      ],
+      "trait_cards": [
+        {
+          "id": "celestial_resistance",
+          "name_ru": "Небесное сопротивление",
+          "summary_ru": "Сопротивление урону излучением и некротической энергией."
+        },
+        {
+          "id": "healing_hands",
+          "name_ru": "Целительные руки",
+          "summary_ru": "Действием коснуться существа и восстановить хиты. 1/длинный отдых."
+        },
+        {
+          "id": "light_bearer",
+          "name_ru": "Носитель света",
+          "summary_ru": "Заговор Свет. Характеристика Харизма."
+        },
+        {
+          "id": "aasimar_branch",
+          "name_ru": "Ветка",
+          "summary_ru": "Защитник, каратель или падший — выбирается при создании."
+        }
       ]
     },
     {
@@ -270,6 +325,22 @@
       "rules_version": "vgtm",
       "alternate_slugs": [
         "aasimar"
+      ],
+      "racial_resources": [
+        {
+          "id": "healing_hands",
+          "name_ru": "Исцеляющие руки",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "long"
+        },
+        {
+          "id": "radiant_soul",
+          "name_ru": "Сияющая душа",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "long"
+        }
       ]
     },
     {
@@ -338,6 +409,22 @@
       "rules_version": "vgtm",
       "alternate_slugs": [
         "aasimar"
+      ],
+      "racial_resources": [
+        {
+          "id": "healing_hands",
+          "name_ru": "Исцеляющие руки",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "long"
+        },
+        {
+          "id": "radiant_consumption",
+          "name_ru": "Сияющее поглощение",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "long"
+        }
       ]
     },
     {
@@ -406,6 +493,22 @@
       "rules_version": "vgtm",
       "alternate_slugs": [
         "aasimar"
+      ],
+      "racial_resources": [
+        {
+          "id": "healing_hands",
+          "name_ru": "Исцеляющие руки",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "long"
+        },
+        {
+          "id": "necrotic_shroud",
+          "name_ru": "Некротический саван",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "long"
+        }
       ]
     },
     {
@@ -433,6 +536,28 @@
       "content_layer": "community_ref",
       "skill_proficiencies": [
         "stealth"
+      ],
+      "trait_cards": [
+        {
+          "id": "long_limbed",
+          "name_ru": "Длинные конечности",
+          "summary_ru": "В свой ход досягаемость рукопашных атак больше на 5 фт."
+        },
+        {
+          "id": "powerful_build",
+          "name_ru": "Мощное телосложение",
+          "summary_ru": "Считаетесь на размер больше при переносе, толкании и подъёме."
+        },
+        {
+          "id": "surprise_attack",
+          "name_ru": "Внезапная атака",
+          "summary_ru": "Если попали по существу, которое не ходило в этом бою, атака наносит ещё 2к6 урона."
+        },
+        {
+          "id": "fey_ancestry",
+          "name_ru": "Наследие фей",
+          "summary_ru": "Преимущество на спасброски от очарования."
+        }
       ]
     },
     {
@@ -476,7 +601,29 @@
           "nature",
           "survival"
         ]
-      }
+      },
+      "trait_cards": [
+        {
+          "id": "charge",
+          "name_ru": "Заряд",
+          "summary_ru": "Если в этот ход вы переместились не меньше чем на 30 фт прямо к цели и попали рукопашной атакой, бонусным действием можно ударить копытами."
+        },
+        {
+          "id": "hooves",
+          "name_ru": "Копыта",
+          "summary_ru": "Безоружный удар копытами: 1к6 + модификатор Силы дробящего урона."
+        },
+        {
+          "id": "equine_build",
+          "name_ru": "Лошадиное тело",
+          "summary_ru": "Лазание стоит дополнительное перемещение. Считаетесь на размер больше при переносе."
+        },
+        {
+          "id": "fey",
+          "name_ru": "Фея",
+          "summary_ru": "Тип существа — фея."
+        }
+      ]
     },
     {
       "slug": "changeling",
@@ -514,7 +661,19 @@
       },
       "traits_text": "Чейнджлинг (MPMM): ASI гибкий. Размер Средний или Маленький. Перевёртыш: действием менять внешность (и голос). Инстинкты чейнджлинга: 2 навыка из Обмана / Проницательности / Запугивания / Выступления / Убеждения.",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "shapechanger",
+          "name_ru": "Перевёртыш",
+          "summary_ru": "Действием изменить внешность, включая рост, вес и голос. Возврат тоже действием."
+        },
+        {
+          "id": "changeling_instincts",
+          "name_ru": "Инстинкты чейнджлинга",
+          "summary_ru": "Два навыка на выбор: Обман, Проницательность, Запугивание, Выступление, Убеждение."
+        }
+      ]
     },
     {
       "slug": "fairy",
@@ -585,7 +744,24 @@
           "notes_ru": "1/длинный отдых"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "flight",
+          "name_ru": "Полёт",
+          "summary_ru": "Скорость полёта равна скорости ходьбы. Недоступна в среднем или тяжёлом доспехе."
+        },
+        {
+          "id": "fairy_magic",
+          "name_ru": "Магия феи",
+          "summary_ru": "Искусство друидов. С 3 уровня Огонь фей. С 5 уровня Увеличение/уменьшение. Характеристика Интеллект, Мудрость или Харизма."
+        },
+        {
+          "id": "fey",
+          "name_ru": "Фея",
+          "summary_ru": "Тип существа — фея. Размер Маленький."
+        }
+      ]
     },
     {
       "slug": "firbolg",
@@ -639,6 +815,42 @@
           ],
           "notes_ru": "1/короткий или длинный отдых; рост ±3 фт"
         }
+      ],
+      "trait_cards": [
+        {
+          "id": "firbolg_magic",
+          "name_ru": "Магия фирболга",
+          "summary_ru": "Обнаружение магии и Маскировка. Использований каждого равно бонусу мастерства."
+        },
+        {
+          "id": "hidden_step",
+          "name_ru": "Скрытый шаг",
+          "summary_ru": "Бонусным действием стать невидимым до начала следующего хода или до атаки/заклинания. Использований равно бонусу мастерства."
+        },
+        {
+          "id": "powerful_build",
+          "name_ru": "Мощное телосложение",
+          "summary_ru": "Считаетесь на размер больше при переносе, толкании и подъёме."
+        },
+        {
+          "id": "speech_of_beast_and_leaf",
+          "name_ru": "Речь зверей и листвы",
+          "summary_ru": "Можно общаться со зверями и растениями, но они не обязаны понимать ответ."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "hidden_step",
+          "name_ru": "Скрытый шаг",
+          "max_from": "proficiency_bonus",
+          "reset": "short"
+        },
+        {
+          "id": "firbolg_magic",
+          "name_ru": "Магия фирболга",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        }
       ]
     },
     {
@@ -663,7 +875,14 @@
       "languages_choose": 1,
       "traits_text": "Дженази (MPMM): ASI гибкий. Тёмное зрение 60. Выбери наследие стихии в попапе (воздух / земля / огонь / вода).",
       "subrace_required": true,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "genasi_lineage",
+          "name_ru": "Наследие стихии",
+          "summary_ru": "Воздух, земля, огонь или вода выбирается при создании."
+        }
+      ]
     },
     {
       "slug": "gith",
@@ -690,6 +909,13 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "психический"
+      ],
+      "trait_cards": [
+        {
+          "id": "gith_lineage",
+          "name_ru": "Подраса гит",
+          "summary_ru": "Гитъянки или гитцерай выбирается при создании."
+        }
       ]
     },
     {
@@ -759,6 +985,18 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "психический"
+      ],
+      "trait_cards": [
+        {
+          "id": "astral_knowledge",
+          "name_ru": "Астральное знание",
+          "summary_ru": "После долгого отдыха выбрать навык и инструмент. До следующего долгого отдыха вы ими владеете."
+        },
+        {
+          "id": "githyanki_psionics",
+          "name_ru": "Псионика гитъянки",
+          "summary_ru": "Волшебная рука, рука невидима. С 3 уровня Прыжок. С 5 уровня Туманный шаг. Характеристика Интеллект."
+        }
       ]
     },
     {
@@ -828,6 +1066,18 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "психический"
+      ],
+      "trait_cards": [
+        {
+          "id": "mental_discipline",
+          "name_ru": "Ментальная дисциплина",
+          "summary_ru": "Преимущество на спасброски от очарования и испуга."
+        },
+        {
+          "id": "githzerai_psionics",
+          "name_ru": "Псионика гитцерая",
+          "summary_ru": "Волшебная рука. С 3 уровня Щит. С 5 уровня Обнаружение мыслей. Характеристика Мудрость."
+        }
       ]
     },
     {
@@ -852,7 +1102,33 @@
       "languages_choose": 1,
       "traits_text": "Гоблин (MPMM): ASI гибкий. Маленький. Тёмное зрение 60. Наследие фей. Ярость малого (доп. урон ПБ один раз между отдыхами по существу крупнее вас). Проворный побег (отступление/скрытие бонусом).",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "fey_ancestry",
+          "name_ru": "Наследие фей",
+          "summary_ru": "Преимущество на спасброски от очарования."
+        },
+        {
+          "id": "fury_of_the_small",
+          "name_ru": "Ярость малого",
+          "summary_ru": "Когда попадаете по существу крупнее вас, можно добавить урон, равный бонусу мастерства. 1/отдых."
+        },
+        {
+          "id": "nimble_escape",
+          "name_ru": "Проворный побег",
+          "summary_ru": "Бонусным действием Отход или Засада."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "fury_of_the_small",
+          "name_ru": "Ярость малого",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "short"
+        }
+      ]
     },
     {
       "slug": "goliath",
@@ -882,6 +1158,31 @@
       ],
       "skill_proficiencies": [
         "athletics"
+      ],
+      "trait_cards": [
+        {
+          "id": "little_giant",
+          "name_ru": "Маленький великан",
+          "summary_ru": "Мощное телосложение. Для переноса и толкания считаетесь большим."
+        },
+        {
+          "id": "stones_endurance",
+          "name_ru": "Каменная стойкость",
+          "summary_ru": "Реакцией, когда получаете урон, снизить его на 1к12 + модификатор Телосложения. Использований равно бонусу мастерства, длинный отдых."
+        },
+        {
+          "id": "mountain_born",
+          "name_ru": "Горное происхождение",
+          "summary_ru": "Сопротивление урону холодом. Привычны к большой высоте."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "stones_endurance",
+          "name_ru": "Каменная стойкость",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        }
       ]
     },
     {
@@ -976,7 +1277,38 @@
       "languages_choose": 1,
       "traits_text": "Хобгоблин (MPMM): ASI гибкий. Тёмное зрение 60. Дар фей (помощь бонусом → временные эффекты: атака с преимуществом / сопротивление / доп. урон ПБ — на выбор). Удача многих (бонус к проваленному спас./проверке равный числу союзников в 30 фт, макс. 5; ПБ раз).",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "fey_gift",
+          "name_ru": "Дар фей",
+          "summary_ru": "Бонусным действием помочь существу в 30 фт. Эффект на выбор. Использований равно бонусу мастерства, длинный отдых."
+        },
+        {
+          "id": "fortune_from_the_many",
+          "name_ru": "Удача многих",
+          "summary_ru": "Если провалили проверку, бросок атаки или спасбросок, можно добавить бонус, равный числу союзников в 30 фт (не больше 5). Использований равно бонусу мастерства."
+        },
+        {
+          "id": "fey_ancestry",
+          "name_ru": "Наследие фей",
+          "summary_ru": "Преимущество на спасброски от очарования."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "fey_gift",
+          "name_ru": "Дар фей",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        },
+        {
+          "id": "fortune_from_the_many",
+          "name_ru": "Удача многих",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        }
+      ]
     },
     {
       "slug": "kenku",
@@ -1008,7 +1340,24 @@
       },
       "traits_text": "Кенку (MPMM): ASI гибкий. Размер Средний или Маленький. Экспертное копирование (подделка письма/ремесла). Память кенку (преимущество проверок на повтор/изученное; 2 навыка на выбор). Мимикрия (звуки/голоса).",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "expert_forgery",
+          "name_ru": "Экспертное копирование",
+          "summary_ru": "Преимущество на проверки, чтобы подделать почерк или ремесленную работу, если образец у вас есть."
+        },
+        {
+          "id": "kenku_recall",
+          "name_ru": "Память кенку",
+          "summary_ru": "Владение двумя навыками. Преимущество на проверки навыка, если уже видели, как его применяют."
+        },
+        {
+          "id": "mimicry",
+          "name_ru": "Мимикрия",
+          "summary_ru": "Можно копировать звуки и голоса. Проверка Проницательности раскрывает подделку."
+        }
+      ]
     },
     {
       "slug": "kobold",
@@ -1032,7 +1381,27 @@
       "languages_choose": 1,
       "traits_text": "Кобольд (MPMM): ASI гибкий. Маленький. Тёмное зрение 60. Рёв дракона (бонусом: вы и союзники — преимущество к атакам по выбранным врагам в 10 фт до конца след. хода; ПБ раз). Выбери наследие кобольда в попапе.",
       "subrace_required": true,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "draconic_cry",
+          "name_ru": "Драконий рёв",
+          "summary_ru": "Бонусным действием: вы и союзники в 10 фт получаете преимущество на атаки по врагам в 10 фт от вас до конца вашего следующего хода. Использований равно бонусу мастерства, длинный отдых."
+        },
+        {
+          "id": "kobold_legacy",
+          "name_ru": "Наследие кобольда",
+          "summary_ru": "Хитрость, неповиновение или драконье чародейство выбирается при создании."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "draconic_cry",
+          "name_ru": "Драконий рёв",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        }
+      ]
     },
     {
       "slug": "kobold_craftiness",
@@ -1066,7 +1435,32 @@
       },
       "traits_text": "Наследие «Хитрость» (MPMM): ASI гибкий. Общие черты кобольда. Владение одним навыком: Магия / Расследование / Медицина / Ловкость рук / Выживание.",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "draconic_cry",
+          "name_ru": "Драконий рёв",
+          "summary_ru": "Бонусным действием: вы и союзники в 10 фт получаете преимущество на атаки по врагам в 10 фт от вас до конца вашего следующего хода. Использований равно бонусу мастерства, длинный отдых."
+        },
+        {
+          "id": "kobold_legacy",
+          "name_ru": "Наследие кобольда",
+          "summary_ru": "Хитрость, неповиновение или драконье чародейство выбирается при создании."
+        },
+        {
+          "id": "craftiness",
+          "name_ru": "Хитрость",
+          "summary_ru": "Владение одним навыком: Магия, Расследование, Медицина, Ловкость рук или Выживание."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "draconic_cry",
+          "name_ru": "Драконий рёв",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        }
+      ]
     },
     {
       "slug": "kobold_defiance",
@@ -1090,7 +1484,32 @@
       "languages_choose": 1,
       "traits_text": "Наследие «Неповиновение» (MPMM): ASI гибкий. Общие черты кобольда. Преимущество к спасброскам против состояния «Испуган» и чтобы окончить его.",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "draconic_cry",
+          "name_ru": "Драконий рёв",
+          "summary_ru": "Бонусным действием: вы и союзники в 10 фт получаете преимущество на атаки по врагам в 10 фт от вас до конца вашего следующего хода. Использований равно бонусу мастерства, длинный отдых."
+        },
+        {
+          "id": "kobold_legacy",
+          "name_ru": "Наследие кобольда",
+          "summary_ru": "Хитрость, неповиновение или драконье чародейство выбирается при создании."
+        },
+        {
+          "id": "defiance",
+          "name_ru": "Неповиновение",
+          "summary_ru": "Преимущество на спасброски от испуга и на спасброски, чтобы окончить это состояние."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "draconic_cry",
+          "name_ru": "Драконий рёв",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        }
+      ]
     },
     {
       "slug": "kobold_draconic_sorcery",
@@ -1127,6 +1546,31 @@
             "wis",
             "cha"
           ]
+        }
+      ],
+      "trait_cards": [
+        {
+          "id": "draconic_cry",
+          "name_ru": "Драконий рёв",
+          "summary_ru": "Бонусным действием: вы и союзники в 10 фт получаете преимущество на атаки по врагам в 10 фт от вас до конца вашего следующего хода. Использований равно бонусу мастерства, длинный отдых."
+        },
+        {
+          "id": "kobold_legacy",
+          "name_ru": "Наследие кобольда",
+          "summary_ru": "Хитрость, неповиновение или драконье чародейство выбирается при создании."
+        },
+        {
+          "id": "draconic_sorcery",
+          "name_ru": "Драконье чародейство",
+          "summary_ru": "Один заговор из списка чародея. Характеристика Интеллект, Мудрость или Харизма."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "draconic_cry",
+          "name_ru": "Драконий рёв",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
         }
       ]
     },
@@ -1204,7 +1648,16 @@
           "summary_ru": "Пока вы не носите доспех, ваш КД равен 13 + модификатор Ловкости. Вы можете пользоваться щитом и сохранять это преимущество."
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "racial_resources": [
+        {
+          "id": "hungry_jaws",
+          "name_ru": "Голодная пасть",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "short"
+        }
+      ]
     },
     {
       "slug": "minotaur",
@@ -1238,7 +1691,29 @@
           "proficient": true
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "horns",
+          "name_ru": "Рога",
+          "summary_ru": "Безоружный удар рогами: 1к6 + модификатор Силы колющего урона."
+        },
+        {
+          "id": "goring_rush",
+          "name_ru": "Яростный натиск",
+          "summary_ru": "Если в этот ход вы совершили Рывок, бонусным действием можно ударить рогами."
+        },
+        {
+          "id": "hammering_horns",
+          "name_ru": "Сокрушающие рога",
+          "summary_ru": "Сразу после попадания рогами бонусным действием можно попытаться оттолкнуть цель."
+        },
+        {
+          "id": "labyrinthine_recall",
+          "name_ru": "Память лабиринта",
+          "summary_ru": "Преимущество на проверки, чтобы вспомнить путь или ориентироваться."
+        }
+      ]
     },
     {
       "slug": "orc",
@@ -1262,7 +1737,39 @@
       "languages_choose": 1,
       "traits_text": "Орк (MPMM): ASI гибкий. Тёмное зрение 60. Мощное телосложение. Прилив адреналина (Dash бонусом + временные хиты ПБ; ПБ раз / короткий или длинный отдых). Непреклонная выносливость (1/длинный отдых).",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "adrenaline_rush",
+          "name_ru": "Прилив адреналина",
+          "summary_ru": "Бонусным действием Рывок и временные хиты, равные бонусу мастерства. Использований равно бонусу мастерства, короткий или длинный отдых."
+        },
+        {
+          "id": "relentless_endurance",
+          "name_ru": "Непреклонная выносливость",
+          "summary_ru": "Если хиты опустились до 0, но вы не убиты, можно остаться с 1 хитом. 1/длинный отдых."
+        },
+        {
+          "id": "powerful_build",
+          "name_ru": "Мощное телосложение",
+          "summary_ru": "Считаетесь на размер больше при переносе, толкании и подъёме."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "adrenaline_rush",
+          "name_ru": "Прилив адреналина",
+          "max_from": "proficiency_bonus",
+          "reset": "short"
+        },
+        {
+          "id": "relentless_endurance",
+          "name_ru": "Непреклонная выносливость",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "long"
+        }
+      ]
     },
     {
       "slug": "satyr",
@@ -1300,7 +1807,34 @@
           "proficient": true
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "ram",
+          "name_ru": "Таран",
+          "summary_ru": "Безоружный удар: 1к6 + модификатор Силы дробящего урона."
+        },
+        {
+          "id": "magic_resistance",
+          "name_ru": "Сопротивление магии",
+          "summary_ru": "Преимущество на спасброски против заклинаний и прочих магических эффектов."
+        },
+        {
+          "id": "mirthful_leaps",
+          "name_ru": "Радостные прыжки",
+          "summary_ru": "К прыжку в длину или в высоту добавляется к8 фт."
+        },
+        {
+          "id": "reveler",
+          "name_ru": "Гуляка",
+          "summary_ru": "Владение Выступлением и Убеждением. Владение одним музыкальным инструментом."
+        },
+        {
+          "id": "fey",
+          "name_ru": "Фея",
+          "summary_ru": "Тип существа — фея."
+        }
+      ]
     },
     {
       "slug": "shifter",
@@ -1333,7 +1867,27 @@
       },
       "traits_text": "Шифтер (MPMM): ASI гибкий. Тёмное зрение 60. Звериный инстинкт (1 навык: Акробатика/Атлетика/Запугивание/Выживание). Смена формы бонусом (1 мин, врем. хиты = 2×ПБ). Выбери вариант смены в попапе.",
       "subrace_required": true,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "bestial_instincts",
+          "name_ru": "Звериный инстинкт",
+          "summary_ru": "Один навык: Акробатика, Атлетика, Запугивание или Выживание."
+        },
+        {
+          "id": "shifting",
+          "name_ru": "Смена облика",
+          "summary_ru": "Бонусным действием сместиться на 1 минуту. Временные хиты равны удвоенному бонусу мастерства. Использований равно бонусу мастерства, короткий или длинный отдых."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "shifting",
+          "name_ru": "Смена облика",
+          "max_from": "proficiency_bonus",
+          "reset": "short"
+        }
+      ]
     },
     {
       "slug": "shifter_beasthide",
@@ -1366,7 +1920,27 @@
       },
       "traits_text": "Зверошкур (MPMM): ASI гибкий. Тёмное зрение 60. Звериный инстинкт. Смена формы: +1к6 врем. хитов; пока изменён — +1 КД.",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "bestial_instincts",
+          "name_ru": "Звериный инстинкт",
+          "summary_ru": "Один навык: Акробатика, Атлетика, Запугивание или Выживание."
+        },
+        {
+          "id": "shifting",
+          "name_ru": "Смена облика",
+          "summary_ru": "При смене: ещё 1к6 временных хитов и +1 к КД, пока облик держится."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "shifting",
+          "name_ru": "Смена облика",
+          "max_from": "proficiency_bonus",
+          "reset": "short"
+        }
+      ]
     },
     {
       "slug": "shifter_longtooth",
@@ -1410,7 +1984,27 @@
           "notes_ru": "бонусом в смене формы"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "bestial_instincts",
+          "name_ru": "Звериный инстинкт",
+          "summary_ru": "Один навык: Акробатика, Атлетика, Запугивание или Выживание."
+        },
+        {
+          "id": "shifting",
+          "name_ru": "Смена облика",
+          "summary_ru": "При смене бонусным действием укус 1к6 + Сила. Пока облик держится, укус можно повторять бонусным действием."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "shifting",
+          "name_ru": "Смена облика",
+          "max_from": "proficiency_bonus",
+          "reset": "short"
+        }
+      ]
     },
     {
       "slug": "shifter_swiftstride",
@@ -1443,7 +2037,27 @@
       },
       "traits_text": "Быстроног (MPMM): ASI гибкий. Тёмное зрение 60. Звериный инстинкт. Смена формы: скорость +10 фт; реакцией отойти до 10 фт, когда существо заканчивает ход рядом (без провоцированной атаки).",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "bestial_instincts",
+          "name_ru": "Звериный инстинкт",
+          "summary_ru": "Один навык: Акробатика, Атлетика, Запугивание или Выживание."
+        },
+        {
+          "id": "shifting",
+          "name_ru": "Смена облика",
+          "summary_ru": "Скорость +10 фт. Реакцией отойти на 10 фт, когда существо заканчивает ход рядом, без провоцированной атаки."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "shifting",
+          "name_ru": "Смена облика",
+          "max_from": "proficiency_bonus",
+          "reset": "short"
+        }
+      ]
     },
     {
       "slug": "shifter_wildhunt",
@@ -1476,7 +2090,27 @@
       },
       "traits_text": "Дикий охотник (MPMM): ASI гибкий. Тёмное зрение 60. Звериный инстинкт. Смена формы: преимущество к проверкам Мудрости; существа в 30 фт не атакуют вас с преимуществом, пока вы дееспособны.",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "bestial_instincts",
+          "name_ru": "Звериный инстинкт",
+          "summary_ru": "Один навык: Акробатика, Атлетика, Запугивание или Выживание."
+        },
+        {
+          "id": "shifting",
+          "name_ru": "Смена облика",
+          "summary_ru": "Преимущество на проверки Мудрости. Существа в 30 фт не получают преимущество на атаки по вам, пока вы дееспособны."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "shifting",
+          "name_ru": "Смена облика",
+          "max_from": "proficiency_bonus",
+          "reset": "short"
+        }
+      ]
     },
     {
       "slug": "tabaxi",
@@ -1517,7 +2151,24 @@
       "movement": {
         "climb": 30
       },
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "cat_claws",
+          "name_ru": "Кошачьи когти",
+          "summary_ru": "Безоружный удар когтями: 1к6 рубящего. Скорость лазания 30 фт."
+        },
+        {
+          "id": "cats_talent",
+          "name_ru": "Кошачий талант",
+          "summary_ru": "Владение Восприятием и Скрытностью."
+        },
+        {
+          "id": "feline_agility",
+          "name_ru": "Кошачья ловкость",
+          "summary_ru": "В свой ход можно удвоить скорость до конца хода. Снова доступно, когда в свой ход вы переместились на 0 фт."
+        }
+      ]
     },
     {
       "slug": "tortle",
@@ -1570,7 +2221,34 @@
           "nature",
           "survival"
         ]
-      }
+      },
+      "trait_cards": [
+        {
+          "id": "claws",
+          "name_ru": "Когти",
+          "summary_ru": "Безоружный удар когтями: 1к4 + модификатор Силы рубящего."
+        },
+        {
+          "id": "hold_breath",
+          "name_ru": "Задержка дыхания",
+          "summary_ru": "Можно задерживать дыхание на 1 час."
+        },
+        {
+          "id": "natural_armor",
+          "name_ru": "Природный доспех",
+          "summary_ru": "Без доспеха КД 17. Щит можно использовать."
+        },
+        {
+          "id": "shell_defense",
+          "name_ru": "Укрытие в панцире",
+          "summary_ru": "Бонусным действием уйти в панцирь: +4 КД, скорость 0, преимущество на спасброски Силы и Телосложения, помеха на спасброски Ловкости. Действием выйти."
+        },
+        {
+          "id": "survival_instinct",
+          "name_ru": "Инстинкт выживания",
+          "summary_ru": "Владение Выживанием."
+        }
+      ]
     },
     {
       "slug": "triton",
@@ -1644,6 +2322,28 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "холод"
+      ],
+      "trait_cards": [
+        {
+          "id": "amphibious",
+          "name_ru": "Амфибия",
+          "summary_ru": "Дыхание воздухом и водой."
+        },
+        {
+          "id": "control_air_and_water",
+          "name_ru": "Контроль воздуха и воды",
+          "summary_ru": "Туманное облако. С 3 уровня Порыв ветра. С 5 уровня Стена воды. Использований равно бонусу мастерства, длинный отдых. Характеристика Харизма."
+        },
+        {
+          "id": "emissary_of_the_sea",
+          "name_ru": "Посланник морей",
+          "summary_ru": "Общение с водными зверями."
+        },
+        {
+          "id": "guardian_of_the_depths",
+          "name_ru": "Страж глубин",
+          "summary_ru": "Сопротивление урону холодом."
+        }
       ]
     },
     {
@@ -1718,6 +2418,23 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "яд"
+      ],
+      "trait_cards": [
+        {
+          "id": "magic_resistance",
+          "name_ru": "Сопротивление магии",
+          "summary_ru": "Преимущество на спасброски против заклинаний и прочих магических эффектов."
+        },
+        {
+          "id": "poison_resilience",
+          "name_ru": "Устойчивость к яду",
+          "summary_ru": "Сопротивление урону ядом и преимущество на спасброски от отравления."
+        },
+        {
+          "id": "serpentine_spellcasting",
+          "name_ru": "Змеиное колдовство",
+          "summary_ru": "Ядовитые брызги. Дружба с животными без ограничения, только на змей. С 3 уровня Внушение. Характеристика Харизма."
+        }
       ]
     },
     {
@@ -1787,6 +2504,18 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "электричество"
+      ],
+      "trait_cards": [
+        {
+          "id": "lightning_resistance",
+          "name_ru": "Сопротивление молнии",
+          "summary_ru": "Сопротивление урону электричеством."
+        },
+        {
+          "id": "mingle_with_the_wind",
+          "name_ru": "Знание воздуха",
+          "summary_ru": "Электрошок. С 3 уровня Падение пёрышком. С 5 уровня Левитация. Характеристика Интеллект, Мудрость или Харизма."
+        }
       ]
     },
     {
@@ -1826,7 +2555,19 @@
           "notes_ru": "бонусным действием, ПБ раз"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "trait_cards": [
+        {
+          "id": "earth_walk",
+          "name_ru": "Хождение по земле",
+          "summary_ru": "Труднопроходимая местность из земли или камня не стоит дополнительного перемещения."
+        },
+        {
+          "id": "merge_with_stone",
+          "name_ru": "Знание земли",
+          "summary_ru": "Защита от оружия. Характеристика Интеллект, Мудрость или Харизма."
+        }
+      ]
     },
     {
       "slug": "genasi_fire",
@@ -1893,6 +2634,18 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "огонь"
+      ],
+      "trait_cards": [
+        {
+          "id": "fire_resistance",
+          "name_ru": "Сопротивление огню",
+          "summary_ru": "Сопротивление урону огнём."
+        },
+        {
+          "id": "reach_to_the_blaze",
+          "name_ru": "Знание огня",
+          "summary_ru": "Сотворение пламени. С 3 уровня Огненные ладони. С 5 уровня Горящий клинок. Характеристика Интеллект, Мудрость или Харизма."
+        }
       ]
     },
     {
@@ -1965,6 +2718,18 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "кислота"
+      ],
+      "trait_cards": [
+        {
+          "id": "acid_resistance",
+          "name_ru": "Сопротивление кислоте",
+          "summary_ru": "Сопротивление урону кислотой. Скорость плавания 30 фт. Амфибия."
+        },
+        {
+          "id": "call_to_the_wave",
+          "name_ru": "Знание воды",
+          "summary_ru": "Брызги кислоты. С 3 уровня Сотворение или уничтожение воды. С 5 уровня Хождение по воде. Характеристика Интеллект, Мудрость или Харизма."
+        }
       ]
     }
   ]

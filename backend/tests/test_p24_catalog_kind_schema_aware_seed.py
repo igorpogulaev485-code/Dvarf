@@ -136,7 +136,7 @@ def test_only_enum_incompatibility_wapi08_to_head_is_bastion():
     """Every seed-calling rev before p24c12 would fail without schema-aware filter."""
     script = _script_directory()
     heads = script.get_heads()
-    assert heads == ["r13racecat01"]
+    assert heads == ["r14racecnt01"]
 
     seed_revs = _seed_calling_revisions()
     assert "p2401lobbyed01" in seed_revs
@@ -200,7 +200,7 @@ def test_final_head_migration_reseeds():
 
 def test_alembic_single_head_is_p24fixenum01():
     script = _script_directory()
-    assert script.get_heads() == ["r13racecat01"]
+    assert script.get_heads() == ["r14racecnt01"]
 
 
 @pytest.mark.skipif(not _postgres_available(), reason="Postgres not available")
@@ -542,7 +542,7 @@ def _patch_database_url(monkeypatch: pytest.MonkeyPatch, url: str) -> None:
 def _assert_head_prod_invariants(conn: sa.Connection) -> None:
     assert sorted(
         r[0] for r in conn.execute(sa.text("SELECT version_num FROM alembic_version"))
-    ) == ["r13racecat01"]
+    ) == ["r14racecnt01"]
 
     lightning = conn.execute(
         sa.text(
@@ -720,7 +720,7 @@ def test_wapi08_to_head_data_risk_audit_static():
     script = _script_directory()
     rev_ids = {
         r.revision
-        for r in script.walk_revisions(base="wapi08partych01", head="r13racecat01")
+        for r in script.walk_revisions(base="wapi08partych01", head="r14racecnt01")
         if r.revision != "wapi08partych01"
     }
     findings: dict[str, list[str]] = {}

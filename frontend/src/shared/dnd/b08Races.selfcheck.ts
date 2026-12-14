@@ -98,6 +98,18 @@ assert(!racialFlyBlockedByArmor('light'), 'light ok')
     gnome.some((row) => /хитрость/i.test(row.labelRu) || /Инт\/Муд\/Хар/i.test(row.noteRu)),
     'gnome cunning',
   )
+  const dwarf = raceSaveAdvantageSources({ slug: 'hill_dwarf', parentSlug: 'dwarf' })
+  assert(dwarf.some((row) => /отравления/i.test(row.noteRu)), 'dwarf poison save hint')
+  const duergar = raceSaveAdvantageSources({ slug: 'duergar', parentSlug: 'dwarf' })
+  assert(duergar.some((row) => /иллюз/i.test(row.noteRu)), 'scag duergar hint')
+  assert(!duergar.some((row) => /ошеломления/i.test(row.noteRu)), 'scag duergar is not mpmm fortitude')
+  const mpmm = raceSaveAdvantageSources({ slug: 'duergar_mpmm', parentSlug: 'dwarf' })
+  assert(mpmm.some((row) => /ошеломления/i.test(row.noteRu)), 'mpmm duergar fortitude')
+  const defiance = raceSaveAdvantageSources({
+    slug: 'kobold_defiance',
+    parentSlug: 'kobold',
+  })
+  assert(defiance.some((row) => /неповиновение/i.test(row.labelRu)), 'kobold defiance hint')
 }
 
 // —— B31: Lucky / Relentless / spends ——

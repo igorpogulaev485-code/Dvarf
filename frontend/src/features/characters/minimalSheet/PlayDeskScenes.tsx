@@ -1485,6 +1485,8 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
         )}
         raceTraitCards={model.draft.raceGrant?.traitCards ?? []}
         raceTraitsText={model.draft.raceGrant?.traitsText ?? ''}
+        raceSlug={model.draft.raceGrant?.slug ?? null}
+        raceSaveAdvantageNote={(model.raceSaveAdvantageNotes ?? []).join(' · ')}
         backgroundName={
           model.draft.identity.background?.trim() ||
           model.draft.backgroundGrant?.slug ||

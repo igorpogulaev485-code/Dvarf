@@ -790,6 +790,11 @@ export function SheetDialogsRolls({ model }: { model: SheetModel }) {
               isDying: false,
               deathSuccesses: 0,
               deathFails: 0,
+              resources: prev.play.resources.map((row) =>
+                row.id === 'race-res:relentless_endurance'
+                  ? { ...row, used: Math.min(row.max, row.used + 1) }
+                  : row,
+              ),
             },
           }))
           void model.applyFeatureBuff?.({

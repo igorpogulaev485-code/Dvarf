@@ -52,6 +52,10 @@ import {
 } from '../../shared/dnd/o09DeathInspirationAmmo'
 import { hasFeatFlag } from '../../shared/dnd/b07FeatCombat'
 import { isHalflingLuckyRace } from '../../shared/dnd/b08RaceCombat'
+import {
+  raceCombatActionsFor,
+  raceHasSavageAttacks,
+} from '../../shared/dnd/raceCombatActions'
 import type { AppliedFeatGrant } from '../../shared/dnd/featGrants'
 import { equippedArmorPieces } from './inventory'
 import {
@@ -1252,42 +1256,24 @@ export function PlayDeskAttacksCompact({
         },
       })
     }
-    // Race trait pools (Harengon Rabbit Hop / Lucky Footwork, …) — not class features.
-    const raceTurnTraits: Array<{
-      poolId: string
-      featureId: string
-      group: TurnActionGroupId
-      summaryRu: string
-    }> = [
-      {
-        poolId: 'rabbit_hop',
-        featureId: 'rabbit_hop',
-        group: 'bonus',
-        summaryRu:
-          'Бонусным: прыжок без провоцированной атаки (ПБ раз / длинный отдых)',
-      },
-      {
-        poolId: 'lucky_footwork',
-        featureId: 'lucky_footwork',
-        group: 'reaction',
-        summaryRu:
-          'Реакция при провале спасброска Ловкости: +1к4 к результату (ПБ раз / длинный отдых)',
-      },
-    ]
+    // Race trait actions and pools — not class features.
+    const raceTurnTraits = raceCombatActionsFor(raceSlug, raceParentSlug)
     for (const trait of raceTurnTraits) {
-      const pool = resources.find((row) => row.id === `race-res:${trait.poolId}`)
-      if (!pool || pool.max <= 0) continue
-      const remaining = resourceShownCurrent(pool)
+      const pool = trait.poolId
+        ? resources.find((row) => row.id === `race-res:${trait.poolId}`)
+        : null
+      if (trait.poolId && (!pool || pool.max <= 0)) continue
+      const remaining = pool ? resourceShownCurrent(pool) : null
       out.push({
         id: trait.featureId,
-        nameRu: pool.name.trim() || trait.featureId,
+        nameRu: pool?.name.trim() || trait.nameRu,
         summaryRu: trait.summaryRu,
         group: trait.group,
         remaining,
-        max: pool.max,
-        poolId: pool.id,
-        disabled: remaining <= 0,
-        disabledReason: remaining <= 0 ? 'Нет использований' : undefined,
+        max: pool?.max ?? null,
+        poolId: pool?.id ?? null,
+        disabled: remaining != null && remaining <= 0,
+        disabledReason: remaining != null && remaining <= 0 ? 'Нет использований' : undefined,
         onUse: () => {
           if (!turnEco) return
           const gate = turnEco.canFeature(trait.group)
@@ -1295,22 +1281,24 @@ export function PlayDeskAttacksCompact({
             onToast?.(gate.reason)
             return
           }
-          if (remaining <= 0) {
+          if (pool && remaining != null && remaining <= 0) {
             onToast?.(`${pool.name}: нет использований`)
             return
           }
           turnEco.spendFeature(trait.group)
-          onSpendResource?.(pool.id)
+          if (pool) onSpendResource?.(pool.id)
           if (onFeatureBuffApply) {
             onFeatureBuffApply({
               featureId: `race:${trait.featureId}`,
-              featureNameRu: pool.name.trim() || trait.featureId,
+              featureNameRu: pool?.name.trim() || trait.nameRu,
               classEntryId: 'race',
               classLevel: characterLevel,
             })
           } else {
             onToast?.(
-              `${pool.name.trim() || trait.featureId} · ${Math.max(0, remaining - 1)}/${pool.max}`,
+              pool && remaining != null
+                ? `${pool.name.trim() || trait.nameRu} · ${Math.max(0, remaining - 1)}/${pool.max}`
+                : trait.nameRu,
             )
           }
         },
@@ -1325,6 +1313,8 @@ export function PlayDeskAttacksCompact({
     onToast,
     onFeatureBuffApply,
     characterLevel,
+    raceSlug,
+    raceParentSlug,
   ])
 
   const personalTurnSpells = useMemo(() => {
@@ -4035,6 +4025,8 @@ export function PlayDeskAttacksCompact({
                       elvenAccuracy: useElven,
                       lucky: luckyArmed,
                       savageAttacker: savageAttacker && (meleeAttack || unarmed),
+                      savageAttacksHint: raceHasSavageAttacks(raceSlug, raceParentSlug),
+                      meleeWeapon: Boolean(meleeAttack && !unarmed),
                       flamesOfPhlegethos:
                         flamesOfPhlegethos &&
                         /огн|fire/i.test(String(attack.damage_type || shownType || '')),
