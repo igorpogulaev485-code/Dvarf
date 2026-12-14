@@ -79,6 +79,7 @@ import {
   getLobbyInviteMeta,
   joinLobby,
 } from '../shared/api/lobbies'
+import { featAllowedByLobby } from '../shared/dnd/featPickerFilter'
 import {
   FILTERED_CATALOG_KINDS,
   normalizeCampaignRules,
@@ -673,8 +674,16 @@ function CreateCharacterPage2014() {
     setRaces(filterCatalogByStartRules(allRaces, lobbyStart, 'race'))
     setClasses(filterCatalogByStartRules(allClasses, lobbyStart, 'class'))
     setBackgrounds(filterCatalogByStartRules(allBackgrounds, lobbyStart, 'background'))
-    setFeats(filterCatalogByStartRules(allFeats, lobbyStart, 'feat'))
-  }, [allRaces, allClasses, allBackgrounds, allFeats, lobbyStart])
+    const allowUa = Boolean(lobbyCampaign?.edition_2014.ua_allowed)
+    setFeats(
+      allFeats.filter((row) =>
+        featAllowedByLobby(row.source, {
+          allowedSources: lobbyStart?.allowed_sources ?? null,
+          allowUa,
+        }),
+      ),
+    )
+  }, [allRaces, allClasses, allBackgrounds, allFeats, lobbyStart, lobbyCampaign])
 
   useEffect(() => {
     if (!routeCharacterId) return
@@ -2540,6 +2549,8 @@ function CreateCharacterPage2014() {
         hasSpellcasting={hasCasterClass}
         hasAnySpellcasting={hasAnySpellcasting}
         backgroundSlug={state.backgroundSetup?.entry.slug ?? null}
+        allowedSources={lobbyStart?.allowed_sources ?? null}
+        allowUa={Boolean(lobbyCampaign?.edition_2014.ua_allowed)}
         characterName={state.characterName}
         deferFeatPick
         gender={state.gender}
@@ -2617,6 +2628,8 @@ function CreateCharacterPage2014() {
         classSlugs={state.classRef ? [state.classRef.slug] : []}
         backgroundSlug={state.backgroundSetup?.entry.slug ?? null}
         proficientSkills={blockedSkillKeys}
+        allowedSources={lobbyStart?.allowed_sources ?? null}
+        allowUa={Boolean(lobbyCampaign?.edition_2014.ua_allowed)}
         forcedSlug={selectedFeat?.slug ?? state.feat?.slug ?? null}
         initialEntry={selectedFeat}
         onClose={() => setFeatSetupOpen(false)}
@@ -2677,6 +2690,8 @@ function CreateCharacterPage2014() {
         classSlugs={state.classRef ? [state.classRef.slug] : []}
         backgroundSlug={state.backgroundSetup?.entry.slug ?? null}
         proficientSkills={blockedSkillKeys}
+        allowedSources={lobbyStart?.allowed_sources ?? null}
+        allowUa={Boolean(lobbyCampaign?.edition_2014.ua_allowed)}
         forcedSlug={backgroundFeatPrompt?.forcedSlug ?? null}
         allowedSlugs={
           backgroundFeatPrompt && !backgroundFeatPrompt.forcedSlug
@@ -2735,6 +2750,8 @@ function CreateCharacterPage2014() {
         tools={wizardProficiencies.tools}
         featurePicks={state.featurePicks ?? emptyFeaturePicks()}
         expertiseKeys={expertiseKeys}
+        allowedSources={lobbyStart?.allowed_sources ?? null}
+        allowUa={Boolean(lobbyCampaign?.edition_2014.ua_allowed)}
         backgroundName={state.background?.nameRu ?? ''}
         blockedSkillKeys={blockedSkillKeys}
         blockedToolNames={blockedToolNames}

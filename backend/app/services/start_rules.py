@@ -190,6 +190,7 @@ def check_character_start_rules(
             mismatches.append(f"Класс «{slug}» запрещён правилами старта")
 
     allowed = list(start.get("allowed_sources") or ["phb"])
+    ua_allowed = bool(rules.get("edition_2014", {}).get("ua_allowed"))
     source_rows = _collect_sheet_sources(sheet)
 
     # Enrich from catalog lookup when sheet has slug but no source
@@ -205,6 +206,14 @@ def check_character_start_rules(
 
     seen_bad: set[str] = set()
     for kind, slug, raw_source in source_rows:
+        raw_key = str(raw_source or "").strip().lower()
+        if raw_key in {"ua", "unearthed arcana"}:
+            if ua_allowed:
+                continue
+            mismatches.append(
+                f"Черта «{slug or raw_source}» из Unearthed Arcana выключена правилами лобби"
+            )
+            continue
         if source_matches_allowed(raw_source, allowed):
             continue
         canon = canonicalize_source(raw_source) or raw_source

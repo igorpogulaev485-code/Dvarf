@@ -337,6 +337,7 @@ DEFAULT_CAMPAIGN_RULES: dict[str, Any] = {
         "feats_instead_of_asi": True,
         "multiclass": True,
         "hp_on_level_up": "average",  # average | roll
+        "ua_allowed": False,
     },
     "homebrew": {
         "potion_bonus_self": False,
@@ -487,6 +488,7 @@ def normalize_campaign_rules(raw: object | None) -> dict[str, Any]:
             True,
         )
         base["edition_2014"]["multiclass"] = _as_bool(edition.get("multiclass"), True)
+        base["edition_2014"]["ua_allowed"] = _as_bool(edition.get("ua_allowed"), False)
         hp_mode = edition.get("hp_on_level_up")
         if hp_mode in ("average", "roll"):
             base["edition_2014"]["hp_on_level_up"] = hp_mode

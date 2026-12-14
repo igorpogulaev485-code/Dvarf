@@ -37,6 +37,8 @@ assert(
 
 const defaults = defaultCampaignRules()
 assert(defaults.edition_2014.feats_instead_of_asi === true, 'feats default on')
+assert(defaults.edition_2014.ua_allowed === false, 'UA default off')
+assert(canonicalizeSource('wgte') === 'erlw', 'wgte → erlw')
 assert(defaults.edition_2014.multiclass === true, 'multiclass default on')
 assert(defaults.edition_2014.hp_on_level_up === 'average', 'hp average')
 assert(defaults.homebrew.hidden_death_saves === true, 'death saves hidden default')

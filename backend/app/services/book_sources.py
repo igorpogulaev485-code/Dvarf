@@ -62,7 +62,7 @@ BOOK_SOURCE_CATALOG: list[dict[str, object]] = [
     {
         "id": "erlw",
         "label": "Eberron: Rising from the Last War",
-        "aliases": ["erlw", "ERLW", "RLW 2014", "ttg:ERLW", "erftlw"],
+        "aliases": ["erlw", "ERLW", "RLW 2014", "ttg:ERLW", "erftlw", "wgte", "WGTE"],
     },
     {
         "id": "ggr",

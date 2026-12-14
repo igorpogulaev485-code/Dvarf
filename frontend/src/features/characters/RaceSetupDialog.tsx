@@ -70,6 +70,8 @@ type RaceSetupDialogProps = {
   backgroundSlug?: string | null
   ownedFeatEnums?: OwnedFeatEnumSnapshot[]
   proficientSkills?: string[]
+  allowedSources?: string[] | null
+  allowUa?: boolean
   /** Initial / current character name (required to confirm). */
   characterName?: string
   /**
@@ -121,6 +123,8 @@ export function RaceSetupDialog({
   backgroundSlug = null,
   ownedFeatEnums = [],
   proficientSkills = [],
+  allowedSources = null,
+  allowUa = false,
   characterName: characterNameProp = '',
   deferFeatPick = false,
   gender: genderProp = null,
@@ -1165,6 +1169,8 @@ export function RaceSetupDialog({
       backgroundSlug={backgroundSlug}
       ownedFeatEnums={ownedFeatEnums}
       proficientSkills={proficientSkills}
+      allowedSources={allowedSources}
+      allowUa={allowUa}
       onClose={() => setFeatPickerOpen(false)}
       onConfirm={(result) => {
         setFeatResult(result)

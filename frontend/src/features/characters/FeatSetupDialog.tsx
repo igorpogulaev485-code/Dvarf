@@ -19,6 +19,10 @@ import {
   type OwnedFeatEnumSnapshot,
 } from '../../shared/dnd/featGrants'
 import { CatalogCombobox } from '../catalog'
+import {
+  featAllowedByLobby,
+  featComboboxLabel,
+} from '../../shared/dnd/featPickerFilter'
 import { ABILITY_LABELS, SKILL_DEFS } from './sheetTypes'
 import { Button, Dialog, Field, Stack, Text } from '../../ui'
 
@@ -98,6 +102,10 @@ type FeatSetupDialogProps = {
   presetEnumIds?: Record<string, string> | null
   /** Prefill selection when opening from a catalog card (create pipeline). */
   initialEntry?: CatalogEntry | null
+  /** Lobby books. Null or omitted: no book cut (character outside a lobby). */
+  allowedSources?: string[] | null
+  /** UA feats. Hidden unless a lobby switch allows them. */
+  allowUa?: boolean
   onConfirm: (result: FeatSetupResult) => void
   onClose: () => void
 }
@@ -124,6 +132,8 @@ export function FeatSetupDialog({
   allowedSlugs = null,
   presetEnumIds = null,
   initialEntry = null,
+  allowedSources = null,
+  allowUa = false,
   onConfirm,
   onClose,
 }: FeatSetupDialogProps) {
@@ -247,6 +257,7 @@ export function FeatSetupDialog({
     (entry: CatalogEntry) => {
       if (forcedSlug) return entry.slug === forcedSlug
       if (allowedSlugSet && !allowedSlugSet.has(entry.slug)) return false
+      if (!featAllowedByLobby(entry.source, { allowedSources, allowUa })) return false
       if (takenSlugs.includes(entry.slug)) return false
       if (allowedSlugSet) return true
       const entryDef = featGrantDefFromCatalog({
@@ -257,7 +268,7 @@ export function FeatSetupDialog({
       if (!entryDef) return false
       return featPrerequisitesUnmet(entryDef, prereqContext) == null
     },
-    [forcedSlug, allowedSlugSet, takenSlugs, prereqContext],
+    [forcedSlug, allowedSlugSet, takenSlugs, prereqContext, allowedSources, allowUa],
   )
 
   useEffect(() => {
@@ -546,6 +557,7 @@ export function FeatSetupDialog({
               value={value}
               placeholder="Начни вводить название…"
               filterEntry={filterEligibleFeat}
+            optionLabel={(entry) => featComboboxLabel(entry.name_ru, entry.source)}
               onChange={(next, entry) => {
                 setValue(next)
                 setSelected(entry)
