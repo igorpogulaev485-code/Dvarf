@@ -10,6 +10,7 @@ import {
   resolveRaceDarkvision,
   resolveRaceGrantDef,
   raceMovementSpecForPicks,
+  resolveAbilityBonusModes,
   resolveRaceMovement,
   resolveRaceSize,
   racialSpellCastingAbility,
@@ -43,7 +44,7 @@ import {
   upsertRaceTraitsBlock,
 } from '../../shared/dnd/race'
 import type { ArmorProficiency, IdentityExtras } from './identity'
-import type { TextBlock } from './textBlocks'
+import { blockPlainText, withBlockPlainText, type TextBlock } from './textBlocks'
 import {
   isRaceNaturalWeaponAttack,
   raceNaturalWeaponAttackId,
@@ -651,6 +652,350 @@ export function raceNaturalWeaponAttacksMatch(input: {
       got.is_proficient === want.is_proficient
     )
   })
+}
+
+function sameNameList(a: string[], b: string[]): boolean {
+  if (a.length !== b.length) return false
+  const left = a.map((item) => item.trim().toLowerCase()).sort()
+  const right = b.map((item) => item.trim().toLowerCase()).sort()
+  return left.every((item, index) => item === right[index])
+}
+
+function nameKey(value: string): string {
+  return value.trim().toLowerCase()
+}
+
+/**
+ * Recover the player's race choices from the saved picks, or from the grant
+ * snapshot when an older sheet has no picks blob. Fixed catalog grants are
+ * stripped so a later catalog fix is not mistaken for a player choice.
+ */
+export function racePicksForCatalogHeal(
+  grant: AppliedRaceGrant,
+  stored: RaceGrantPicks | null,
+  def: RaceGrantDef,
+): RaceGrantPicks {
+  const picks: RaceGrantPicks = stored
+    ? {
+        ...emptyRacePicks(),
+        ...stored,
+        abilityBonusKeys: [...(stored.abilityBonusKeys ?? [])],
+        languages: [...(stored.languages ?? [])],
+        skills: [...(stored.skills ?? [])],
+        tools: [...(stored.tools ?? [])],
+        spellChoiceIds: { ...(stored.spellChoiceIds ?? {}) },
+        spellChoiceAbility: { ...(stored.spellChoiceAbility ?? {}) },
+      }
+    : emptyRacePicks()
+
+  if (!picks.ancestryId && grant.ancestryId) picks.ancestryId = grant.ancestryId
+  if (!picks.castingAbility && grant.castingAbility) picks.castingAbility = grant.castingAbility
+  if (!picks.legacyTraitId && grant.legacyTraitId) picks.legacyTraitId = grant.legacyTraitId
+  if (!picks.revelationId && grant.revelationId) picks.revelationId = grant.revelationId
+  if (!picks.seasonId && grant.seasonId) picks.seasonId = grant.seasonId
+
+  const fixedSkills = new Set(def.skillProficiencies)
+  const fixedTools = new Set(def.toolProficiencies.map(nameKey))
+  const fixedLangs = new Set(def.languages.map(nameKey))
+  if (picks.skills.length === 0) {
+    picks.skills = grant.skills.filter((key) => !fixedSkills.has(key))
+  }
+  if (picks.tools.length === 0) {
+    picks.tools = grant.tools.filter((name) => !fixedTools.has(nameKey(name)))
+  }
+  if (picks.languages.length === 0) {
+    picks.languages = grant.languages.filter((name) => !fixedLangs.has(nameKey(name)))
+  }
+
+  if (picks.abilityBonusKeys.length === 0 && def.abilityBonusChoices) {
+    const modes = resolveAbilityBonusModes(def.abilityBonusChoices)
+    if (!picks.abilityBonusModeId && modes.length === 1) {
+      picks.abilityBonusModeId = modes[0]?.id ?? null
+    }
+    for (const [key, amount] of Object.entries(grant.abilityBonuses) as Array<
+      [AbilityKey, number]
+    >) {
+      const fixed = def.abilityBonuses[key] ?? 0
+      if ((amount ?? 0) > fixed) picks.abilityBonusKeys.push(key)
+    }
+  }
+
+  return picks
+}
+
+function raceResistsFromCatalog(
+  def: RaceGrantDef,
+  ancestryId: string | null,
+): string[] {
+  const base = [...(def.damageResistances ?? [])]
+  if (base.length > 0) return base
+  if (!ancestryId) return base
+  const ancestry = def.ancestryChoices.find((row) => row.id === ancestryId)
+  if (ancestry?.damage && ancestry.grantsResistance) return [ancestry.damage]
+  return base
+}
+
+/**
+ * Bring an already applied race in line with the current catalog.
+ * Player choices stay. Skills, languages and tools the player removed stay removed.
+ * Extra lines the player added stay. Ability scores move only by the race-bonus delta.
+ */
+export function recalcRaceGrantOnOpen(input: {
+  draft: RaceGrantDraftSlice
+  selected: CatalogEntry | null
+  catalogDef: RaceGrantDef | null
+  characterLevel?: number
+  hasCasterClass?: boolean
+}): RaceGrantDraftSlice {
+  const grant = input.draft.raceGrant
+  const def = input.catalogDef
+  if (!grant || !def || !input.selected) return input.draft
+
+  const picks = racePicksForCatalogHeal(grant, input.draft.raceGrantPicks, def)
+  const bonuses = mergeAbilityBonuses(
+    def.abilityBonuses,
+    def.abilityBonusChoices,
+    picks.abilityBonusKeys,
+    picks.abilityBonusModeId,
+  )
+  const featBit = grant.traitsText.match(/Черта:\s*[^.]+\./)?.[0] ?? ''
+  const traitsText = [buildTraitsWithPicks({ def, picks }), featBit]
+    .filter(Boolean)
+    .join(' ')
+  const skillsApplied = uniqueStrings([...def.skillProficiencies, ...picks.skills])
+  const toolsApplied = uniqueStrings([...def.toolProficiencies, ...picks.tools])
+  const languagesApplied = uniqueStrings([...def.languages, ...picks.languages])
+  const weaponNames = raceWeaponProficiencies({ def, picks })
+  const raceSpeed = resolveRaceSpeed({ def, picks })
+  const size = resolveRaceSize({ def, picks })
+  const darkvision = resolveRaceDarkvision({ def, picks })
+  const movement = resolveRaceMovement({
+    walk: raceSpeed,
+    movement: raceMovementSpecForPicks({ def, picks }),
+  })
+  const resists = raceResistsFromCatalog(def, picks.ancestryId ?? grant.ancestryId)
+  const racialSpells = resolveRacialSpellsForGrant({ def, picks })
+  const naturalWeapons = def.naturalWeapons
+
+  const oldSkills = new Set(grant.skills)
+  const skills = { ...input.draft.skills }
+  for (const key of grant.skills) {
+    if (skillsApplied.includes(key)) continue
+    if (input.draft.classGrantedSkills.has(key)) continue
+    const current = skills[key] ?? { is_proficient: false, is_expertise: false }
+    if (current.is_proficient) skills[key] = { ...current, is_proficient: false }
+  }
+  for (const key of skillsApplied) {
+    const wasOnGrant = oldSkills.has(key)
+    const current = skills[key] ?? { is_proficient: false, is_expertise: false }
+    // A skill the player unchecked after the old grant stays unchecked.
+    if (wasOnGrant && !current.is_proficient && !input.draft.classGrantedSkills.has(key)) {
+      continue
+    }
+    if (!current.is_proficient) skills[key] = { ...current, is_proficient: true }
+  }
+
+  const oldLangs = new Set(grant.languages.map(nameKey))
+  const liveLangs = new Set(input.draft.identity.languages.map(nameKey))
+  const languagesToApply = languagesApplied.filter((name) => {
+    if (!oldLangs.has(nameKey(name))) return true
+    return liveLangs.has(nameKey(name))
+  })
+  const languages = mergeRaceLanguages({
+    current: input.draft.identity.languages,
+    previousApplied: grant.languages,
+    next: languagesToApply,
+  })
+
+  const oldTools = new Set(grant.tools.map(nameKey))
+  const liveTools = new Set(input.draft.identity.tools.map(nameKey))
+  const keptTools = input.draft.identity.tools.filter((name) => {
+    const key = nameKey(name)
+    if (!oldTools.has(key)) return true
+    return toolsApplied.some((item) => nameKey(item) === key)
+  })
+  const toolsToAdd = toolsApplied.filter((name) => {
+    if (!oldTools.has(nameKey(name))) return true
+    return liveTools.has(nameKey(name))
+  })
+  const tools = uniqueStrings([...keptTools, ...toolsToAdd])
+
+  const armor: ArmorProficiency = { ...input.draft.identity.armor }
+  for (const key of grant.armorKeys) {
+    if (def.armorProficiencies.includes(key)) continue
+    if (input.draft.classGrantedArmor.has(key)) continue
+    armor[key] = false
+  }
+  for (const key of def.armorProficiencies) {
+    armor[key] = true
+  }
+
+  const oldWeapons = new Set(grant.weaponNames.map(nameKey))
+  const liveExtras = new Set((input.draft.identity.weapons.extras ?? []).map(nameKey))
+  const keptExtras = (input.draft.identity.weapons.extras ?? []).filter((name) => {
+    const key = nameKey(name)
+    if (!oldWeapons.has(key)) return true
+    return weaponNames.some((item) => nameKey(item) === key)
+  })
+  const extrasToAdd = weaponNames.filter((name) => {
+    if (!oldWeapons.has(nameKey(name))) return true
+    return liveExtras.has(nameKey(name))
+  })
+
+  const abilities = { ...input.draft.abilities }
+  const abilityKeys: AbilityKey[] = ['str', 'dex', 'con', 'int', 'wis', 'cha']
+  for (const key of abilityKeys) {
+    const before = grant.abilityBonuses[key] ?? 0
+    const after = bonuses[key] ?? 0
+    if (before === after) continue
+    abilities[key] = clampScore((abilities[key] ?? 10) - before + after)
+  }
+
+  let speed = input.draft.speed
+  if (speed == null || speed === grant.speed) speed = raceSpeed
+  let climbSpeed = input.draft.climbSpeed
+  let swimSpeed = input.draft.swimSpeed
+  let flySpeed = input.draft.flySpeed
+  if (climbSpeed == null || climbSpeed === (grant.movement?.climb ?? null)) {
+    climbSpeed = movement.climb
+  }
+  if (swimSpeed == null || swimSpeed === (grant.movement?.swim ?? null)) {
+    swimSpeed = movement.swim
+  }
+  if (flySpeed == null || flySpeed === (grant.movement?.fly ?? null)) {
+    flySpeed = movement.fly
+  }
+
+  const identitySize =
+    !input.draft.identity.size || input.draft.identity.size === grant.size
+      ? size
+      : input.draft.identity.size
+  const identityDarkvision =
+    input.draft.identity.darkvision === grant.darkvision ||
+    input.draft.identity.darkvision === 0
+      ? darkvision
+      : input.draft.identity.darkvision
+
+  const nextGrant: AppliedRaceGrant = {
+    ...grant,
+    raceCatalogId: input.selected.id,
+    slug: def.slug,
+    parentSlug: def.parentSlug,
+    speed: raceSpeed,
+    size,
+    darkvision,
+    abilityBonuses: bonuses,
+    languages: languagesApplied,
+    skills: skillsApplied,
+    tools: toolsApplied,
+    armorKeys: [...def.armorProficiencies],
+    weaponNames: [...weaponNames],
+    traitsText,
+    traitCards: def.traitCards,
+    ancestryId: picks.ancestryId ?? grant.ancestryId,
+    featNoteRu: def.featNoteRu,
+    naturalArmor: def.naturalArmor,
+    naturalWeapons,
+    movement,
+    activatedMovement: def.activatedMovement,
+    damageResistances: resists,
+    combatBonuses: { ...def.combatBonuses },
+    rollBonuses:
+      def.slug === 'vedalken'
+        ? vedalkenRollBonuses({ skills: skillsApplied, tools: toolsApplied })
+        : [...(def.rollBonuses ?? [])],
+    racialSpells,
+    racialResources: [...def.racialResources],
+    revelationId: picks.revelationId,
+    seasonId: picks.seasonId,
+    castingAbility: chosenRaceCastingAbility(picks) ?? grant.castingAbility ?? null,
+    legacyTraitId: picks.legacyTraitId,
+  }
+
+  const weaponsMatch = raceNaturalWeaponAttacksMatch({
+    weapons: input.draft.weapons,
+    raceSlug: def.slug,
+    naturalWeapons,
+  })
+  const weapons = weaponsMatch
+    ? input.draft.weapons
+    : syncRaceNaturalWeaponAttacks({
+        weapons: input.draft.weapons,
+        raceSlug: def.slug,
+        naturalWeapons,
+      })
+  const spells = syncRaceSpellsForSheetState({
+    spells: input.draft.spells,
+    grant: nextGrant,
+    characterLevel: Math.max(1, Math.floor(input.characterLevel ?? 1)),
+    hasCasterClass: Boolean(input.hasCasterClass),
+    catalogSpells: racialSpells,
+    raceLabelRu: def.labelRu,
+    picks,
+  })
+
+  let traitsChanged = false
+  const textBlocks = input.draft.textBlocks.map((block) => {
+    if (block.key !== 'traits') return block
+    const current = blockPlainText(block)
+    const nextPlain = upsertRaceTraitsBlock(current, traitsText)
+    if (nextPlain === current) return block
+    traitsChanged = true
+    return withBlockPlainText(block, nextPlain)
+  })
+
+  const nextDraft: RaceGrantDraftSlice = {
+    ...input.draft,
+    raceGrant: nextGrant,
+    raceGrantPicks: picks,
+    abilities,
+    skills,
+    speed,
+    climbSpeed,
+    swimSpeed,
+    flySpeed,
+    weapons,
+    spells,
+    textBlocks: traitsChanged ? textBlocks : input.draft.textBlocks,
+    identity: {
+      ...input.draft.identity,
+      darkvision: identityDarkvision,
+      size: identitySize,
+      languages,
+      tools,
+      armor,
+      weapons: {
+        ...input.draft.identity.weapons,
+        extras: uniqueStrings([...keptExtras, ...extrasToAdd]),
+      },
+      raceAppliedLanguages: [...languagesApplied],
+    },
+  }
+
+  const unchanged =
+    JSON.stringify(nextGrant) === JSON.stringify(grant) &&
+    JSON.stringify(nextDraft.abilities) === JSON.stringify(input.draft.abilities) &&
+    JSON.stringify(nextDraft.skills) === JSON.stringify(input.draft.skills) &&
+    sameNameList(nextDraft.identity.languages, input.draft.identity.languages) &&
+    sameNameList(nextDraft.identity.tools, input.draft.identity.tools) &&
+    JSON.stringify(nextDraft.identity.armor) === JSON.stringify(input.draft.identity.armor) &&
+    sameNameList(
+      nextDraft.identity.weapons.extras ?? [],
+      input.draft.identity.weapons.extras ?? [],
+    ) &&
+    nextDraft.identity.size === input.draft.identity.size &&
+    nextDraft.identity.darkvision === input.draft.identity.darkvision &&
+    nextDraft.speed === input.draft.speed &&
+    nextDraft.climbSpeed === input.draft.climbSpeed &&
+    nextDraft.swimSpeed === input.draft.swimSpeed &&
+    nextDraft.flySpeed === input.draft.flySpeed &&
+    nextDraft.weapons === input.draft.weapons &&
+    JSON.stringify(nextDraft.spells.known) === JSON.stringify(input.draft.spells.known) &&
+    !traitsChanged &&
+    JSON.stringify(picks) === JSON.stringify(input.draft.raceGrantPicks ?? emptyRacePicks())
+
+  if (unchanged) return input.draft
+  return nextDraft
 }
 
 export { readAppliedRaceGrant, emptyRacePicks, resolveRaceGrantDef }

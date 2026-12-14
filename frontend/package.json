@@ -37,6 +37,7 @@
     "selfcheck:background-setup": "tsx src/shared/dnd/backgroundSetupValidation.selfcheck.ts",
     "selfcheck:background-choices": "tsx src/shared/dnd/backgroundChoiceRules.selfcheck.ts",
     "selfcheck:background-gear-bind": "tsx src/features/characters/backgroundGearBind.selfcheck.ts",
+    "selfcheck:catalog-sheet-heal": "tsx --tsconfig tsconfig.app.json src/features/characters/catalogSheetHeal.selfcheck.ts",
     "selfcheck:race-effects-contract": "tsx src/shared/dnd/raceEffectsContract.selfcheck.ts",
     "selfcheck:racial-spells-sheet": "tsx --tsconfig tsconfig.app.json src/features/characters/racialSpellsSheet.selfcheck.ts",
     "selfcheck:race-create-choices": "tsx src/shared/dnd/raceCreateChoices.selfcheck.ts",

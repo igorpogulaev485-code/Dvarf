@@ -92,7 +92,8 @@ import {
   wizardBookSkillGrants2024,
 } from '../../../shared/dnd/wizardBook2024Features'
 import { saveBonusFromFeatures } from '../ClassFeaturesPanel'
-import { ensureRaceNaturalWeaponAttacks, raceNaturalWeaponAttacksMatch, syncRaceSpellsForSheetState } from '../raceEffects'
+import { ensureRaceNaturalWeaponAttacks, raceNaturalWeaponAttacksMatch, recalcRaceGrantOnOpen, syncRaceSpellsForSheetState } from '../raceEffects'
+import { catalogSheetHealDone, stampCatalogSheetHeal } from '../catalogSheetHeal'
 import { characterHasCasterClass, highestSpellSlotLevelForClasses } from '../../../shared/dnd/casterProgression'
 import { syncSubclassAlwaysPreparedSpells } from '../subclassEffects'
 import { resolveDragonbornAncestryBreath } from '../../../shared/dnd/o06StylesBreathInvocations'
@@ -118,19 +119,78 @@ export function useSheetEditorPart2(model: SheetModel) {
         model.raceCatalogCacheRef.current = rows
         model.setRaceCatalogRows(rows)
         // Backfill natural-weapon cards + movement speeds for races chosen earlier.
-        model.setDraft((prev) => {
-          if (!prev.raceGrant) return prev
+        model.setDraft((prevDraft) => {
+          let prev = prevDraft
+          if (!prev.raceGrant) {
+            if (catalogSheetHealDone(prev.migrations, 'race')) return prev
+            return { ...prev, migrations: stampCatalogSheetHeal(prev.migrations, 'race') }
+          }
           const entry =
             rows.find((row) => row.id === prev.raceGrant!.raceCatalogId) ??
             rows.find((row) => row.slug === prev.raceGrant!.slug)
+          const parent = entry?.parent_id
+            ? rows.find((row) => row.id === entry.parent_id)
+            : null
           const catalogDef = entry
             ? resolveRaceGrantDef({
                 raceName: entry.name_ru,
                 catalogSlug: entry.slug,
                 catalogData: entry.data,
+                parentSlug: parent?.slug ?? prev.raceGrant.parentSlug,
                 nameRu: entry.name_ru,
               })
             : null
+          if (!catalogSheetHealDone(prev.migrations, 'race')) {
+            const slice =
+              typeof model.raceSliceFrom === 'function'
+                ? model.raceSliceFrom(prev)
+                : {
+                    identity: prev.identity,
+                    skills: prev.skills,
+                    abilities: prev.abilities,
+                    speed: prev.speed,
+                    climbSpeed: prev.climbSpeed,
+                    swimSpeed: prev.swimSpeed,
+                    flySpeed: prev.flySpeed,
+                    textBlocks: prev.textBlocks,
+                    weapons: prev.weapons,
+                    spells: prev.spells,
+                    raceGrant: prev.raceGrant,
+                    raceGrantPicks: prev.raceGrantPicks,
+                    classGrantedSkills: new Set<string>(prev.backgroundGrant?.skills ?? []),
+                    classGrantedTools: new Set<string>(),
+                    classGrantedArmor: new Set<never>(),
+                    classGrantedWeaponExtras: new Set<string>(),
+                  }
+            const next = recalcRaceGrantOnOpen({
+              draft: slice,
+              selected: entry ?? null,
+              catalogDef,
+              characterLevel: totalCharacterLevel(prev.classes),
+              hasCasterClass: characterHasCasterClass(prev.classes),
+            })
+            prev = {
+              ...(next === slice
+                ? prev
+                : {
+                    ...prev,
+                    identity: next.identity,
+                    skills: next.skills,
+                    abilities: next.abilities,
+                    speed: next.speed,
+                    climbSpeed: next.climbSpeed,
+                    swimSpeed: next.swimSpeed,
+                    flySpeed: next.flySpeed,
+                    textBlocks: next.textBlocks,
+                    weapons: next.weapons,
+                    spells: next.spells,
+                    raceGrant: next.raceGrant,
+                    raceGrantPicks: next.raceGrantPicks,
+                  }),
+              migrations: stampCatalogSheetHeal(prev.migrations, 'race'),
+            }
+          }
+          if (!prev.raceGrant) return prev
           const catalogWeapons = catalogDef?.naturalWeapons ?? null
           const weaponsSource =
             catalogWeapons && catalogWeapons.length > 0
