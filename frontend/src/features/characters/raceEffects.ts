@@ -31,6 +31,10 @@ import {
   type RaceRacialSpell,
 } from '../../shared/dnd/raceGrants'
 import {
+  simicNaturalWeapons,
+  simicRacialResources,
+} from '../../shared/dnd/simicEnhancement'
+import {
   proficiencyBonusForLevel,
   raceSpellId,
   stripRaceSheetSpells,
@@ -359,7 +363,11 @@ export function applyRaceGrantToDraft(input: {
   )
   const featName = input.featNameRu?.trim() || ''
   const traitsText = [
-    buildTraitsWithPicks({ def, picks }),
+    buildTraitsWithPicks({
+      def,
+      picks,
+      characterLevel: Math.max(1, Math.floor(input.characterLevel ?? 1)),
+    }),
     featName ? `Черта: ${featName}.` : '',
   ]
     .filter(Boolean)
@@ -398,7 +406,12 @@ export function applyRaceGrantToDraft(input: {
     return { ...block, value: upsertRaceTraitsBlock(block.value, traitsText) }
   })
 
-  const naturalWeapons = def.naturalWeapons
+  const applyLevel = Math.max(1, Math.floor(input.characterLevel ?? 1))
+  const naturalWeapons = simicNaturalWeapons({
+    def,
+    picks,
+    characterLevel: applyLevel,
+  })
   const weapons = syncRaceNaturalWeaponAttacks({
     weapons: cleared.weapons,
     raceSlug: def.slug,
@@ -421,7 +434,7 @@ export function applyRaceGrantToDraft(input: {
   const darkvision = resolveRaceDarkvision({ def, picks })
   const movement = resolveRaceMovement({
     walk: raceSpeed,
-    movement: raceMovementSpecForPicks({ def, picks }),
+    movement: raceMovementSpecForPicks({ def, picks, characterLevel: applyLevel }),
   })
 
   const nextGrant: AppliedRaceGrant = {
@@ -462,7 +475,11 @@ export function applyRaceGrantToDraft(input: {
         ? vedalkenRollBonuses({ skills: skillsApplied, tools: toolsApplied })
         : [...(def.rollBonuses ?? [])],
     racialSpells,
-    racialResources: [...def.racialResources],
+    racialResources: simicRacialResources({
+      def,
+      picks,
+      characterLevel: applyLevel,
+    }),
     revelationId: picks.revelationId,
     revelationDeferred: Boolean(
       picks.revelationId &&
@@ -762,7 +779,14 @@ export function recalcRaceGrantOnOpen(input: {
     picks.abilityBonusModeId,
   )
   const featBit = grant.traitsText.match(/Черта:\s*[^.]+\./)?.[0] ?? ''
-  const traitsText = [buildTraitsWithPicks({ def, picks }), featBit]
+  const traitsText = [
+    buildTraitsWithPicks({
+      def,
+      picks,
+      characterLevel: Math.max(1, Math.floor(input.characterLevel ?? 1)),
+    }),
+    featBit,
+  ]
     .filter(Boolean)
     .join(' ')
   const skillsApplied = uniqueStrings([...def.skillProficiencies, ...picks.skills])
@@ -774,11 +798,20 @@ export function recalcRaceGrantOnOpen(input: {
   const darkvision = resolveRaceDarkvision({ def, picks })
   const movement = resolveRaceMovement({
     walk: raceSpeed,
-    movement: raceMovementSpecForPicks({ def, picks }),
+    movement: raceMovementSpecForPicks({
+      def,
+      picks,
+      characterLevel: Math.max(1, Math.floor(input.characterLevel ?? 1)),
+    }),
   })
   const resists = raceResistsFromCatalog(def, picks.ancestryId ?? grant.ancestryId)
   const racialSpells = resolveRacialSpellsForGrant({ def, picks })
-  const naturalWeapons = def.naturalWeapons
+  const healLevel = Math.max(1, Math.floor(input.characterLevel ?? 1))
+  const naturalWeapons = simicNaturalWeapons({
+    def,
+    picks,
+    characterLevel: healLevel,
+  })
 
   const oldSkills = new Set(grant.skills)
   const skills = { ...input.draft.skills }
@@ -924,7 +957,11 @@ export function recalcRaceGrantOnOpen(input: {
           )
         : [...(def.rollBonuses ?? [])],
     racialSpells,
-    racialResources: [...def.racialResources],
+    racialResources: simicRacialResources({
+      def,
+      picks,
+      characterLevel: healLevel,
+    }),
     revelationId: picks.revelationId,
     seasonId: picks.seasonId,
     castingAbility: chosenRaceCastingAbility(picks) ?? grant.castingAbility ?? null,
@@ -1015,6 +1052,96 @@ export function recalcRaceGrantOnOpen(input: {
 
   if (unchanged) return input.draft
   return nextDraft
+}
+
+/**
+ * Simic effects follow the saved picks and the current level.
+ * A manual climb/swim the player changed away from the previous grant stays.
+ */
+export function refreshSimicGrantForLevel(input: {
+  draft: RaceGrantDraftSlice
+  catalogDef: RaceGrantDef | null
+  characterLevel: number
+}): RaceGrantDraftSlice {
+  const grant = input.draft.raceGrant
+  const def = input.catalogDef
+  if (!grant || !def || def.slug !== 'simic_hybrid') return input.draft
+  const picks = input.draft.raceGrantPicks ?? emptyRacePicks()
+  const level = Math.max(1, Math.floor(input.characterLevel))
+  const movement = resolveRaceMovement({
+    walk: def.speed,
+    movement: raceMovementSpecForPicks({ def, picks, characterLevel: level }),
+  })
+  const naturalWeapons = simicNaturalWeapons({ def, picks, characterLevel: level })
+  const racialResources = simicRacialResources({ def, picks, characterLevel: level })
+  const featBit = grant.traitsText.match(/Черта:\s*[^.]+\./)?.[0] ?? ''
+  const traitsText = [buildTraitsWithPicks({ def, picks, characterLevel: level }), featBit]
+    .filter(Boolean)
+    .join(' ')
+
+  let climbSpeed = input.draft.climbSpeed
+  let swimSpeed = input.draft.swimSpeed
+  let flySpeed = input.draft.flySpeed
+  if (climbSpeed == null || climbSpeed === (grant.movement?.climb ?? null)) {
+    climbSpeed = movement.climb
+  }
+  if (swimSpeed == null || swimSpeed === (grant.movement?.swim ?? null)) {
+    swimSpeed = movement.swim
+  }
+  if (flySpeed == null || flySpeed === (grant.movement?.fly ?? null)) {
+    flySpeed = movement.fly
+  }
+
+  const weaponsMatch = raceNaturalWeaponAttacksMatch({
+    weapons: input.draft.weapons,
+    raceSlug: def.slug,
+    naturalWeapons,
+  })
+  const weapons = weaponsMatch
+    ? input.draft.weapons
+    : syncRaceNaturalWeaponAttacks({
+        weapons: input.draft.weapons,
+        raceSlug: def.slug,
+        naturalWeapons,
+      })
+
+  const textBlocks = input.draft.textBlocks.map((block) => {
+    if (block.key !== 'traits') return block
+    const current = blockPlainText(block)
+    const nextPlain = upsertRaceTraitsBlock(current, traitsText)
+    if (nextPlain === current) return block
+    return withBlockPlainText(block, nextPlain)
+  })
+
+  const nextGrant: AppliedRaceGrant = {
+    ...grant,
+    movement,
+    naturalWeapons,
+    racialResources,
+    traitsText,
+    traitCards: def.traitCards.length > 0 ? def.traitCards : grant.traitCards,
+  }
+
+  if (
+    JSON.stringify(nextGrant) === JSON.stringify(grant) &&
+    climbSpeed === input.draft.climbSpeed &&
+    swimSpeed === input.draft.swimSpeed &&
+    flySpeed === input.draft.flySpeed &&
+    weapons === input.draft.weapons &&
+    textBlocks.every((block, index) => block === input.draft.textBlocks[index])
+  ) {
+    return input.draft
+  }
+
+  return {
+    ...input.draft,
+    raceGrant: nextGrant,
+    climbSpeed,
+    swimSpeed,
+    flySpeed,
+    weapons,
+    textBlocks,
+  }
 }
 
 export { readAppliedRaceGrant, emptyRacePicks, resolveRaceGrantDef }

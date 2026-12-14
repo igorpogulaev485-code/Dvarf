@@ -37,7 +37,7 @@ import { withSyncedHitDiceSummary } from '../play'
 import { unlockFeaturesForClasses } from '../../../shared/dnd/classFeatures'
 import { withPactTomeCantripsStep } from '../pactTomeEffects'
 import { type IdentityExtras } from '../identity'
-import { revokeRaceGrant, syncRaceSpellsForSheetState } from '../raceEffects'
+import { refreshSimicGrantForLevel, revokeRaceGrant, syncRaceSpellsForSheetState } from '../raceEffects'
 import { characterHasCasterClass } from '../../../shared/dnd/casterProgression'
 import { freeBookSlotsAtLevel } from '../../../shared/dnd/wizardSpellbook'
 import { isCountedKnownForm2024 } from '../../../shared/dnd/druid2024Features'
@@ -479,19 +479,44 @@ export function installSheetActions3(model: SheetModel) {
       })
       tableChanged = reconciled.tableChanged
       const merged = model.mergeSubclassSlice(withRaceSpells, reconciled.slice)
+      const catalogRow =
+        model.raceCatalogRows.find((row: CatalogEntry) => row.id === merged.raceGrant?.raceCatalogId) ??
+        model.raceCatalogRows.find((row: CatalogEntry) => row.slug === merged.raceGrant?.slug) ??
+        null
+      const catalogDef = catalogRow
+        ? resolveRaceGrantDef({
+            raceName: catalogRow.name_ru,
+            catalogSlug: catalogRow.slug,
+            catalogData: catalogRow.data,
+            nameRu: catalogRow.name_ru,
+          })
+        : null
+      const simic = refreshSimicGrantForLevel({
+        draft: model.raceSliceFrom(merged),
+        catalogDef,
+        characterLevel: nextLevel,
+      })
+      const withSimic = model.mergeRaceSlice(merged, simic)
       const draconicResilience = (model.unlockedFeatures ?? []).some(
         (f: { id?: string }) => f.id === 'draconic_resilience',
       )
       return {
-        ...merged,
+        ...withSimic,
         passiveHpBonuses: expectedPassiveHpBonuses({
           classes: nextClasses,
           draconicResilience,
-          raceSlug: merged.raceGrant?.slug ?? null,
+          raceSlug: withSimic.raceGrant?.slug ?? null,
         }),
       }
     })
     model.setLevelUpOpen(false)
+    const promptSimicLevel5 = (level: number, blocked: boolean) => {
+      if (blocked) return
+      if (model.draft.raceGrant?.slug !== 'simic_hybrid') return
+      if (level < 5) return
+      if (model.draft.raceGrantPicks?.variableTraitLevel5Id) return
+      void model.openRaceSetupFromNeedsSetup()
+    }
     const sheetEdition = model.baseCharacter?.rules_edition ?? model.rulesEdition ?? '2014'
     if (sheetEdition === '2024') {
       const hpNote2024 = ` · хиты +${Math.max(0, Math.floor(choice.hpGain))}`
@@ -537,7 +562,11 @@ export function installSheetActions3(model: SheetModel) {
         })
         if (steps.length > 0) {
           model.openGuidedWizard({ steps, index: 0 })
+        } else {
+          promptSimicLevel5(nextLevel, false)
         }
+      } else {
+        promptSimicLevel5(nextLevel, Boolean(newMulticlassRow))
       }
       return
     }
@@ -619,9 +648,14 @@ export function installSheetActions3(model: SheetModel) {
           feature.level === leveledRow.level &&
           isAsiFeature(feature),
       )
+      const asiPending = Boolean(
+        asiAtLevel &&
+          !asiAlreadyApplied(model.draft.classAsi, leveledRow.id, asiAtLevel.id),
+      )
+      promptSimicLevel5(nextLevel, asiPending)
       if (
         asiAtLevel &&
-        !asiAlreadyApplied(model.draft.classAsi, leveledRow.id, asiAtLevel.id)
+        asiPending
       ) {
         model.setPendingAsi({
           classEntryId: leveledRow.id,
@@ -657,6 +691,13 @@ export function installSheetActions3(model: SheetModel) {
       .filter(([, amount]) => amount)
       .map(([key, amount]) => `${ABILITY_LABELS[key as AbilityKey]}+${amount}`)
     model.onToast(bits.length ? `Увеличение характеристик: ${bits.join(', ')}` : 'Увеличение характеристик записано')
+    if (
+      model.draft.raceGrant?.slug === 'simic_hybrid' &&
+      totalCharacterLevel(model.draft.classes) >= 5 &&
+      !model.draft.raceGrantPicks?.variableTraitLevel5Id
+    ) {
+      void model.openRaceSetupFromNeedsSetup()
+    }
   }
 
   model.finishWizardQueue = function finishWizardQueue(prev: GuidedWizardSession) {
@@ -667,6 +708,13 @@ export function installSheetActions3(model: SheetModel) {
       if (!model.draft.raceName.trim()) {
         model.onToast('Класс готов. Дальше — раса (если даст черту, мастер подскажет)')
       }
+    }
+    if (
+      model.draft.raceGrant?.slug === 'simic_hybrid' &&
+      totalCharacterLevel(model.draft.classes) >= 5 &&
+      !model.draft.raceGrantPicks?.variableTraitLevel5Id
+    ) {
+      void model.openRaceSetupFromNeedsSetup()
     }
     return null
   }

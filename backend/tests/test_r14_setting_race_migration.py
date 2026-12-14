@@ -34,7 +34,7 @@ def test_setting_race_specs_have_required_fields() -> None:
     assert races["vedalken"]["skill_choices"]["count"] == 1
     assert races["vedalken"]["tool_choices"]["count"] == 1
     choices = {row["id"] for row in races["simic_hybrid"]["variable_trait_choices"]}
-    assert choices == {"grappling_appendages", "nimble_climber", "underwater_adaptation"}
+    assert choices == {"manta_glide", "nimble_climber", "underwater_adaptation"}
     assert races["leonin"]["racial_resources"][0]["id"] == "daunting_roar"
     satyr_tools = races["satyr"]["tool_choices"]
     assert satyr_tools["count"] == 1
@@ -48,4 +48,4 @@ def test_setting_race_revision_is_single_head() -> None:
     assert mod.down_revision == "b14bgcat01"
     cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["r14tiefscag01"]
+    assert script.get_heads() == ["r14simic5lv"]

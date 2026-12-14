@@ -94,7 +94,7 @@ import {
   wizardBookSkillGrants2024,
 } from '../../../shared/dnd/wizardBook2024Features'
 import { saveBonusFromFeatures } from '../ClassFeaturesPanel'
-import { ensureRaceNaturalWeaponAttacks, raceNaturalWeaponAttacksMatch, recalcRaceGrantOnOpen, syncRaceSpellsForSheetState } from '../raceEffects'
+import { ensureRaceNaturalWeaponAttacks, raceNaturalWeaponAttacksMatch, recalcRaceGrantOnOpen, refreshSimicGrantForLevel, syncRaceSpellsForSheetState } from '../raceEffects'
 import { catalogSheetFeatTextRefreshDue, catalogSheetHealDone, stampCatalogSheetHeal } from '../catalogSheetHeal'
 import { characterHasCasterClass, highestSpellSlotLevelForClasses } from '../../../shared/dnd/casterProgression'
 import { syncSubclassAlwaysPreparedSpells } from '../subclassEffects'
@@ -223,7 +223,11 @@ export function useSheetEditorPart2(model: SheetModel) {
             const picks = prev.raceGrantPicks ?? emptyRacePicks()
             const movement = resolveRaceMovement({
               walk: catalogDef.speed,
-              movement: raceMovementSpecForPicks({ def: catalogDef, picks }),
+              movement: raceMovementSpecForPicks({
+                def: catalogDef,
+                picks,
+                characterLevel: totalCharacterLevel(prev.classes),
+              }),
             })
             const grantMove = prev.raceGrant.movement
             const grantEmpty =
@@ -425,19 +429,7 @@ export function useSheetEditorPart2(model: SheetModel) {
             picks: prev.raceGrantPicks,
           })
 
-          if (
-            nextWeapons === prev.weapons &&
-            nextGrant === prev.raceGrant &&
-            nextSpells === prev.spells &&
-            nextIdentity === prev.identity &&
-            nextSkills === prev.skills &&
-            climbSpeed === prev.climbSpeed &&
-            swimSpeed === prev.swimSpeed &&
-            flySpeed === prev.flySpeed
-          ) {
-            return prev
-          }
-          return {
+          const synced = {
             ...prev,
             weapons: nextWeapons,
             spells: nextSpells,
@@ -447,6 +439,36 @@ export function useSheetEditorPart2(model: SheetModel) {
             climbSpeed,
             swimSpeed,
             flySpeed,
+          }
+          const refreshed =
+            typeof model.raceSliceFrom === 'function'
+              ? refreshSimicGrantForLevel({
+                  draft: model.raceSliceFrom(synced),
+                  catalogDef,
+                  characterLevel: totalCharacterLevel(prev.classes),
+                })
+              : synced
+          if (
+            refreshed.weapons === prev.weapons &&
+            refreshed.raceGrant === prev.raceGrant &&
+            nextSpells === prev.spells &&
+            nextIdentity === prev.identity &&
+            nextSkills === prev.skills &&
+            refreshed.climbSpeed === prev.climbSpeed &&
+            refreshed.swimSpeed === prev.swimSpeed &&
+            refreshed.flySpeed === prev.flySpeed &&
+            refreshed.textBlocks === prev.textBlocks
+          ) {
+            return prev
+          }
+          return {
+            ...synced,
+            weapons: refreshed.weapons,
+            raceGrant: refreshed.raceGrant,
+            climbSpeed: refreshed.climbSpeed,
+            swimSpeed: refreshed.swimSpeed,
+            flySpeed: refreshed.flySpeed,
+            textBlocks: refreshed.textBlocks,
           }
         })
       })
@@ -559,6 +581,7 @@ export function useSheetEditorPart2(model: SheetModel) {
         proficiencyBonus: proficiencyBonusForTotalLevel(
           totalCharacterLevel(prev.classes),
         ),
+        constitutionModifier: abilityModifier(prev.abilities.con ?? 10),
       })
       const nextResources = syncRaceResources(prev.play.resources, desired)
       if (
@@ -586,6 +609,7 @@ export function useSheetEditorPart2(model: SheetModel) {
     model.draft.raceGrant?.racialResources,
     model.characterLevel,
     model.draft.classes,
+    model.draft.abilities.con,
   ])
 
   // Diamond Soul (and similar): force-enable save proficiencies from features.

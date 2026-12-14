@@ -94,6 +94,7 @@ import {
 } from '../../../shared/dnd/edition2024Classes'
 import { fightingStyleAcBonusFromIds } from '../../../shared/dnd/fightingStyles'
 import { forgeDomainAcBonus } from '../forgeDomainEffects'
+import { simicCarapaceAcBonus } from '../../../shared/dnd/simicEnhancement'
 import {
   elegantCourtierPersuasionBonus,
   hasDraconicResilienceFeature,
@@ -1237,6 +1238,16 @@ export function useSheetEditorPart3(model: SheetModel) {
       coreAc += forgeAc
       gearSummary = `${gearSummary} · душа кузницы +${forgeAc}`
     }
+    const carapaceAc = simicCarapaceAcBonus({
+      slug: model.draft.raceGrant?.slug,
+      picks: model.draft.raceGrantPicks,
+      characterLevel: model.characterLevel,
+      wearingHeavyArmor: pieces.armor?.kind === 'heavy',
+    })
+    if (carapaceAc > 0) {
+      coreAc += carapaceAc
+      gearSummary = `${gearSummary} · панцирь +${carapaceAc}`
+    }
     const dualWieldAc = dualWielderAcBonus(
       model.draft.featGrants,
       model.draft.inventory.items,
@@ -1347,6 +1358,8 @@ export function useSheetEditorPart3(model: SheetModel) {
     model.draft.play.resources,
     model.draft.abilities.int,
     model.draft.raceGrant,
+    model.draft.raceGrantPicks,
+    model.characterLevel,
     model.fightingStyleIds,
     model.draft.modifiers,
     model.raceCatalogRows,

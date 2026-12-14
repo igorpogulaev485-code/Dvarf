@@ -236,7 +236,7 @@ def test_alembic_single_head_is_p24_n01():
         "p24fixenum01",
         "p24n01r02",
         "p24n01r03",
-        "j11sunfwep01", "k12tolldead01", "k13harenhop01", "k14diplbg01", "k15luckbow01", "k16bracers01", "k17braceammo01", "k18bardtce01", "k19lrcxbow01", "r13racecat01", "r14racecnt01", "r14yuanuses01", "r14racechoice01", "b14bgcat01", "r14setrace01", "b14bgvar01", "b14bggold01", "b14featcat01", "b14bgnames01", "b14feattext01", "b14featch01", "r14raceimm01", "r14tiefscag01",
+        "j11sunfwep01", "k12tolldead01", "k13harenhop01", "k14diplbg01", "k15luckbow01", "k16bracers01", "k17braceammo01", "k18bardtce01", "k19lrcxbow01", "r13racecat01", "r14racecnt01", "r14yuanuses01", "r14racechoice01", "b14bgcat01", "r14setrace01", "b14bgvar01", "b14bggold01", "b14featcat01", "b14bgnames01", "b14feattext01", "b14featch01", "r14raceimm01", "r14tiefscag01", "r14simic5lv",
     }
     ancestor_ids = {
         rev.revision for rev in script.walk_revisions(base="base", head=heads[0])

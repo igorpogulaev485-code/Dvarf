@@ -24,14 +24,24 @@ export type DesiredRaceResource = {
 export function desiredRaceResources(input: {
   racialResources: RaceRacialResourceDef[]
   proficiencyBonus: number
+  /** Constitution modifier. Acid spit uses this, minimum 1. */
+  constitutionModifier?: number
 }): DesiredRaceResource[] {
   const out: DesiredRaceResource[] = []
   for (const row of input.racialResources) {
     const max =
       row.maxFrom === 'proficiency_bonus'
         ? Math.max(0, Math.floor(input.proficiencyBonus))
-        : Math.max(0, Math.floor(row.maxFixed ?? 0))
-    if (row.maxFrom !== 'proficiency_bonus' && max <= 0) continue
+        : row.maxFrom === 'constitution_modifier'
+          ? Math.max(1, Math.floor(input.constitutionModifier ?? 0))
+          : Math.max(0, Math.floor(row.maxFixed ?? 0))
+    if (
+      row.maxFrom !== 'proficiency_bonus' &&
+      row.maxFrom !== 'constitution_modifier' &&
+      max <= 0
+    ) {
+      continue
+    }
     const reset: ResourceReset = row.reset === 'short' ? 'short' : 'long'
     out.push({
       id: raceResourceId(row.id),
