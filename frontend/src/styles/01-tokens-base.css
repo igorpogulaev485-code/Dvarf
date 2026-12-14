@@ -1020,23 +1020,23 @@ a.ui-button--primary {
   );
 }
 
-/* Mobile desk: fade gutter matches tap-min; small chevron sits in the gutter, not over chips */
+/* Mobile desk: fade overlays the clipped chip; chevron sits in the fade, not in a blank gutter */
 .play-desk--mobile .ui-scroll-row__edge--left {
-  width: var(--tap-min, 44px);
+  width: 52px;
   background: linear-gradient(
     to right,
     #fff 0%,
-    color-mix(in srgb, #fff 82%, var(--desk-ink, #2d2d2a) 8%) 38%,
+    color-mix(in srgb, #fff 92%, transparent) 46%,
     transparent 100%
   );
 }
 
 .play-desk--mobile .ui-scroll-row__edge--right {
-  width: var(--tap-min, 44px);
+  width: 52px;
   background: linear-gradient(
     to left,
     #fff 0%,
-    color-mix(in srgb, #fff 82%, var(--desk-ink, #2d2d2a) 8%) 38%,
+    color-mix(in srgb, #fff 92%, transparent) 46%,
     transparent 100%
   );
 }
@@ -1055,9 +1055,8 @@ a.ui-button--primary {
 }
 
 /*
- * Phone: gutter under the chevron only where the arrow is shown.
- * Right when ›; left only when scrolled and ‹ is shown — start flush with
- * character card / «Атаки · Заклинания». Absolute edges sit in the shell pad.
+ * Phone: no reserved gutter beside the arrow. The strip stays full width;
+ * the next chip peeks under the edge fade, and › / ‹ sit on that fade.
  */
 .play-desk--mobile .ui-scroll-row {
   padding-inline-start: 0;
@@ -1065,17 +1064,15 @@ a.ui-button--primary {
   box-sizing: border-box;
 }
 
-.play-desk--mobile .ui-scroll-row.ui-scroll-row--edge-right {
-  padding-inline-end: var(--tap-min, 44px);
-}
-
+.play-desk--mobile .ui-scroll-row.ui-scroll-row--edge-right,
 .play-desk--mobile .ui-scroll-row.ui-scroll-row--edge-left {
-  padding-inline-start: var(--tap-min, 44px);
+  padding-inline-end: 0;
+  padding-inline-start: 0;
 }
 
 .play-desk--mobile .ui-scroll-row > [class]:not(.ui-scroll-row__edge) {
-  padding-inline: 0;
-  scroll-padding-inline: 12px;
+  padding-inline: 6px;
+  scroll-padding-inline: 16px;
   box-sizing: border-box;
   max-width: 100%;
 }
