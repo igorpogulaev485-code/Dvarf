@@ -13,6 +13,9 @@ type NameListPickerProps = {
   selected: string[]
   placeholder: string
   onChange: (next: string[]) => void
+  /** Tap the name itself. The × still removes the chip. */
+  onActivate?: (name: string) => void
+  activateLabel?: (name: string) => string
 }
 
 /** Combobox + removable chips — same UX as languages/tools. */
@@ -23,6 +26,8 @@ export function NameListPicker({
   selected,
   placeholder,
   onChange,
+  onActivate,
+  activateLabel,
 }: NameListPickerProps) {
   const [query, setQuery] = useState('')
 
@@ -73,20 +78,42 @@ export function NameListPicker({
       </div>
       {selected.length > 0 ? (
         <div className="tag-row" aria-label={`Выбрано: ${title}`}>
-          {selected.map((name) => (
-            <button
-              key={name}
-              type="button"
-              className="tag-chip"
-              onClick={() => onChange(toggleNameInList(selected, name))}
-              title="Убрать"
-            >
-              <span>{name}</span>
-              <span className="tag-chip__x" aria-hidden>
-                ×
+          {selected.map((name) =>
+            onActivate ? (
+              <span key={name} className="tag-chip tag-chip--split">
+                <button
+                  type="button"
+                  className="tag-chip__name"
+                  onClick={() => onActivate(name)}
+                  aria-label={activateLabel ? activateLabel(name) : name}
+                >
+                  {name}
+                </button>
+                <button
+                  type="button"
+                  className="tag-chip__x"
+                  title="Убрать"
+                  aria-label={`Убрать ${name}`}
+                  onClick={() => onChange(toggleNameInList(selected, name))}
+                >
+                  ×
+                </button>
               </span>
-            </button>
-          ))}
+            ) : (
+              <button
+                key={name}
+                type="button"
+                className="tag-chip"
+                onClick={() => onChange(toggleNameInList(selected, name))}
+                title="Убрать"
+              >
+                <span>{name}</span>
+                <span className="tag-chip__x" aria-hidden>
+                  ×
+                </span>
+              </button>
+            ),
+          )}
         </div>
       ) : (
         <Text tone="muted" className="multi-pick__empty">

@@ -274,6 +274,36 @@
   line-height: 1;
 }
 
+.tag-chip--split {
+  cursor: default;
+  padding: 0;
+  gap: 0;
+}
+
+.tag-chip__name,
+.tag-chip--split .tag-chip__x {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+
+.tag-chip__name {
+  min-width: 0;
+  padding: 4px 2px 4px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag-chip--split .tag-chip__x {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px 8px 4px 4px;
+}
+
 .tag-chip__remove {
   display: inline-flex;
   align-items: center;

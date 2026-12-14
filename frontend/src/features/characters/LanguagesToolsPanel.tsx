@@ -1,8 +1,9 @@
 import { HoverTipCard, PANEL_HELP, panelExplain } from '../onboarding'
-import { Button, Panel, Stack } from '../../ui'
+import { Panel, Stack } from '../../ui'
 import {
   LANGUAGE_PRESETS,
   TOOL_PRESETS,
+  readNameList,
 } from './languagesTools'
 import { NameListPicker } from './NameListPicker'
 
@@ -10,7 +11,7 @@ type LanguagesToolsPanelProps = {
   languages: string[]
   tools: string[]
   onChange: (patch: { languages?: string[]; tools?: string[] }) => void
-  /** Roll a tool check. The chip itself still only removes the tool. */
+  /** Roll a tool check. The chip name rolls; the × still removes the tool. */
   onRollTool?: (toolName: string) => void
 }
 
@@ -20,6 +21,7 @@ export function LanguagesToolsPanel({
   onChange,
   onRollTool,
 }: LanguagesToolsPanelProps) {
+  const uniqueTools = readNameList(tools)
   return (
     <Panel
       title="Языки и инструменты"
@@ -30,33 +32,24 @@ export function LanguagesToolsPanel({
           title="Языки"
           hint="Начните вводить — выберите из списка или свой вариант. Плашка снимается кликом."
           presets={LANGUAGE_PRESETS}
-          selected={languages}
+          selected={readNameList(languages)}
           placeholder="Найти язык…"
           onChange={(next) => onChange({ languages: next })}
         />
         <NameListPicker
           title="Инструменты"
-          hint="Воровские, ремесло, музыка, транспорт — плюс свой текст. Плашка снимается кликом."
+          hint={
+            onRollTool
+              ? 'Воровские, ремесло, музыка, транспорт — плюс свой текст. Имя бросает проверку, крестик снимает владение.'
+              : 'Воровские, ремесло, музыка, транспорт — плюс свой текст. Плашка снимается кликом.'
+          }
           presets={TOOL_PRESETS}
-          selected={tools}
+          selected={uniqueTools}
           placeholder="Найти инструмент…"
           onChange={(next) => onChange({ tools: next })}
+          onActivate={onRollTool}
+          activateLabel={onRollTool ? (name) => `Проверка · ${name}` : undefined}
         />
-        {onRollTool && tools.length > 0 ? (
-          <div className="tag-row" aria-label="Проверка инструментом">
-            {tools.map((name) => (
-              <Button
-                key={name}
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => onRollTool(name)}
-              >
-                {name}
-              </Button>
-            ))}
-          </div>
-        ) : null}
       </Stack>
     </Panel>
   )
