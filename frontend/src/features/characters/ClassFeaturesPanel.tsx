@@ -322,6 +322,8 @@ type ClassFeaturesPanelProps = {
   darkvision?: number
   /** Race + active items: «Сопротивления: огонь». */
   defenseSummary?: string
+  /** Creature size on the abilities tab, e.g. «Маленький». */
+  raceSizeLabel?: string
   raceName?: string
   /** Structured race traits (catalog trait_cards) or fallback from traitsText. */
   raceTraitCards?: RaceTraitCard[]
@@ -3477,6 +3479,7 @@ export function ClassFeaturesPanel({
   featGrants = [],
   darkvision = 0,
   defenseSummary = '',
+  raceSizeLabel = '',
   raceName = '',
   raceTraitCards = [],
   raceTraitsText = '',
@@ -3634,7 +3637,10 @@ export function ClassFeaturesPanel({
   }, [raceTraitCards, raceTraitsText, darkvision])
 
   const showRace =
-    (darkvision > 0 || resolvedRaceTraits.length > 0 || Boolean(defenseSummary)) &&
+    (darkvision > 0 ||
+      resolvedRaceTraits.length > 0 ||
+      Boolean(defenseSummary) ||
+      Boolean(raceSizeLabel)) &&
     (filter === 'all' || filter === 'passive')
   const showBackground =
     Boolean(backgroundFeature) && (filter === 'all' || filter === 'passive')
@@ -3648,7 +3654,12 @@ export function ClassFeaturesPanel({
     ).length
     const passive =
       features.filter((f) => f.kind === 'passive').length +
-      (darkvision > 0 || resolvedRaceTraits.length > 0 || Boolean(defenseSummary) ? 1 : 0) +
+      (darkvision > 0 ||
+      resolvedRaceTraits.length > 0 ||
+      Boolean(defenseSummary) ||
+      Boolean(raceSizeLabel)
+        ? 1
+        : 0) +
       (backgroundFeature ? 1 : 0)
     const custom = customFeatures.length
     return { all: features.length + custom, resource, needsChoice, passive, custom }
@@ -3659,6 +3670,7 @@ export function ClassFeaturesPanel({
     darkvision,
     resolvedRaceTraits.length,
     defenseSummary,
+    raceSizeLabel,
     backgroundFeature,
     customFeatures.length,
   ])
@@ -3776,10 +3788,22 @@ export function ClassFeaturesPanel({
               {raceName || 'Раса'}
               <span className="feature-group__count">
                 {' '}
-                · {(darkvision > 0 ? 1 : 0) + (defenseSummary ? 1 : 0) + resolvedRaceTraits.length}
+                ·{' '}
+                {(darkvision > 0 ? 1 : 0) +
+                  (defenseSummary ? 1 : 0) +
+                  (raceSizeLabel ? 1 : 0) +
+                  resolvedRaceTraits.length}
               </span>
             </div>
             <div className="feature-list">
+              {raceSizeLabel ? (
+                <div className="feature-card feature-card--compact feature-card--static">
+                  <div className="feature-card__glance">
+                    <b className="feature-card__name">Размер: {raceSizeLabel}</b>
+                    <span className="inventory-role inventory-role--other">раса</span>
+                  </div>
+                </div>
+              ) : null}
               {defenseSummary ? (
                 <div className="feature-card feature-card--compact feature-card--static">
                   <div className="feature-card__glance">

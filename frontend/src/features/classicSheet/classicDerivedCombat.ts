@@ -5,7 +5,7 @@
  */
 
 import type { CharacterDetail } from '../../shared/api/characters'
-import { computeArmorClass, mageArmorCompetingFormula } from '../../shared/dnd/armor'
+import { computeArmorClass, mageArmorCompetingFormula, wornArmorBeatsNatural } from '../../shared/dnd/armor'
 import {
   acFormulasFromActiveEffects,
   acMinFromActiveEffects,
@@ -216,7 +216,8 @@ export function classicAutoArmorClass(character: CharacterDetail): number {
       : null
   const featGrants = readFeatGrantLedger(sheet.feat_grants)
   const armorForAc = applyMediumArmorMasterCap(pieces.armor, featGrants)
-  const base = computeArmorClass({
+  const acMinFloor = acMinFromActiveEffects(combatEffects)
+  let base = computeArmorClass({
     dexMod: mods.dex,
     abilityMods: mods,
     armor: armorForAc,
@@ -225,7 +226,7 @@ export function classicAutoArmorClass(character: CharacterDetail): number {
     unarmoredDefense,
     extraFormulas,
     preferredFormulaKey: preferredKey,
-    acMinFloor: acMinFromActiveEffects(combatEffects),
+    acMinFloor,
   })
 
   const styleIds = listFightingStyleIds(readFeaturePicks(sheet.feature_picks))
@@ -235,9 +236,36 @@ export function classicAutoArmorClass(character: CharacterDetail): number {
     styleIds,
     wearingArmor: Boolean(pieces.armor),
   })
+  if (pieces.armor && naturalArmor) {
+    const armorCand = base.candidates.find((row) => row.key === 'armor')
+    const naturalCand = base.candidates.find((row) => row.key !== 'armor')
+    if (armorCand && naturalCand) {
+      const keepArmor = wornArmorBeatsNatural({
+        armorAc: armorCand.ac,
+        naturalAc: naturalCand.ac,
+        styleBonus,
+        preferredFormulaKey: preferredKey,
+        naturalKey: naturalCand.key,
+      })
+      const chosenKey = keepArmor ? 'armor' : naturalCand.key
+      if (base.formulaKey !== chosenKey) {
+        base = computeArmorClass({
+          dexMod: mods.dex,
+          abilityMods: mods,
+          armor: armorForAc,
+          shield: pieces.shield,
+          naturalArmor,
+          unarmoredDefense,
+          extraFormulas,
+          preferredFormulaKey: chosenKey,
+          acMinFloor,
+        })
+      }
+    }
+  }
 
   let coreAc = base.ac
-  if (styleBonus > 0) coreAc += styleBonus
+  if (styleBonus > 0 && (!pieces.armor || base.formulaKey === 'armor')) coreAc += styleBonus
   const dualWieldAc = dualWielderAcBonus(featGrants, inventory.items)
   if (dualWieldAc > 0) coreAc += dualWieldAc
   const gearAc = resolveGearAcBonus(gear, {

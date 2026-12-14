@@ -121,6 +121,8 @@ function withConditionImmunities(
   return defense ? `${defense} · ${extra}` : extra
 }
 import { formatDefenseSummary } from '../../../shared/dnd/damageTypes'
+import { raceSizeLabel } from '../../../shared/dnd/raceGrants'
+import { dragonbornAncestryDamage } from '../../../shared/dnd/o06StylesBreathInvocations'
 import {
   spellResistanceDefenseNote2024,
   wizard2024Context,
@@ -1442,6 +1444,7 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
               sheetDamageProfile({
                 raceSlug: model.draft.raceGrant?.slug,
                 raceResistances: model.draft.raceGrant?.damageResistances,
+                ancestryDamage: dragonbornAncestryDamage(model.draft.raceGrant?.ancestryId),
                 gear: model.gearEffects,
                 effects: model.draft.play.effects,
                 infusionResistances: model.infusionBonuses?.resistances,
@@ -1477,6 +1480,9 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
           model.gearEffects.conditionImmunities,
         )}
         raceName={model.draft.raceName}
+        raceSizeLabel={raceSizeLabel(
+          model.draft.raceGrant?.size || model.draft.identity.size,
+        )}
         raceTraitCards={model.draft.raceGrant?.traitCards ?? []}
         raceTraitsText={model.draft.raceGrant?.traitsText ?? ''}
         backgroundName={

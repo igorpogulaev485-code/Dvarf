@@ -2,6 +2,10 @@
 import { useMemo } from 'react'
 import type { SheetModel } from './sheetModel'
 import { formatRaceMovementHint } from '../../../shared/dnd/raceGrants'
+import {
+  dragonbornAncestryDamage,
+  dragonbornAncestryLabelRu,
+} from '../../../shared/dnd/o06StylesBreathInvocations'
 import { syncAttacksHeldFromInventory } from '../AttacksPanel'
 import { canWearArmor, armorProficiencyHint } from '../equipmentProficiency'
 import { listShieldItems, toggleShieldInHand } from '../heldEquip'
@@ -99,9 +103,14 @@ function formatInitiativeToast(model: SheetModel): string {
 export function PlayDeskTop({ model }: { model: SheetModel }) {
   const alignmentLabel = alignmentSheetLabel(model.draft.identity)
   const wornArmorKind = equippedArmorPieces(model.draft.inventory.items).armor?.kind
+  const ancestryLabel = dragonbornAncestryLabelRu(model.draft.raceGrant?.ancestryId)
+  const raceLine = ancestryLabel
+    ? `${model.draft.raceName.trim() || 'Раса'} · ${ancestryLabel}`
+    : model.draft.raceName
   const damageProfile = sheetDamageProfile({
     raceSlug: model.draft.raceGrant?.slug,
     raceResistances: model.draft.raceGrant?.damageResistances,
+    ancestryDamage: dragonbornAncestryDamage(model.draft.raceGrant?.ancestryId),
     gear: model.gearEffects,
     effects: model.draft.play.effects,
     infusionResistances: model.infusionBonuses?.resistances,
@@ -452,7 +461,7 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
           />
           <PlayDeskHeader
             name={model.draft.name}
-            raceName={model.draft.raceName}
+            raceName={raceLine}
             className={model.classSummary || model.primaryClass?.name || ''}
             alignment={alignmentLabel}
             alignmentHint={alignmentHint}
@@ -758,7 +767,7 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
         <MobileVitalsBar
           character={model.baseCharacter}
           name={model.draft.name}
-          raceName={model.draft.raceName}
+          raceName={raceLine}
           classSummary={model.classSummary || model.primaryClass?.name || ''}
           alignment={alignmentHint ? `${alignmentLabel} · уточните мировоззрение` : alignmentLabel}
           level={model.characterLevel}

@@ -280,12 +280,8 @@ export function dragonbornAncestryResistance(input: {
   const dmg = (input.ancestryDamage || '').trim()
   if (!dmg) return []
   const slug = input.slug || ''
-  if (
-    slug === 'dragonborn' ||
-    slug.startsWith('dragonborn_') ||
-    slug.includes('draconblood') ||
-    slug.includes('ravenite')
-  ) {
+  if (slug.includes('draconblood') || slug.includes('ravenite')) return []
+  if (slug === 'dragonborn' || slug.startsWith('dragonborn_')) {
     return [dmg]
   }
   return []
