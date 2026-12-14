@@ -8,15 +8,17 @@ import { listCatalogEntries } from '../../../shared/api/catalog'
 import {
   emptyRacePicks,
   raceMovementSpecForPicks,
+  raceTraitCardsForPicks,
   resolveRaceDarkvision,
   resolveRaceGrantDef,
   resolveRaceMovement,
+  resolveRacialSpellsForGrant,
 } from '../../../shared/dnd/raceGrants'
 import { vedalkenChoicesForSheet, vedalkenRollBonuses } from '../../../shared/dnd/raceRollBonuses'
 import { mergeRaceLanguages } from '../../../shared/dnd/race'
 import {
   formatRaceSaveAdvantageNote,
-  raceFlightUsesArmorGate,
+  raceFlightArmorGate,
   raceSaveAdvantageSources,
   resolveDisplayFlySpeed,
 } from '../../../shared/dnd/b08RaceCombat'
@@ -246,28 +248,42 @@ export function useSheetEditorPart2(model: SheetModel) {
           if (catalogWeapons && catalogWeapons.length > 0) {
             nextGrant = { ...nextGrant, naturalWeapons: catalogWeapons }
           }
-          if (catalogDef?.racialSpells && catalogDef.racialSpells.length > 0) {
-            const ability =
-              prev.raceGrantPicks?.castingAbility ??
-              nextGrant.castingAbility ??
-              null
-            nextGrant = {
-              ...nextGrant,
-              racialSpells: catalogDef.racialSpells.map((spell) => {
-                if (spell.castingAbility) return spell
-                const choices = spell.castingAbilityChoices ?? []
-                if (ability && choices.includes(ability)) {
-                  return { ...spell, castingAbility: ability }
-                }
-                return spell
-              }),
-              castingAbility: ability,
+          if (catalogDef) {
+            const picks = prev.raceGrantPicks ?? emptyRacePicks()
+            const resolvedSpells = resolveRacialSpellsForGrant({ def: catalogDef, picks })
+            const legacy = catalogDef.legacyTraitChoices.find(
+              (row) => row.id === (picks.legacyTraitId ?? nextGrant.legacyTraitId),
+            )
+            if (resolvedSpells.length > 0 || legacy?.replacesRacialSpells) {
+              const ability =
+                prev.raceGrantPicks?.castingAbility ??
+                nextGrant.castingAbility ??
+                null
+              nextGrant = {
+                ...nextGrant,
+                racialSpells: resolvedSpells.map((spell) => {
+                  if (spell.castingAbility) return spell
+                  const choices = spell.castingAbilityChoices ?? []
+                  if (ability && choices.includes(ability)) {
+                    return { ...spell, castingAbility: ability }
+                  }
+                  return spell
+                }),
+                castingAbility: ability,
+              }
             }
-          }
-          if (catalogDef?.traitCards && catalogDef.traitCards.length > 0) {
-            // Always refresh from catalog so trait renames/copy fixes (e.g. Hungry Jaws)
-            // reach sheets that already snapshotted an older trait_cards blob.
-            nextGrant = { ...nextGrant, traitCards: catalogDef.traitCards }
+            const traitCards = raceTraitCardsForPicks({
+              def: catalogDef,
+              picks: {
+                ...picks,
+                legacyTraitId: picks.legacyTraitId ?? nextGrant.legacyTraitId ?? null,
+              },
+            })
+            if (traitCards.length > 0) {
+              // Always refresh from catalog so trait renames/copy fixes (e.g. Hungry Jaws)
+              // reach sheets that already snapshotted an older trait_cards blob.
+              nextGrant = { ...nextGrant, traitCards }
+            }
           }
           if (catalogDef?.racialResources && catalogDef.racialResources.length > 0) {
             nextGrant = { ...nextGrant, racialResources: catalogDef.racialResources }
@@ -399,7 +415,12 @@ export function useSheetEditorPart2(model: SheetModel) {
             grant: nextGrant,
             characterLevel: totalCharacterLevel(prev.classes),
             hasCasterClass: characterHasCasterClass(prev.classes),
-            catalogSpells: catalogDef?.racialSpells ?? null,
+            catalogSpells: catalogDef
+              ? resolveRacialSpellsForGrant({
+                  def: catalogDef,
+                  picks: prev.raceGrantPicks ?? emptyRacePicks(),
+                })
+              : null,
             raceLabelRu: catalogDef?.labelRu || prev.raceName,
             picks: prev.raceGrantPicks,
           })
@@ -1631,14 +1652,17 @@ export function useSheetEditorPart2(model: SheetModel) {
     const raceSlug = model.draft.raceGrant?.slug ?? null
     const armorKind = armorPiecesForSpeed.armor?.kind ?? null
     // B-08 / B29: racial flight (aarakocra, fairy, owlin, EEPC) gated by medium/heavy armor.
-    const applyArmorGate = raceFlightUsesArmorGate(raceSlug)
+    const armorGate = raceFlightArmorGate(
+      raceSlug,
+      model.draft.raceGrant?.legacyTraitId ?? model.draft.raceGrantPicks?.legacyTraitId,
+    )
     const resolved = resolveDisplayFlySpeed({
       baseFly: model.draft.flySpeed,
       walkSpeed: displaySpeedAuto,
       flyEqualWalk: mods.flyEqualWalk,
       flySpeedFt: mods.flySpeedFt,
       armorKind,
-      applyArmorGate,
+      armorGate,
     })
     model.displayFlySpeedNote = resolved.note
     return resolved.fly
@@ -1646,6 +1670,8 @@ export function useSheetEditorPart2(model: SheetModel) {
     model.draft.play.effects,
     model.draft.flySpeed,
     model.draft.raceGrant?.slug,
+    model.draft.raceGrant?.legacyTraitId,
+    model.draft.raceGrantPicks?.legacyTraitId,
     displaySpeedAuto,
     armorPiecesForSpeed.armor?.kind,
   ])

@@ -5718,7 +5718,7 @@
         "Инфернальный"
       ],
       "languages_choose": 0,
-      "traits_text": "Тифлинг (PHB / Асмодей, 2014): +2 Хар, +1 Инт. Тёмное зрение 60 фт. Сопротивление огню. Адское наследие (чудотворство / адское возмездие / тьма). Варианты крови — в попапе.",
+      "traits_text": "Тифлинг (PHB / Асмодей, 2014): +2 Хар, +1 Инт. Тёмное зрение 60 фт. Сопротивление огню. При создании выбери наследие: Адское наследие, Дьявольский язык, Адское пламя или Крылатый. Звероподобный — отдельная запись SCAG. Внешний вид по SCAG, если Мастер разрешит: 1к4+1 черт из списка (небольшие рожки, клыки, раздвоенный язык, кошачьи глаза, шесть пальцев, козлиные ноги, копыта, раздвоенный хвост, грубая или чешуйчатая кожа, красная или тёмно-синяя кожа, нет тени или отражения, запах серы).",
       "subrace_required": false,
       "racial_spells": [
         {
@@ -6122,6 +6122,179 @@
           "id": "infernal_legacy",
           "name_ru": "Адское наследие",
           "summary_ru": "Чудотворство. С 3 уровня Адское возмездие. С 5 уровня Тьма. Характеристика Харизма."
+        }
+      ],
+      "legacy_trait_label_ru": "Вариант наследия",
+      "legacy_trait_hint_ru": "Дьявольский язык, Адское пламя и Крылатый взаимоисключающие",
+      "legacy_trait_required_ru": "Выбери вариант наследия",
+      "legacy_trait_choices": [
+        {
+          "id": "infernal_legacy",
+          "label_ru": "Адское наследие",
+          "summary_ru": "Чудотворство. С 3 уровня Адская месть как заклинание 2 уровня. С 5 уровня Тьма. Характеристика Харизма. 1 раз за продолжительный отдых.",
+          "racial_spells": [
+            {
+              "id": "thaumaturgy",
+              "spell_slug": "thaumaturgy",
+              "name_ru": "Чудотворство",
+              "level": 0,
+              "grant": "innate",
+              "unlock_level": 1,
+              "casting_ability": "cha",
+              "notes_ru": "Адское наследие"
+            },
+            {
+              "id": "hellish_rebuke",
+              "spell_slug": "hellish_rebuke",
+              "name_ru": "Адская месть",
+              "level": 2,
+              "grant": "innate",
+              "unlock_level": 3,
+              "casting_ability": "cha",
+              "notes_ru": "как заклинание 2 ур. (наследие)"
+            },
+            {
+              "id": "darkness",
+              "spell_slug": "darkness",
+              "name_ru": "Тьма",
+              "level": 2,
+              "grant": "innate",
+              "unlock_level": 5,
+              "casting_ability": "cha"
+            }
+          ],
+          "trait_cards": [
+            {
+              "id": "hellish_resistance",
+              "name_ru": "Адское сопротивление",
+              "summary_ru": "Сопротивление урону огнём."
+            },
+            {
+              "id": "infernal_legacy",
+              "name_ru": "Адское наследие",
+              "summary_ru": "Чудотворство. С 3 уровня Адская месть. С 5 уровня Тьма. Характеристика Харизма."
+            }
+          ]
+        },
+        {
+          "id": "devils_tongue",
+          "label_ru": "Дьявольский язык",
+          "summary_ru": "Заменяет Адское наследие. Злая насмешка. С 3 уровня Очарование личности как заклинание 2 уровня. С 5 уровня Речь златоуста. Характеристика Харизма.",
+          "racial_spells": [
+            {
+              "id": "vicious_mockery",
+              "spell_slug": "vicious_mockery",
+              "name_ru": "Злая насмешка",
+              "level": 0,
+              "grant": "innate",
+              "unlock_level": 1,
+              "casting_ability": "cha",
+              "notes_ru": "Дьявольский язык"
+            },
+            {
+              "id": "charm_person",
+              "spell_slug": "charm_person",
+              "name_ru": "Очарование личности",
+              "level": 2,
+              "grant": "innate",
+              "unlock_level": 3,
+              "casting_ability": "cha",
+              "notes_ru": "как заклинание 2 ур. (дьявольский язык)"
+            },
+            {
+              "id": "enthrall",
+              "spell_slug": "enthrall",
+              "name_ru": "Речь златоуста",
+              "level": 2,
+              "grant": "innate",
+              "unlock_level": 5,
+              "casting_ability": "cha",
+              "notes_ru": "Дьявольский язык"
+            }
+          ],
+          "trait_cards": [
+            {
+              "id": "hellish_resistance",
+              "name_ru": "Адское сопротивление",
+              "summary_ru": "Сопротивление урону огнём."
+            },
+            {
+              "id": "devils_tongue",
+              "name_ru": "Дьявольский язык",
+              "summary_ru": "Злая насмешка. С 3 уровня Очарование личности. С 5 уровня Речь златоуста. Характеристика Харизма. Заменяет Адское наследие."
+            }
+          ]
+        },
+        {
+          "id": "hellfire",
+          "label_ru": "Адское пламя",
+          "summary_ru": "Заменяет Адскую месть. Чудотворство. С 3 уровня Огненные ладони как заклинание 2 уровня. С 5 уровня Тьма. Характеристика Харизма.",
+          "racial_spells": [
+            {
+              "id": "thaumaturgy",
+              "spell_slug": "thaumaturgy",
+              "name_ru": "Чудотворство",
+              "level": 0,
+              "grant": "innate",
+              "unlock_level": 1,
+              "casting_ability": "cha",
+              "notes_ru": "Адское пламя"
+            },
+            {
+              "id": "burning_hands",
+              "spell_slug": "burning_hands",
+              "name_ru": "Огненные ладони",
+              "level": 2,
+              "grant": "innate",
+              "unlock_level": 3,
+              "casting_ability": "cha",
+              "notes_ru": "как заклинание 2 ур. (адское пламя)"
+            },
+            {
+              "id": "darkness",
+              "spell_slug": "darkness",
+              "name_ru": "Тьма",
+              "level": 2,
+              "grant": "innate",
+              "unlock_level": 5,
+              "casting_ability": "cha",
+              "notes_ru": "Адское пламя"
+            }
+          ],
+          "trait_cards": [
+            {
+              "id": "hellish_resistance",
+              "name_ru": "Адское сопротивление",
+              "summary_ru": "Сопротивление урону огнём."
+            },
+            {
+              "id": "hellfire",
+              "name_ru": "Адское пламя",
+              "summary_ru": "Чудотворство. С 3 уровня Огненные ладони вместо Адской мести. С 5 уровня Тьма. Характеристика Харизма."
+            }
+          ]
+        },
+        {
+          "id": "winged",
+          "label_ru": "Крылатый",
+          "summary_ru": "Заменяет Адское наследие. Перепончатые крылья, полёт 30 футов, если не надет тяжёлый доспех.",
+          "racial_spells": [],
+          "movement": {
+            "fly": 30
+          },
+          "fly_armor_gate": "heavy",
+          "trait_cards": [
+            {
+              "id": "hellish_resistance",
+              "name_ru": "Адское сопротивление",
+              "summary_ru": "Сопротивление урону огнём."
+            },
+            {
+              "id": "winged",
+              "name_ru": "Крылатый",
+              "summary_ru": "Полёт 30 футов, пока не надет тяжёлый доспех. Заменяет Адское наследие."
+            }
+          ]
         }
       ]
     },
@@ -6689,7 +6862,7 @@
         "dex": 2,
         "int": 1
       },
-      "traits_text": "Тифлинг (звероподобный, SCAG): +2 Лов, +1 Инт (вместо PHB ASI). Тёмное зрение 60. Сопротивление огню. Адское наследие PHB (или согласуй с Мастером вариант языка/пламени/крыльев из SCAG).",
+      "traits_text": "Тифлинг (звероподобный, SCAG): +2 Лов, +1 Инт вместо бонусов PHB. Тёмное зрение 60. Сопротивление огню. При создании выбери наследие: Адское наследие, Дьявольский язык, Адское пламя или Крылатый. Внешний вид по SCAG, если Мастер разрешит: 1к4+1 черт из списка (небольшие рожки, клыки, раздвоенный язык, кошачьи глаза, шесть пальцев, козлиные ноги, копыта, раздвоенный хвост, грубая или чешуйчатая кожа, красная или тёмно-синяя кожа, нет тени или отражения, запах серы).",
       "content_layer": "community_ref",
       "damage_resistances": [
         "огонь"
@@ -6735,6 +6908,179 @@
           "id": "infernal_legacy",
           "name_ru": "Адское наследие",
           "summary_ru": "Чудотворство. С 3 уровня Адское возмездие. С 5 уровня Тьма. Характеристика Харизма."
+        }
+      ],
+      "legacy_trait_label_ru": "Вариант наследия",
+      "legacy_trait_hint_ru": "Дьявольский язык, Адское пламя и Крылатый взаимоисключающие",
+      "legacy_trait_required_ru": "Выбери вариант наследия",
+      "legacy_trait_choices": [
+        {
+          "id": "infernal_legacy",
+          "label_ru": "Адское наследие",
+          "summary_ru": "Чудотворство. С 3 уровня Адская месть как заклинание 2 уровня. С 5 уровня Тьма. Характеристика Харизма. 1 раз за продолжительный отдых.",
+          "racial_spells": [
+            {
+              "id": "thaumaturgy",
+              "spell_slug": "thaumaturgy",
+              "name_ru": "Чудотворство",
+              "level": 0,
+              "grant": "innate",
+              "unlock_level": 1,
+              "casting_ability": "cha",
+              "notes_ru": "Адское наследие"
+            },
+            {
+              "id": "hellish_rebuke",
+              "spell_slug": "hellish_rebuke",
+              "name_ru": "Адская месть",
+              "level": 2,
+              "grant": "innate",
+              "unlock_level": 3,
+              "casting_ability": "cha",
+              "notes_ru": "как заклинание 2 ур. (наследие)"
+            },
+            {
+              "id": "darkness",
+              "spell_slug": "darkness",
+              "name_ru": "Тьма",
+              "level": 2,
+              "grant": "innate",
+              "unlock_level": 5,
+              "casting_ability": "cha"
+            }
+          ],
+          "trait_cards": [
+            {
+              "id": "hellish_resistance",
+              "name_ru": "Адское сопротивление",
+              "summary_ru": "Сопротивление урону огнём."
+            },
+            {
+              "id": "infernal_legacy",
+              "name_ru": "Адское наследие",
+              "summary_ru": "Чудотворство. С 3 уровня Адская месть. С 5 уровня Тьма. Характеристика Харизма."
+            }
+          ]
+        },
+        {
+          "id": "devils_tongue",
+          "label_ru": "Дьявольский язык",
+          "summary_ru": "Заменяет Адское наследие. Злая насмешка. С 3 уровня Очарование личности как заклинание 2 уровня. С 5 уровня Речь златоуста. Характеристика Харизма.",
+          "racial_spells": [
+            {
+              "id": "vicious_mockery",
+              "spell_slug": "vicious_mockery",
+              "name_ru": "Злая насмешка",
+              "level": 0,
+              "grant": "innate",
+              "unlock_level": 1,
+              "casting_ability": "cha",
+              "notes_ru": "Дьявольский язык"
+            },
+            {
+              "id": "charm_person",
+              "spell_slug": "charm_person",
+              "name_ru": "Очарование личности",
+              "level": 2,
+              "grant": "innate",
+              "unlock_level": 3,
+              "casting_ability": "cha",
+              "notes_ru": "как заклинание 2 ур. (дьявольский язык)"
+            },
+            {
+              "id": "enthrall",
+              "spell_slug": "enthrall",
+              "name_ru": "Речь златоуста",
+              "level": 2,
+              "grant": "innate",
+              "unlock_level": 5,
+              "casting_ability": "cha",
+              "notes_ru": "Дьявольский язык"
+            }
+          ],
+          "trait_cards": [
+            {
+              "id": "hellish_resistance",
+              "name_ru": "Адское сопротивление",
+              "summary_ru": "Сопротивление урону огнём."
+            },
+            {
+              "id": "devils_tongue",
+              "name_ru": "Дьявольский язык",
+              "summary_ru": "Злая насмешка. С 3 уровня Очарование личности. С 5 уровня Речь златоуста. Характеристика Харизма. Заменяет Адское наследие."
+            }
+          ]
+        },
+        {
+          "id": "hellfire",
+          "label_ru": "Адское пламя",
+          "summary_ru": "Заменяет Адскую месть. Чудотворство. С 3 уровня Огненные ладони как заклинание 2 уровня. С 5 уровня Тьма. Характеристика Харизма.",
+          "racial_spells": [
+            {
+              "id": "thaumaturgy",
+              "spell_slug": "thaumaturgy",
+              "name_ru": "Чудотворство",
+              "level": 0,
+              "grant": "innate",
+              "unlock_level": 1,
+              "casting_ability": "cha",
+              "notes_ru": "Адское пламя"
+            },
+            {
+              "id": "burning_hands",
+              "spell_slug": "burning_hands",
+              "name_ru": "Огненные ладони",
+              "level": 2,
+              "grant": "innate",
+              "unlock_level": 3,
+              "casting_ability": "cha",
+              "notes_ru": "как заклинание 2 ур. (адское пламя)"
+            },
+            {
+              "id": "darkness",
+              "spell_slug": "darkness",
+              "name_ru": "Тьма",
+              "level": 2,
+              "grant": "innate",
+              "unlock_level": 5,
+              "casting_ability": "cha",
+              "notes_ru": "Адское пламя"
+            }
+          ],
+          "trait_cards": [
+            {
+              "id": "hellish_resistance",
+              "name_ru": "Адское сопротивление",
+              "summary_ru": "Сопротивление урону огнём."
+            },
+            {
+              "id": "hellfire",
+              "name_ru": "Адское пламя",
+              "summary_ru": "Чудотворство. С 3 уровня Огненные ладони вместо Адской мести. С 5 уровня Тьма. Характеристика Харизма."
+            }
+          ]
+        },
+        {
+          "id": "winged",
+          "label_ru": "Крылатый",
+          "summary_ru": "Заменяет Адское наследие. Перепончатые крылья, полёт 30 футов, если не надет тяжёлый доспех.",
+          "racial_spells": [],
+          "movement": {
+            "fly": 30
+          },
+          "fly_armor_gate": "heavy",
+          "trait_cards": [
+            {
+              "id": "hellish_resistance",
+              "name_ru": "Адское сопротивление",
+              "summary_ru": "Сопротивление урону огнём."
+            },
+            {
+              "id": "winged",
+              "name_ru": "Крылатый",
+              "summary_ru": "Полёт 30 футов, пока не надет тяжёлый доспех. Заменяет Адское наследие."
+            }
+          ]
         }
       ]
     },

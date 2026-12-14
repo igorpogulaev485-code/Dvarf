@@ -176,6 +176,14 @@ export type LegacyTraitChoice = {
   weaponProficiencies: string[]
   /** When true, the race spell_choices list is required for this trait. */
   requiresSpellChoice: boolean
+  /** SCAG tiefling: this choice replaces the race innate spell list, including an empty list. */
+  replacesRacialSpells: boolean
+  racialSpells: RaceRacialSpell[]
+  /** When non-empty, these cards replace the race trait cards. */
+  traitCards: RaceTraitCard[]
+  movement: RaceMovementSpec | null
+  /** Winged tiefling: fly only while heavy armor is not worn. */
+  flyArmorGate: 'heavy' | null
 }
 
 export type RaceNamedChoice = {
@@ -298,6 +306,9 @@ export type RaceGrantDef = {
   racialResources: RaceRacialResourceDef[]
   variableTraitChoices: VariableTraitChoice[]
   legacyTraitChoices: LegacyTraitChoice[]
+  legacyTraitLabelRu: string | null
+  legacyTraitHintRu: string | null
+  legacyTraitRequiredRu: string | null
   revelationChoices: RaceNamedChoice[]
   seasonChoices: RaceNamedChoice[]
 }
@@ -545,17 +556,42 @@ function readMovementResolved(raw: unknown): RaceMovementResolved {
 /** Resolve catalog movement against walk speed (for apply). */
 /** Catalog movement, plus the chosen variable trait when that fork grants a speed. */
 export function raceMovementSpecForPicks(input: {
-  def: Pick<RaceGrantDef, 'movement' | 'variableTraitChoices'>
-  picks: Pick<RaceGrantPicks, 'variableTraitId'>
+  def: Pick<RaceGrantDef, 'movement' | 'variableTraitChoices' | 'legacyTraitChoices'>
+  picks: Pick<RaceGrantPicks, 'variableTraitId' | 'legacyTraitId'>
 }): RaceMovementSpec {
   const fork = resolveVariableTraitChoice(input)
   const extra = fork?.movement
-  if (!extra) return input.def.movement
+  const base = extra
+    ? {
+        climb: extra.climb ?? input.def.movement.climb,
+        swim: extra.swim ?? input.def.movement.swim,
+        fly: extra.fly ?? input.def.movement.fly,
+      }
+    : input.def.movement
+  const legacy = resolveLegacyTraitChoice(input)
+  const legacyMove = legacy?.movement
+  if (!legacyMove) return base
   return {
-    climb: extra.climb ?? input.def.movement.climb,
-    swim: extra.swim ?? input.def.movement.swim,
-    fly: extra.fly ?? input.def.movement.fly,
+    climb: legacyMove.climb ?? base.climb,
+    swim: legacyMove.swim ?? base.swim,
+    fly: legacyMove.fly ?? base.fly,
   }
+}
+
+export function raceTraitCardsForPicks(input: {
+  def: Pick<RaceGrantDef, 'traitCards' | 'legacyTraitChoices'>
+  picks: Pick<RaceGrantPicks, 'legacyTraitId'>
+}): RaceTraitCard[] {
+  const legacy = resolveLegacyTraitChoice(input)
+  if (legacy && legacy.traitCards.length > 0) return legacy.traitCards
+  return input.def.traitCards
+}
+
+export function raceFlyArmorGateForPicks(input: {
+  def: Pick<RaceGrantDef, 'legacyTraitChoices'>
+  picks: Pick<RaceGrantPicks, 'legacyTraitId'>
+}): 'heavy' | null {
+  return resolveLegacyTraitChoice(input)?.flyArmorGate ?? null
 }
 
 export function resolveRaceMovement(input: {
@@ -781,9 +817,23 @@ function readLegacyTraitChoices(raw: unknown): LegacyTraitChoice[] {
       requiresSpellChoice: Boolean(
         row.requires_spell_choice ?? row.requiresSpellChoice,
       ),
+      replacesRacialSpells: Array.isArray(row.racial_spells ?? row.racialSpells),
+      racialSpells: readRacialSpells(row.racial_spells ?? row.racialSpells),
+      traitCards: readRaceTraitCards(row.trait_cards ?? row.traitCards),
+      movement:
+        row.movement && typeof row.movement === 'object'
+          ? readMovementSpec(row.movement)
+          : null,
+      flyArmorGate:
+        row.fly_armor_gate === 'heavy' || row.flyArmorGate === 'heavy' ? 'heavy' : null,
     })
   }
   return out
+}
+
+function readOptionalRu(data: Record<string, unknown>, snake: string, camel: string): string | null {
+  const raw = data[snake] ?? data[camel]
+  return typeof raw === 'string' && raw.trim() ? raw.trim() : null
 }
 
 function readVariableTraitChoices(raw: unknown): VariableTraitChoice[] {
@@ -1316,6 +1366,13 @@ export function raceGrantDefFromCatalog(input: {
     legacyTraitChoices: readLegacyTraitChoices(
       data.legacy_trait_choices ?? data.legacyTraitChoices,
     ),
+    legacyTraitLabelRu: readOptionalRu(data, 'legacy_trait_label_ru', 'legacyTraitLabelRu'),
+    legacyTraitHintRu: readOptionalRu(data, 'legacy_trait_hint_ru', 'legacyTraitHintRu'),
+    legacyTraitRequiredRu: readOptionalRu(
+      data,
+      'legacy_trait_required_ru',
+      'legacyTraitRequiredRu',
+    ),
     revelationChoices: readNamedChoices(
       data.revelation_choices ?? data.revelationChoices,
     ),
@@ -1608,7 +1665,10 @@ export function resolveRacialSpellsForGrant(input: {
   picks: RaceGrantPicks
 }): RaceRacialSpell[] {
   const ability = chosenRaceCastingAbility(input.picks)
-  const innate = applyChosenCastingAbility(input.def.racialSpells, ability)
+  const legacy = resolveLegacyTraitChoice(input)
+  const baseSpells =
+    legacy?.replacesRacialSpells ? legacy.racialSpells : input.def.racialSpells
+  const innate = applyChosenCastingAbility(baseSpells, ability)
   const choiceDef = {
     ...input.def,
     spellChoices: raceSpellChoicesForPicks(input.def, input.picks),
@@ -1777,7 +1837,9 @@ export function validateRaceGrantPicks(input: {
   }
 
   if (def.legacyTraitChoices.length > 0) {
-    if (!picks.legacyTraitId) return 'Выбери одну черту происхождения'
+    if (!picks.legacyTraitId) {
+      return def.legacyTraitRequiredRu || 'Выбери одну черту происхождения'
+    }
     if (!def.legacyTraitChoices.some((row) => row.id === picks.legacyTraitId)) {
       return 'Неизвестная черта происхождения'
     }
@@ -1947,9 +2009,10 @@ export function formatRaceGrantSummary(input: {
     input.def.naturalWeapons.length > 0
       ? `атаки: ${input.def.naturalWeapons.map((row) => row.nameRu).join(', ')}`
       : null
+  const resolvedSpells = resolveRacialSpellsForGrant(input)
   const racialSpells =
-    input.def.racialSpells.length > 0
-      ? `закл.: ${input.def.racialSpells.map((row) => row.nameRu).join(', ')}`
+    resolvedSpells.length > 0
+      ? `закл.: ${resolvedSpells.map((row) => row.nameRu).join(', ')}`
       : null
   const size = resolveRaceSize(input)
   const movementHint = formatRaceMovementHint(
