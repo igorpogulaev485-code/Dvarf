@@ -50,6 +50,8 @@ import {
   isStoryKnifeName,
   packItemCoveredByEquipmentOr,
   resolveBoundGearNames,
+  genericGearCategory,
+  chosenToolCategory,
 } from './backgroundGearBind'
 const FEATURE_START = '<!-- dvarf-background-feature -->'
 
@@ -668,10 +670,192 @@ export function ensureBackgroundFeatureOnDraft(
   }
 }
 
+function backgroundNameKey(value: string): string {
+  return value.trim().toLowerCase()
+}
+
+function sameBackgroundNames(a: string[], b: string[]): boolean {
+  if (a.length !== b.length) return false
+  const left = a.map(backgroundNameKey).sort()
+  const right = b.map(backgroundNameKey).sort()
+  return left.every((item, index) => item === right[index])
+}
+
+/** Package lines after #596 bind: chosen tool, table item, story knife name. */
+export function expectedBackgroundGearNames(
+  def: BackgroundGrantDef,
+  picks: BackgroundGrantPicks,
+): Array<{ name: string; qty?: number; armor_kind?: 'none' | 'light' | 'medium' | 'heavy' | 'shield'; base_ac?: number | null; weight_lb?: number | null; notes?: string }> {
+  const packageId = picks.equipmentPackageId
+  if (!packageId || packageId === 'skip') return []
+  const pack = def.equipment.find((row) => row.id === packageId)
+  if (!pack) return []
+  const chosenTools = bindableChosenTools(def, picks)
+  const usedTools = new Set<string>()
+  const out: Array<{
+    name: string
+    qty?: number
+    armor_kind?: 'none' | 'light' | 'medium' | 'heavy' | 'shield'
+    base_ac?: number | null
+    weight_lb?: number | null
+    notes?: string
+  }> = []
+  for (const spec of pack.items) {
+    if (packItemCoveredByEquipmentOr(spec.name, def.equipmentOrChoices)) continue
+    for (const name of resolveBoundGearNames(spec.name, chosenTools, usedTools)) {
+      out.push({
+        name,
+        qty: spec.qty,
+        armor_kind: spec.armor_kind,
+        base_ac: spec.base_ac,
+        weight_lb: spec.weight_lb,
+        notes: spec.notes ?? 'Снаряжение предыстории',
+      })
+    }
+  }
+  for (const choice of equipmentOrChoicesForPicks(def, picks)) {
+    const picked = picks.equipmentOrPicks[choice.id]
+    if (!picked) continue
+    const grant = equipmentOrGrantForPick(choice, picked)
+    if (grant) {
+      for (const spec of grant.items) {
+        if (packItemCoveredByEquipmentOr(spec.name, grant.equipmentOrChoices)) continue
+        for (const name of resolveBoundGearNames(spec.name, chosenTools, usedTools)) {
+          out.push({
+            name,
+            qty: spec.qty,
+            armor_kind: spec.armor_kind,
+            base_ac: spec.base_ac,
+            weight_lb: spec.weight_lb,
+            notes: spec.notes ?? 'Снаряжение предыстории',
+          })
+        }
+      }
+      continue
+    }
+    for (const name of resolveBoundGearNames(picked, chosenTools, usedTools)) {
+      out.push({ name, notes: 'Снаряжение предыстории' })
+    }
+  }
+  for (const name of inventoryNamesFromChoiceTables(def, picks)) {
+    out.push({ name, notes: 'Предмет предыстории' })
+  }
+  return out
+}
+
+function healBackgroundGear(
+  draft: BackgroundGrantDraftSlice,
+  def: BackgroundGrantDef,
+  picks: BackgroundGrantPicks,
+): {
+  inventory: InventoryState
+  weapons: WeaponAttack[]
+  equipmentItemIds: string[]
+  equipmentAttackIds: string[]
+} {
+  const grant = draft.backgroundGrant
+  const expected = expectedBackgroundGearNames(def, picks)
+  const expectedNames = expected.map((row) => row.name)
+  const grantIds = new Set(grant?.equipmentItemIds ?? [])
+  const grantAttackIds = new Set(grant?.equipmentAttackIds ?? [])
+
+  const owned = draft.inventory.items.filter((item) => {
+    if (grantIds.has(item.id)) return true
+    const notes = (item.notes ?? '').toLowerCase()
+    if (!notes.includes('предыстор')) return false
+    return expectedNames.some((name) => backgroundNameKey(name) === backgroundNameKey(item.name))
+      || Boolean(genericGearCategory(item.name))
+  })
+
+  const ownedNames = owned.map((item) => item.name)
+  const alreadyBound =
+    sameBackgroundNames(ownedNames, expectedNames) &&
+    expectedNames.every((name) =>
+      draft.inventory.items.some((item) => backgroundNameKey(item.name) === backgroundNameKey(name)),
+    )
+  if (alreadyBound) {
+    const ids = expectedNames.map((name) => {
+      const match =
+        owned.find((item) => backgroundNameKey(item.name) === backgroundNameKey(name)) ??
+        draft.inventory.items.find((item) => backgroundNameKey(item.name) === backgroundNameKey(name))
+      return match?.id
+    }).filter((id): id is string => Boolean(id))
+    return {
+      inventory: draft.inventory,
+      weapons: draft.weapons,
+      equipmentItemIds: ids.length === expectedNames.length ? ids : [...(grant?.equipmentItemIds ?? [])],
+      equipmentAttackIds: [...(grant?.equipmentAttackIds ?? [])],
+    }
+  }
+
+  const renamed = owned.filter((item) => {
+    const key = backgroundNameKey(item.name)
+    if (expectedNames.some((name) => backgroundNameKey(name) === key)) return false
+    if (genericGearCategory(item.name)) return false
+    return true
+  })
+  const renamedIds = new Set(renamed.map((item) => item.id))
+  const removeIds = new Set(
+    owned.filter((item) => !renamedIds.has(item.id)).map((item) => item.id),
+  )
+
+  let inventory: InventoryState = {
+    coins: { ...draft.inventory.coins },
+    items: draft.inventory.items.filter((item) => !removeIds.has(item.id)),
+    notes: draft.inventory.notes ?? '',
+  }
+  let weapons = draft.weapons.filter((row) => !grantAttackIds.has(row.id))
+  const equipmentItemIds: string[] = [...renamed.map((item) => item.id)]
+  const equipmentAttackIds: string[] = []
+  const present = new Set(inventory.items.map((item) => backgroundNameKey(item.name)))
+
+  for (const spec of expected) {
+    const key = backgroundNameKey(spec.name)
+    if (present.has(key)) {
+      const existing = inventory.items.find((item) => backgroundNameKey(item.name) === key)
+      if (existing && !equipmentItemIds.includes(existing.id)) equipmentItemIds.push(existing.id)
+      continue
+    }
+    const added = addGearItem({
+      inventory,
+      weapons,
+      name: spec.name,
+      qty: spec.qty,
+      armor_kind: spec.armor_kind,
+      base_ac: spec.base_ac,
+      weight_lb: spec.weight_lb,
+      notes: spec.notes,
+      backgroundSlug: def.slug,
+      armorProficiency: draft.identity.armor,
+      weaponProficiency: {
+        ...draft.identity.weapons,
+        extras: uniqueStrings([
+          ...(draft.identity.weapons.extras ?? []),
+          ...weaponExtrasFromPicks(def, picks),
+        ]),
+      },
+    })
+    inventory = added.inventory
+    weapons = added.weapons
+    equipmentItemIds.push(added.itemId)
+    equipmentAttackIds.push(...added.attackIds)
+    present.add(key)
+  }
+
+  weapons = mergeStartingWeaponAttacksByIdentity(weapons)
+  return {
+    inventory,
+    weapons,
+    equipmentItemIds,
+    equipmentAttackIds: filterAttackIdsAfterMerge(equipmentAttackIds, weapons),
+  }
+}
+
 /**
  * Recompute skills, languages, tools and background gear from the catalog
  * when a sheet opens. Gold on the sheet stays as the player left it.
  * Custom backgrounds keep their stored grant and only refresh overlays.
+ * Player choices and lines the player added or removed stay as they are.
  */
 export function recalcBackgroundGrantOnOpen(
   draft: BackgroundGrantDraftSlice,
@@ -686,9 +870,6 @@ export function recalcBackgroundGrantOnOpen(
   }
 
   const picks = picksFromAppliedGrant(grant)
-  // Fixed catalog skills/tools/languages live on the def. Choice picks were
-  // stored on the grant together with the fixed ones, so recover the choice
-  // portion before re-applying.
   const fixedSkills = new Set(catalogDef.skillProficiencies)
   const fixedTools = new Set(
     catalogDef.toolProficiencies.map((item) => item.trim().toLowerCase()),
@@ -700,53 +881,155 @@ export function recalcBackgroundGrantOnOpen(
   picks.tools = grant.tools.filter(
     (item) => !fixedTools.has(item.trim().toLowerCase()),
   )
+  if (picks.tools.length === 0) {
+    picks.tools = draft.identity.tools.filter((item) => {
+      const key = item.trim().toLowerCase()
+      return Boolean(chosenToolCategory(item)) && !fixedTools.has(key)
+    })
+  }
   picks.languages = grant.languages.filter(
     (item) => !fixedLangs.has(item.trim().toLowerCase()),
   )
   if (!picks.equipmentPackageId && catalogDef.equipment.length > 0) {
-    picks.equipmentPackageId = grant.equipmentItemIds.length > 0 ? catalogDef.equipment[0]?.id ?? 'skip' : 'skip'
+    picks.equipmentPackageId =
+      grant.equipmentItemIds.length > 0 ? catalogDef.equipment[0]?.id ?? 'skip' : 'skip'
+  }
+  if (grant.equipmentPackageId) picks.equipmentPackageId = grant.equipmentPackageId
+
+  const skillsApplied = uniqueStrings([...catalogDef.skillProficiencies, ...picks.skills])
+  let toolsApplied = uniqueStrings([...catalogDef.toolProficiencies, ...picks.tools])
+  for (const choice of equipmentOrChoicesForPicks(catalogDef, picks)) {
+    const picked = picks.equipmentOrPicks[choice.id]
+    if (!picked) continue
+    if (equipmentOrGrantForPick(choice, picked)) continue
+    if (equipmentOrPickAddsToolProficiency(picked) && !findWeaponPreset(picked)) {
+      toolsApplied = uniqueStrings([...toolsApplied, picked])
+    }
+  }
+  const languagesApplied = uniqueStrings([...catalogDef.languages, ...picks.languages])
+  const weaponExtras = weaponExtrasFromPicks(catalogDef, picks)
+
+  const oldSkills = new Set(grant.skills)
+  const skills = { ...draft.skills }
+  for (const key of grant.skills) {
+    if (skillsApplied.includes(key)) continue
+    if (draft.protectedSkills.has(key)) continue
+    const current = skills[key] ?? { is_proficient: false, is_expertise: false }
+    if (current.is_proficient) skills[key] = { ...current, is_proficient: false }
+  }
+  for (const key of skillsApplied) {
+    const current = skills[key] ?? { is_proficient: false, is_expertise: false }
+    if (oldSkills.has(key) && !current.is_proficient && !draft.protectedSkills.has(key)) continue
+    if (!current.is_proficient) skills[key] = { ...current, is_proficient: true }
   }
 
-  const applied = applyBackgroundGrantToDraft({
-    draft,
-    selected,
-    picks,
-    def: catalogDef,
-    preserveCoins: true,
+  const oldLangs = new Set(grant.languages.map(backgroundNameKey))
+  const liveLangs = new Set(draft.identity.languages.map(backgroundNameKey))
+  const languagesToApply = languagesApplied.filter((name) => {
+    if (!oldLangs.has(backgroundNameKey(name))) return true
+    return liveLangs.has(backgroundNameKey(name))
   })
-  if (!applied) {
-    return reapplyBackgroundOverlays(ensureBackgroundFeatureOnDraft(draft, catalogDef))
+  const languages = mergeBackgroundLanguages({
+    current: draft.identity.languages,
+    previousApplied: grant.languages.filter(
+      (lang) => !draft.protectedLanguages.has(lang.toLowerCase()),
+    ),
+    next: languagesToApply,
+  })
+
+  const oldTools = new Set(grant.tools.map(backgroundNameKey))
+  const liveTools = new Set(draft.identity.tools.map(backgroundNameKey))
+  const keptTools = draft.identity.tools.filter((name) => {
+    const key = backgroundNameKey(name)
+    if (!oldTools.has(key)) return true
+    if (draft.protectedTools.has(key)) return true
+    return toolsApplied.some((item) => backgroundNameKey(item) === key)
+  })
+  const toolsToAdd = toolsApplied.filter((name) => {
+    if (!oldTools.has(backgroundNameKey(name))) return true
+    return liveTools.has(backgroundNameKey(name))
+  })
+
+  const oldExtras = new Set((grant.weaponExtras ?? []).map(backgroundNameKey))
+  const liveExtras = new Set((draft.identity.weapons.extras ?? []).map(backgroundNameKey))
+  const keptExtras = (draft.identity.weapons.extras ?? []).filter((name) => {
+    const key = backgroundNameKey(name)
+    if (!oldExtras.has(key)) return true
+    if (draft.protectedWeaponExtras.has(key)) return true
+    return weaponExtras.some((item) => backgroundNameKey(item) === key)
+  })
+  const extrasToAdd = weaponExtras.filter((name) => {
+    if (!oldExtras.has(backgroundNameKey(name))) return true
+    return liveExtras.has(backgroundNameKey(name))
+  })
+
+  const gear = healBackgroundGear(draft, catalogDef, picks)
+  const coins = { ...draft.inventory.coins }
+
+  const nextGrant: AppliedBackgroundGrant = {
+    ...grant,
+    backgroundCatalogId: selected.id,
+    slug: catalogDef.slug,
+    skills: skillsApplied,
+    tools: toolsApplied,
+    languages: languagesApplied,
+    weaponExtras,
+    featureNameRu: catalogDef.featureNameRu,
+    featureTextRu: catalogDef.featureTextRu,
+    featNoteRu: catalogDef.featNoteRu,
+    equipmentPackageId: picks.equipmentPackageId,
+    equipmentOrPicks: { ...picks.equipmentOrPicks },
+    equipmentItemIds: gear.equipmentItemIds,
+    equipmentAttackIds: gear.equipmentAttackIds,
+    equipmentCoinsGp: grant.equipmentCoinsGp,
+    equipmentCoinsSp: grant.equipmentCoinsSp ?? 0,
+    equipmentCoinsPp: grant.equipmentCoinsPp ?? 0,
+    choiceTablePicks: { ...picks.choiceTablePicks },
   }
 
-  const next = applied.draft
-  const sameSkills =
-    JSON.stringify([...(next.backgroundGrant?.skills ?? [])].sort()) ===
-    JSON.stringify([...grant.skills].sort())
-  const sameTools =
-    JSON.stringify(
-      [...(next.backgroundGrant?.tools ?? [])].map((item) => item.toLowerCase()).sort(),
-    ) === JSON.stringify([...grant.tools].map((item) => item.toLowerCase()).sort())
-  const sameLangs =
-    JSON.stringify(
-      [...(next.backgroundGrant?.languages ?? [])].map((item) => item.toLowerCase()).sort(),
-    ) === JSON.stringify([...grant.languages].map((item) => item.toLowerCase()).sort())
-  const prevItems = draft.inventory.items
-    .filter((item) => grant.equipmentItemIds.includes(item.id))
-    .map((item) => `${item.name}:${item.qty ?? 1}`)
-    .sort()
-  const nextItems = next.inventory.items
-    .filter((item) => (next.backgroundGrant?.equipmentItemIds ?? []).includes(item.id))
-    .map((item) => `${item.name}:${item.qty ?? 1}`)
-    .sort()
-  const sameGear = JSON.stringify(prevItems) === JSON.stringify(nextItems)
-  const sameFeature =
-    (next.backgroundGrant?.featureNameRu ?? '') === (grant.featureNameRu ?? '') &&
-    (next.backgroundGrant?.featureTextRu ?? '') === (catalogDef.featureTextRu ?? grant.featureTextRu ?? '')
-
-  if (sameSkills && sameTools && sameLangs && sameGear && sameFeature) {
-    return ensureBackgroundFeatureOnDraft(draft, catalogDef)
+  const next: BackgroundGrantDraftSlice = {
+    ...draft,
+    skills,
+    weapons: gear.weapons,
+    inventory: {
+      ...gear.inventory,
+      coins,
+    },
+    backgroundGrant: nextGrant,
+    identity: {
+      ...draft.identity,
+      languages,
+      tools: uniqueStrings([...keptTools, ...toolsToAdd]),
+      weapons: {
+        ...draft.identity.weapons,
+        extras: uniqueStrings([...keptExtras, ...extrasToAdd]),
+      },
+    },
   }
-  return next
+
+  const featured = ensureBackgroundFeatureOnDraft(next, catalogDef)
+  const unchanged =
+    sameBackgroundNames(featured.backgroundGrant?.skills ?? [], grant.skills) &&
+    sameBackgroundNames(featured.backgroundGrant?.tools ?? [], grant.tools) &&
+    sameBackgroundNames(featured.backgroundGrant?.languages ?? [], grant.languages) &&
+    sameBackgroundNames(
+      featured.inventory.items
+        .filter((item) => (grant.equipmentItemIds ?? []).includes(item.id))
+        .map((item) => item.name),
+      draft.inventory.items
+        .filter((item) => (grant.equipmentItemIds ?? []).includes(item.id))
+        .map((item) => item.name),
+    ) &&
+    featured.inventory.items.length === draft.inventory.items.length &&
+    JSON.stringify(featured.inventory.coins) === JSON.stringify(draft.inventory.coins) &&
+    featured.backgroundGrant?.featureTextRu === (catalogDef.featureTextRu || grant.featureTextRu) &&
+    featured.textBlocks === draft.textBlocks &&
+    JSON.stringify(featured.skills) === JSON.stringify(draft.skills) &&
+    sameBackgroundNames(featured.identity.languages, draft.identity.languages) &&
+    sameBackgroundNames(featured.identity.tools, draft.identity.tools)
+
+  if (unchanged) return ensureBackgroundFeatureOnDraft(draft, catalogDef)
+  return featured
 }
 
 export { readAppliedBackgroundGrant }

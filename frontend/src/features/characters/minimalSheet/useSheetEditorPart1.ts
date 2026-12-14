@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { type CharacterDetail, type RulesEdition } from '../../../shared/api/characters'
 import { formatClassSummary, totalCharacterLevel } from '../../../shared/dnd/classLevels'
 import type { ClassGrantDef } from '../../../shared/dnd/classGrants'
-import { recalcBackgroundGrantOnOpen } from '../backgroundEffects'
+import { ensureBackgroundFeatureOnDraft, recalcBackgroundGrantOnOpen } from '../backgroundEffects'
+import { catalogSheetHealDone, stampCatalogSheetHeal } from '../catalogSheetHeal'
 import { backgroundFeatureCardFromGrant, buildBackgroundFeatureText, resolveBackgroundGrantDef, upsertBackgroundFeatureBlock } from '../../../shared/dnd/backgroundGrants'
 import { type SubclassChangeMode, type SubclassGrantDef } from '../../../shared/dnd/subclassGrants'
 import { listCatalogEntries, type CatalogEntry } from '../../../shared/api/catalog'
@@ -654,6 +655,14 @@ export function useSheetEditorPart1(model: SheetModel, props: MinimalSheetEditor
         backgroundCatalogCacheRef.current = rows
         setBackgroundCatalogRows(rows)
         setDraft((prev) => {
+          if (!prev.backgroundGrant) {
+            const slug = prev.identity.backgroundSlug?.trim() || ''
+            const name = prev.identity.background?.trim() || ''
+            if (!slug && !name) {
+              if (catalogSheetHealDone(prev.migrations, 'background')) return prev
+              return { ...prev, migrations: stampCatalogSheetHeal(prev.migrations, 'background') }
+            }
+          }
           if (prev.backgroundGrant) {
             const entry =
               rows.find(
@@ -682,16 +691,26 @@ export function useSheetEditorPart1(model: SheetModel, props: MinimalSheetEditor
                     protectedLanguages: new Set<string>(),
                     protectedWeaponExtras: new Set<string>(),
                   }
-            const next = recalcBackgroundGrantOnOpen(slice, entry ?? null, catalogDef)
+            const alreadyHealed = catalogSheetHealDone(prev.migrations, 'background')
+            const next = alreadyHealed
+              ? ensureBackgroundFeatureOnDraft(slice, catalogDef)
+              : recalcBackgroundGrantOnOpen(slice, entry ?? null, catalogDef)
+            const migrations = alreadyHealed
+              ? prev.migrations
+              : stampCatalogSheetHeal(prev.migrations, 'background')
             const unchanged =
               next.backgroundGrant === prev.backgroundGrant &&
               next.skills === prev.skills &&
               next.inventory === prev.inventory &&
               next.textBlocks === prev.textBlocks &&
               next.identity === prev.identity &&
-              next.weapons === prev.weapons
+              next.weapons === prev.weapons &&
+              migrations === prev.migrations
             if (unchanged) return prev
-            return model.mergeBackgroundSlice(prev, next)
+            return {
+              ...model.mergeBackgroundSlice(prev, next),
+              migrations,
+            }
           }
           // Name/slug-only sheets: stamp traits from catalog; panel soft-reads catalog.
           // Do not invent a background_grant (skills/tools ownership stays untouched).
@@ -706,16 +725,20 @@ export function useSheetEditorPart1(model: SheetModel, props: MinimalSheetEditor
                     row.name_ru.trim().toLowerCase() === name.toLowerCase(),
                 )
               : undefined)
-          if (!entry) return prev
+          const stampBackground = (draft: typeof prev) =>
+            catalogSheetHealDone(draft.migrations, 'background')
+              ? draft
+              : { ...draft, migrations: stampCatalogSheetHeal(draft.migrations, 'background') }
+          if (!entry) return stampBackground(prev)
           const catalogDef = resolveBackgroundGrantDef({
             backgroundName: entry.name_ru,
             catalogSlug: entry.slug,
             catalogData: entry.data,
             nameRu: entry.name_ru,
           })
-          if (!catalogDef?.featureNameRu) return prev
+          if (!catalogDef?.featureNameRu) return stampBackground(prev)
           const featureText = buildBackgroundFeatureText(catalogDef)
-          if (!featureText.trim()) return prev
+          if (!featureText.trim()) return stampBackground(prev)
           let changed = false
           const textBlocks = prev.textBlocks.map((block) => {
             if (block.key !== 'traits') return block
@@ -731,8 +754,11 @@ export function useSheetEditorPart1(model: SheetModel, props: MinimalSheetEditor
             changed = true
             return withBlockPlainText(block, nextPlain)
           })
-          if (!changed) return prev
-          return { ...prev, textBlocks }
+          const migrations = catalogSheetHealDone(prev.migrations, 'background')
+            ? prev.migrations
+            : stampCatalogSheetHeal(prev.migrations, 'background')
+          if (!changed && migrations === prev.migrations) return prev
+          return { ...prev, textBlocks: changed ? textBlocks : prev.textBlocks, migrations }
         })
       })
       .catch(() => {
