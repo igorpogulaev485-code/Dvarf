@@ -402,8 +402,10 @@ assert(healedBgAgain.inventory.coins.gp === 4, 'second heal keeps gold')
 
 let migrations = stampCatalogSheetHeal([], 'race')
 migrations = stampCatalogSheetHeal(migrations, 'background')
+migrations = stampCatalogSheetHeal(migrations, 'feat')
 assert(catalogSheetHealDone(migrations, 'race'), 'race stamp')
 assert(catalogSheetHealDone(migrations, 'background'), 'background stamp')
+assert(catalogSheetHealDone(migrations, 'feat'), 'feat stamp')
 assert(migrations.filter((row) => row.id === 'catalog_sheet_heal').length === 1, 'one stamp row')
 assert(migrations[0]?.version === CATALOG_SHEET_HEAL_VERSION, 'stamp version')
 

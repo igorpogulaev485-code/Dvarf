@@ -339,6 +339,9 @@ export function installSheetActions1(model: SheetModel) {
         (row.weaponExtras ?? []).map((item) => item.trim().toLowerCase()),
       ),
       ...(prev.raceGrant?.weaponNames ?? []).map((item) => item.toLowerCase()),
+      ...prev.featGrants.flatMap((row) =>
+        row.applied.weaponNames.map((item) => item.trim().toLowerCase()),
+      ),
     ])
     return {
       identity: prev.identity,
@@ -381,6 +384,7 @@ export function installSheetActions1(model: SheetModel) {
         languages: prev.identity.languages,
         tools: prev.identity.tools,
         armor: prev.identity.armor,
+        weapons: prev.identity.weapons,
       },
       textBlocks: prev.textBlocks,
       resources: prev.play.resources,
@@ -406,6 +410,7 @@ export function installSheetActions1(model: SheetModel) {
         languages: slice.identity.languages,
         tools: slice.identity.tools,
         armor: slice.identity.armor,
+        weapons: slice.identity.weapons,
       },
       play: {
         ...prev.play,

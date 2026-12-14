@@ -3,7 +3,7 @@
 export const CATALOG_SHEET_HEAL_ID = 'catalog_sheet_heal'
 export const CATALOG_SHEET_HEAL_VERSION = 1
 
-export type CatalogHealSide = 'race' | 'background'
+export type CatalogHealSide = 'race' | 'background' | 'feat'
 
 function healRow(
   migrations: Array<Record<string, unknown>> | null | undefined,
@@ -36,6 +36,7 @@ export function stampCatalogSheetHeal(
     version: CATALOG_SHEET_HEAL_VERSION,
     race: side === 'race' ? true : prev?.race === true,
     background: side === 'background' ? true : prev?.background === true,
+    feat: side === 'feat' ? true : prev?.feat === true,
   }
   return [...current.filter((row) => row.id !== CATALOG_SHEET_HEAL_ID), nextRow]
 }

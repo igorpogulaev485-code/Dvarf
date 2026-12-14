@@ -779,6 +779,7 @@ function featSlice(draft: WorkingDraft, totalLevel: number): FeatGrantDraftSlice
       languages: draft.identity.languages,
       tools: draft.identity.tools,
       armor: draft.identity.armor,
+      weapons: draft.identity.weapons,
     },
     textBlocks: draft.textBlocks,
     resources: [],
@@ -804,6 +805,7 @@ function mergeFeat(draft: WorkingDraft, slice: FeatGrantDraftSlice): WorkingDraf
       languages: slice.identity.languages,
       tools: slice.identity.tools,
       armor: slice.identity.armor,
+      weapons: slice.identity.weapons,
     },
   }
 }

@@ -7,10 +7,13 @@ import {
   type ArmorProfKey,
   type FeatGrantsPackage,
   type FeatSpell,
+  buildAppliedFeatPackage,
+  featGrantDefFromCatalog,
   featTraitsSnippet,
   resolveFeatResourceMax,
 } from '../../shared/dnd/featGrants'
-import type { ArmorProficiency } from './identity'
+import type { ArmorProficiency, WeaponProficiency } from './identity'
+import type { CatalogEntry } from '../../shared/api/catalog'
 import type { TextBlock } from './textBlocks'
 import { ritualCasterCastingAbility } from '../../shared/dnd/ritualBooks'
 import { isRacialSpellAbility, type RacialSpellAbility } from '../../shared/dnd/spells'
@@ -46,6 +49,7 @@ export type FeatGrantDraftSlice = {
     languages: string[]
     tools: string[]
     armor: ArmorProficiency
+    weapons: WeaponProficiency
   }
   textBlocks: TextBlock[]
   resources: SheetResource[]
@@ -358,6 +362,22 @@ function applyPackage(input: {
     )
   }
 
+  let weaponExtras = [...(input.draft.identity.weapons.extras ?? [])]
+  if (sign > 0) {
+    weaponExtras = uniqueStrings([...weaponExtras, ...input.applied.weaponNames])
+  } else {
+    const otherWeapons = new Set(
+      input.draft.featGrants
+        .filter((row) => row.id !== input.grantId)
+        .flatMap((row) => row.applied.weaponNames.map((name) => name.toLowerCase())),
+    )
+    weaponExtras = weaponExtras.filter(
+      (name) =>
+        !input.applied.weaponNames.some((item) => item.toLowerCase() === name.toLowerCase()) ||
+        otherWeapons.has(name.toLowerCase()),
+    )
+  }
+
   const armor: ArmorProficiency = { ...input.draft.identity.armor }
   for (const key of input.applied.armorProficiencies as ArmorProfKey[]) {
     if (sign > 0) armor[key] = true
@@ -464,6 +484,10 @@ function applyPackage(input: {
       languages,
       tools,
       armor,
+      weapons: {
+        ...input.draft.identity.weapons,
+        extras: weaponExtras,
+      },
     },
   }
 }
@@ -588,6 +612,147 @@ export function revokeFeatGrantsForBackground(input: {
     next = revokeFeatGrantFromDraft({ draft: next, grantId: id })
   }
   return next
+}
+
+function nameKey(value: string): string {
+  return value.trim().toLowerCase()
+}
+
+/**
+ * Refresh feat journal name and text from the catalog.
+ * Adds a proficiency the stored package never put on the sheet.
+ * A name the player removed after it was already granted stays off.
+ */
+export function recalcFeatGrantsOnOpen(input: {
+  draft: FeatGrantDraftSlice
+  catalog: readonly CatalogEntry[]
+  characterLevel: number
+}): FeatGrantDraftSlice {
+  if (!input.draft.featGrants.length) return input.draft
+  const byId = new Map(input.catalog.map((row) => [row.id, row]))
+  const bySlug = new Map(input.catalog.map((row) => [row.slug, row]))
+  let languages = [...input.draft.identity.languages]
+  let tools = [...input.draft.identity.tools]
+  let extras = [...(input.draft.identity.weapons.extras ?? [])]
+  const armor: ArmorProficiency = { ...input.draft.identity.armor }
+  const skills = { ...input.draft.skills }
+  const nextGrants: AppliedFeatGrant[] = []
+  let changed = false
+
+  for (const grant of input.draft.featGrants) {
+    const entry = byId.get(grant.featCatalogId) ?? bySlug.get(grant.slug)
+    if (!entry) {
+      nextGrants.push(grant)
+      continue
+    }
+    const def = featGrantDefFromCatalog({
+      slug: entry.slug,
+      nameRu: entry.name_ru,
+      data: entry.data,
+    })
+    if (!def) {
+      nextGrants.push(grant)
+      continue
+    }
+    const applied = buildAppliedFeatPackage({
+      def,
+      picks: grant.picks,
+      characterLevel: input.characterLevel,
+    })
+    const nextGrant: AppliedFeatGrant = {
+      ...grant,
+      featCatalogId: entry.id,
+      slug: entry.slug,
+      nameRu: entry.name_ru,
+      applied,
+    }
+    if (
+      nextGrant.nameRu !== grant.nameRu ||
+      applied.benefitsRu !== grant.applied.benefitsRu ||
+      applied.summaryRu !== grant.applied.summaryRu ||
+      applied.weaponNames.join('\n') !== grant.applied.weaponNames.join('\n') ||
+      applied.flags.join('\n') !== grant.applied.flags.join('\n')
+    ) {
+      changed = true
+    }
+
+    const liveLang = new Set(languages.map(nameKey))
+    const oldLang = new Set(grant.applied.languages.map(nameKey))
+    for (const name of applied.languages) {
+      const key = nameKey(name)
+      if (liveLang.has(key)) continue
+      // Already granted languages stay off if the player removed them.
+      if (oldLang.has(key)) continue
+      languages.push(name)
+      liveLang.add(key)
+      changed = true
+    }
+    const liveTools = new Set(tools.map(nameKey))
+    const oldTools = new Set(grant.applied.tools.map(nameKey))
+    for (const name of applied.tools) {
+      const key = nameKey(name)
+      if (liveTools.has(key)) continue
+      if (oldTools.has(key)) continue
+      tools.push(name)
+      liveTools.add(key)
+      changed = true
+    }
+    const liveWeapons = new Set(extras.map(nameKey))
+    for (const name of applied.weaponNames) {
+      const key = nameKey(name)
+      if (liveWeapons.has(key)) continue
+      // Weapon names sat on the ledger and never reached the sheet.
+      // This pass runs once, so a later removal by the player stays removed.
+      extras.push(name)
+      liveWeapons.add(key)
+      changed = true
+    }
+    const oldArmor = new Set(grant.applied.armorProficiencies)
+    for (const key of applied.armorProficiencies) {
+      if (armor[key] || oldArmor.has(key)) continue
+      armor[key] = true
+      changed = true
+    }
+    const oldSkills = new Set(grant.applied.skills.map(nameKey))
+    for (const key of applied.skills) {
+      if (oldSkills.has(nameKey(key))) continue
+      const current = skills[key] ?? { is_proficient: false, is_expertise: false }
+      if (!current.is_proficient) {
+        skills[key] = { ...current, is_proficient: true }
+        changed = true
+      }
+    }
+    nextGrants.push(nextGrant)
+  }
+
+  if (!changed && nextGrants.every((row, index) => row === input.draft.featGrants[index])) {
+    return input.draft
+  }
+
+  const nextDraft: FeatGrantDraftSlice = {
+    ...input.draft,
+    featGrants: nextGrants,
+    skills,
+    identity: {
+      ...input.draft.identity,
+      languages: uniqueStrings(languages),
+      tools: uniqueStrings(tools),
+      armor,
+      weapons: {
+        ...input.draft.identity.weapons,
+        extras: uniqueStrings(extras),
+      },
+    },
+  }
+  const withSpells = {
+    ...nextDraft,
+    spells: ensureFeatSpellsFromLedger({
+      spells: nextDraft.spells,
+      featGrants: nextDraft.featGrants,
+      characterLevel: input.characterLevel,
+    }),
+  }
+  return syncFeatTraitsText(withSpells)
 }
 
 /** Rescale PB-based feat pools after level-up / level-down. */
