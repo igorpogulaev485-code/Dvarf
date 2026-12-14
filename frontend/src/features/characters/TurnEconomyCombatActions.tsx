@@ -5,11 +5,13 @@ import {
   STEADY_AIM_HINT,
   TURN_MARK_LABELS,
   applyNamedActionSpend,
+  applyFeatureSpend,
   canSpendMagicAction2024,
   canSpendSearch,
   markClearBlocked,
   movementClearBlocked,
   type TurnEconomyMarkKey,
+  canSpendFeature,
 } from '../../shared/dnd/turnEconomy'
 import {
   HIDE_DC_2024,
@@ -22,15 +24,12 @@ import {
   canChargerBonus,
   canCrossbowExpertBonus,
   canGwmBonusAttack,
-  canOrcishFuryBonus,
   canShieldMasterShove,
   canTavernBrawlerGrapple,
   canTelekineticShove,
   markChargerBonusUsed,
   markCrossbowExpertBonusUsed,
   markGwmBonusUsed,
-  markOrcishFuryBonusUsed,
-  o05TceVisible,
 } from '../../shared/dnd/o05CombatFeats'
 import {
   DEVILS_SIGHT_HINT,
@@ -201,8 +200,19 @@ type Props = {
     shieldInHand?: boolean
     telekinetic?: boolean
     orcishFury?: boolean
+    fadeAway?: boolean
+    secondChance?: boolean
+    dwarvenFortitude?: boolean
+    dodgeActive?: boolean
+    cartomancer?: boolean
+    chromaticInfusion?: boolean
     tceAllowed?: boolean
   }
+  onFadeAway?: () => void
+  onSecondChance?: () => void
+  onDwarvenFortitude?: () => void
+  onCartomancerAce?: () => void
+  onChromaticInfusion?: () => void
   onO05GwmBonus?: () => void
   /** GWM: mark a melee kill this turn (enables bonus attack) — not an action spend. */
   onO05GwmFinishing?: () => void
@@ -334,6 +344,11 @@ export function TurnEconomyCombatActions({
   onO05ShieldShove,
   onO05Telekinetic,
   onO05OrcishFury,
+  onFadeAway,
+  onSecondChance,
+  onDwarvenFortitude,
+  onCartomancerAce,
+  onChromaticInfusion,
   o03,
   onO03Disarm,
   onO03Mark,
@@ -413,7 +428,6 @@ export function TurnEconomyCombatActions({
     spellName: te.readySpellName,
     spellLevel: te.readySpellLevel,
   })
-  const tceOn = o05TceVisible(o05?.tceAllowed)
   const gwmGate = o05?.greatWeaponMaster
     ? canGwmBonusAttack(te, true)
     : { ok: false as const, reason: '', mark: 'bonus' as const }
@@ -435,14 +449,19 @@ export function TurnEconomyCombatActions({
         shieldInHand: Boolean(o05.shieldInHand),
       })
     : { ok: false as const, reason: '', mark: 'bonus' as const }
-  const teleGate =
-    tceOn && o05?.telekinetic
-      ? canTelekineticShove(te, true)
-      : { ok: false as const, reason: '', mark: 'bonus' as const }
-  const orcGate =
-    tceOn && o05?.orcishFury
-      ? canOrcishFuryBonus(te, true)
-      : { ok: false as const, reason: '', mark: 'bonus' as const }
+  const teleGate = o05?.telekinetic
+    ? canTelekineticShove(te, true)
+    : { ok: false as const, reason: '', mark: 'bonus' as const }
+  const orcGate = o05?.orcishFury
+    ? canSpendFeature(te, 'reaction')
+    : { ok: false as const, reason: '', mark: 'reaction' as const }
+  const fadeGate = o05?.fadeAway
+    ? canSpendFeature(te, 'reaction')
+    : { ok: false as const, reason: '', mark: 'reaction' as const }
+  const secondGate = o05?.secondChance
+    ? canSpendFeature(te, 'reaction')
+    : { ok: false as const, reason: '', mark: 'reaction' as const }
+  const dwarvenReady = Boolean(o05?.dwarvenFortitude && o05.dodgeActive)
 
 
   const [openGroup, setOpenGroup] = useState<TurnActionGroupId | null>(null)
@@ -1833,7 +1852,7 @@ export function TurnEconomyCombatActions({
     )
   }
 
-  if (tceOn && o05?.telekinetic && onO05Telekinetic) {
+  if (o05?.telekinetic && onO05Telekinetic) {
     push(
       'telekinetic',
       ['bonus'],
@@ -1858,10 +1877,10 @@ export function TurnEconomyCombatActions({
     )
   }
 
-  if (tceOn && o05?.orcishFury && onO05OrcishFury) {
+  if (o05?.orcishFury && onO05OrcishFury) {
     push(
       'orcish_fury',
-      ['bonus'],
+      ['reaction'],
       'personal',
       <button
         key="orcish_fury"
@@ -1870,20 +1889,129 @@ export function TurnEconomyCombatActions({
         disabled={!orcGate.ok}
         title={
           orcGate.ok
-            ? 'Орочья ярость: бонусная атака тем же оружием после попадания'
+            ? 'Орочье буйство: реакция, одна атака оружием сразу после Непреклонной выносливости'
             : orcGate.reason
         }
         onClick={() => {
-          if (!canOrcishFuryBonus(turnEco.turnEconomy, true).ok) return
-          turnEco.patchTurnEconomy((s) => {
-            const next = markOrcishFuryBonusUsed(s)
-            return { ...next, bonus: true }
-          })
+          if (!canSpendFeature(turnEco.turnEconomy, 'reaction').ok) return
+          turnEco.patchTurnEconomy((s) => applyFeatureSpend(s, 'reaction'))
           onO05OrcishFury()
-          onToast?.('Орочья ярость: бонусная атака тем же оружием')
         }}
       >
-        Атака Орочьей ярости
+        Атака Орочьего буйства
+      </button>,
+    )
+  }
+
+  if (o05?.fadeAway && onFadeAway) {
+    push(
+      'fade_away',
+      ['reaction'],
+      'personal',
+      <button
+        key="fade_away"
+        type="button"
+        className="sheet-chip"
+        disabled={!fadeGate.ok}
+        title={fadeGate.ok ? 'Исчезновение: реакция после урона, невидимость' : fadeGate.reason}
+        onClick={() => {
+          if (!canSpendFeature(turnEco.turnEconomy, 'reaction').ok) return
+          turnEco.patchTurnEconomy((s) => applyFeatureSpend(s, 'reaction'))
+          onFadeAway()
+        }}
+      >
+        Исчезновение
+      </button>,
+    )
+  }
+
+  if (o05?.secondChance && onSecondChance) {
+    push(
+      'second_chance',
+      ['reaction'],
+      'personal',
+      <button
+        key="second_chance"
+        type="button"
+        className="sheet-chip"
+        disabled={!secondGate.ok}
+        title={secondGate.ok ? 'Второй шанс: реакция, атакующий перебрасывает попадание' : secondGate.reason}
+        onClick={() => {
+          if (!canSpendFeature(turnEco.turnEconomy, 'reaction').ok) return
+          turnEco.patchTurnEconomy((s) => applyFeatureSpend(s, 'reaction'))
+          onSecondChance()
+        }}
+      >
+        Второй шанс
+      </button>,
+    )
+  }
+
+  if (o05?.dwarvenFortitude && onDwarvenFortitude) {
+    push(
+      'dwarven_fortitude',
+      ['action'],
+      'personal',
+      <button
+        key="dwarven_fortitude"
+        type="button"
+        className="sheet-chip"
+        disabled={!dwarvenReady}
+        title={
+          dwarvenReady
+            ? 'Дварфийская стойкость: потратить Кость хитов после Уклонения'
+            : 'Сначала совершите Уклонение в этот ход'
+        }
+        onClick={() => {
+          if (!dwarvenReady) return
+          onDwarvenFortitude()
+        }}
+      >
+        Стойкость: Кость хитов
+      </button>,
+    )
+  }
+
+  if (o05?.cartomancer && onCartomancerAce) {
+    push(
+      'cartomancer_ace',
+      ['bonus'],
+      'personal',
+      <button
+        key="cartomancer_ace"
+        type="button"
+        className="sheet-chip"
+        disabled={!canSpendFeature(te, 'bonus').ok}
+        title="Туз в рукаве: бонусное действие, 1/длинный отдых"
+        onClick={() => {
+          if (!canSpendFeature(turnEco.turnEconomy, 'bonus').ok) return
+          turnEco.patchTurnEconomy((s) => applyFeatureSpend(s, 'bonus'))
+          onCartomancerAce()
+        }}
+      >
+        Туз в рукаве
+      </button>,
+    )
+  }
+
+  if (o05?.chromaticInfusion && onChromaticInfusion) {
+    push(
+      'chromatic_infusion',
+      ['bonus'],
+      'personal',
+      <button
+        key="chromatic_infusion"
+        type="button"
+        className="sheet-chip"
+        disabled={!canSpendFeature(te, 'bonus').ok}
+        title="Хроматическое насыщение: бонусное действие, 1 минута, 1/длинный отдых"
+        onClick={() => {
+          if (!canSpendFeature(turnEco.turnEconomy, 'bonus').ok) return
+          turnEco.patchTurnEconomy((s) => applyFeatureSpend(s, 'bonus'))
+          onChromaticInfusion()
+        }}
+      >
+        Хроматическое насыщение
       </button>,
     )
   }

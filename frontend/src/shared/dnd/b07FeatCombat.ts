@@ -6,6 +6,7 @@ import type { AppliedFeatGrant } from './featGrants'
 import type { ArmorPiece } from './armor'
 import { isPhysicalDamage, type DamageType } from './damageTypes'
 import { findWeaponPreset } from './weaponPresets'
+import { isDoubleBladedScimitarName } from './featActionPools'
 
 export type InventoryItemLike = {
   equipped?: boolean
@@ -104,6 +105,28 @@ export function dualWielderAcBonus(
   if (amount <= 0) return 0
   if (countEquippedMeleeWeapons(items) < 2) return 0
   return amount
+}
+
+/** Revenant Blade: +1 AC only while a double-bladed scimitar is held in two hands. */
+export function revenantBladeAcBonus(
+  ledger: AppliedFeatGrant[] | null | undefined,
+  items: InventoryItemLike[] | null | undefined,
+): number {
+  if (!hasFeatFlag(ledger, 'revenant_blade')) return 0
+  for (const item of items ?? []) {
+    if (!item.equipped) continue
+    if (!isDoubleBladedScimitarName(String(item.name || ''))) continue
+    if (item.weapon_grip && item.weapon_grip !== 'two_hand') continue
+    return 1
+  }
+  return 0
+}
+
+export function revenantBladeUsesFinesse(
+  ledger: AppliedFeatGrant[] | null | undefined,
+  weaponName: string,
+): boolean {
+  return hasFeatFlag(ledger, 'revenant_blade') && isDoubleBladedScimitarName(weaponName)
 }
 
 /** Medium Armor Master: raise medium maxDex to 3. */

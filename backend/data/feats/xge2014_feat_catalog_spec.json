@@ -195,7 +195,13 @@
         "grants": {
           "flags": [
             "second_chance"
-          ]
+          ],
+          "resource": {
+            "pool_id": "second_chance",
+            "pool_name_ru": "Второй шанс",
+            "uses": 1,
+            "recovery": "short_rest"
+          }
         }
       }
     },
@@ -336,7 +342,13 @@
         "grants": {
           "flags": [
             "fade_away"
-          ]
+          ],
+          "resource": {
+            "pool_id": "fade_away",
+            "pool_name_ru": "Исчезновение",
+            "uses": 1,
+            "recovery": "short_rest"
+          }
         }
       }
     },
@@ -550,7 +562,13 @@
         "grants": {
           "flags": [
             "orcish_fury"
-          ]
+          ],
+          "resource": {
+            "pool_id": "orcish_fury",
+            "pool_name_ru": "Орочье буйство",
+            "uses": 1,
+            "recovery": "short_rest"
+          }
         }
       }
     },

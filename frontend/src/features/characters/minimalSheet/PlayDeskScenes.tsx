@@ -31,6 +31,7 @@ import { SpellsPanel } from '../SpellsPanel'
 import { isEnhancedBondActive } from '../enhancedBond'
 import { SpellsSettingsDialog } from '../SpellsSettingsDialog'
 import { ClassFeaturesPanel } from '../ClassFeaturesPanel'
+import { rollAberrantFlaw } from '../../../shared/dnd/featActionPools'
 import { WeaponMasteryPanel } from '../WeaponMasteryPanel'
 import { WeaponMasteryAttackPanel } from '../WeaponMasteryAttackPanel'
 import { ClassOptions2024Panel } from '../ClassOptions2024Panel'
@@ -711,6 +712,31 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
                   : 'int'
               ] ?? 10,
             )}
+            onDwarvenFortitude={() => {
+              const pools = model.draft.play.hitDiceByClass ?? []
+              const pool = pools.find((row: { current?: number }) => (row.current ?? 0) > 0)
+              if (!pool) {
+                model.onToast('Нет свободной Кости хитов')
+                return
+              }
+              const sides = Number(String(pool.die || 'd8').replace(/\D/g, '')) || 8
+              const face = 1 + Math.floor(Math.random() * sides)
+              const con = Math.floor(((model.draft.abilities.con ?? 10) - 10) / 2)
+              const heal = Math.max(0, face + con)
+              model.setDraft((prev) => ({
+                ...prev,
+                hpCurrent: Math.min(prev.hpMax ?? prev.hpCurrent ?? heal, (prev.hpCurrent ?? 0) + heal),
+                play: {
+                  ...prev.play,
+                  hitDiceByClass: (prev.play.hitDiceByClass ?? []).map((row) =>
+                    row.classEntryId === pool.classEntryId
+                      ? { ...row, current: Math.max(0, (row.current ?? 0) - 1) }
+                      : row,
+                  ),
+                },
+              }))
+              model.onToast(`Дварфийская стойкость: Кость хитов ${face} + Тел ${con} = ${heal} хитов`)
+            }}
             hitDiceTotal={Math.max(
               1,
               (model.draft.play.hitDiceByClass ?? []).reduce(
@@ -1551,7 +1577,81 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
           model.setDraft((prev) => ({ ...prev, customFeatures }))
         }
         onToast={model.onToast}
+        onAberrantMarkRoll={(kind) => {
+          const grant = (model.draft.featGrants ?? []).find(
+            (row: { slug?: string }) => String(row.slug || '').toLowerCase() === 'aberrant_dragonmark',
+          )
+          if (!grant) return
+          if (kind === 'flaw') {
+            const rolled = rollAberrantFlaw()
+            model.setDraft((prev) => ({
+              ...prev,
+              featGrants: (prev.featGrants ?? []).map((row) =>
+                row.id === grant.id
+                  ? {
+                      ...row,
+                      picks: {
+                        ...row.picks,
+                        enumIds: { ...row.picks.enumIds, aberrant_flaw: `${rolled.die}: ${rolled.text}` },
+                      },
+                    }
+                  : row,
+              ),
+            }))
+            model.onToast(`Изъян искажённой метки (к8 ${rolled.die}): ${rolled.text}`)
+            return
+          }
+          const pools = model.draft.play.hitDiceByClass ?? []
+          const pool = pools.find((row: { current?: number }) => (row.current ?? 0) > 0)
+          if (!pool) {
+            model.onToast('Нет свободной Кости хитов')
+            return
+          }
+          const sides = Number(String(pool.die || 'd8').replace(/\D/g, '')) || 8
+          const face = 1 + Math.floor(Math.random() * sides)
+          model.setDraft((prev) => {
+            const nextPools = (prev.play.hitDiceByClass ?? []).map((row) =>
+              row.classEntryId === pool.classEntryId
+                ? { ...row, current: Math.max(0, (row.current ?? 0) - 1) }
+                : row,
+            )
+            if (face % 2 === 0) {
+              return {
+                ...prev,
+                play: {
+                  ...prev.play,
+                  hitDiceByClass: nextPools,
+                  hpTemp: Math.max(prev.play.hpTemp || 0, face),
+                },
+              }
+            }
+            return { ...prev, play: { ...prev.play, hitDiceByClass: nextPools } }
+          })
+          model.onToast(
+            face % 2 === 0
+              ? `Метка: Кость хитов ${face}, чёт — ${face} временных хитов`
+              : `Метка: Кость хитов ${face}, нечёт — ${face} урона силовым полем случайному существу в 30 фт (если никого нет — вам)`,
+          )
+        }}
         onFeatureBuffApply={(input) => {
+          if (input.featureId === 'feat:chromatic_infusion') {
+            const pool = (model.draft.play.resources ?? []).find(
+              (row: { id?: string; used?: number; max?: number }) =>
+                String(row.id || '').startsWith('feat-grant:') &&
+                String(row.id || '').endsWith(':chromatic_infusion'),
+            )
+            if (pool?.id && (pool.used ?? 0) < (pool.max ?? 0)) {
+              model.setDraft((prev) => ({
+                ...prev,
+                play: {
+                  ...prev.play,
+                  resources: (prev.play.resources ?? []).map((row) =>
+                    row.id === pool.id ? { ...row, used: row.used + 1 } : row,
+                  ),
+                },
+              }))
+            }
+          }
           const b04 = resolveB04FeatureSpend({
             featureId: input.featureId,
             featureNameRu: input.featureNameRu,

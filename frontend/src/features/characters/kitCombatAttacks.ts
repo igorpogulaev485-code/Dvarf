@@ -73,16 +73,18 @@ export function resolveKitUnarmedDamage(input: {
 export function buildKitUnarmedAttack(input: {
   damage: string
   ability?: 'str' | 'dex'
+  damageType?: string
+  name?: string
 }): WeaponAttack {
   return {
     id: KIT_UNARMED_ATTACK_ID,
-    name: KIT_UNARMED_NAME,
+    name: input.name?.trim() || KIT_UNARMED_NAME,
     catalog_id: null,
     source_kind: 'custom',
     ability: input.ability ?? 'str',
     is_proficient: true,
     damage: input.damage,
-    damage_type: 'дробящий',
+    damage_type: input.damageType?.trim() || 'дробящий',
     inventory_item_id: null,
     held: true,
     qty: null,
@@ -161,6 +163,9 @@ export function listDeskCombatAttacks(input: {
     wear_slot?: string | null
   }>
   featUnarmedDamage?: string | null
+  /** Dragon Hide claws: unarmed can deal this die as slashing. */
+  featUnarmedDamageType?: string | null
+  featUnarmedName?: string | null
   /** 2024 College of Dance Bardic Damage: unarmed = Bardic Inspiration die + Dex. */
   danceBardicDie?: string | null
 }): WeaponAttack[] {
@@ -184,11 +189,13 @@ export function listDeskCombatAttacks(input: {
     out.push(
       buildKitUnarmedAttack({
         damage: resolveKitUnarmedDamage({
-          hasTavernBrawler: input.hasTavernBrawler,
+          hasTavernBrawler: input.hasTavernBrawler || Boolean(input.featUnarmedDamage),
           styleIds: input.styleIds,
           holdingWeaponOrShield: holding,
           featUnarmedDamage: input.featUnarmedDamage,
         }),
+        damageType: input.featUnarmedDamageType ?? undefined,
+        name: input.featUnarmedName ?? undefined,
       }),
     )
   }

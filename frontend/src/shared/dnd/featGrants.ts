@@ -166,6 +166,8 @@ export type FeatGrantsPackage = {
   acBonusDualWield: number
   flags: string[]
   resource: FeatResourceGrant | null
+  /** Extra pools when a feat has more than one counter. */
+  resources?: FeatResourceGrant[]
   unarmedDamage: string | null
   naturalArmor: NaturalArmor | null
   /** Fixed spells / cantrips applied to sheet.known on grant. */
@@ -721,6 +723,16 @@ function parseNaturalArmor(raw: unknown): NaturalArmor | null {
   }
 }
 
+function parseResourceList(raw: unknown): FeatResourceGrant[] {
+  if (!Array.isArray(raw)) return []
+  const out: FeatResourceGrant[] = []
+  for (const item of raw) {
+    const parsed = parseResource(item)
+    if (parsed) out.push(parsed)
+  }
+  return out
+}
+
 function parseResource(raw: unknown): FeatResourceGrant | null {
   const obj = asRecord(raw)
   const poolId = readString(obj.pool_id) ?? readString(obj.poolId)
@@ -853,6 +865,7 @@ export function featGrantDefFromCatalog(input: {
       ),
       flags: parseStringList(grants.flags),
       resource: parseResource(grants.resource),
+      resources: parseResourceList(grants.resources),
       unarmedDamage:
         readString(grants.unarmed_damage) ?? readString(grants.unarmedDamage),
       naturalArmor: parseNaturalArmor(
@@ -1783,6 +1796,7 @@ export function readFeatGrantLedger(raw: unknown): AppliedFeatGrant[] {
       ),
       flags: parseStringList(appliedRaw.flags),
       resource: parseResource(appliedRaw.resource),
+      resources: parseResourceList(appliedRaw.resources),
       unarmedDamage:
         readString(appliedRaw.unarmedDamage) ?? readString(appliedRaw.unarmed_damage),
       naturalArmor: parseNaturalArmor(

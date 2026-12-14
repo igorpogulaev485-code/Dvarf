@@ -1836,6 +1836,14 @@ export function installSheetActions4(model: SheetModel) {
           model.strengthCheckFloor(base === 'str'),
           dieFloor,
           bonusDice,
+          {
+            elvenAccuracy:
+              mode === 'advantage' &&
+              (base === 'dex' || base === 'int' || base === 'wis' || base === 'cha') &&
+              (model.draft.featGrants ?? []).some((row: { applied?: { flags?: string[] } }) =>
+                (row.applied?.flags ?? []).includes('elven_accuracy'),
+              ),
+          },
         )
         const text = `${payload.text}${suffix}`
         model.emitToast(text)
@@ -2083,6 +2091,14 @@ export function installSheetActions4(model: SheetModel) {
           model.strengthCheckFloor(key === 'str'),
           null,
           bonusDice,
+          {
+            elvenAccuracy:
+              mode === 'advantage' &&
+              (key === 'dex' || key === 'int' || key === 'wis' || key === 'cha') &&
+              (model.draft.featGrants ?? []).some((row: { applied?: { flags?: string[] } }) =>
+                (row.applied?.flags ?? []).includes('elven_accuracy'),
+              ),
+          },
         )
         const text = `${payload.text}${suffix}`
         model.emitToast(text)
@@ -2268,6 +2284,14 @@ export function installSheetActions4(model: SheetModel) {
           null,
           null,
           bonusDice,
+          {
+            elvenAccuracy:
+              saveMode === 'advantage' &&
+              (key === 'dex' || key === 'int' || key === 'wis' || key === 'cha') &&
+              (model.draft.featGrants ?? []).some((row: { applied?: { flags?: string[] } }) =>
+                (row.applied?.flags ?? []).includes('elven_accuracy'),
+              ),
+          },
         )
         const text = `${payload.text}${suffix}`
         model.emitToast(text)

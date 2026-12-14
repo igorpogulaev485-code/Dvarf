@@ -23,12 +23,12 @@ import {
   resolveDisplayFlySpeed,
 } from '../../../shared/dnd/b08RaceCombat'
 import { aggregateGearEffects } from '../gearEffects'
-import { fightingStyleFromFeatGrants, resolveFeatResourceMax, sumFeatInitiativeBonus, sumFeatPassiveBonus, type AppliedFeatGrant } from '../../../shared/dnd/featGrants'
+import { fightingStyleFromFeatGrants, sumFeatInitiativeBonus, sumFeatPassiveBonus, type AppliedFeatGrant } from '../../../shared/dnd/featGrants'
 import { buildAsiFeatGrantFromCatalog, findMissingAsiFeatEntries, matchFeatCatalogEntry } from '../asiFeatHydrate'
 import { hydrateManeuversFromSubclassGrants } from '../../../shared/dnd/battleMasterManeuverBridge'
 import { hydrateSwordsFightingStyleFromGrants } from '../../../shared/dnd/swordsFightingStyleBridge'
 import { knowledgeBlessingSkillIds } from '../../../shared/dnd/expertise'
-import { applyFeatGrantToDraft, ensureFeatSpellsFromLedger, featSpellRowsStale, featSpellsMissingFromKnown, recalcFeatGrantsOnOpen, refreshFeatCatalogTextOnOpen } from '../featEffects'
+import { applyFeatGrantToDraft, ensureFeatActionResources, ensureFeatSpellsFromLedger, featSpellRowsStale, featSpellsMissingFromKnown, recalcFeatGrantsOnOpen, refreshFeatCatalogTextOnOpen } from '../featEffects'
 import { syncFeatureResources } from '../../../shared/dnd/featureResources'
 import { desiredRaceResources, syncRaceResources } from '../../../shared/dnd/raceResources'
 import {
@@ -983,32 +983,15 @@ export function useSheetEditorPart2(model: SheetModel) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot backfill
   }, [model.draft.featGrants, model.draft.spells.known, model.draft.classes])
 
-  // Create used to store the feat card and drop its resource pool. Restore missing pools.
   useEffect(() => {
     model.setDraft((prev) => {
-      let resources = prev.play.resources
-      let changed = false
-      const level = totalCharacterLevel(prev.classes)
-      for (const grant of prev.featGrants) {
-        const pool = grant.applied.resource
-        if (!pool) continue
-        const id = `feat-grant:${grant.id}:${pool.pool_id}`
-        if (resources.some((row) => row.id === id)) continue
-        resources = [
-          ...resources,
-          {
-            id,
-            name: pool.pool_name_ru,
-            max: resolveFeatResourceMax(pool, level),
-            used: 0,
-            reset: pool.recovery === 'short_rest' ? 'short' : 'long',
-          },
-        ]
-        changed = true
-      }
-      if (!changed) return prev
-      return { ...prev, play: { ...prev.play, resources } }
+      if (!model.featSliceFrom || !model.mergeFeatSlice) return prev
+      const slice = model.featSliceFrom(prev)
+      const next = ensureFeatActionResources(slice)
+      if (next === slice) return prev
+      return model.mergeFeatSlice(prev, next)
     })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pools follow the feat ledger
   }, [model.draft.featGrants])
 
   // Older create discarded ASI→feat packages; rebuild Alert/Mobile/etc. from catalog once.
@@ -1724,6 +1707,15 @@ export function useSheetEditorPart2(model: SheetModel) {
     })
     const note = formatRaceSaveAdvantageNote(rows)
     const notes = note ? note.split(' · ') : []
+    if (
+      (model.draft.featGrants ?? []).some((row: { applied?: { flags?: string[] } }) =>
+        (row.applied?.flags ?? []).some(
+          (flag) => String(flag).toLowerCase().replace(/-/g, '_') === 'infernal_constitution',
+        ),
+      )
+    ) {
+      notes.push('Инфернальное телосложение: преимущество на спасы от отравления')
+    }
     if (model.rulesEdition === '2024') {
       const spellNote = spellResistanceSaveNote2024(
         wizard2024Flags(
@@ -1743,5 +1735,6 @@ export function useSheetEditorPart2(model: SheetModel) {
     model.rulesEdition,
     model.draft.classes,
     model.subclassSlugByEntryId,
+    model.draft.featGrants,
   ])
 }

@@ -35,7 +35,22 @@
             "uses": 0,
             "uses_proficiency_bonus": true,
             "recovery": "long_rest"
-          }
+          },
+          "resources": [
+            {
+              "pool_id": "chromatic_resistance",
+              "pool_name_ru": "Реактивное сопротивление",
+              "uses": 0,
+              "uses_proficiency_bonus": true,
+              "recovery": "long_rest"
+            },
+            {
+              "pool_id": "chromatic_infusion",
+              "pool_name_ru": "Хроматическое насыщение",
+              "uses": 1,
+              "recovery": "long_rest"
+            }
+          ]
         }
       }
     },

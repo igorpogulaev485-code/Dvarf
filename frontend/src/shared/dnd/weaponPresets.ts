@@ -55,6 +55,20 @@ const PRESETS: WeaponPreset[] = [
   { labelRu: 'Рапира', damage: '1к8', damageType: 'колющий', ability: 'dex',
   group: 'martial', aliases: ['rapier'] },
   {
+    labelRu: 'Двуклинковый скимитар',
+    damage: '2к4',
+    damageType: 'рубящий',
+    ability: 'str',
+    group: 'martial',
+    aliases: [
+      'двойной скимитар',
+      'double-bladed scimitar',
+      'double bladed scimitar',
+      'double scimitar',
+    ],
+    twoHanded: true,
+  },
+  {
     labelRu: 'Ятаган',
     damage: '1к6',
     damageType: 'рубящий',
