@@ -1,6 +1,7 @@
 /** Действия листа, группа 1. Тела функций перенесены без изменения порядка вызовов. */
 import type { SheetModel } from './sheetModel'
 import { totalCharacterLevel } from '../../../shared/dnd/classLevels'
+import { canonicalLanguageName } from '../../../shared/dnd/languages'
 import { type ClassGrantDraftSlice } from '../classEffects'
 import { type BackgroundGrantDraftSlice } from '../backgroundEffects'
 import { collectGrantTextSnippets, type SubclassChangeMode, type SubclassGrantDef, type SubclassGrantPicks } from '../../../shared/dnd/subclassGrants'
@@ -328,7 +329,9 @@ export function installSheetActions1(model: SheetModel) {
       ...featTools,
     ])
     const protectedLanguages = new Set([
-      ...(prev.raceGrant?.languages ?? []).map((item) => item.toLowerCase()),
+      ...(prev.raceGrant?.languages ?? []).map((item) =>
+        canonicalLanguageName(item).toLowerCase(),
+      ),
       ...featLang,
     ])
     const protectedWeaponExtras = new Set([

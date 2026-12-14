@@ -320,7 +320,7 @@ const legacyFeat = [
 ]
 assert(catalogSheetFeatTextRefreshDue(legacyFeat), 'version 1 feat stamp needs text refresh')
 assert(!catalogSheetHealDone(legacyFeat, 'feat'), 'version 1 feat stamp is not current')
-assert(catalogSheetHealDone(legacyFeat, 'race'), 'version 1 race stamp stays done')
+assert(!catalogSheetHealDone(legacyFeat, 'race'), 'version 1 race stamp heals again')
 assert(
   !catalogSheetFeatTextRefreshDue(stampCatalogSheetHeal(legacyFeat, 'feat')),
   'text stamp ends the refresh',

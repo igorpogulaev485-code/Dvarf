@@ -43,6 +43,7 @@ import {
   type SpellsState,
 } from './spells'
 import { isRacialSpellAbility } from '../../shared/dnd/spells'
+import { canonicalLanguageName } from '../../shared/dnd/languages'
 import { vedalkenChoicesForSheet, vedalkenRollBonuses } from '../../shared/dnd/raceRollBonuses'
 import {
   mergeRaceLanguages,
@@ -685,6 +686,10 @@ function nameKey(value: string): string {
   return value.trim().toLowerCase()
 }
 
+function languageKey(value: string): string {
+  return canonicalLanguageName(value).toLowerCase()
+}
+
 /**
  * Recover the player's race choices from the saved picks, or from the grant
  * snapshot when an older sheet has no picks blob. Fixed catalog grants are
@@ -716,7 +721,7 @@ export function racePicksForCatalogHeal(
 
   const fixedSkills = new Set(def.skillProficiencies)
   const fixedTools = new Set(def.toolProficiencies.map(nameKey))
-  const fixedLangs = new Set(def.languages.map(nameKey))
+  const fixedLangs = new Set(def.languages.map(languageKey))
   if (picks.skills.length === 0) {
     picks.skills = grant.skills.filter((key) => !fixedSkills.has(key))
   }
@@ -724,7 +729,7 @@ export function racePicksForCatalogHeal(
     picks.tools = grant.tools.filter((name) => !fixedTools.has(nameKey(name)))
   }
   if (picks.languages.length === 0) {
-    picks.languages = grant.languages.filter((name) => !fixedLangs.has(nameKey(name)))
+    picks.languages = grant.languages.filter((name) => !fixedLangs.has(languageKey(name)))
   }
 
   if (picks.abilityBonusKeys.length === 0 && def.abilityBonusChoices) {
@@ -831,11 +836,11 @@ export function recalcRaceGrantOnOpen(input: {
     if (!current.is_proficient) skills[key] = { ...current, is_proficient: true }
   }
 
-  const oldLangs = new Set(grant.languages.map(nameKey))
-  const liveLangs = new Set(input.draft.identity.languages.map(nameKey))
+  const oldLangs = new Set(grant.languages.map(languageKey))
+  const liveLangs = new Set(input.draft.identity.languages.map(languageKey))
   const languagesToApply = languagesApplied.filter((name) => {
-    if (!oldLangs.has(nameKey(name))) return true
-    return liveLangs.has(nameKey(name))
+    if (!oldLangs.has(languageKey(name))) return true
+    return liveLangs.has(languageKey(name))
   })
   const languages = mergeRaceLanguages({
     current: input.draft.identity.languages,

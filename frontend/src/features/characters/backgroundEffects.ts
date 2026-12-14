@@ -21,6 +21,7 @@ import {
   type BackgroundGrantPicks,
 } from '../../shared/dnd/backgroundGrants'
 import { startingGearWeightLb } from '../../shared/dnd/startingGearWeights'
+import { canonicalLanguageName } from '../../shared/dnd/languages'
 import { findWeaponPreset } from '../../shared/dnd/weaponPresets'
 import type { ArmorProficiency, IdentityExtras, WeaponProficiency } from './identity'
 import {
@@ -202,7 +203,7 @@ export function revokeBackgroundGrant(
   const languages = mergeBackgroundLanguages({
     current: draft.identity.languages,
     previousApplied: previous.languages.filter(
-      (lang) => !draft.protectedLanguages.has(lang.toLowerCase()),
+      (lang) => !draft.protectedLanguages.has(canonicalLanguageName(lang).toLowerCase()),
     ),
     next: [],
   })
@@ -312,10 +313,12 @@ export function applyBackgroundGrantToDraft(input: {
 
   const picks = input.picks ?? emptyBackgroundPicks()
   const previousLangs = new Set(
-    (input.draft.backgroundGrant?.languages ?? []).map((item) => item.trim().toLowerCase()),
+    (input.draft.backgroundGrant?.languages ?? []).map((item) =>
+      canonicalLanguageName(item).toLowerCase(),
+    ),
   )
   const knownLanguages = input.draft.identity.languages.filter(
-    (item) => !previousLangs.has(item.trim().toLowerCase()),
+    (item) => !previousLangs.has(canonicalLanguageName(item).toLowerCase()),
   )
   const pickError = validateBackgroundGrantPicks({ def, picks, knownLanguages })
   if (pickError) return null
@@ -674,6 +677,10 @@ function backgroundNameKey(value: string): string {
   return value.trim().toLowerCase()
 }
 
+function backgroundLanguageKey(value: string): string {
+  return canonicalLanguageName(value).toLowerCase()
+}
+
 function sameBackgroundNames(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false
   const left = a.map(backgroundNameKey).sort()
@@ -923,16 +930,16 @@ export function recalcBackgroundGrantOnOpen(
     if (!current.is_proficient) skills[key] = { ...current, is_proficient: true }
   }
 
-  const oldLangs = new Set(grant.languages.map(backgroundNameKey))
-  const liveLangs = new Set(draft.identity.languages.map(backgroundNameKey))
+  const oldLangs = new Set(grant.languages.map(backgroundLanguageKey))
+  const liveLangs = new Set(draft.identity.languages.map(backgroundLanguageKey))
   const languagesToApply = languagesApplied.filter((name) => {
-    if (!oldLangs.has(backgroundNameKey(name))) return true
-    return liveLangs.has(backgroundNameKey(name))
+    if (!oldLangs.has(backgroundLanguageKey(name))) return true
+    return liveLangs.has(backgroundLanguageKey(name))
   })
   const languages = mergeBackgroundLanguages({
     current: draft.identity.languages,
     previousApplied: grant.languages.filter(
-      (lang) => !draft.protectedLanguages.has(lang.toLowerCase()),
+      (lang) => !draft.protectedLanguages.has(canonicalLanguageName(lang).toLowerCase()),
     ),
     next: languagesToApply,
   })

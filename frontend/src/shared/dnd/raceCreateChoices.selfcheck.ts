@@ -50,6 +50,22 @@ function defOf(
   return def
 }
 
+const firbolg = defOf(mpmm.races, 'firbolg')
+assert(
+  firbolg.languages.join('|') === 'Общий|Эльфийский|Великаний',
+  `firbolg languages: ${firbolg.languages.join('|')}`,
+)
+assert(firbolg.languagesChoose === 1, 'firbolg still chooses one extra language')
+assert(defOf(phb.races, 'dwarf').languages.includes('Дварфийский'), 'dwarf keeps dwarvish')
+assert(defOf(phb.races, 'elf').languages.includes('Эльфийский'), 'elf keeps elvish')
+assert(defOf(phb.races, 'halfling').languages.includes('Полуросликов'), 'halfling keeps its language')
+assert(defOf(phb.races, 'half_orc').languages.includes('Орочий'), 'half-orc keeps orcish')
+for (const slug of ['goblin', 'hobgoblin', 'bugbear', 'goliath', 'orc'] as const) {
+  const row = defOf(mpmm.races, slug)
+  assert(row.languages.join('|') === 'Общий', `${slug} mpmm languages stay common`)
+  assert(row.languagesChoose === 1, `${slug} keeps one chosen language`)
+}
+
 const duergar = defOf(phb.races, 'duergar')
 const duergarMpmm = defOf(phb.races, 'duergar_mpmm')
 assert(duergar.abilityBonuses.con === 2 && duergar.abilityBonuses.str === 1, 'scag duergar asi')

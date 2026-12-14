@@ -130,6 +130,7 @@ import {
   type SaveState,
 } from '../characters/classEffects'
 import { withDruidicLanguage } from '../characters/languagesTools'
+import { canonicalLanguageName } from '../../shared/dnd/languages'
 import {
   applySubclassGrantToDraft,
   resolveSubclassDefFromCatalog,
@@ -670,7 +671,9 @@ function backgroundSlice(draft: WorkingDraft): BackgroundGrantDraftSlice {
     ...(draft.raceGrant?.tools ?? []).map((item) => item.trim().toLowerCase()),
   ])
   const protectedLanguages = new Set(
-    (draft.raceGrant?.languages ?? []).map((item) => item.toLowerCase()),
+    (draft.raceGrant?.languages ?? []).map((item) =>
+      canonicalLanguageName(item).toLowerCase(),
+    ),
   )
   const protectedWeaponExtras = new Set([
     ...draft.classGrants.flatMap((row) =>
