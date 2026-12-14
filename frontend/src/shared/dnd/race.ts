@@ -224,6 +224,19 @@ const SUBRACE_DARKVISION_PARENT: Record<string, string> = {
 }
 
 /**
+ * R-69: superior / special darkvision that the parent fallback would flatten
+ * to 60 ft when the sheet grant is empty.
+ */
+const SUPERIOR_DARKVISION_FT: Record<string, number> = {
+  drow: 120,
+  duergar: 120,
+  duergar_mpmm: 120,
+  deep_gnome: 120,
+  deep_gnome_mpmm: 120,
+  dragonborn_ravenite_egw: 60,
+}
+
+/**
  * ABL-01: when sheet.combat/identity.darkvision is 0 but race has ТЗ,
  * left-panel DarkvisionSense still needs a distance (e.g. дварф 60).
  * Prefer grant → slug/parent → Russian race name hint.
@@ -240,6 +253,8 @@ export function raceDarkvisionFallbackFt(input: {
   const fromSlug = (raw: string | null | undefined): number => {
     const key = (raw ?? '').trim().toLowerCase().replace(/-/g, '_')
     if (!key) return 0
+    const superior = SUPERIOR_DARKVISION_FT[key]
+    if (superior) return superior
     const direct = RACE_EFFECTS_BY_SLUG[key]
     if (direct) return direct.darkvision
     const parent =
@@ -256,7 +271,11 @@ export function raceDarkvisionFallbackFt(input: {
 
   const name = (input.raceName ?? '').toLowerCase()
   if (!name) return 0
-  if (/дварф|duergar/.test(name)) return RACE_EFFECTS_BY_SLUG.dwarf.darkvision
+  if (/дроу|drow/.test(name)) return SUPERIOR_DARKVISION_FT.drow
+  if (/дуэргар|duergar/.test(name)) return SUPERIOR_DARKVISION_FT.duergar
+  if (/глубинн|deep[\s_-]*gnome|svirf/.test(name)) return SUPERIOR_DARKVISION_FT.deep_gnome
+  if (/равенит|ravenite/.test(name)) return SUPERIOR_DARKVISION_FT.dragonborn_ravenite_egw
+  if (/дварф/.test(name)) return RACE_EFFECTS_BY_SLUG.dwarf.darkvision
   if (/полуэльф/.test(name)) return RACE_EFFECTS_BY_SLUG.half_elf.darkvision
   if (/полуорк/.test(name)) return RACE_EFFECTS_BY_SLUG.half_orc.darkvision
   if (/тифлинг/.test(name)) return RACE_EFFECTS_BY_SLUG.tiefling.darkvision

@@ -38,7 +38,7 @@ assert(!racialFlyBlockedByArmor('light'), 'light ok')
   })
   assert(blocked.fly === 0, `chain mail fly 0 got ${blocked.fly}`)
   assert(
-    Boolean(blocked.note && /полёт недоступен/i.test(blocked.note)),
+    blocked.note === 'полёт недоступен в среднем/тяжёлом доспехе',
     'note present',
   )
   const free = resolveDisplayFlySpeed({

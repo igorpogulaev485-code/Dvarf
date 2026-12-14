@@ -336,6 +336,11 @@ button.play-desk-vital:hover,
   flex: 0 0 auto;
 }
 
+.play-desk-header__vitals > .play-desk-speed-menu.play-desk-speed-menu--wide:has(.play-desk-vital__fly-note) {
+  height: auto;
+  min-height: 48px;
+}
+
 .play-desk-speed-menu > summary.play-desk-vital {
   /* Reset kit .ui-menu__summary chrome so the face matches the locked vital */
   list-style: none;
@@ -349,6 +354,11 @@ button.play-desk-vital:hover,
   max-height: 48px;
   flex: none;
   /* .play-desk-vital padding / border / radius / bg already apply */
+}
+
+.play-desk-speed-menu > summary.play-desk-vital:has(.play-desk-vital__fly-note) {
+  height: auto;
+  max-height: none;
 }
 
 .play-desk-speed-menu > summary.play-desk-vital::-webkit-details-marker {
@@ -417,6 +427,30 @@ button.play-desk-vital:hover,
   color: var(--desk-ink, var(--ink));
   white-space: nowrap;
   text-align: center;
+}
+
+/* U-18 / U-40: armor fly note is visible on the speed tile, not only in title. */
+.play-desk-vital--speed-wide:has(.play-desk-vital__fly-note) {
+  height: auto;
+  max-height: none;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-bottom: 3px;
+}
+
+.play-desk-vital > .play-desk-vital__fly-note {
+  display: block;
+  flex: 1 0 100%;
+  max-width: 11.5rem;
+  margin-top: 1px;
+  font-size: 0.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--desk-ink, var(--ink));
+  text-align: center;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
 }
 
 /* Legacy sibling modes tile — keep safe if any leftover markup */

@@ -130,6 +130,8 @@ type PlayDeskHeaderProps = {
   climbSpeed?: number | null
   swimSpeed?: number | null
   flySpeed?: number | null
+  /** Visible when racial fly is blocked by medium/heavy armor. */
+  flyBlockedNote?: string | null
   /** PHB running long / high jump (ft) — shown as a vital like speed. */
   jumpLongFt?: number | null
   jumpHighFt?: number | null
@@ -246,6 +248,7 @@ export function PlayDeskHeader({
   climbSpeed = null,
   swimSpeed = null,
   flySpeed = null,
+  flyBlockedNote = null,
   jumpLongFt = null,
   jumpHighFt = null,
   proficiencyBonus,
@@ -683,6 +686,9 @@ export function PlayDeskHeader({
                     ))}
                   </ul>
                 ) : null}
+                {flyBlockedNote ? (
+                  <span className="play-desk-vital__fly-note">{flyBlockedNote}</span>
+                ) : null}
                 {showValueTips ? <HoverTipCard tip={VITAL_TIPS.speed} /> : null}
               </>
             }
@@ -692,6 +698,7 @@ export function PlayDeskHeader({
               climbSpeed={climbSpeed}
               swimSpeed={swimSpeed}
               flySpeed={flySpeed}
+              flyBlockedNote={flyBlockedNote}
               speedExhaustNote={speedExhaustNote}
               onAltSpeedChange={onAltSpeedChange}
               onOpenBreakdown={onOpenSpeed}
