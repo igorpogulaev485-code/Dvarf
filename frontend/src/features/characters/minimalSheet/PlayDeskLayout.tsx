@@ -1,4 +1,5 @@
 /** Каркас Play Desk: собирает шапку, сцены и диалоги в прежнем порядке. */
+import { useEffect } from 'react'
 import type { SheetModel } from './sheetModel'
 import { EquipmentProficienciesPanel } from '../EquipmentProficienciesPanel'
 import { Button, Text } from '../../../ui'
@@ -24,9 +25,23 @@ import { SceneTurnControls } from '../SceneTurnControls'
 import { usePlayDeskRailCap } from './usePlayDeskRailCap'
 import { openDiceJournal } from '../../diceRoller'
 import { usesHeroicInspiration } from '../../../shared/dnd/heroicInspiration'
+import { acquireBodyScrollLock } from '../../../ui/bodyScrollLock'
 
 export function PlayDeskLayout({ model }: { model: SheetModel }) {
   const { leftRef, stageRef } = usePlayDeskRailCap(Boolean(model.isPlayDesk))
+
+  useEffect(() => {
+    if (!model.ownershipOpen) return
+    const release = acquireBodyScrollLock()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') model.setOwnershipOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      release()
+    }
+  }, [model.ownershipOpen, model.setOwnershipOpen])
 
   return (
     <div
@@ -796,7 +811,12 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
             className="play-desk-drawer-backdrop"
             onClick={() => model.setOwnershipOpen(false)}
           />
-          <aside className="play-desk-drawer" aria-label="Владения">
+          <aside
+            className="play-desk-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Владения"
+          >
             <div className="play-desk-drawer__head">
               <h3>Владения</h3>
               <Button type="button" variant="ghost" onClick={() => model.setOwnershipOpen(false)}>
