@@ -52,6 +52,7 @@ import {
 } from '../../shared/dnd/o09DeathInspirationAmmo'
 import { hasFeatFlag } from '../../shared/dnd/b07FeatCombat'
 import { isHalflingLuckyRace } from '../../shared/dnd/b08RaceCombat'
+import { acidSpitDice, acidSpitSaveDc } from '../../shared/dnd/simicEnhancement'
 import {
   raceCombatActionsFor,
   raceHasSavageAttacks,
@@ -1287,7 +1288,16 @@ export function PlayDeskAttacksCompact({
           }
           turnEco.spendFeature(trait.group)
           if (pool) onSpendResource?.(pool.id)
-          if (onFeatureBuffApply) {
+          if (trait.featureId === 'acid_spit') {
+            const dc = acidSpitSaveDc({
+              conMod: abilityModifier(abilities.con ?? 10),
+              proficiencyBonus,
+            })
+            const dice = acidSpitDice(characterLevel)
+            onToast?.(
+              `Кислотный плевок: 30 фт, спас Ловкости Сл ${dc}. Урон ${dice} кислотой, половина при успехе.`,
+            )
+          } else if (onFeatureBuffApply) {
             onFeatureBuffApply({
               featureId: `race:${trait.featureId}`,
               featureNameRu: pool?.name.trim() || trait.nameRu,
@@ -1315,6 +1325,8 @@ export function PlayDeskAttacksCompact({
     characterLevel,
     raceSlug,
     raceParentSlug,
+    abilities.con,
+    proficiencyBonus,
   ])
 
   const personalTurnSpells = useMemo(() => {

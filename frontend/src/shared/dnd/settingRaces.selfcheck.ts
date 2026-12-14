@@ -11,7 +11,15 @@ import {
   raceGrantDefFromCatalog,
   raceMovementSpecForPicks,
   resolveRaceMovement,
+  validateRaceGrantPicks,
 } from './raceGrants.ts'
+import {
+  acidSpitDice,
+  acidSpitSaveDc,
+  simicCarapaceAcBonus,
+  simicNaturalWeapons,
+  simicRacialResources,
+} from './simicEnhancement.ts'
 import { vedalkenRollBonuses } from './raceRollBonuses.ts'
 import { LANGUAGE_PRESETS } from '../../features/characters/languagesTools.ts'
 
@@ -70,6 +78,12 @@ assert(vedalkenDice[0]?.tools[0] === 'Инструменты кузнеца', 'v
 
 const simic = defOf('simic_hybrid')
 assert(simic.variableTraitChoices.length === 3, 'simic enhancement choice')
+assert(
+  simic.variableTraitChoices.map((row) => row.id).join(',') ===
+    'manta_glide,nimble_climber,underwater_adaptation',
+  'simic level 1 book list',
+)
+assert(simic.variableTraitChoicesLevel5.length === 6, 'simic level 5 list')
 const climb = resolveRaceMovement({
   walk: 30,
   movement: raceMovementSpecForPicks({
@@ -86,14 +100,114 @@ const swim = resolveRaceMovement({
   }),
 })
 assert(swim.swim === 30 && swim.climb == null, 'simic swimmer')
-const grapple = resolveRaceMovement({
+const glide = resolveRaceMovement({
   walk: 30,
   movement: raceMovementSpecForPicks({
     def: simic,
-    picks: { ...emptyRacePicks(), variableTraitId: 'grappling_appendages' },
+    picks: { ...emptyRacePicks(), variableTraitId: 'manta_glide' },
   }),
 })
-assert(grapple.climb == null && grapple.swim == null, 'simic grapple has no extra speed')
+assert(glide.climb == null && glide.swim == null, 'simic glide has no extra speed')
+const level5Swim = resolveRaceMovement({
+  walk: 30,
+  movement: raceMovementSpecForPicks({
+    def: simic,
+    picks: {
+      ...emptyRacePicks(),
+      variableTraitId: 'nimble_climber',
+      variableTraitLevel5Id: 'underwater_adaptation',
+    },
+    characterLevel: 5,
+  }),
+})
+assert(level5Swim.climb === 30 && level5Swim.swim === 30, 'simic level 5 adds swim')
+const level4Swim = resolveRaceMovement({
+  walk: 30,
+  movement: raceMovementSpecForPicks({
+    def: simic,
+    picks: {
+      ...emptyRacePicks(),
+      variableTraitId: 'nimble_climber',
+      variableTraitLevel5Id: 'underwater_adaptation',
+    },
+    characterLevel: 4,
+  }),
+})
+assert(level4Swim.swim == null, 'level 5 swim waits until level 5')
+const missingLevel5 = validateRaceGrantPicks({
+  def: simic,
+  picks: {
+    ...emptyRacePicks(),
+    abilityBonusModeId: 'plus2_plus1',
+    abilityBonusKeys: ['con', 'dex'],
+    variableTraitId: 'manta_glide',
+    languages: ['Эльфийский'],
+  },
+  characterLevel: 5,
+})
+assert(missingLevel5 === 'Выбери животное усиление 5 уровня', 'level 5 pick required')
+const samePick = validateRaceGrantPicks({
+  def: simic,
+  picks: {
+    ...emptyRacePicks(),
+    abilityBonusModeId: 'plus2_plus1',
+    abilityBonusKeys: ['con', 'dex'],
+    variableTraitId: 'manta_glide',
+    variableTraitLevel5Id: 'manta_glide',
+    languages: ['Эльфийский'],
+  },
+  characterLevel: 5,
+})
+assert(samePick === 'Второе усиление должно отличаться от первого', 'second pick differs')
+const weapons = simicNaturalWeapons({
+  def: simic,
+  picks: {
+    ...emptyRacePicks(),
+    variableTraitId: 'manta_glide',
+    variableTraitLevel5Id: 'grappling_appendages',
+    appendageKind: 'claws',
+  },
+  characterLevel: 5,
+})
+assert(weapons.some((row) => row.nameRu === 'Клешни' && row.damage === '1к6'), 'claws attack')
+assert(
+  simicCarapaceAcBonus({
+    slug: 'simic_hybrid',
+    picks: {
+      ...emptyRacePicks(),
+      variableTraitId: 'manta_glide',
+      variableTraitLevel5Id: 'carapace',
+    },
+    characterLevel: 5,
+    wearingHeavyArmor: false,
+  }) === 1,
+  'carapace +1',
+)
+assert(
+  simicCarapaceAcBonus({
+    slug: 'simic_hybrid',
+    picks: {
+      ...emptyRacePicks(),
+      variableTraitId: 'manta_glide',
+      variableTraitLevel5Id: 'carapace',
+    },
+    characterLevel: 5,
+    wearingHeavyArmor: true,
+  }) === 0,
+  'carapace off in heavy armor',
+)
+const acid = simicRacialResources({
+  def: simic,
+  picks: {
+    ...emptyRacePicks(),
+    variableTraitId: 'manta_glide',
+    variableTraitLevel5Id: 'acid_spit',
+  },
+  characterLevel: 5,
+})
+assert(acid.some((row) => row.id === 'acid_spit'), 'acid spit pool')
+assert(acidSpitDice(5) === '2к10' && acidSpitDice(11) === '3к10' && acidSpitDice(17) === '4к10', 'acid dice')
+assert(acidSpitSaveDc({ conMod: 2, proficiencyBonus: 3 }) === 13, 'acid dc')
 
 const autognome = raceSaveAdvantageSources({ slug: 'autognome' })
 assert(autognome.some((row) => row.against === 'paralyzed'), 'autognome paralysis')

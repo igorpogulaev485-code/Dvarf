@@ -484,6 +484,14 @@ function normalizeRacePicks(raw: unknown): RaceGrantPicks {
         : empty.size,
     variableTraitId:
       typeof row.variableTraitId === 'string' ? row.variableTraitId : empty.variableTraitId,
+    variableTraitLevel5Id:
+      typeof row.variableTraitLevel5Id === 'string'
+        ? row.variableTraitLevel5Id
+        : empty.variableTraitLevel5Id,
+    appendageKind:
+      row.appendageKind === 'claws' || row.appendageKind === 'tentacles'
+        ? row.appendageKind
+        : empty.appendageKind,
     languages: Array.isArray(row.languages)
       ? row.languages.filter((v) => typeof v === 'string')
       : empty.languages,

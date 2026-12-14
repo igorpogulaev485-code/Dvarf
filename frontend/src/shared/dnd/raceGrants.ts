@@ -14,6 +14,12 @@ import {
   readRaceRollBonuses,
   type RaceRollBonus,
 } from './raceRollBonuses'
+import {
+  GRAPPLING_APPENDAGES_ID,
+  simicActiveChoices,
+  simicLevel5Required,
+  simicTraitLines,
+} from './simicEnhancement'
 
 export type { RaceRollBonus }
 
@@ -161,6 +167,7 @@ export type RaceAncestryOption = {
 export type VariableTraitChoice = {
   id: string
   labelRu: string
+  summaryRu: string | null
   darkvision: number | null
   skillChoices: SkillChoice | null
   /** Permanent alt speeds granted by this fork (Simic Hybrid animal enhancement). */
@@ -236,7 +243,7 @@ export type RaceSpellChoiceDef = {
 export type RaceRacialResourceDef = {
   id: string
   nameRu: string
-  maxFrom: 'proficiency_bonus' | 'fixed'
+  maxFrom: 'proficiency_bonus' | 'fixed' | 'constitution_modifier'
   maxFixed: number
   reset: 'short' | 'long'
 }
@@ -305,6 +312,8 @@ export type RaceGrantDef = {
   spellChoices: RaceSpellChoiceDef[]
   racialResources: RaceRacialResourceDef[]
   variableTraitChoices: VariableTraitChoice[]
+  /** Second animal enhancement, offered from level 5 (Simic Hybrid). */
+  variableTraitChoicesLevel5: VariableTraitChoice[]
   legacyTraitChoices: LegacyTraitChoice[]
   legacyTraitLabelRu: string | null
   legacyTraitHintRu: string | null
@@ -323,8 +332,12 @@ export type RaceGrantPicks = {
   abilityBonusKeys: AbilityKey[]
   /** Chosen size when `sizeChoices` offers Medium/Small (etc.). */
   size: RaceSize | null
-  /** Custom Lineage variable trait (darkvision vs skill). */
+  /** Custom Lineage variable trait (darkvision vs skill). Simic Hybrid level 1. */
   variableTraitId: string | null
+  /** Simic Hybrid second animal enhancement. Effects apply from level 5. */
+  variableTraitLevel5Id: string | null
+  /** Grappling appendages: claws or tentacles. Same attack either way. */
+  appendageKind: 'claws' | 'tentacles' | null
   languages: string[]
   skills: string[]
   tools: string[]
@@ -556,25 +569,46 @@ function readMovementResolved(raw: unknown): RaceMovementResolved {
 /** Resolve catalog movement against walk speed (for apply). */
 /** Catalog movement, plus the chosen variable trait when that fork grants a speed. */
 export function raceMovementSpecForPicks(input: {
-  def: Pick<RaceGrantDef, 'movement' | 'variableTraitChoices' | 'legacyTraitChoices'>
-  picks: Pick<RaceGrantPicks, 'variableTraitId' | 'legacyTraitId'>
+  def: Pick<
+    RaceGrantDef,
+    'slug' | 'movement' | 'variableTraitChoices' | 'variableTraitChoicesLevel5' | 'legacyTraitChoices'
+  >
+  picks: Pick<RaceGrantPicks, 'variableTraitId' | 'variableTraitLevel5Id'> & {
+    legacyTraitId?: string | null
+  }
+  characterLevel?: number
 }): RaceMovementSpec {
-  const fork = resolveVariableTraitChoice(input)
-  const extra = fork?.movement
-  const base = extra
-    ? {
-        climb: extra.climb ?? input.def.movement.climb,
-        swim: extra.swim ?? input.def.movement.swim,
-        fly: extra.fly ?? input.def.movement.fly,
-      }
-    : input.def.movement
-  const legacy = resolveLegacyTraitChoice(input)
+  const level = Math.max(1, Math.floor(input.characterLevel ?? 1))
+  const forks =
+    input.def.variableTraitChoicesLevel5.length > 0
+      ? simicActiveChoices({
+          def: input.def,
+          picks: input.picks,
+          characterLevel: level,
+        })
+      : [resolveVariableTraitChoice(input)].filter(
+          (row): row is VariableTraitChoice => row != null,
+        )
+  let climb = input.def.movement.climb
+  let swim = input.def.movement.swim
+  let fly = input.def.movement.fly
+  for (const fork of forks) {
+    const extra = fork.movement
+    if (!extra) continue
+    climb = extra.climb ?? climb
+    swim = extra.swim ?? swim
+    fly = extra.fly ?? fly
+  }
+  const legacy = resolveLegacyTraitChoice({
+    def: input.def,
+    picks: { legacyTraitId: input.picks.legacyTraitId ?? null },
+  })
   const legacyMove = legacy?.movement
-  if (!legacyMove) return base
+  if (!legacyMove) return { climb, swim, fly }
   return {
-    climb: legacyMove.climb ?? base.climb,
-    swim: legacyMove.swim ?? base.swim,
-    fly: legacyMove.fly ?? base.fly,
+    climb: legacyMove.climb ?? climb,
+    swim: legacyMove.swim ?? swim,
+    fly: legacyMove.fly ?? fly,
   }
 }
 
@@ -857,9 +891,16 @@ function readVariableTraitChoices(raw: unknown): VariableTraitChoice[] {
     const movementRaw = row.movement
     const movement =
       movementRaw && typeof movementRaw === 'object' ? readMovementSpec(movementRaw) : null
+    const summaryRu =
+      typeof row.summary_ru === 'string'
+        ? row.summary_ru
+        : typeof row.summaryRu === 'string'
+          ? row.summaryRu
+          : null
     out.push({
       id: row.id.trim(),
       labelRu,
+      summaryRu,
       darkvision,
       skillChoices,
       movement: movement && movementSpecHasAny(movement) ? movement : null,
@@ -1114,7 +1155,9 @@ function readRacialResources(raw: unknown): RaceRacialResourceDef[] {
     const maxFrom =
       maxFromRaw === 'proficiency_bonus' || maxFromRaw === 'proficiencyBonus'
         ? 'proficiency_bonus'
-        : 'fixed'
+        : maxFromRaw === 'constitution_modifier' || maxFromRaw === 'constitutionModifier'
+          ? 'constitution_modifier'
+          : 'fixed'
     const maxFixed = Math.max(0, Math.floor(readNumber(row.max ?? row.max_fixed, 0)))
     const resetRaw = row.reset
     const reset = resetRaw === 'short' || resetRaw === 'short_rest' ? 'short' : 'long'
@@ -1363,6 +1406,9 @@ export function raceGrantDefFromCatalog(input: {
     variableTraitChoices: readVariableTraitChoices(
       data.variable_trait_choices ?? data.variableTraitChoices,
     ),
+    variableTraitChoicesLevel5: readVariableTraitChoices(
+      data.variable_trait_choices_level5 ?? data.variableTraitChoicesLevel5,
+    ),
     legacyTraitChoices: readLegacyTraitChoices(
       data.legacy_trait_choices ?? data.legacyTraitChoices,
     ),
@@ -1408,6 +1454,8 @@ export function emptyRacePicks(): RaceGrantPicks {
     abilityBonusKeys: [],
     size: null,
     variableTraitId: null,
+    variableTraitLevel5Id: null,
+    appendageKind: null,
     languages: [],
     skills: [],
     tools: [],
@@ -1459,6 +1507,14 @@ export function readRaceGrantPicks(raw: unknown): RaceGrantPicks {
         : base.size,
     variableTraitId:
       typeof row.variableTraitId === 'string' ? row.variableTraitId : base.variableTraitId,
+    variableTraitLevel5Id:
+      typeof row.variableTraitLevel5Id === 'string'
+        ? row.variableTraitLevel5Id
+        : base.variableTraitLevel5Id,
+    appendageKind:
+      row.appendageKind === 'claws' || row.appendageKind === 'tentacles'
+        ? row.appendageKind
+        : base.appendageKind,
     languages: Array.isArray(row.languages)
       ? row.languages.filter((v): v is string => typeof v === 'string')
       : base.languages,
@@ -1781,11 +1837,38 @@ export function validateRaceGrantPicks(input: {
 
   if (def.variableTraitChoices.length > 0) {
     if (!picks.variableTraitId) return 'Выбери переменную черту'
-    if (!def.variableTraitChoices.some((row) => row.id === picks.variableTraitId)) {
+    const level1Ok = def.variableTraitChoices.some((row) => row.id === picks.variableTraitId)
+    const legacySimic =
+      def.variableTraitChoicesLevel5.length > 0 &&
+      def.variableTraitChoicesLevel5.some((row) => row.id === picks.variableTraitId)
+    if (!level1Ok && !legacySimic) {
       return 'Неизвестная переменная черта'
     }
   } else if (picks.variableTraitId) {
     return 'Лишний выбор переменной черты'
+  }
+
+  if (def.variableTraitChoicesLevel5.length > 0) {
+    const level5Id = picks.variableTraitLevel5Id
+    if (simicLevel5Required(def, characterLevel) && !level5Id) {
+      return 'Выбери животное усиление 5 уровня'
+    }
+    if (level5Id) {
+      if (!def.variableTraitChoicesLevel5.some((row) => row.id === level5Id)) {
+        return 'Неизвестное животное усиление 5 уровня'
+      }
+      if (level5Id === picks.variableTraitId) {
+        return 'Второе усиление должно отличаться от первого'
+      }
+    }
+    const grappling =
+      picks.variableTraitId === GRAPPLING_APPENDAGES_ID ||
+      (characterLevel >= 5 && level5Id === GRAPPLING_APPENDAGES_ID)
+    if (grappling && picks.appendageKind !== 'claws' && picks.appendageKind !== 'tentacles') {
+      return 'Выбери клешни или щупальца'
+    }
+  } else if (picks.variableTraitLevel5Id || picks.appendageKind) {
+    return 'Лишний выбор животного усиления'
   }
 
   const skillChoice = effectiveRaceSkillChoices(def, picks)
@@ -1934,6 +2017,7 @@ export function mergeAbilityBonuses(
 export function buildTraitsWithPicks(input: {
   def: RaceGrantDef
   picks: RaceGrantPicks
+  characterLevel?: number
 }): string {
   const legacy = resolveLegacyTraitChoice(input)
   const baseText = legacy
@@ -1986,6 +2070,13 @@ export function buildTraitsWithPicks(input: {
       )
     }
   }
+  parts.push(
+    ...simicTraitLines({
+      def: input.def,
+      picks: input.picks,
+      characterLevel: Math.max(1, Math.floor(input.characterLevel ?? 1)),
+    }),
+  )
   if (input.def.featNoteRu) {
     parts.push(input.def.featNoteRu)
   }
@@ -2018,7 +2109,10 @@ export function formatRaceGrantSummary(input: {
   const movementHint = formatRaceMovementHint(
     resolveRaceMovement({
       walk: input.def.speed,
-      movement: raceMovementSpecForPicks({ def: input.def, picks: input.picks }),
+      movement: raceMovementSpecForPicks({
+        def: input.def,
+        picks: input.picks,
+      }),
     }),
   )
   const bits = [

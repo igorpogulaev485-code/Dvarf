@@ -26,6 +26,11 @@ import {
   type RaceSize,
   type RaceSpellChoiceDef,
 } from '../../shared/dnd/raceGrants'
+import {
+  GRAPPLING_APPENDAGES_ID,
+  isSimicHybridSlug,
+  simicLevel5Required,
+} from '../../shared/dnd/simicEnhancement'
 import { catalogSourceLabelRu } from '../../shared/dnd/catalogSourceLabelRu'
 import {
   raceRequiresFeatPick,
@@ -218,6 +223,8 @@ export function RaceSetupDialog({
   const [asiBucketPicks, setAsiBucketPicks] = useState<AbilityKey[][]>([])
   const [sizePick, setSizePick] = useState<RaceSize | null>(null)
   const [variableTraitId, setVariableTraitId] = useState<string | null>(null)
+  const [variableTraitLevel5Id, setVariableTraitLevel5Id] = useState<string | null>(null)
+  const [appendageKind, setAppendageKind] = useState<'claws' | 'tentacles' | null>(null)
   const [featResult, setFeatResult] = useState<FeatSetupResult | null>(null)
   const [featPickerOpen, setFeatPickerOpen] = useState(false)
   const [languages, setLanguages] = useState<string[]>([])
@@ -252,6 +259,12 @@ export function RaceSetupDialog({
   const sizeNeed = sizeChoices.length > 1
   const variableTraitChoices = def?.variableTraitChoices ?? []
   const variableTraitNeed = variableTraitChoices.length > 0
+  const level5Choices = def?.variableTraitChoicesLevel5 ?? []
+  const level5Need = def ? simicLevel5Required(def, characterLevel) : false
+  const level5Options = level5Choices.filter((row) => row.id !== variableTraitId)
+  const grapplingChosen =
+    variableTraitId === GRAPPLING_APPENDAGES_ID ||
+    variableTraitLevel5Id === GRAPPLING_APPENDAGES_ID
   const selectedVariableTrait = useMemo(
     () =>
       def
@@ -316,6 +329,8 @@ export function RaceSetupDialog({
     setAsiBucketPicks([])
     setSizePick(initialPicks?.size ?? empty.size)
     setVariableTraitId(initialPicks?.variableTraitId ?? empty.variableTraitId)
+    setVariableTraitLevel5Id(initialPicks?.variableTraitLevel5Id ?? empty.variableTraitLevel5Id)
+    setAppendageKind(initialPicks?.appendageKind ?? empty.appendageKind)
     setFeatResult(null)
     setFeatPickerOpen(false)
     setLanguages(initialPicks?.languages ?? empty.languages)
@@ -348,6 +363,8 @@ export function RaceSetupDialog({
     setAsiBucketPicks([])
     setSizePick(empty.size)
     setVariableTraitId(empty.variableTraitId)
+    setVariableTraitLevel5Id(empty.variableTraitLevel5Id)
+    setAppendageKind(empty.appendageKind)
     setFeatResult(null)
     setFeatPickerOpen(false)
     setLanguages(empty.languages)
@@ -449,6 +466,14 @@ export function RaceSetupDialog({
   const sizeOk = !sizeNeed || (sizePick != null && sizeChoices.includes(sizePick))
   const variableTraitOk =
     !variableTraitNeed || Boolean(selectedVariableTrait)
+  const level5Ok =
+    !level5Need ||
+    Boolean(
+      variableTraitLevel5Id &&
+        level5Choices.some((row) => row.id === variableTraitLevel5Id) &&
+        variableTraitLevel5Id !== variableTraitId,
+    )
+  const appendageOk = !grapplingChosen || appendageKind === 'claws' || appendageKind === 'tentacles'
 
   const asiModeOk =
     asiModes.length === 0 ||
@@ -489,6 +514,8 @@ export function RaceSetupDialog({
     subraceOk &&
     sizeOk &&
     variableTraitOk &&
+    level5Ok &&
+    appendageOk &&
     asiModeOk &&
     languages.length === langNeed &&
     skills.length === skillNeed &&
@@ -516,6 +543,8 @@ export function RaceSetupDialog({
     }
     if (!sizeOk) return 'Выбери размер персонажа.'
     if (!variableTraitOk) return 'Выбери переменную черту.'
+    if (!level5Ok) return 'Выбери животное усиление 5 уровня.'
+    if (!appendageOk) return 'Выбери клешни или щупальца.'
     if (!asiModeOk) {
       if (asiModes.length > 1 && !selectedAsiMode) {
         return 'Выбери вариант увеличения характеристик.'
@@ -591,6 +620,8 @@ export function RaceSetupDialog({
             abilityBonusKeys,
             size: sizeNeed ? sizePick : null,
             variableTraitId: variableTraitNeed ? variableTraitId : null,
+            variableTraitLevel5Id: level5Choices.length > 0 ? variableTraitLevel5Id : null,
+            appendageKind: grapplingChosen ? appendageKind : null,
             languages,
             skills,
             tools,
@@ -876,7 +907,10 @@ export function RaceSetupDialog({
             ) : null}
 
             {variableTraitNeed ? (
-              <Field label="Переменная черта" hint="Выбери одно">
+              <Field
+                label={isSimicHybridSlug(def?.slug) ? 'Животное усиление' : 'Переменная черта'}
+                hint="Выбери одно"
+              >
                 <Stack gap={8}>
                   {variableTraitChoices.map((row) => {
                     const on = variableTraitId === row.id
@@ -886,13 +920,72 @@ export function RaceSetupDialog({
                         type="button"
                         className={`sheet-chip${on ? ' is-on' : ''}`}
                         style={{ display: 'block', width: '100%', textAlign: 'left' }}
-                        onClick={() => setVariableTraitId(row.id)}
+                        onClick={() => {
+                          setVariableTraitId(row.id)
+                          if (variableTraitLevel5Id === row.id) setVariableTraitLevel5Id(null)
+                        }}
                       >
-                        {row.labelRu}
+                        <strong>{row.labelRu}</strong>
+                        {row.summaryRu ? (
+                          <div style={{ opacity: 0.85, fontWeight: 400 }}>{row.summaryRu}</div>
+                        ) : null}
                       </button>
                     )
                   })}
                 </Stack>
+              </Field>
+            ) : null}
+
+            {level5Choices.length > 0 ? (
+              <Field
+                label="Животное усиление 5 уровня"
+                hint={
+                  level5Need
+                    ? 'С 5 уровня выбери второе усиление, не то же самое'
+                    : 'Можно выбрать заранее; с 5 уровня выбор обязателен'
+                }
+              >
+                <Stack gap={8}>
+                  {level5Options.map((row) => {
+                    const on = variableTraitLevel5Id === row.id
+                    return (
+                      <button
+                        key={row.id}
+                        type="button"
+                        className={`sheet-chip${on ? ' is-on' : ''}`}
+                        style={{ display: 'block', width: '100%', textAlign: 'left' }}
+                        onClick={() => setVariableTraitLevel5Id(row.id)}
+                      >
+                        <strong>{row.labelRu}</strong>
+                        {row.summaryRu ? (
+                          <div style={{ opacity: 0.85, fontWeight: 400 }}>{row.summaryRu}</div>
+                        ) : null}
+                      </button>
+                    )
+                  })}
+                </Stack>
+              </Field>
+            ) : null}
+
+            {grapplingChosen ? (
+              <Field label="Хватательные придатки" hint="Клешни или щупальца">
+                <div className="chip-row">
+                  {(
+                    [
+                      ['claws', 'Клешни'],
+                      ['tentacles', 'Щупальца'],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`sheet-chip${appendageKind === id ? ' is-on' : ''}`}
+                      onClick={() => setAppendageKind(id)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </Field>
             ) : null}
 

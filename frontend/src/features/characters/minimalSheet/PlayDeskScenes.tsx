@@ -1528,6 +1528,13 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
           if (grant.slug === 'eladrin_mpmm' && !grant.seasonId) {
             return 'Сезон эладрина ещё не выбран'
           }
+          if (
+            grant.slug === 'simic_hybrid' &&
+            level >= 5 &&
+            !model.draft.raceGrantPicks?.variableTraitLevel5Id
+          ) {
+            return 'Животное усиление 5 уровня ещё не выбрано'
+          }
           return null
         })()}
         onRaceChoice={() => {

@@ -217,6 +217,16 @@ export const RACE_COMBAT_ACTIONS: RaceCombatAction[] = [
   },
 ]
 
+const ACID_SPIT_ACTION: RaceCombatAction = {
+  featureId: 'acid_spit',
+  nameRu: 'Кислотный плевок',
+  summaryRu:
+    'Действие: струя кислоты в существо в 30 фт. Спас Ловкости, Сл 8 + Тел + ПБ. 2к10 кислоты, половина при успехе. 3к10 с 11 ур., 4к10 с 17 ур. Использований: модификатор Телосложения, минимум 1, длинный отдых.',
+  group: 'action',
+  poolId: 'acid_spit',
+  slugs: ['simic_hybrid'],
+}
+
 export function raceCombatActionsFor(
   slug: string | null | undefined,
   parentSlug?: string | null,
@@ -225,7 +235,9 @@ export function raceCombatActionsFor(
     [slug, parentSlug].map((value) => (value || '').trim()).filter(Boolean),
   )
   if (keys.size === 0) return []
-  return RACE_COMBAT_ACTIONS.filter((row) => row.slugs.some((id) => keys.has(id)))
+  const rows = RACE_COMBAT_ACTIONS.filter((row) => row.slugs.some((id) => keys.has(id)))
+  if (keys.has('simic_hybrid')) rows.push(ACID_SPIT_ACTION)
+  return rows
 }
 
 export function raceHasSavageAttacks(
@@ -267,7 +279,6 @@ export const RACE_ACTIVATABLE_TRAIT_IDS = new Set([
   'breath_weapon',
   'metallic_breath_weapon',
   'githzerai_shield',
-  'simic_carapace',
   'draconic_cry',
   'adrenaline_rush',
   'hadozee_dodge',

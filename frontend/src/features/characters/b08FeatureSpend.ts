@@ -357,20 +357,16 @@ export function resolveB08FeatureSpend(input: {
     }
   }
 
+  if (id === 'simic_carapace') {
+    // Carapace is a passive +1 AC from the animal enhancement, not a spent buff.
+    return { kind: 'none' }
+  }
+
   if (id === 'shell_defense' || /укрыти.*панцир|панцир/i.test(name)) {
     return {
       kind: 'buff',
       slug: 'shell_defense',
       name: 'Укрытие в панцире',
-      targetsSelf: true,
-    }
-  }
-
-  if (id === 'simic_carapace' || /панцирь/i.test(name)) {
-    return {
-      kind: 'buff',
-      slug: 'simic_carapace',
-      name: 'Панцирь',
       targetsSelf: true,
     }
   }
