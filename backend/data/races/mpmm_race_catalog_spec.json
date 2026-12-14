@@ -2,7 +2,7 @@
   "meta": {
     "edition": "2014",
     "source": "mpmm",
-    "notes_ru": "Волна 2: расы MPMM как корни combobox. Без дублей PHB-подрас (дуэргар/эладрин/морской/шадар-кай/глубинный гном — уже forks). Обязательные forks: дженази×4, аасимар×3 (Volo), шифтер×4, гит×2, кобольд×3 наследия."
+    "notes_ru": "Расы MPMM как корни combobox. Версии MToF/SCAG дуэргара, эладрина, морского эльфа, шадар-кая и глубинного гнома живут отдельными slug; MPMM-версии этих пяти — slug *_mpmm. Ветки аасимара VGtM выбираемые."
   },
   "races": [
     {
@@ -40,7 +40,23 @@
       "movement": {
         "fly": "walk"
       },
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "racial_spells": [
+        {
+          "id": "gust_of_wind",
+          "spell_slug": "gust_of_wind",
+          "name_ru": "Порыв ветра",
+          "level": 2,
+          "grant": "innate",
+          "unlock_level": 3,
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "Зов ветра; ПБ раз / длинный отдых"
+        }
+      ]
     },
     {
       "slug": "aasimar",
@@ -126,33 +142,78 @@
           "summary_ru": "Испуг в 10 фт; доп. некротика = ПБ.",
           "from_level": 3
         }
+      ],
+      "version_family": "aasimar",
+      "rules_version": "mpmm",
+      "alternate_slugs": [
+        "aasimar_vgtm"
+      ]
+    },
+    {
+      "slug": "aasimar_vgtm",
+      "name_ru": "Аасимар (VGtM)",
+      "name_en": "Aasimar (VGtM)",
+      "parent_slug": null,
+      "selectable": true,
+      "source": "vgtm",
+      "sort_order": 209,
+      "speed": 30,
+      "size": "medium",
+      "darkvision": 60,
+      "ability_bonuses": {
+        "cha": 2
+      },
+      "languages": [
+        "Общий",
+        "Небесный"
+      ],
+      "languages_choose": 0,
+      "damage_resistances": [
+        "некротический",
+        "излучение"
+      ],
+      "subrace_required": true,
+      "racial_spells": [
+        {
+          "id": "light",
+          "spell_slug": "light",
+          "name_ru": "Свет",
+          "level": 0,
+          "grant": "innate",
+          "unlock_level": 1,
+          "casting_ability": "cha",
+          "notes_ru": "Носитель света"
+        }
+      ],
+      "traits_text": "Аасимар (VGtM, 2014): +2 Хар. Тёмное зрение 60. Небесное сопротивление. Целительные руки. Носитель света. Выбери ветку: защитник, каратель или падший.",
+      "content_layer": "community_ref",
+      "version_family": "aasimar",
+      "rules_version": "vgtm",
+      "alternate_slugs": [
+        "aasimar"
       ]
     },
     {
       "slug": "aasimar_protector",
-      "name_ru": "Аасимар-защитник",
+      "name_ru": "Аасимар-защитник (VGtM)",
       "name_en": "Protector Aasimar",
-      "parent_slug": "aasimar",
-      "selectable": false,
+      "parent_slug": "aasimar_vgtm",
+      "selectable": true,
       "source": "vgtm",
       "sort_order": 2011,
       "speed": 30,
       "size": "medium",
-      "size_choices": [
-        "medium",
-        "small"
-      ],
       "darkvision": 60,
-      "ability_bonuses": {},
-      "ability_bonus_choices": {
-        "from": "any",
-        "preset": "tasha_flexible"
+      "ability_bonuses": {
+        "cha": 2,
+        "wis": 1
       },
       "languages": [
-        "Общий"
+        "Общий",
+        "Небесный"
       ],
-      "languages_choose": 1,
-      "traits_text": "Аасимар-защитник (Volo подраса + MotM ASI): гибкий ASI. Тёмное зрение 60. Сопр. некротическому и излучению. Целительные руки. Носитель света. С 3 ур. Сияющая душа (действие, 1 мин / длинный отдых): временный полёт = ходьба; доп. излучение = уровень.",
+      "languages_choose": 0,
+      "traits_text": "Аасимар-защитник (VGtM): +2 Хар, +1 Муд. Общие черты аасимара VGtM. С 3 ур. Сияющая душа: полёт и доп. излучение, 1/длинный отдых.",
       "subrace_required": false,
       "racial_spells": [
         {
@@ -180,7 +241,7 @@
         {
           "id": "healing_hands",
           "name_ru": "Целительные руки",
-          "summary_ru": "Действием коснитесь существа и восстановите хиты, равные вашему уровню (1/длинный отдых). Volo; в тексте MotM — кости к4 = ПБ."
+          "summary_ru": "Действием коснитесь существа и восстановите хиты, равные вашему уровню (1/длинный отдых)."
         },
         {
           "id": "light_bearer",
@@ -205,33 +266,33 @@
           "summary_ru": "С 3 ур. действием: полёт со скоростью ходьбы и раз за ход доп. урон излучением = уровень (1 мин, 1/длинный отдых)."
         }
       ],
-      "notes_ru": "Устарело (VGM). Персонажи переводятся на аасимар MPMM (пачка B-08)."
+      "version_family": "aasimar",
+      "rules_version": "vgtm",
+      "alternate_slugs": [
+        "aasimar"
+      ]
     },
     {
       "slug": "aasimar_scourge",
-      "name_ru": "Аасимар-каратель",
+      "name_ru": "Аасимар-каратель (VGtM)",
       "name_en": "Scourge Aasimar",
-      "parent_slug": "aasimar",
-      "selectable": false,
+      "parent_slug": "aasimar_vgtm",
+      "selectable": true,
       "source": "vgtm",
       "sort_order": 2012,
       "speed": 30,
       "size": "medium",
-      "size_choices": [
-        "medium",
-        "small"
-      ],
       "darkvision": 60,
-      "ability_bonuses": {},
-      "ability_bonus_choices": {
-        "from": "any",
-        "preset": "tasha_flexible"
+      "ability_bonuses": {
+        "cha": 2,
+        "con": 1
       },
       "languages": [
-        "Общий"
+        "Общий",
+        "Небесный"
       ],
-      "languages_choose": 1,
-      "traits_text": "Аасимар-каратель (Volo): ASI гибкий. Общие черты аасимара. С 3 ур. Испускание сияния (действие, 1 мин / длинный отдых): яркий свет 10 / тусклый +10; в конце хода вы и существа в 10 фт — урон излучением = пол-уровня; раз за ход доп. излучение = уровень.",
+      "languages_choose": 0,
+      "traits_text": "Аасимар-каратель (VGtM): +2 Хар, +1 Тел. Общие черты аасимара VGtM. С 3 ур. Испускание сияния, 1/длинный отдых.",
       "subrace_required": false,
       "racial_spells": [
         {
@@ -259,7 +320,7 @@
         {
           "id": "healing_hands",
           "name_ru": "Целительные руки",
-          "summary_ru": "Действием коснитесь существа и восстановите хиты, равные вашему уровню (1/длинный отдых). Volo; в тексте MotM — кости к4 = ПБ."
+          "summary_ru": "Действием коснитесь существа и восстановите хиты, равные вашему уровню (1/длинный отдых)."
         },
         {
           "id": "light_bearer",
@@ -273,33 +334,33 @@
         }
       ],
       "activated_movement": [],
-      "notes_ru": "Устарело (VGM). Персонажи переводятся на аасимар MPMM (пачка B-08)."
+      "version_family": "aasimar",
+      "rules_version": "vgtm",
+      "alternate_slugs": [
+        "aasimar"
+      ]
     },
     {
       "slug": "aasimar_fallen",
-      "name_ru": "Падший аасимар",
+      "name_ru": "Падший аасимар (VGtM)",
       "name_en": "Fallen Aasimar",
-      "parent_slug": "aasimar",
-      "selectable": false,
+      "parent_slug": "aasimar_vgtm",
+      "selectable": true,
       "source": "vgtm",
       "sort_order": 2013,
       "speed": 30,
       "size": "medium",
-      "size_choices": [
-        "medium",
-        "small"
-      ],
       "darkvision": 60,
-      "ability_bonuses": {},
-      "ability_bonus_choices": {
-        "from": "any",
-        "preset": "tasha_flexible"
+      "ability_bonuses": {
+        "cha": 2,
+        "str": 1
       },
       "languages": [
-        "Общий"
+        "Общий",
+        "Небесный"
       ],
-      "languages_choose": 1,
-      "traits_text": "Падший аасимар (Volo): ASI гибкий. Общие черты аасимара. С 3 ур. Саван смерти (действие, 1 мин / длинный отдых): существа в 10 фт спас Харизмы или испуганы; раз за ход доп. некротический урон = уровень.",
+      "languages_choose": 0,
+      "traits_text": "Падший аасимар (VGtM): +2 Хар, +1 Сил. Общие черты аасимара VGtM. С 3 ур. Саван смерти, 1/длинный отдых.",
       "subrace_required": false,
       "racial_spells": [
         {
@@ -327,7 +388,7 @@
         {
           "id": "healing_hands",
           "name_ru": "Целительные руки",
-          "summary_ru": "Действием коснитесь существа и восстановите хиты, равные вашему уровню (1/длинный отдых). Volo; в тексте MotM — кости к4 = ПБ."
+          "summary_ru": "Действием коснитесь существа и восстановите хиты, равные вашему уровню (1/длинный отдых)."
         },
         {
           "id": "light_bearer",
@@ -341,7 +402,11 @@
         }
       ],
       "activated_movement": [],
-      "notes_ru": "Устарело (VGM). Персонажи переводятся на аасимар MPMM (пачка B-08)."
+      "version_family": "aasimar",
+      "rules_version": "vgtm",
+      "alternate_slugs": [
+        "aasimar"
+      ]
     },
     {
       "slug": "bugbear",
@@ -365,7 +430,10 @@
       "languages_choose": 1,
       "traits_text": "Багбир (MPMM): ASI гибкий. Тёмное зрение 60. Длинные конечности (+5 фт досягаемость в свой ход для атак ближнего боя). Мощное телосложение. Скрытная атака (боязни): доп. 2к6 однажды за бой при сюрпризе/первом ходу. Наследие фей.",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "skill_proficiencies": [
+        "stealth"
+      ]
     },
     {
       "slug": "centaur",
@@ -399,7 +467,16 @@
           "proficient": true
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "skill_choices": {
+        "count": 1,
+        "from": [
+          "animal_handling",
+          "medicine",
+          "nature",
+          "survival"
+        ]
+      }
     },
     {
       "slug": "changeling",
@@ -459,7 +536,7 @@
         "Общий"
       ],
       "languages_choose": 1,
-      "traits_text": "Фэйри (MPMM): ASI гибкий. Маленький. Фея. Полёт со скоростью ходьбы (не в среднем/тяжёлом доспехе). Магия фэйри: светлячки; с 3 ур. Уменьшение/увеличение; с 5 ур. Обаяние личности (ПБ раз / длинный отдых, ХАР).",
+      "traits_text": "Фэйри (MPMM): ASI гибкий. Маленький. Фея. Полёт со скоростью ходьбы (не в среднем/тяжёлом доспехе). Магия фэйри: Искусство друидов; с 3 ур. Огонь фей; с 5 ур. Увеличение/уменьшение. Характеристика заклинаний: Интеллект, Мудрость или Харизма.",
       "subrace_required": false,
       "movement": {
         "fly": "walk"
@@ -468,12 +545,30 @@
         {
           "id": "druidcraft",
           "spell_slug": "druidcraft",
-          "name_ru": "Искусство друида",
+          "name_ru": "Искусство друидов",
           "level": 0,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "cha",
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
           "notes_ru": "Магия фэйри"
+        },
+        {
+          "id": "faerie_fire",
+          "spell_slug": "faerie_fire",
+          "name_ru": "Огонь фей",
+          "level": 1,
+          "grant": "innate",
+          "unlock_level": 3,
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "1/длинный отдых"
         },
         {
           "id": "enlarge_reduce",
@@ -481,19 +576,13 @@
           "name_ru": "Увеличение/уменьшение",
           "level": 2,
           "grant": "innate",
-          "unlock_level": 3,
-          "casting_ability": "cha",
-          "notes_ru": "ПБ раз / длинный отдых"
-        },
-        {
-          "id": "charm_person",
-          "spell_slug": "charm_person",
-          "name_ru": "Очарование личности",
-          "level": 1,
-          "grant": "innate",
           "unlock_level": 5,
-          "casting_ability": "cha",
-          "notes_ru": "ПБ раз / длинный отдых"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "1/длинный отдых"
         }
       ],
       "content_layer": "community_ref"
@@ -520,7 +609,37 @@
       "languages_choose": 1,
       "traits_text": "Фирболг (MPMM): ASI гибкий. Магия фирболга (обнаружение магии / маскировка, ПБ раз). Скрытый шаг (невидимость бонусом, ПБ раз). Мощное телосложение. Речь зверей и листьев (ограниченное общение с зверями и растениями).",
       "subrace_required": false,
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "racial_spells": [
+        {
+          "id": "detect_magic",
+          "spell_slug": "detect_magic",
+          "name_ru": "Обнаружение магии",
+          "level": 1,
+          "grant": "innate",
+          "unlock_level": 1,
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "1/короткий или длинный отдых"
+        },
+        {
+          "id": "disguise_self",
+          "spell_slug": "disguise_self",
+          "name_ru": "Маскировка",
+          "level": 1,
+          "grant": "innate",
+          "unlock_level": 1,
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "1/короткий или длинный отдых; рост ±3 фт"
+        }
+      ]
     },
     {
       "slug": "genasi",
@@ -603,8 +722,12 @@
           "level": 0,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "int",
-          "notes_ru": "невидимая; псионика"
+          "notes_ru": "невидимая; псионика",
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         },
         {
           "id": "jump",
@@ -613,7 +736,11 @@
           "level": 1,
           "grant": "innate",
           "unlock_level": 3,
-          "casting_ability": "int"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         },
         {
           "id": "misty_step",
@@ -622,7 +749,11 @@
           "level": 2,
           "grant": "innate",
           "unlock_level": 5,
-          "casting_ability": "int"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "content_layer": "community_ref",
@@ -660,8 +791,12 @@
           "level": 0,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "wis",
-          "notes_ru": "псионика"
+          "notes_ru": "псионика",
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         },
         {
           "id": "shield",
@@ -670,7 +805,11 @@
           "level": 1,
           "grant": "innate",
           "unlock_level": 3,
-          "casting_ability": "wis"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         },
         {
           "id": "detect_thoughts",
@@ -679,7 +818,11 @@
           "level": 2,
           "grant": "innate",
           "unlock_level": 5,
-          "casting_ability": "wis"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "content_layer": "community_ref",
@@ -736,6 +879,9 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "холод"
+      ],
+      "skill_proficiencies": [
+        "athletics"
       ]
     },
     {
@@ -969,7 +1115,20 @@
       "traits_text": "Наследие «Драконье чародейство» (MPMM): ASI гибкий. Общие черты кобольда. Один заговор из списка чародея (базовая хар-ка ИНТ/МУД/ХАР — на выбор; укажи в заметках).",
       "subrace_required": false,
       "cantrip_note_ru": "Выбери любой заговор чародея; базовая характеристика — ИНТ, МУД или ХАР.",
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "spell_choices": [
+        {
+          "id": "draconic_sorcery",
+          "label_ru": "Драконье чародейство",
+          "pick": 1,
+          "options_from": "sorcerer_cantrips",
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
+        }
+      ]
     },
     {
       "slug": "lizardfolk",
@@ -1384,9 +1543,6 @@
         "Общий"
       ],
       "languages_choose": 1,
-      "skill_proficiencies": [
-        "survival"
-      ],
       "traits_text": "Тортл (MPMM): ASI гибкий. Размер Средний или Маленький. Коготь (1к4+СИЛ рубящий). Задержка дыхания 1 час. Природный доспех (КД 17, щит ок; без доспехов). Укрытие панцирем (бонус: +4 КД, скорость 0, преимущество Сил/Тел спас., помеха Лов; действие встать). Инстинкт выживания: Выживание.",
       "subrace_required": false,
       "natural_armor": {
@@ -1405,7 +1561,16 @@
           "proficient": true
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "skill_choices": {
+        "count": 1,
+        "from": [
+          "animal_handling",
+          "medicine",
+          "nature",
+          "survival"
+        ]
+      }
     },
     {
       "slug": "triton",
@@ -1440,8 +1605,12 @@
           "level": 1,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "cha",
-          "notes_ru": "ПБ раз / длинный отдых"
+          "notes_ru": "ПБ раз / длинный отдых",
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         },
         {
           "id": "gust_of_wind",
@@ -1450,8 +1619,12 @@
           "level": 2,
           "grant": "innate",
           "unlock_level": 3,
-          "casting_ability": "cha",
-          "notes_ru": "ПБ раз / длинный отдых"
+          "notes_ru": "ПБ раз / длинный отдых",
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         },
         {
           "id": "wall_of_water",
@@ -1460,8 +1633,12 @@
           "level": 3,
           "grant": "innate",
           "unlock_level": 5,
-          "casting_ability": "cha",
-          "notes_ru": "ПБ раз / длинный отдых"
+          "notes_ru": "ПБ раз / длинный отдых",
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "content_layer": "community_ref",
@@ -1503,8 +1680,12 @@
           "level": 0,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "cha",
-          "notes_ru": "Змеиное колдовство"
+          "notes_ru": "Змеиное колдовство",
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         },
         {
           "id": "animal_friendship",
@@ -1513,8 +1694,12 @@
           "level": 1,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "cha",
-          "notes_ru": "только змеи"
+          "notes_ru": "только змеи",
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         },
         {
           "id": "suggestion",
@@ -1523,7 +1708,11 @@
           "level": 2,
           "grant": "innate",
           "unlock_level": 3,
-          "casting_ability": "cha"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "content_layer": "community_ref",
@@ -1551,17 +1740,20 @@
         "Общий"
       ],
       "languages_choose": 1,
-      "traits_text": "Дженази воздуха (MPMM): ASI гибкий. Скорость 35. Тёмное зрение 60. Невздыхаемый (не дышишь; сопротивление урону молнии). Знание воздуха: шок; с 3 ур. Пёрышко; с 5 ур. Порыв ветра (ТЕЛ).",
+      "traits_text": "Дженази воздуха (MPMM): ASI гибкий. Скорость 35. Тёмное зрение 60. Сопротивление урону электричеством. Знание воздуха: Электрошок; с 3 ур. Падение пёрышком; с 5 ур. Левитация. Характеристика: Интеллект, Мудрость или Харизма.",
       "racial_spells": [
         {
           "id": "shocking_grasp",
           "spell_slug": "shocking_grasp",
-          "name_ru": "Шоковое касание",
+          "name_ru": "Электрошок",
           "level": 0,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "con",
-          "notes_ru": "Знание воздуха"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         },
         {
           "id": "feather_fall",
@@ -1570,19 +1762,32 @@
           "level": 1,
           "grant": "innate",
           "unlock_level": 3,
-          "casting_ability": "con"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "1/длинный отдых"
         },
         {
-          "id": "gust_of_wind",
-          "spell_slug": "gust_of_wind",
-          "name_ru": "Порыв ветра",
+          "id": "levitate",
+          "spell_slug": "levitate",
+          "name_ru": "Левитация",
           "level": 2,
           "grant": "innate",
           "unlock_level": 5,
-          "casting_ability": "con"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "1/длинный отдых"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "damage_resistances": [
+        "электричество"
+      ]
     },
     {
       "slug": "genasi_earth",
@@ -1604,34 +1809,21 @@
         "Общий"
       ],
       "languages_choose": 1,
-      "traits_text": "Дженази земли (MPMM): ASI гибкий. Тёмное зрение 60. Хождение по земле (немагическая земля/камень не затрудняет). Знание земли: защита от клинков; с 3 ур. Бесследное передвижение; с 5 ур. Форма камня (ТЕЛ).",
+      "traits_text": "Дженази земли (MPMM): ASI гибкий. Тёмное зрение 60. Хождение по земле. Знание земли: Защита от оружия. Заклинаний с 3 и 5 уровня в версии MPMM нет. Характеристика: Интеллект, Мудрость или Харизма.",
       "racial_spells": [
         {
           "id": "blade_ward",
           "spell_slug": "blade_ward",
-          "name_ru": "Защита от клинков",
+          "name_ru": "Защита от оружия",
           "level": 0,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "con"
-        },
-        {
-          "id": "pass_without_trace",
-          "spell_slug": "pass_without_trace",
-          "name_ru": "Бесследное передвижение",
-          "level": 2,
-          "grant": "innate",
-          "unlock_level": 3,
-          "casting_ability": "con"
-        },
-        {
-          "id": "stone_shape",
-          "spell_slug": "stone_shape",
-          "name_ru": "Форма камня",
-          "level": 4,
-          "grant": "innate",
-          "unlock_level": 5,
-          "casting_ability": "con"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "бонусным действием, ПБ раз"
         }
       ],
       "content_layer": "community_ref"
@@ -1656,7 +1848,7 @@
         "Общий"
       ],
       "languages_choose": 1,
-      "traits_text": "Дженази огня (MPMM): ASI гибкий. Тёмное зрение 60. Сопротивление огню. Знание огня: огонёк; с 3 ур. Огненные ладони; с 5 ур. Пылающий клинок (ТЕЛ).",
+      "traits_text": "Дженази огня (MPMM): ASI гибкий. Тёмное зрение 60. Сопротивление огню. Знание огня: Сотворение пламени; с 3 ур. Огненные ладони; с 5 ур. Горящий клинок. Характеристика: Интеллект, Мудрость или Харизма.",
       "racial_spells": [
         {
           "id": "produce_flame",
@@ -1665,7 +1857,11 @@
           "level": 0,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "con"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         },
         {
           "id": "burning_hands",
@@ -1674,7 +1870,11 @@
           "level": 1,
           "grant": "innate",
           "unlock_level": 3,
-          "casting_ability": "con"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         },
         {
           "id": "flame_blade",
@@ -1683,7 +1883,11 @@
           "level": 2,
           "grant": "innate",
           "unlock_level": 5,
-          "casting_ability": "con"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         }
       ],
       "content_layer": "community_ref",
@@ -1711,7 +1915,7 @@
         "Общий"
       ],
       "languages_choose": 1,
-      "traits_text": "Дженази воды (MPMM): ASI гибкий. Скорость 30 + плавание 30. Тёмное зрение 60. Амфибия. Сопротивление кислоте. Знание воды: кислота всплеск? (acid splash); с 3 ур. Создание/уничтожение воды; с 5 ур. Управление водой (МУД).",
+      "traits_text": "Дженази воды (MPMM): ASI гибкий. Плавание 30. Тёмное зрение 60. Амфибия. Сопротивление кислоте. Знание воды: Брызги кислоты; с 3 ур. Сотворение или уничтожение воды; с 5 ур. Хождение по воде. Характеристика: Интеллект, Мудрость или Харизма.",
       "movement": {
         "swim": 30
       },
@@ -1723,7 +1927,11 @@
           "level": 0,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "wis"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ]
         },
         {
           "id": "create_or_destroy_water",
@@ -1732,16 +1940,26 @@
           "level": 1,
           "grant": "innate",
           "unlock_level": 3,
-          "casting_ability": "wis"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "1/длинный отдых"
         },
         {
-          "id": "control_water",
-          "spell_slug": "control_water",
-          "name_ru": "Управление водой",
-          "level": 4,
+          "id": "water_walk",
+          "spell_slug": "water_walk",
+          "name_ru": "Хождение по воде",
+          "level": 3,
           "grant": "innate",
           "unlock_level": 5,
-          "casting_ability": "wis"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "1/длинный отдых"
         }
       ],
       "content_layer": "community_ref",

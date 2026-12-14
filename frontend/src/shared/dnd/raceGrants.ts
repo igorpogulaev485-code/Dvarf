@@ -785,6 +785,45 @@ function englishCantripToSlug(nameEn: string): string {
   return nameEn.trim().toLowerCase().replace(/\s+/g, '_')
 }
 
+/** Sorcerer cantrips from the bundled 2014 catalog (PHB + later sorcerer additions). */
+const SORCERER_CANTRIPS: Array<{ spellSlug: string; nameRu: string }> = [
+  { spellSlug: 'acid_splash', nameRu: 'Брызги кислоты' },
+  { spellSlug: 'blade_ward', nameRu: 'Защита от оружия' },
+  { spellSlug: 'booming_blade', nameRu: 'Громовой клинок' },
+  { spellSlug: 'chill_touch', nameRu: 'Леденящее прикосновение' },
+  { spellSlug: 'control_flames', nameRu: 'Власть над огнём' },
+  { spellSlug: 'create_bonfire', nameRu: 'Сотворение костра' },
+  { spellSlug: 'dancing_lights', nameRu: 'Пляшущие огоньки' },
+  { spellSlug: 'fire_bolt', nameRu: 'Огненный снаряд' },
+  { spellSlug: 'friends', nameRu: 'Дружба' },
+  { spellSlug: 'frostbite', nameRu: 'Обморожение' },
+  { spellSlug: 'green_flame_blade', nameRu: 'Клинок зелёного пламени' },
+  { spellSlug: 'gust', nameRu: 'Шквал' },
+  { spellSlug: 'infestation', nameRu: 'Нашествие' },
+  { spellSlug: 'light', nameRu: 'Свет' },
+  { spellSlug: 'lightning_lure', nameRu: 'Лассо молнии' },
+  { spellSlug: 'mage_hand', nameRu: 'Волшебная рука' },
+  { spellSlug: 'mending', nameRu: 'Починка' },
+  { spellSlug: 'message', nameRu: 'Сообщение' },
+  { spellSlug: 'mind_sliver', nameRu: 'Расщепление разума' },
+  { spellSlug: 'minor_illusion', nameRu: 'Малая иллюзия' },
+  { spellSlug: 'mold_earth', nameRu: 'Лепка земли' },
+  { spellSlug: 'poison_spray', nameRu: 'Ядовитые брызги' },
+  { spellSlug: 'prestidigitation', nameRu: 'Фокусы' },
+  { spellSlug: 'ray_of_frost', nameRu: 'Луч холода' },
+  { spellSlug: 'shape_water', nameRu: 'Формование воды' },
+  { spellSlug: 'shocking_grasp', nameRu: 'Электрошок' },
+  { spellSlug: 'sword_burst', nameRu: 'Вспышка мечей' },
+  { spellSlug: 'thunderclap', nameRu: 'Раскат грома' },
+  { spellSlug: 'true_strike', nameRu: 'Меткий удар' },
+]
+
+function expandSorcererCantripOptions(): RaceSpellChoiceOption[] {
+  return SORCERER_CANTRIPS.map((row) => ({ ...row })).sort((a, b) =>
+    a.nameRu.localeCompare(b.nameRu, 'ru'),
+  )
+}
+
 function expandWizardCantripOptions(): RaceSpellChoiceOption[] {
   const out: RaceSpellChoiceOption[] = []
   const seen = new Set<string>()
@@ -853,6 +892,9 @@ function readSpellChoices(raw: unknown): RaceSpellChoiceDef[] {
     let options = readSpellChoiceOptions(row.options)
     if (options.length === 0 && optionsFrom === 'wizard_cantrips') {
       options = expandWizardCantripOptions()
+    }
+    if (options.length === 0 && optionsFrom === 'sorcerer_cantrips') {
+      options = expandSorcererCantripOptions()
     }
     if (options.length === 0) continue
     seen.add(id)

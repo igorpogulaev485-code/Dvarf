@@ -40,7 +40,7 @@ def test_alembic_head_is_chain_lightning_rename():
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["k19lrcxbow01"]
+    assert script.get_heads() == ["r13racecat01"]
     rev = script.get_revision("p24n01r03")
     assert rev is not None
     assert rev.down_revision == "p24n01r02"
@@ -74,6 +74,9 @@ def test_alembic_head_is_chain_lightning_rename():
     tip = script.get_revision("k19lrcxbow01")
     assert tip is not None
     assert tip.down_revision == "k18bardtce01"
+    races = script.get_revision("r13racecat01")
+    assert races is not None
+    assert races.down_revision == "k19lrcxbow01"
     text = (VERSIONS / "p24n01r03_chain_lightning_ru.py").read_text(encoding="utf-8")
     assert "Цепная молния" in text
     assert "chain_lightning" in text
