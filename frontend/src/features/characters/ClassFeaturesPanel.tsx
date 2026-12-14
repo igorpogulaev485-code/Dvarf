@@ -333,6 +333,9 @@ type ClassFeaturesPanelProps = {
   /** Save-advantage hints. Shown on this tab; the player turns advantage on. */
   raceSaveAdvantageNote?: string
   raceSlug?: string | null
+  /** Shown when a race choice unlocks after create (aasimar revelation, eladrin season). */
+  raceChoicePrompt?: string | null
+  onRaceChoice?: () => void
   /** Background name + PHB feature card (e.g. Криминальные связи). */
   backgroundName?: string
   backgroundFeature?: BackgroundFeatureCard | null
@@ -3490,6 +3493,8 @@ export function ClassFeaturesPanel({
   raceTraitsText = '',
   raceSaveAdvantageNote = '',
   raceSlug = null,
+  raceChoicePrompt = null,
+  onRaceChoice,
   backgroundName = '',
   backgroundFeature = null,
   customFeatures = [],
@@ -3659,7 +3664,8 @@ export function ClassFeaturesPanel({
       resolvedRaceTraits.length > 0 ||
       Boolean(defenseSummary) ||
       Boolean(raceSaveAdvantageNote) ||
-      Boolean(raceSizeLabel)) &&
+      Boolean(raceSizeLabel) ||
+      Boolean(raceChoicePrompt)) &&
     (filter === 'all' || filter === 'passive')
   const showBackground =
     Boolean(backgroundFeature) && (filter === 'all' || filter === 'passive')
@@ -3817,6 +3823,21 @@ export function ClassFeaturesPanel({
               </span>
             </div>
             <div className="feature-list">
+              {raceChoicePrompt ? (
+                <div className="feature-card feature-card--compact feature-card--static">
+                  <div className="feature-card__glance">
+                    <b className="feature-card__name">{raceChoicePrompt}</b>
+                    <span className="inventory-role inventory-role--other">раса</span>
+                  </div>
+                  {onRaceChoice ? (
+                    <div className="inventory-card__glance-actions">
+                      <button type="button" className="sheet-chip" onClick={onRaceChoice}>
+                        Выбрать
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
               {raceSizeLabel ? (
                 <div className="feature-card feature-card--compact feature-card--static">
                   <div className="feature-card__glance">

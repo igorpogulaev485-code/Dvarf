@@ -498,6 +498,20 @@ function normalizeRacePicks(raw: unknown): RaceGrantPicks {
             ),
           )
         : empty.spellChoiceAbility,
+    castingAbility:
+      row.castingAbility === 'int' ||
+      row.castingAbility === 'wis' ||
+      row.castingAbility === 'cha' ||
+      row.castingAbility === 'str' ||
+      row.castingAbility === 'dex' ||
+      row.castingAbility === 'con'
+        ? row.castingAbility
+        : empty.castingAbility,
+    legacyTraitId:
+      typeof row.legacyTraitId === 'string' ? row.legacyTraitId : empty.legacyTraitId,
+    revelationId:
+      typeof row.revelationId === 'string' ? row.revelationId : empty.revelationId,
+    seasonId: typeof row.seasonId === 'string' ? row.seasonId : empty.seasonId,
   }
 }
 
@@ -1082,6 +1096,7 @@ export async function applyPipelineToSheet(input: {
       hasCasterClass: characterHasCasterClass(classes),
       // Feat package is applied below from the dedicated pipeline step.
       requireFeat: false,
+      featNameRu: state.featSetup?.entry.name_ru ?? state.feat?.nameRu ?? null,
     })
     if (applied) Object.assign(draft, mergeRace(draft, applied.draft))
     const liveDef = liveRaceEntry
@@ -1140,6 +1155,27 @@ export async function applyPipelineToSheet(input: {
         }),
       ),
     )
+    const featName = state.featSetup.entry.name_ru.trim()
+    if (featName && draft.raceGrant) {
+      const note = draft.raceGrant.featNoteRu?.trim() ?? ''
+      let traits = draft.raceGrant.traitsText
+      if (note && traits.includes(note)) {
+        traits = traits.replace(note, `Черта: ${featName}.`)
+      } else if (!traits.includes(`Черта: ${featName}`)) {
+        traits = `${traits} Черта: ${featName}.`.trim()
+      }
+      const cards = draft.raceGrant.traitCards.some((card) => card.id === 'race_feat')
+        ? draft.raceGrant.traitCards
+        : [
+            ...draft.raceGrant.traitCards,
+            {
+              id: 'race_feat',
+              nameRu: featName,
+              summaryRu: 'Черта, выбранная при создании расы.',
+            },
+          ]
+      draft.raceGrant = { ...draft.raceGrant, traitsText: traits, traitCards: cards }
+    }
   }
 
   // 3) Class grants (primary start, others multiclass)

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RulesEdition } from '../../shared/api/characters'
 import type { CatalogEntry } from '../../shared/api/catalog'
 import {
@@ -16,6 +16,9 @@ import {
   resolveRaceGrantDef,
   resolveSelectedAbilityBonusMode,
   resolveVariableTraitChoice,
+  innateCastingAbilityChoices,
+  raceSpellChoicesForPicks,
+  revelationChoiceRequired,
   type AbilityBonusMode,
   type AbilityKey,
   type RaceGrantDef,
@@ -23,6 +26,7 @@ import {
   type RaceSize,
   type RaceSpellChoiceDef,
 } from '../../shared/dnd/raceGrants'
+import { catalogSourceLabelRu } from '../../shared/dnd/catalogSourceLabelRu'
 import {
   raceRequiresFeatPick,
   type ArmorProfKey,
@@ -209,9 +213,24 @@ export function RaceSetupDialog({
   const [spellQueryByChoice, setSpellQueryByChoice] = useState<Record<string, string>>(
     {},
   )
+  const [castingAbility, setCastingAbility] = useState<AbilityKey | null>(null)
+  const [legacyTraitId, setLegacyTraitId] = useState<string | null>(null)
+  const [revelationId, setRevelationId] = useState<string | null>(null)
+  const [seasonId, setSeasonId] = useState<string | null>(null)
+  const openedSessionRef = useRef<string | null>(null)
 
   const sizeChoices = def?.sizeChoices ?? []
-  const spellChoices = def?.spellChoices ?? []
+  const spellChoices = def
+    ? raceSpellChoicesForPicks(def, { legacyTraitId })
+    : []
+  const innateAbilityChoices = def ? innateCastingAbilityChoices(def) : []
+  const innateAbilityNeed = innateAbilityChoices.length > 1
+  const legacyTraitChoices = def?.legacyTraitChoices ?? []
+  const legacyTraitNeed = legacyTraitChoices.length > 0
+  const revelationChoices = def?.revelationChoices ?? []
+  const revelationNeed = def ? revelationChoiceRequired(def, characterLevel) : false
+  const seasonChoices = def?.seasonChoices ?? []
+  const seasonNeed = seasonChoices.length > 0
   const sizeNeed = sizeChoices.length > 1
   const variableTraitChoices = def?.variableTraitChoices ?? []
   const variableTraitNeed = variableTraitChoices.length > 0
@@ -257,8 +276,15 @@ export function RaceSetupDialog({
   }
 
   useEffect(() => {
-    if (!open) return
-  if (
+    if (!open) {
+      openedSessionRef.current = null
+      return
+    }
+    const sessionKey = `${root?.id ?? ''}:${initialSubraceId ?? ''}`
+    // UB-21: gender click re-renders the dialog. Reset only when this open session starts.
+    if (openedSessionRef.current === sessionKey) return
+    openedSessionRef.current = sessionKey
+    if (
       initialSubraceId &&
       subraces.some((row) => row.id === initialSubraceId)
     ) {
@@ -268,19 +294,23 @@ export function RaceSetupDialog({
     }
     setCharacterName(characterNameProp)
     const empty = emptyRacePicks()
-    setAbilityBonusModeId(empty.abilityBonusModeId)
+    setAbilityBonusModeId(initialPicks?.abilityBonusModeId ?? empty.abilityBonusModeId)
     setAsiBucketPicks([])
-    setSizePick(empty.size)
-    setVariableTraitId(empty.variableTraitId)
+    setSizePick(initialPicks?.size ?? empty.size)
+    setVariableTraitId(initialPicks?.variableTraitId ?? empty.variableTraitId)
     setFeatResult(null)
     setFeatPickerOpen(false)
-    setLanguages(empty.languages)
-    setSkills(empty.skills)
-    setTools(empty.tools)
-    setAncestryId(empty.ancestryId)
+    setLanguages(initialPicks?.languages ?? empty.languages)
+    setSkills(initialPicks?.skills ?? empty.skills)
+    setTools(initialPicks?.tools ?? empty.tools)
+    setAncestryId(initialPicks?.ancestryId ?? empty.ancestryId)
     setSpellChoiceIds(initialPicks?.spellChoiceIds ?? {})
     setSpellChoiceAbility(initialPicks?.spellChoiceAbility ?? {})
     setSpellQueryByChoice({})
+    setCastingAbility(initialPicks?.castingAbility ?? null)
+    setLegacyTraitId(initialPicks?.legacyTraitId ?? null)
+    setRevelationId(initialPicks?.revelationId ?? null)
+    setSeasonId(initialPicks?.seasonId ?? null)
     setGender(genderProp)
   }, [
     open,
@@ -309,6 +339,10 @@ export function RaceSetupDialog({
     setSpellChoiceIds({})
     setSpellChoiceAbility({})
     setSpellQueryByChoice({})
+    setCastingAbility(null)
+    setLegacyTraitId(null)
+    setRevelationId(null)
+    setSeasonId(null)
   }, [subraceKey])
 
   useEffect(() => {
@@ -416,6 +450,17 @@ export function RaceSetupDialog({
 
   const spellChoicesOk =
     spellChoices.length === 0 || spellChoices.every((choice) => spellChoiceComplete(choice))
+  const innateAbilityOk =
+    !innateAbilityNeed ||
+    Boolean(castingAbility && innateAbilityChoices.includes(castingAbility))
+  const legacyTraitOk =
+    !legacyTraitNeed ||
+    Boolean(legacyTraitId && legacyTraitChoices.some((row) => row.id === legacyTraitId))
+  const revelationOk =
+    !revelationNeed ||
+    Boolean(revelationId && revelationChoices.some((row) => row.id === revelationId))
+  const seasonOk =
+    !seasonNeed || Boolean(seasonId && seasonChoices.some((row) => row.id === seasonId))
 
   const nameOk = characterName.trim().length > 0
   const genderOk = gender != null
@@ -432,7 +477,11 @@ export function RaceSetupDialog({
     tools.length === toolNeed &&
     ancestryOk &&
     featOk &&
-    spellChoicesOk
+    spellChoicesOk &&
+    innateAbilityOk &&
+    legacyTraitOk &&
+    revelationOk &&
+    seasonOk
 
   /** Concrete reason Apply stays off — generic «развилки» confused players (Human variant ASI). */
   const blockingReason = ((): string | null => {
@@ -468,6 +517,10 @@ export function RaceSetupDialog({
     }
     if (!ancestryOk) return 'Выбери драконье происхождение.'
     if (!featOk) return 'Выбери черту, чтобы продолжить.'
+    if (!legacyTraitOk) return 'Выбери одну черту происхождения.'
+    if (!seasonOk) return 'Выбери сезон.'
+    if (!revelationOk) return 'Выбери небесное откровение.'
+    if (!innateAbilityOk) return 'Выбери характеристику заклинаний.'
     if (!spellChoicesOk) {
       const pending = spellChoices.find((choice) => !spellChoiceComplete(choice))
       return pending
@@ -527,6 +580,12 @@ export function RaceSetupDialog({
             featCatalogId: deferFeatPick ? null : (featResult?.entry.id ?? null),
             spellChoiceIds,
             spellChoiceAbility: spellChoiceAbility as Record<string, AbilityKey>,
+            castingAbility: innateAbilityNeed
+              ? castingAbility
+              : (Object.values(spellChoiceAbility)[0] ?? null),
+            legacyTraitId: legacyTraitNeed ? legacyTraitId : null,
+            revelationId: revelationId,
+            seasonId: seasonNeed ? seasonId : null,
           },
           featResult: deferFeatPick ? null : featResult,
           characterName: characterName.trim(),
@@ -563,11 +622,13 @@ export function RaceSetupDialog({
               {subraces.map((row) => {
                 const on = subraceKey === row.id
                 const source =
-                  typeof row.source === 'string' && row.source.trim()
-                    ? row.source.trim().toUpperCase()
-                    : typeof row.data.source === 'string'
-                      ? String(row.data.source).toUpperCase()
-                      : ''
+                  catalogSourceLabelRu(
+                    typeof row.source === 'string' && row.source.trim()
+                      ? row.source
+                      : typeof row.data.source === 'string'
+                        ? String(row.data.source)
+                        : null,
+                  ) ?? ''
                 return (
                   <button
                     key={row.id}
@@ -687,6 +748,105 @@ export function RaceSetupDialog({
                         onClick={() => setSizePick(size)}
                       >
                         {RACE_SIZE_LABELS[size]}
+                      </button>
+                    )
+                  })}
+                </div>
+              </Field>
+            ) : null}
+
+            {legacyTraitNeed ? (
+              <Field label="Черта происхождения" hint="Выбери одну">
+                <Stack gap={8}>
+                  {legacyTraitChoices.map((row) => {
+                    const on = legacyTraitId === row.id
+                    return (
+                      <button
+                        key={row.id}
+                        type="button"
+                        className={`sheet-chip${on ? ' is-on' : ''}`}
+                        style={{ display: 'block', width: '100%', textAlign: 'left' }}
+                        onClick={() => {
+                          setLegacyTraitId(row.id)
+                          setSpellChoiceIds({})
+                          setSpellChoiceAbility({})
+                        }}
+                      >
+                        <strong>{row.labelRu}</strong>
+                        {row.summaryRu ? (
+                          <div style={{ opacity: 0.85, fontWeight: 400 }}>{row.summaryRu}</div>
+                        ) : null}
+                      </button>
+                    )
+                  })}
+                </Stack>
+              </Field>
+            ) : null}
+
+            {seasonNeed ? (
+              <Field label="Сезон" hint="Сезон эладрина">
+                <div className="chip-row">
+                  {seasonChoices.map((row) => {
+                    const on = seasonId === row.id
+                    return (
+                      <button
+                        key={row.id}
+                        type="button"
+                        className={`sheet-chip${on ? ' is-on' : ''}`}
+                        onClick={() => setSeasonId(row.id)}
+                      >
+                        {row.labelRu}
+                      </button>
+                    )
+                  })}
+                </div>
+              </Field>
+            ) : null}
+
+            {revelationChoices.length > 0 ? (
+              <Field
+                label="Небесное откровение"
+                hint={
+                  revelationNeed
+                    ? 'С 3 уровня выбери одно откровение'
+                    : 'Можно выбрать заранее; с 3 уровня выбор обязателен'
+                }
+              >
+                <Stack gap={8}>
+                  {revelationChoices.map((row) => {
+                    const on = revelationId === row.id
+                    return (
+                      <button
+                        key={row.id}
+                        type="button"
+                        className={`sheet-chip${on ? ' is-on' : ''}`}
+                        style={{ display: 'block', width: '100%', textAlign: 'left' }}
+                        onClick={() => setRevelationId(row.id)}
+                      >
+                        <strong>{row.labelRu}</strong>
+                        {row.summaryRu ? (
+                          <div style={{ opacity: 0.85, fontWeight: 400 }}>{row.summaryRu}</div>
+                        ) : null}
+                      </button>
+                    )
+                  })}
+                </Stack>
+              </Field>
+            ) : null}
+
+            {innateAbilityNeed ? (
+              <Field label="Характеристика заклинаний" hint="Интеллект, Мудрость или Харизма">
+                <div className="chip-row">
+                  {innateAbilityChoices.map((key) => {
+                    const on = castingAbility === key
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        className={`sheet-chip${on ? ' is-on' : ''}`}
+                        onClick={() => setCastingAbility(key)}
+                      >
+                        {ABILITY_LABELS[key]}
                       </button>
                     )
                   })}
@@ -956,6 +1116,10 @@ export function RaceSetupDialog({
               </Field>
             ) : null}
 
+            {deferFeatPick && raceRequiresFeatPick(def) ? (
+              <Text tone="muted">Черту расы выберешь на следующем шаге «Черта».</Text>
+            ) : null}
+
             {featNeed ? (
               <Field label="Черта (обязательно)">
                 <Stack gap={8}>
@@ -969,10 +1133,6 @@ export function RaceSetupDialog({
                   </Button>
                 </Stack>
               </Field>
-            ) : deferFeatPick && raceRequiresFeatPick(def) ? (
-              <Text tone="muted">
-                Черту расы выберешь на следующем шаге «Черта».
-              </Text>
             ) : def.featNoteRu ? (
               <Text tone="muted">{def.featNoteRu}</Text>
             ) : null}

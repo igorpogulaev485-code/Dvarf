@@ -1487,6 +1487,25 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
         raceTraitsText={model.draft.raceGrant?.traitsText ?? ''}
         raceSlug={model.draft.raceGrant?.slug ?? null}
         raceSaveAdvantageNote={(model.raceSaveAdvantageNotes ?? []).join(' · ')}
+        raceChoicePrompt={(() => {
+          const grant = model.draft.raceGrant
+          if (!grant) return null
+          const level = model.characterLevel
+          if (
+            (grant.slug === 'aasimar' || grant.parentSlug === 'aasimar') &&
+            level >= 3 &&
+            !grant.revelationId
+          ) {
+            return 'Небесное откровение ещё не выбрано'
+          }
+          if (grant.slug === 'eladrin_mpmm' && !grant.seasonId) {
+            return 'Сезон эладрина ещё не выбран'
+          }
+          return null
+        })()}
+        onRaceChoice={() => {
+          void model.openRaceSetupFromNeedsSetup()
+        }}
         backgroundName={
           model.draft.identity.background?.trim() ||
           model.draft.backgroundGrant?.slug ||

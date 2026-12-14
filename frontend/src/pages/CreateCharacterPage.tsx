@@ -151,6 +151,7 @@ import {
   raceSubraceRequired,
   resolveRaceGrantDef,
 } from '../shared/dnd/raceGrants'
+import { catalogSourceLabelRu } from '../shared/dnd/catalogSourceLabelRu'
 import {
   raceRequiresFeatPick,
   readFeatGrantLedger,
@@ -1778,8 +1779,16 @@ function CreateCharacterPage2014() {
   let footer = null
 
   if (step === 'race') {
+    const selectedMatchesApplied =
+      !selectedRace ||
+      selectedRace.id === state.race?.id ||
+      selectedRace.id === state.subrace?.id ||
+      selectedRace.id === state.raceSetup?.rootEntry?.id
     const raceReady = Boolean(
-      state.race && state.characterName.trim() && state.gender != null,
+      state.race &&
+        state.characterName.trim() &&
+        state.gender != null &&
+        selectedMatchesApplied,
     )
     cards = (
       <CatalogCardList
@@ -1788,7 +1797,7 @@ function CreateCharacterPage2014() {
           id: entry.id,
           title: entry.name_ru,
           subtitle: entry.name_en ?? undefined,
-          source: entry.source,
+          source: catalogSourceLabelRu(entry.source),
           meta: raceCardMeta(entry),
         }))}
         selectedId={selectedRace?.id ?? state.race?.id ?? null}
@@ -2502,7 +2511,7 @@ function CreateCharacterPage2014() {
         raceParentSlug={
           state.subrace && state.race ? state.race.slug : null
         }
-        characterLevel={1}
+        characterLevel={startLevel ?? 1}
         takenSlugs={[]}
         classSlugs={state.classRef ? [state.classRef.slug] : []}
         backgroundSlug={state.backgroundSetup?.entry.slug ?? null}

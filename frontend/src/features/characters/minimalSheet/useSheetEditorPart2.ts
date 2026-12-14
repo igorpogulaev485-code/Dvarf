@@ -176,7 +176,22 @@ export function useSheetEditorPart2(model: SheetModel) {
             nextGrant = { ...nextGrant, naturalWeapons: catalogWeapons }
           }
           if (catalogDef?.racialSpells && catalogDef.racialSpells.length > 0) {
-            nextGrant = { ...nextGrant, racialSpells: catalogDef.racialSpells }
+            const ability =
+              prev.raceGrantPicks?.castingAbility ??
+              nextGrant.castingAbility ??
+              null
+            nextGrant = {
+              ...nextGrant,
+              racialSpells: catalogDef.racialSpells.map((spell) => {
+                if (spell.castingAbility) return spell
+                const choices = spell.castingAbilityChoices ?? []
+                if (ability && choices.includes(ability)) {
+                  return { ...spell, castingAbility: ability }
+                }
+                return spell
+              }),
+              castingAbility: ability,
+            }
           }
           if (catalogDef?.traitCards && catalogDef.traitCards.length > 0) {
             // Always refresh from catalog so trait renames/copy fixes (e.g. Hungry Jaws)
