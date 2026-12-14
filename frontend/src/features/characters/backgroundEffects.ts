@@ -41,8 +41,6 @@ import {
   filterAttackIdsAfterMerge,
   mergeStartingWeaponAttacksByIdentity,
 } from './startingGearAttacks'
-import { resolveWeaponExtraName } from './weaponProficiencyExtras'
-
 const FEATURE_START = '<!-- dvarf-background-feature -->'
 
 export type SkillState = Record<string, { is_proficient: boolean; is_expertise: boolean }>
@@ -155,21 +153,12 @@ function addGearItem(input: {
   }
 }
 
-/** Weapon OR picks that grant a named proficiency (gladiator exotic weapons). */
+/** Gear OR picks are items. A trident or net from the gladiator pack is not a weapon proficiency. */
 function weaponExtrasFromPicks(
-  def: BackgroundGrantDef,
-  picks: BackgroundGrantPicks,
+  _def: BackgroundGrantDef,
+  _picks: BackgroundGrantPicks,
 ): string[] {
-  const out: string[] = []
-  for (const choice of def.equipmentOrChoices) {
-    const picked = picks.equipmentOrPicks[choice.id]
-    if (!picked) continue
-    if (findWeaponPreset(picked)) {
-      const name = resolveWeaponExtraName(picked)
-      if (name) out.push(name)
-    }
-  }
-  return uniqueStrings(out)
+  return []
 }
 
 export function revokeBackgroundGrant(
@@ -298,7 +287,13 @@ export function applyBackgroundGrantToDraft(input: {
   if (!def) return null
 
   const picks = input.picks ?? emptyBackgroundPicks()
-  const pickError = validateBackgroundGrantPicks({ def, picks })
+  const previousLangs = new Set(
+    (input.draft.backgroundGrant?.languages ?? []).map((item) => item.trim().toLowerCase()),
+  )
+  const knownLanguages = input.draft.identity.languages.filter(
+    (item) => !previousLangs.has(item.trim().toLowerCase()),
+  )
+  const pickError = validateBackgroundGrantPicks({ def, picks, knownLanguages })
   if (pickError) return null
 
   const coinsBefore = {
