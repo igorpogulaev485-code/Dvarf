@@ -21,9 +21,10 @@ import {
   type SubclassCasterOverlay,
 } from './casterProgression'
 import {
-  SPELLCASTING_ABILITY_LABELS,
+  racialSpellAbilityLabel,
   spellAttackBonus,
   spellSaveDc,
+  type RacialSpellAbility,
   type SpellcastingAbility,
 } from './spells'
 import { pack04ExtraClassList } from './pack04SorcererWarlock'
@@ -71,7 +72,7 @@ export type SpellCastProfile = {
 
 export type BuildCastProfilesInput = {
   classes: ClassLevelEntry[]
-  abilityModFor: (ability: SpellcastingAbility) => number
+  abilityModFor: (ability: RacialSpellAbility) => number
   proficiencyBonus: number
   subclassCasters?: SubclassCasterOverlay[]
   /** Flat extras (global). Scoped bonuses land in M3. */
@@ -84,8 +85,8 @@ function clampPb(pb: number): number {
 }
 
 function profileStats(
-  ability: SpellcastingAbility,
-  abilityModFor: (ability: SpellcastingAbility) => number,
+  ability: RacialSpellAbility,
+  abilityModFor: (ability: RacialSpellAbility) => number,
   proficiencyBonus: number,
   dcExtra: number,
   attackExtra: number,
@@ -227,13 +228,13 @@ export type SpellCastAssociation = {
   class_slug?: string | null
   class_entry_id?: string | null
   /** Explicit ability on grant rows (race/feat), when present. */
-  casting_ability?: SpellcastingAbility | null
+  casting_ability?: RacialSpellAbility | null
   source_kind?: string | null
   prepare_source_label?: string | null
 }
 
 export type ResolvedSpellCastStats = {
-  ability: SpellcastingAbility | null
+  ability: RacialSpellAbility | null
   saveDc: number | null
   attackBonus: number | null
   sourceLabel: string
@@ -246,10 +247,10 @@ export type ResolvedSpellCastStats = {
 export function resolveSpellCastStats(input: {
   spell: SpellCastAssociation
   profiles: SpellCastProfile[]
-  abilityModFor: (ability: SpellcastingAbility) => number
+  abilityModFor: (ability: RacialSpellAbility) => number
   proficiencyBonus: number
   /** Legacy sheet casting_ability when spell has no class tag. */
-  fallbackAbility?: SpellcastingAbility | null
+  fallbackAbility?: RacialSpellAbility | null
   dcExtra?: number
   attackExtra?: number
 }): ResolvedSpellCastStats {
@@ -268,7 +269,7 @@ export function resolveSpellCastStats(input: {
       null
   }
 
-  const ability: SpellcastingAbility | null =
+  const ability: RacialSpellAbility | null =
     spell.casting_ability ??
     profile?.ability ??
     input.fallbackAbility ??
@@ -292,7 +293,7 @@ export function resolveSpellCastStats(input: {
       attackBonus: profile.attackBonus,
       sourceLabel:
         spell.prepare_source_label?.trim() ||
-        `${profile.labelRu} · ${SPELLCASTING_ABILITY_LABELS[ability]}`,
+        `${profile.labelRu} · ${racialSpellAbilityLabel(ability)}`,
       profile,
     }
   }
@@ -307,8 +308,8 @@ export function resolveSpellCastStats(input: {
   const sourceLabel =
     spell.prepare_source_label?.trim() ||
     (profile
-      ? `${profile.labelRu} · ${SPELLCASTING_ABILITY_LABELS[ability]}`
-      : SPELLCASTING_ABILITY_LABELS[ability])
+      ? `${profile.labelRu} · ${racialSpellAbilityLabel(ability)}`
+      : racialSpellAbilityLabel(ability))
 
   return {
     ability,

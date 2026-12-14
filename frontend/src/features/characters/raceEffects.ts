@@ -11,6 +11,7 @@ import {
   resolveRaceGrantDef,
   resolveRaceMovement,
   resolveRaceSize,
+  racialSpellCastingAbility,
   selectActiveRacialSpells,
   resolveRacialSpellsForGrant,
   validateRaceGrantPicks,
@@ -29,6 +30,7 @@ import {
   type SheetSpell,
   type SpellsState,
 } from './spells'
+import { isRacialSpellAbility } from '../../shared/dnd/spells'
 import {
   mergeRaceLanguages,
   upsertRaceTraitsBlock,
@@ -75,19 +77,24 @@ function raceSpellSourceLabel(
   return raw
 }
 
+const MARK_LIST_NONCASTER_NOTE = 'доступно только заклинателям'
+
 function racialSpellToSheetSpell(
   raceSlug: string,
   spell: RaceRacialSpell,
-  raceLabelRu?: string,
+  raceLabelRu: string | undefined,
+  hasCasterClass: boolean,
+  picks?: RaceGrantPicks | null,
 ): SheetSpell {
-  const abilityNote = spell.castingAbility
-    ? `хар-ка: ${spell.castingAbility.toUpperCase()}`
-    : null
+  const ability = racialSpellCastingAbility(spell, picks)
+  const abilityNote = ability ? `хар-ка: ${ability.toUpperCase()}` : null
   const unlockNote =
     spell.unlockLevel > 1 ? `с ${spell.unlockLevel} ур.` : null
   const grantNote =
     spell.grant === 'spell_list'
-      ? 'список метки/расы — готовь как классовое'
+      ? hasCasterClass
+        ? 'список метки/расы — готовь как классовое'
+        : MARK_LIST_NONCASTER_NOTE
       : 'врождённое'
   const notes = [spell.notesRu, unlockNote, grantNote, abilityNote]
     .filter(Boolean)
@@ -97,9 +104,10 @@ function racialSpellToSheetSpell(
   const base = {
     id: raceSpellId(raceSlug, spell.id),
     name: spell.nameRu,
-    catalog_id: null,
+    catalog_id: spell.spellSlug,
     level: spell.level,
     // Innate: always ready. Mark list: player prepares (cantrips stay ready).
+    // Non-casters still see the mark list, but it stays unprepared.
     prepared: innate || spell.level <= 0,
     notes,
     casting_time: '',
@@ -111,6 +119,10 @@ function racialSpellToSheetSpell(
     race_grant: spell.grant,
     prepare_source_label: sourceLabel,
     ...(innate ? { prepared_locked: true as const } : {}),
+    ...(ability && isRacialSpellAbility(ability) ? { casting_ability: ability } : {}),
+    ...(spell.uses === 'unlimited' || spell.uses === 'proficiency_bonus' || typeof spell.uses === 'number'
+      ? { innate_cast_limit: spell.uses, innate_cast_reset: spell.usesReset }
+      : {}),
   }
   // Free-cast charges attached later via withInnateGrantCast (needs PB / preserve used).
   return base
@@ -124,6 +136,7 @@ function syncRaceRacialSpells(input: {
   hasCasterClass: boolean
   /** Race display name for prepare_source_label chips. */
   raceLabelRu?: string
+  picks?: RaceGrantPicks | null
 }): SpellsState {
   const active = selectActiveRacialSpells({
     racialSpells: input.racialSpells,
@@ -139,7 +152,13 @@ function syncRaceRacialSpells(input: {
   const pb = proficiencyBonusForLevel(input.characterLevel)
   const castLabel = raceSpellSourceLabel(input.raceLabelRu, 'innate')
   const nextRaceRows = active.map((spell) => {
-    let next = racialSpellToSheetSpell(input.raceSlug, spell, input.raceLabelRu)
+    let next = racialSpellToSheetSpell(
+      input.raceSlug,
+      spell,
+      input.raceLabelRu,
+      input.hasCasterClass,
+      input.picks,
+    )
     const prev = previousById.get(next.id)
     // Preserve player's prepare toggle for mark-list leveled spells.
     if (prev && next.race_grant === 'spell_list' && next.level > 0) {
@@ -375,6 +394,7 @@ export function applyRaceGrantToDraft(input: {
     characterLevel,
     hasCasterClass,
     raceLabelRu: def.labelRu,
+    picks,
   })
 
   const size = resolveRaceSize({ def, picks })
@@ -493,6 +513,7 @@ export function reapplyRaceOverlays(
     characterLevel: Math.max(1, Math.floor(options?.characterLevel ?? 1)),
     hasCasterClass: Boolean(options?.hasCasterClass),
     raceLabelRu: options?.raceLabelRu,
+    picks: draft.raceGrantPicks,
   })
 
   return {
@@ -524,6 +545,7 @@ export function syncRaceSpellsForSheetState(input: {
   catalogSpells?: RaceRacialSpell[] | null
   /** Race display name for prepare_source_label chips. */
   raceLabelRu?: string
+  picks?: RaceGrantPicks | null
 }): SpellsState {
   const grant = input.grant
   if (!grant) return input.spells
@@ -538,6 +560,7 @@ export function syncRaceSpellsForSheetState(input: {
     characterLevel: input.characterLevel,
     hasCasterClass: input.hasCasterClass,
     raceLabelRu: input.raceLabelRu,
+    picks: input.picks,
   })
 }
 

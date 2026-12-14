@@ -224,6 +224,7 @@ export function useSheetEditorPart2(model: SheetModel) {
             hasCasterClass: characterHasCasterClass(prev.classes),
             catalogSpells: catalogDef?.racialSpells ?? null,
             raceLabelRu: catalogDef?.labelRu || prev.raceName,
+            picks: prev.raceGrantPicks,
           })
 
           if (

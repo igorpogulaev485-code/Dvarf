@@ -2,12 +2,21 @@
 
 export type SpellcastingAbility = 'int' | 'wis' | 'cha'
 
+/** Racial grants may use Constitution or Dexterity. Class casting stays int/wis/cha. */
+export type RacialSpellAbility = SpellcastingAbility | 'con' | 'dex'
+
 export const SPELLCASTING_ABILITIES: SpellcastingAbility[] = ['int', 'wis', 'cha']
 
 export const SPELLCASTING_ABILITY_LABELS: Record<SpellcastingAbility, string> = {
   int: 'ИНТ',
   wis: 'МУД',
   cha: 'ХАР',
+}
+
+export const RACIAL_SPELL_ABILITY_LABELS: Record<RacialSpellAbility, string> = {
+  ...SPELLCASTING_ABILITY_LABELS,
+  con: 'ТЕЛ',
+  dex: 'ЛОВ',
 }
 
 export type SpellSlotState = {
@@ -22,6 +31,14 @@ export type SpellSlotState = {
 
 export function isSpellcastingAbility(value: unknown): value is SpellcastingAbility {
   return value === 'int' || value === 'wis' || value === 'cha'
+}
+
+export function isRacialSpellAbility(value: unknown): value is RacialSpellAbility {
+  return isSpellcastingAbility(value) || value === 'con' || value === 'dex'
+}
+
+export function racialSpellAbilityLabel(ability: RacialSpellAbility): string {
+  return RACIAL_SPELL_ABILITY_LABELS[ability]
 }
 
 export function spellSaveDc(abilityMod: number, proficiencyBonus: number): number {

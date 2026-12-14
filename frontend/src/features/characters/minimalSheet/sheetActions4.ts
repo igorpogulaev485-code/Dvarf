@@ -145,10 +145,10 @@ import {
 import { resolveSpellCastStats } from '../../../shared/dnd/castProfiles'
 import {
   canCastLeveledSpell,
-  SPELLCASTING_ABILITY_LABELS,
+  racialSpellAbilityLabel,
   spendPactSlot,
   spendSpellSlot,
-  type SpellcastingAbility,
+  type RacialSpellAbility,
 } from '../../../shared/dnd/spells'
 import { offerPhysicalSpellFollowUp } from '../physicalSpellFollowUp'
 import {
@@ -931,7 +931,7 @@ export function installSheetActions4(model: SheetModel) {
     const castStats = resolveSpellCastStats({
       spell,
       profiles: model.spellcastingSync?.castProfiles ?? [],
-      abilityModFor: (ability: SpellcastingAbility) =>
+      abilityModFor: (ability: RacialSpellAbility) =>
         abilityModifier(model.effectiveAbilities[ability]),
       proficiencyBonus: model.proficiencyBonus,
       fallbackAbility: model.draft.spells.casting_ability,
@@ -973,7 +973,7 @@ export function installSheetActions4(model: SheetModel) {
         ? abilityModifier(model.effectiveAbilities[castStats.ability])
         : null,
       spellModLabel: castStats.ability
-        ? SPELLCASTING_ABILITY_LABELS[castStats.ability]
+        ? racialSpellAbilityLabel(castStats.ability)
         : null,
       damageChoice: choice.damageChoice,
       affinity,
@@ -1073,7 +1073,7 @@ export function installSheetActions4(model: SheetModel) {
             shillelagh: { attackId: weapon.id, ability },
           },
         }))
-        shillelaghNote = ` · ${weapon.name}: ${SPELLCASTING_ABILITY_LABELS[ability]}, кость к8`
+        shillelaghNote = ` · ${weapon.name}: ${racialSpellAbilityLabel(ability)}, кость к8`
       } else {
         shillelaghNote = ' · нет дубинки или посоха'
       }
