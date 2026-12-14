@@ -110,6 +110,10 @@ assert(!racialFlyBlockedByArmor('light'), 'light ok')
     parentSlug: 'kobold',
   })
   assert(defiance.some((row) => /неповиновение/i.test(row.labelRu)), 'kobold defiance hint')
+  const autognome = raceSaveAdvantageSources({ slug: 'autognome' })
+  assert(autognome.some((row) => row.against === 'paralyzed'), 'autognome paralysis hint')
+  const verdan = raceSaveAdvantageSources({ slug: 'verdan' })
+  assert(verdan.some((row) => row.abilityKeys?.includes('cha')), 'verdan save hint')
 }
 
 // —— B31: Lucky / Relentless / spends ——

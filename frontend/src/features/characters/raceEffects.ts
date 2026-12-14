@@ -9,6 +9,7 @@ import {
   readAppliedRaceGrant,
   resolveRaceDarkvision,
   resolveRaceGrantDef,
+  raceMovementSpecForPicks,
   resolveRaceMovement,
   resolveRaceSize,
   racialSpellCastingAbility,
@@ -36,6 +37,7 @@ import {
   type SpellsState,
 } from './spells'
 import { isRacialSpellAbility } from '../../shared/dnd/spells'
+import { vedalkenRollBonuses } from '../../shared/dnd/raceRollBonuses'
 import {
   mergeRaceLanguages,
   upsertRaceTraitsBlock,
@@ -417,7 +419,7 @@ export function applyRaceGrantToDraft(input: {
   const darkvision = resolveRaceDarkvision({ def, picks })
   const movement = resolveRaceMovement({
     walk: raceSpeed,
-    movement: def.movement,
+    movement: raceMovementSpecForPicks({ def, picks }),
   })
 
   const nextGrant: AppliedRaceGrant = {
@@ -451,7 +453,10 @@ export function applyRaceGrantToDraft(input: {
       return base
     })(),
     combatBonuses: { ...def.combatBonuses },
-    rollBonuses: [...(def.rollBonuses ?? [])],
+    rollBonuses:
+      def.slug === 'vedalken'
+        ? vedalkenRollBonuses({ skills: skillsApplied, tools: toolsApplied })
+        : [...(def.rollBonuses ?? [])],
     racialSpells,
     racialResources: [...def.racialResources],
     revelationId: picks.revelationId,

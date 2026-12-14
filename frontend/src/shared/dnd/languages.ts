@@ -3,6 +3,8 @@
 const LANGUAGE_ALIASES: Record<string, string> = {
   aquan: 'Акван',
   акван: 'Акван',
+  quori: 'Квори',
+  квори: 'Квори',
   водяной: 'Акван',
   'водяной язык': 'Акван',
   druidic: 'Друидический',
