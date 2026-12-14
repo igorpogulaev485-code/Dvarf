@@ -187,6 +187,16 @@ BOOK_SOURCE_CATALOG: list[dict[str, object]] = [
         "label": "The Book of Many Things",
         "aliases": ["bmt", "BMT", "BMT 2014", "bmt-2014", "ttg:BMT"],
     },
+    {
+        "id": "psa",
+        "label": "Plane Shift: Amonkhet",
+        "aliases": ["psa", "PSA", "psa-2014", "plane shift amonkhet", "amonkhet"],
+    },
+    {
+        "id": "psi",
+        "label": "Plane Shift: Innistrad",
+        "aliases": ["psi", "PSI", "psi-2014", "plane shift innistrad", "innistrad"],
+    },
 ]
 
 # kinds that must pass allowed_sources filter (skills/conditions/inventory — нет)
