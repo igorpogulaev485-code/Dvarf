@@ -1181,7 +1181,8 @@ function SpellRow({
     fallbackAbility: castingAbility,
   })
   const racialCastBits =
-    spell.source_kind === 'race' && modStats.ability
+    ((spell.source_kind === 'race' && modStats.ability) ||
+      (spell.source_kind === 'feat' && spell.casting_ability && modStats.ability))
       ? [
           racialSpellAbilityLabel(modStats.ability),
           modStats.saveDc != null ? `Сл ${modStats.saveDc}` : null,

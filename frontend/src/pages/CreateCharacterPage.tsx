@@ -907,6 +907,14 @@ function CreateCharacterPage2014() {
     [state.classes],
   )
 
+  const hasAnySpellcasting = useMemo(() => {
+    if (hasCasterClass) return true
+    if ((raceGrantDef?.racialSpells.length ?? 0) > 0) return true
+    if ((raceGrantDef?.spellChoices.length ?? 0) > 0) return true
+    if ((state.featSetup?.applied.spells.length ?? 0) > 0) return true
+    return false
+  }, [hasCasterClass, raceGrantDef, state.featSetup])
+
   const backgroundGrantDef = useMemo(() => {
     const setup = state.backgroundSetup
     if (!setup) return null
@@ -2530,6 +2538,7 @@ function CreateCharacterPage2014() {
         abilities={state.baseAbilities as Record<AbilityKey, number>}
         armor={EMPTY_ARMOR}
         hasSpellcasting={hasCasterClass}
+        hasAnySpellcasting={hasAnySpellcasting}
         backgroundSlug={state.backgroundSetup?.entry.slug ?? null}
         characterName={state.characterName}
         deferFeatPick
@@ -2598,6 +2607,7 @@ function CreateCharacterPage2014() {
         abilities={state.baseAbilities as Record<AbilityKey, number>}
         armor={EMPTY_ARMOR}
         hasSpellcasting={hasCasterClass}
+        hasAnySpellcasting={hasAnySpellcasting}
         raceSlug={state.subrace?.slug ?? state.race?.slug ?? null}
         raceParentSlug={
           state.subrace && state.race ? state.race.slug : null
@@ -2657,6 +2667,7 @@ function CreateCharacterPage2014() {
         abilities={state.baseAbilities as Record<AbilityKey, number>}
         armor={EMPTY_ARMOR}
         hasSpellcasting={hasCasterClass}
+        hasAnySpellcasting={hasAnySpellcasting}
         raceSlug={state.subrace?.slug ?? state.race?.slug ?? null}
         raceParentSlug={state.subrace && state.race ? state.race.slug : null}
         characterLevel={startLevel ?? 1}

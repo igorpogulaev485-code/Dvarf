@@ -123,6 +123,7 @@ import { Button, Dialog, Field, Input, Stack, Text } from '../../ui'
 export type GuidedFeatContext = {
   armor: Partial<Record<ArmorProfKey, boolean>>
   hasSpellcasting: boolean
+  hasAnySpellcasting?: boolean
   hasMartialWeapons?: boolean
   raceSlug?: string | null
   raceParentSlug?: string | null
@@ -1698,6 +1699,7 @@ export function GuidedWizardDialog({
       abilities={abilities}
       armor={feat.armor}
       hasSpellcasting={feat.hasSpellcasting}
+      hasAnySpellcasting={feat.hasAnySpellcasting}
       hasMartialWeapons={feat.hasMartialWeapons}
       raceSlug={feat.raceSlug}
       raceParentSlug={feat.raceParentSlug}

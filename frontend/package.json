@@ -40,6 +40,7 @@
     "selfcheck:catalog-sheet-heal": "tsx --tsconfig tsconfig.app.json src/features/characters/catalogSheetHeal.selfcheck.ts",
     "selfcheck:race-effects-contract": "tsx src/shared/dnd/raceEffectsContract.selfcheck.ts",
     "selfcheck:racial-spells-sheet": "tsx --tsconfig tsconfig.app.json src/features/characters/racialSpellsSheet.selfcheck.ts",
+    "selfcheck:feat-spells-sheet": "tsx --tsconfig tsconfig.app.json src/features/characters/featSpellsSheet.selfcheck.ts",
     "selfcheck:race-create-choices": "tsx src/shared/dnd/raceCreateChoices.selfcheck.ts",
     "selfcheck:setting-races": "tsx src/shared/dnd/settingRaces.selfcheck.ts",
     "selfcheck:race-roll-bonuses": "tsx src/shared/dnd/raceRollBonuses.selfcheck.ts",
