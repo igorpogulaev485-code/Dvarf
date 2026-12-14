@@ -98,6 +98,9 @@ def test_book_source_aliases():
     assert canonicalize_source("srd-5.1") == "phb"
     assert canonicalize_source("tasha") == "tce"
     assert canonicalize_source("xgte") == "xge"
+    assert canonicalize_source("wgte") == "erlw"
+    assert source_matches_allowed("wgte", ["erlw"])
+    assert not source_matches_allowed("wgte", ["phb"])
     assert canonicalize_source("ttg:MPMM") == "mpmm"
     assert canonicalize_source("ToH HB") == "toh"
     assert source_matches_allowed("phb-2014", ["phb"])

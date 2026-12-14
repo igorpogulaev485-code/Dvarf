@@ -42,6 +42,10 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
     () => backgroundFeatPresetEnumIds(model.draft.identity.backgroundSlug),
     [model.draft.identity.backgroundSlug],
   )
+  const featAllowedSources =
+    model.campaignRulesRaw == null ? null : campaignRules.start.allowed_sources
+  const featAllowUa =
+    model.campaignRulesRaw != null && campaignRules.edition_2014.ua_allowed
   const hasClassSpellcasting = characterHasCasterClass(model.draft.classes)
   const hasAnySpellcasting =
     hasClassSpellcasting ||
@@ -83,6 +87,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         tools={model.draft.identity.tools}
         featurePicks={model.draft.featurePicks}
         expertiseKeys={model.expertiseKeys}
+        allowedSources={featAllowedSources}
+        allowUa={featAllowUa}
         onFeaturePicksChange={model.applyFeaturePicksWithExpertise}
         onConfirmClassGrant={(picks) => {
           if (!model.guidedWizard?.grant || !model.guidedWizard.steps[model.guidedWizard.index]) return
@@ -371,6 +377,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         backgroundSlug={model.draft.identity.backgroundSlug}
         ownedFeatEnums={model.ownedFeatEnums}
         proficientSkills={model.proficientSkills}
+        allowedSources={featAllowedSources}
+        allowUa={featAllowUa}
         allowFeat={campaignRules.edition_2014.feats_instead_of_asi}
         onConfirm={model.confirmClassAsi}
         onSkip={() => model.setPendingAsi(null)}
@@ -435,6 +443,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         backgroundSlug={model.draft.identity.backgroundSlug}
         ownedFeatEnums={model.ownedFeatEnums}
         proficientSkills={model.proficientSkills}
+        allowedSources={featAllowedSources}
+        allowUa={featAllowUa}
         characterName={model.draft.name}
         gender={model.draft.identity.gender}
         initialPicks={model.draft.raceGrantPicks}
@@ -474,6 +484,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         backgroundSlug={model.draft.identity.backgroundSlug}
         ownedFeatEnums={model.ownedFeatEnums}
         proficientSkills={model.proficientSkills}
+        allowedSources={featAllowedSources}
+        allowUa={featAllowUa}
         forcedSlug={model.backgroundFeatSlug}
         allowedSlugs={model.backgroundFeatChoices}
         presetEnumIds={backgroundFeatPreset}
@@ -527,6 +539,8 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         backgroundSlug={model.draft.identity.backgroundSlug}
         ownedFeatEnums={model.ownedFeatEnums}
         proficientSkills={model.proficientSkills}
+        allowedSources={featAllowedSources}
+        allowUa={featAllowUa}
         onClose={() => model.setGiftFeatOpen(false)}
         onConfirm={(result: FeatSetupResult) => {
           const grant: AppliedFeatGrant = {

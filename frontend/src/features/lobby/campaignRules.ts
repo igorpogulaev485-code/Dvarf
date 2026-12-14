@@ -148,7 +148,7 @@ export const BOOK_SOURCE_CATALOG: BookSourceEntry[] = [
     id: 'erlw',
     label: 'Eberron: Rising from the Last War',
     label_ru: 'Эберрон: восстание из Последней войны',
-    aliases: ['erlw', 'ERLW', 'RLW 2014', 'ttg:ERLW', 'erftlw'],
+    aliases: ['erlw', 'ERLW', 'RLW 2014', 'ttg:ERLW', 'erftlw', 'wgte', 'WGTE'],
   },
   {
     id: 'ggr',
@@ -393,6 +393,8 @@ export type CampaignRules = {
     feats_instead_of_asi: boolean
     multiclass: boolean
     hp_on_level_up: HpOnLevelUp
+    /** Unearthed Arcana feats. Off until the lobby turns the switch on. */
+    ua_allowed: boolean
   }
   homebrew: Record<HomebrewKey, boolean> & { inspiration_stack_max: number }
   progression: { mode: ProgressionMode; xp_remainder: number }
@@ -607,6 +609,7 @@ export function defaultCampaignRules(): CampaignRules {
       feats_instead_of_asi: true,
       multiclass: true,
       hp_on_level_up: 'average',
+      ua_allowed: false,
     },
     homebrew: {
       potion_bonus_self: false,
@@ -728,6 +731,7 @@ export function normalizeCampaignRules(raw: unknown): CampaignRules {
     const e = edition as Record<string, unknown>
     base.edition_2014.feats_instead_of_asi = asBool(e.feats_instead_of_asi, true)
     base.edition_2014.multiclass = asBool(e.multiclass, true)
+    base.edition_2014.ua_allowed = asBool(e.ua_allowed, false)
     if (e.hp_on_level_up === 'average' || e.hp_on_level_up === 'roll') {
       base.edition_2014.hp_on_level_up = e.hp_on_level_up
     }
@@ -827,6 +831,7 @@ export function summarizeEnabledRules(rules: CampaignRules): string[] {
   const lines: string[] = []
   if (rules.edition_2014.feats_instead_of_asi) lines.push('Черты вместо повышения характеристик')
   else lines.push('Только повышение характеристик (без черт)')
+  if (rules.edition_2014.ua_allowed) lines.push('Черты Unearthed Arcana')
   if (rules.edition_2014.multiclass) lines.push('Мультикласс разрешён')
   else lines.push('Мультикласс выключен')
   lines.push(

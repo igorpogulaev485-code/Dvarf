@@ -395,6 +395,13 @@ export function CampaignRulesPanel({
               onChange={(v) => patchEdition({ feats_instead_of_asi: v })}
             />
             <ToggleRow
+              label="Черты Unearthed Arcana"
+              tip="Показывать черты UA в окне выбора. Выкл — UA в списке нет."
+              source="Unearthed Arcana"
+              checked={rules.edition_2014.ua_allowed}
+              onChange={(v) => patchEdition({ ua_allowed: v })}
+            />
+            <ToggleRow
               label="Мультикласс"
               tip="Разрешить брать уровни других классов при повышении."
               source="PHB 2014"

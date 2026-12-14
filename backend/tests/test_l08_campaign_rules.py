@@ -59,6 +59,7 @@ def test_homebrew_keys_and_catalog_include_o03_o04_master_rules():
 def test_defaults():
     d = default_campaign_rules()
     assert d["edition_2014"]["feats_instead_of_asi"] is True
+    assert d["edition_2014"]["ua_allowed"] is False
     assert d["edition_2014"]["multiclass"] is True
     assert d["edition_2014"]["hp_on_level_up"] == "average"
     assert d["homebrew"]["hidden_death_saves"] is True
@@ -78,10 +79,12 @@ def test_defaults():
 def test_normalize_and_inspiration_migration():
     rules = normalize_campaign_rules(
         {
+            "edition_2014": {"ua_allowed": True},
             "homebrew": {"potion_bonus_self": 1, "inspiration_stack_max": 100},
             "custom_rules": ["  дом ", "", {"text": "ещё"}],
         }
     )
+    assert rules["edition_2014"]["ua_allowed"] is True
     assert rules["homebrew"]["potion_bonus_self"] is True
     assert rules["homebrew"]["inspiration_stack_max"] == 20
     assert rules["homebrew"]["dmg_disarm"] is False

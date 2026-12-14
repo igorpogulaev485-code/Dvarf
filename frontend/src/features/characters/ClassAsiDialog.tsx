@@ -38,6 +38,8 @@ type ClassAsiDialogProps = {
   backgroundSlug?: string | null
   ownedFeatEnums?: OwnedFeatEnumSnapshot[]
   proficientSkills?: string[]
+  allowedSources?: string[] | null
+  allowUa?: boolean
   /** L-08: разрешить выбор черты вместо ASI. */
   allowFeat?: boolean
   onConfirm: (entry: AppliedClassAsi, featGrant?: AppliedFeatGrant) => void
@@ -67,6 +69,8 @@ export function ClassAsiDialog({
   backgroundSlug = null,
   ownedFeatEnums = [],
   proficientSkills = [],
+  allowedSources = null,
+  allowUa = false,
   allowFeat = true,
   onConfirm,
   onSkip,
@@ -211,6 +215,8 @@ export function ClassAsiDialog({
         backgroundSlug={backgroundSlug}
         ownedFeatEnums={ownedFeatEnums}
         proficientSkills={proficientSkills}
+        allowedSources={allowedSources}
+        allowUa={allowUa}
         onClose={() => setFeatOpen(false)}
         onConfirm={confirmFeat}
       />

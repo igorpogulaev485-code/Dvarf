@@ -134,6 +134,8 @@ export type GuidedFeatContext = {
   backgroundSlug?: string | null
   ownedFeatEnums?: OwnedFeatEnumSnapshot[]
   proficientSkills?: string[]
+  allowedSources?: string[] | null
+  allowUa?: boolean
 }
 
 export type GuidedWizardSession = {
@@ -166,6 +168,8 @@ type GuidedWizardDialogProps = {
   onConfirmAsi: (entry: AppliedClassAsi, featGrant?: AppliedFeatGrant) => void
   /** Sheet context for the feat catalog (ASI or racial feat step). */
   featContext?: GuidedFeatContext
+  allowedSources?: string[] | null
+  allowUa?: boolean
   /** Racial / listed feat step — parent writes the grant. */
   onConfirmFeat?: (result: FeatSetupResult) => void
   /** User picked a catalog background — parent opens setup / applies grant. */
@@ -856,6 +860,8 @@ export function GuidedWizardDialog({
   onConfirmClassGrant,
   onConfirmAsi,
   featContext,
+  allowedSources = null,
+  allowUa = false,
   onConfirmFeat,
   onSelectBackground,
   onAdvance,
@@ -1710,6 +1716,8 @@ export function GuidedWizardDialog({
       backgroundSlug={feat.backgroundSlug}
       ownedFeatEnums={feat.ownedFeatEnums}
       proficientSkills={feat.proficientSkills}
+      allowedSources={feat.allowedSources ?? allowedSources}
+      allowUa={feat.allowUa ?? allowUa}
       onClose={() => setFeatOpen(false)}
       onConfirm={step.kind === 'asi' ? confirmAsiFeat : confirmListedFeat}
     />

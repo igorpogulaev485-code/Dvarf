@@ -1189,6 +1189,8 @@ export function matchRacePrerequisite(input: {
   for (const slug of candidates) {
     for (const allow of allowed) {
       if (slug.startsWith(`${allow}_`)) return true
+      // half_elf_drow ends with _drow and _elf_drow; half-elf is not a drow or wood elf.
+      if (slug.startsWith('half_')) continue
       if (slug.endsWith(`_${allow}`) && allow !== 'elf') return true
     }
   }
