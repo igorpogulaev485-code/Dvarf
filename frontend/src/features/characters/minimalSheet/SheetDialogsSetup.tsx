@@ -1,4 +1,5 @@
 /** Повышение уровня и диалоги выбора класса, расы, черт и архетипа. */
+import { useMemo } from 'react'
 import type { SheetModel } from './sheetModel'
 import { type RulesEdition } from '../../../shared/api/characters'
 import { normalizeCampaignRules } from '../../lobby/campaignRules'
@@ -16,6 +17,7 @@ import { FeatSetupDialog, type FeatSetupResult } from '../FeatSetupDialog'
 import { LevelUpDialog } from '../LevelUpDialog'
 import { buildPendingWizardSteps, isWizardClassName, withWizardSpellbookPicksStep, type GuidedWizardStep } from '../../../shared/dnd/pendingFeatureChoices'
 import { newFeatGrantId, type AppliedFeatGrant } from '../../../shared/dnd/featGrants'
+import { backgroundFeatPresetEnumIds } from '../../../shared/dnd/backgroundFeatGrant'
 import { applyFeatGrantToDraft } from '../featEffects'
 import { resolveSubclassFeatureSlug, unlockFeaturesForClasses } from '../../../shared/dnd/classFeatures'
 import { withPactTomeCantripsStep } from '../pactTomeEffects'
@@ -36,6 +38,10 @@ import {
 
 export function SheetDialogsSetup({ model }: { model: SheetModel }) {
   const campaignRules = normalizeCampaignRules(model.campaignRulesRaw)
+  const backgroundFeatPreset = useMemo(
+    () => backgroundFeatPresetEnumIds(model.draft.identity.backgroundSlug),
+    [model.draft.identity.backgroundSlug],
+  )
   return (
     <>
       <LevelUpDialog
@@ -441,7 +447,7 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
       />
 
       <FeatSetupDialog
-        open={model.backgroundFeatSlug != null}
+        open={model.backgroundFeatSlug != null || Boolean(model.backgroundFeatChoices?.length)}
         edition={model.baseCharacter.rules_edition as RulesEdition}
         title="Черта предыстории"
         abilities={model.draft.abilities}
@@ -458,11 +464,17 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         ownedFeatEnums={model.ownedFeatEnums}
         proficientSkills={model.proficientSkills}
         forcedSlug={model.backgroundFeatSlug}
-        onClose={() => model.setBackgroundFeatSlug(null)}
+        allowedSlugs={model.backgroundFeatChoices}
+        presetEnumIds={backgroundFeatPreset}
+        onClose={() => {
+          model.setBackgroundFeatSlug(null)
+          model.setBackgroundFeatChoices(null)
+        }}
         onConfirm={(result: FeatSetupResult) => {
           const bgSlug = model.draft.identity.backgroundSlug
           if (!bgSlug) {
             model.setBackgroundFeatSlug(null)
+            model.setBackgroundFeatChoices(null)
             return
           }
           const grant: AppliedFeatGrant = {
@@ -481,6 +493,7 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
             ),
           )
           model.setBackgroundFeatSlug(null)
+          model.setBackgroundFeatChoices(null)
           model.onToast(`Предыстория: черта «${grant.nameRu}»`)
         }}
       />

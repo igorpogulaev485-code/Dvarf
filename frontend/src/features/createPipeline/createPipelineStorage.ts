@@ -26,6 +26,7 @@ function normalizeLoadedState(parsed: CreatePipelineState): CreatePipelineState 
     stepDirty: parsed.stepDirty ?? {},
     feat: parsed.feat ?? null,
     featSetup: parsed.featSetup ?? null,
+    backgroundFeatSetup: parsed.backgroundFeatSetup ?? null,
     featAcknowledged: Boolean(parsed.featAcknowledged),
     gender: parseCharacterGender((parsed as { gender?: unknown }).gender),
   }

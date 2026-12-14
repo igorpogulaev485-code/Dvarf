@@ -90,6 +90,10 @@ type FeatSetupDialogProps = {
   proficientSkills?: string[]
   /** Lock picker to one feat (background / race grant). */
   forcedSlug?: string | null
+  /** Limit the picker to these slugs (background feat choice). */
+  allowedSlugs?: string[] | null
+  /** Prefill enum choices after the feat is selected (e.g. Strixhaven college). */
+  presetEnumIds?: Record<string, string> | null
   /** Prefill selection when opening from a catalog card (create pipeline). */
   initialEntry?: CatalogEntry | null
   onConfirm: (result: FeatSetupResult) => void
@@ -114,6 +118,8 @@ export function FeatSetupDialog({
   ownedFeatEnums = [],
   proficientSkills = [],
   forcedSlug = null,
+  allowedSlugs = null,
+  presetEnumIds = null,
   initialEntry = null,
   onConfirm,
   onClose,
@@ -129,6 +135,7 @@ export function FeatSetupDialog({
   const [spellQueryByChoice, setSpellQueryByChoice] = useState<
     Record<string, string>
   >({})
+  const [choiceFeats, setChoiceFeats] = useState<CatalogEntry[]>([])
 
   const def = useMemo(
     () =>
@@ -226,10 +233,17 @@ export function FeatSetupDialog({
     ],
   )
 
+  const allowedSlugSet = useMemo(() => {
+    if (!allowedSlugs?.length) return null
+    return new Set(allowedSlugs.map((slug) => slug.trim()).filter(Boolean))
+  }, [allowedSlugs])
+
   const filterEligibleFeat = useCallback(
     (entry: CatalogEntry) => {
       if (forcedSlug) return entry.slug === forcedSlug
+      if (allowedSlugSet && !allowedSlugSet.has(entry.slug)) return false
       if (takenSlugs.includes(entry.slug)) return false
+      if (allowedSlugSet) return true
       const entryDef = featGrantDefFromCatalog({
         slug: entry.slug,
         nameRu: entry.name_ru,
@@ -238,7 +252,7 @@ export function FeatSetupDialog({
       if (!entryDef) return false
       return featPrerequisitesUnmet(entryDef, prereqContext) == null
     },
-    [forcedSlug, takenSlugs, prereqContext],
+    [forcedSlug, allowedSlugSet, takenSlugs, prereqContext],
   )
 
   useEffect(() => {
@@ -255,12 +269,50 @@ export function FeatSetupDialog({
     setCustomWeapon('')
     setCustomLanguage('')
     setError(null)
+    setChoiceFeats([])
   }, [open, initialEntry, forcedSlug])
 
   useEffect(() => {
-    setPicks(emptyFeatPicks())
+    if (!open) return
+    const lockSlug =
+      forcedSlug?.trim() ||
+      (allowedSlugs?.length === 1 ? allowedSlugs[0]?.trim() : '') ||
+      ''
+    if (!lockSlug && !(allowedSlugs && allowedSlugs.length > 1)) return
+    let cancelled = false
+    listCatalogEntries({ kind: 'feat', edition })
+      .then((rows) => {
+        if (cancelled) return
+        if (allowedSlugs && allowedSlugs.length > 1) {
+          const wanted = new Set(allowedSlugs)
+          setChoiceFeats(
+            rows.filter(
+              (row) => wanted.has(row.slug) && !takenSlugs.includes(row.slug),
+            ),
+          )
+        }
+        if (!lockSlug) return
+        const hit = rows.find((row) => row.slug === lockSlug) ?? null
+        if (!hit) return
+        setSelected((prev) => (prev?.slug === lockSlug ? prev : hit))
+        setValue(hit.name_ru)
+      })
+      .catch(() => {
+        if (!cancelled) setChoiceFeats([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [open, forcedSlug, allowedSlugs, edition, takenSlugs.join('|')])
+
+  useEffect(() => {
+    const next = emptyFeatPicks()
+    if (presetEnumIds) {
+      next.enumIds = { ...presetEnumIds }
+    }
+    setPicks(next)
     setError(null)
-  }, [selected?.id])
+  }, [selected?.id, presetEnumIds])
 
   const languageNeed =
     def?.choices.find((choice) => choice.type === 'languages')?.count ?? 0
@@ -442,24 +494,61 @@ export function FeatSetupDialog({
     >
       <Stack gap={14}>
         <Text tone="muted">
-          Только доступные тебе черты (требования уже отфильтрованы). Гранты — на лист.
+          {forcedSlug
+            ? title === 'Черта предыстории'
+              ? 'Черта предыстории выдаётся сразу. Если у черты есть выбор — заполни его.'
+              : 'Черта зафиксирована. Если у неё есть выбор — заполни его.'
+            : allowedSlugSet
+              ? 'Выбери одну черту из списка предыстории, затем её внутренние опции.'
+              : 'Только доступные тебе черты (требования уже отфильтрованы). Гранты — на лист.'}
         </Text>
 
-        <Field label="Черта">
-          <CatalogCombobox
-            kind="feat"
-            edition={edition}
-            value={value}
-            placeholder="Начни вводить название…"
-            filterEntry={filterEligibleFeat}
-            onChange={(next, entry) => {
-              setValue(next)
-              setSelected(entry)
-            }}
-          />
-        </Field>
+        {forcedSlug ? (
+          <Text>
+            {selected ? selected.name_ru : 'Загружаю черту предыстории…'}
+          </Text>
+        ) : allowedSlugSet && allowedSlugs && allowedSlugs.length > 1 ? (
+          <Field label="Черта">
+            <div className="chip-row" role="group">
+              {(choiceFeats.length
+                ? choiceFeats
+                : allowedSlugs.map((slug) => ({ slug, name_ru: slug }))
+              ).map((row) => (
+                <Button
+                  key={row.slug}
+                  type="button"
+                  variant={selected?.slug === row.slug ? 'primary' : 'ghost'}
+                  onClick={() => {
+                    const entry =
+                      choiceFeats.find((item) => item.slug === row.slug) ?? null
+                    if (!entry) return
+                    setSelected(entry)
+                    setValue(entry.name_ru)
+                    setError(null)
+                  }}
+                >
+                  {row.name_ru}
+                </Button>
+              ))}
+            </div>
+          </Field>
+        ) : (
+          <Field label="Черта">
+            <CatalogCombobox
+              kind="feat"
+              edition={edition}
+              value={value}
+              placeholder="Начни вводить название…"
+              filterEntry={filterEligibleFeat}
+              onChange={(next, entry) => {
+                setValue(next)
+                setSelected(entry)
+              }}
+            />
+          </Field>
+        )}
         {forcedSlug && !selected ? (
-          <Text tone="muted">Черта предыстории / расы: выбери «{forcedSlug}» в списке.</Text>
+          <Text tone="muted">Черта ещё не найдена в справочнике.</Text>
         ) : null}
 
         {def ? (

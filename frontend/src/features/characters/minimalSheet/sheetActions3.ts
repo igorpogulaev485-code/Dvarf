@@ -29,9 +29,9 @@ import { type GuidedWizardSession } from '../GuidedWizardDialog'
 import { type LevelUpChoice } from '../LevelUpDialog'
 import { applyClassAsiBonuses, asiAlreadyApplied, isAsiFeature, type AppliedClassAsi } from '../../../shared/dnd/classAsi'
 import { buildPendingWizardSteps, isWizardClassName, withWizardSpellbookPicksStep, type GuidedWizardStep } from '../../../shared/dnd/pendingFeatureChoices'
-import { sumFeatHpPerLevel, type AppliedFeatGrant } from '../../../shared/dnd/featGrants'
+import { featGrantDefFromCatalog, newFeatGrantId, sumFeatHpPerLevel, type AppliedFeatGrant } from '../../../shared/dnd/featGrants'
 import { expectedPassiveHpBonuses } from '../../../shared/dnd/hpPassiveBonuses'
-import { applyFeatGrantToDraft, revokeFeatGrantsForBackground, syncFeatProficiencyResources } from '../featEffects'
+import { applyFeatGrantToDraft, revokeFeatGrantFromDraft, revokeFeatGrantsForBackground, syncFeatProficiencyResources } from '../featEffects'
 import { syncHitDicePools } from '../../../shared/dnd/classHitDice'
 import { withSyncedHitDiceSummary } from '../play'
 import { unlockFeaturesForClasses } from '../../../shared/dnd/classFeatures'
@@ -47,7 +47,15 @@ import {
   weaponMasteryGain2024,
 } from '../../../shared/dnd/pendingFeatureChoices2024'
 import { ABILITY_LABELS, type AbilityKey } from '../sheetTypes'
-import { buildDraft, grantedFeatSlugFromCatalog, subclassSlugMapFromLedger, subclassTransitionMapFromLedger, type Draft } from './draft'
+import { buildDraft, subclassSlugMapFromLedger, subclassTransitionMapFromLedger, type Draft } from './draft'
+import {
+  backgroundFeatAlreadyGranted,
+  backgroundFeatNeedsSetupDialog,
+  buildChoicelessBackgroundFeatSetup,
+  featsAllowedByCampaignRules,
+  findFeatCatalogEntry,
+  grantedFeatSlugsFromCatalog,
+} from '../../../shared/dnd/backgroundFeatGrant'
 import {
   mergeFeaturePicksPreservingNonEmpty,
   readFeaturePicks,
@@ -190,18 +198,40 @@ export function installSheetActions3(model: SheetModel) {
   }) {
     let summary: string | null = null
     let incompleteExpertise: GuidedWizardStep[] = []
-    const grantedFeatSlug = grantedFeatSlugFromCatalog(input.selected)
+    const grantedFeatSlugs = grantedFeatSlugsFromCatalog(input.selected)
+    const featsAllowed = featsAllowedByCampaignRules(model.campaignRulesRaw)
     model.setDraft((prev) => {
-      const prevSlug = prev.identity.backgroundSlug
+      const prevSlug =
+        prev.identity.backgroundSlug || prev.backgroundGrant?.slug || null
       let base: Draft = prev
-      if (prevSlug && prevSlug !== input.selected.slug) {
-        base = model.mergeFeatSlice(
-          base,
-          revokeFeatGrantsForBackground({
-            draft: model.featSliceFrom(base),
+      const backgroundChanged = Boolean(prevSlug && prevSlug !== input.selected.slug)
+      const staleBackgroundFeats = prev.featGrants.some(
+        (row: AppliedFeatGrant) =>
+          row.source.kind === 'background' &&
+          row.source.backgroundSlug !== input.selected.slug,
+      )
+      if (backgroundChanged || staleBackgroundFeats) {
+        const slice = model.featSliceFrom(base)
+        const ids = slice.featGrants
+          .filter(
+            (row: AppliedFeatGrant) =>
+              row.source.kind === 'background' &&
+              row.source.backgroundSlug !== input.selected.slug,
+          )
+          .map((row: AppliedFeatGrant) => row.id)
+        let nextSlice = slice
+        for (const id of ids) {
+          nextSlice = revokeFeatGrantFromDraft({ draft: nextSlice, grantId: id })
+        }
+        // Wizard sheets used to omit background_slug, so the first change must
+        // also drop background feats whose stored slug is the previous one.
+        if (prevSlug && prevSlug !== input.selected.slug) {
+          nextSlice = revokeFeatGrantsForBackground({
+            draft: nextSlice,
             backgroundSlug: prevSlug,
-          }),
-        )
+          })
+        }
+        base = model.mergeFeatSlice(base, nextSlice)
       }
       const applied = applyBackgroundGrantToDraft({
         draft: model.backgroundSliceFrom(base),
@@ -253,17 +283,24 @@ export function installSheetActions3(model: SheetModel) {
     if (summary) model.onToast(`Предыстория «${input.selected.name_ru}»: ${summary}`)
     if (model.pausedWizardForBackground) {
       model.resumeWizardAfterBackground()
-      return
-    }
-    if (incompleteExpertise.length > 0 && !model.guidedWizard) {
+    } else if (incompleteExpertise.length > 0 && !model.guidedWizard) {
       model.openGuidedWizard({ steps: incompleteExpertise, index: 0 })
     }
-    if (
-      grantedFeatSlug &&
-      !model.draft.featGrants.some((row) => row.slug === grantedFeatSlug)
-    ) {
-      model.setBackgroundFeatSlug(grantedFeatSlug)
+    if (!featsAllowed || grantedFeatSlugs.length === 0) {
+      model.setBackgroundFeatSlug(null)
+      model.setBackgroundFeatChoices(null)
+      return
     }
+    if (
+      backgroundFeatAlreadyGranted({
+        featGrants: model.draft.featGrants,
+        backgroundSlug: input.selected.slug,
+        slugs: grantedFeatSlugs,
+      })
+    ) {
+      return
+    }
+    void offerBackgroundFeatGrant(model, input.selected, grantedFeatSlugs)
   }
 
   model.requestOrApplyBackgroundGrant = async function requestOrApplyBackgroundGrant(selected: CatalogEntry) {
@@ -719,4 +756,69 @@ export function installSheetActions3(model: SheetModel) {
       model.setReloading(false)
     }
   }
+}
+
+async function offerBackgroundFeatGrant(
+  model: SheetModel,
+  selected: CatalogEntry,
+  slugs: string[],
+) {
+  const edition = model.rulesEdition ?? '2014'
+  let featRows: CatalogEntry[] = []
+  try {
+    featRows = await listCatalogEntries({ kind: 'feat', edition })
+  } catch {
+    featRows = []
+  }
+  const only = slugs.length === 1 ? findFeatCatalogEntry(featRows, slugs[0]!) : null
+  const def = only
+    ? featGrantDefFromCatalog({
+        slug: only.slug,
+        nameRu: only.name_ru,
+        data: only.data,
+      })
+    : null
+  const needsDialog = backgroundFeatNeedsSetupDialog({ slugs, featDef: def })
+  if (!needsDialog && only) {
+    const setup = buildChoicelessBackgroundFeatSetup({
+      entry: only,
+      characterLevel: model.characterLevel || 1,
+      proficientSkills: model.proficientSkills,
+    })
+    if (setup) {
+      model.setDraft((prev) => {
+        if (
+          backgroundFeatAlreadyGranted({
+            featGrants: prev.featGrants,
+            backgroundSlug: selected.slug,
+            slugs,
+          })
+        ) {
+          return prev
+        }
+        const grant: AppliedFeatGrant = {
+          id: newFeatGrantId(),
+          featCatalogId: only.id,
+          slug: only.slug,
+          nameRu: only.name_ru,
+          source: { kind: 'background', backgroundSlug: selected.slug },
+          applied: setup.applied,
+          picks: setup.picks,
+        }
+        return model.mergeFeatSlice(
+          prev,
+          applyFeatGrantToDraft({ draft: model.featSliceFrom(prev), grant }),
+        )
+      })
+      model.onToast(`Предыстория: черта «${only.name_ru}»`)
+      return
+    }
+  }
+  if (slugs.length === 1) {
+    model.setBackgroundFeatChoices(null)
+    model.setBackgroundFeatSlug(slugs[0]!)
+    return
+  }
+  model.setBackgroundFeatSlug(null)
+  model.setBackgroundFeatChoices(slugs)
 }
