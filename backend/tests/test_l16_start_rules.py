@@ -78,6 +78,21 @@ def test_merge_keeps_xp_remainder_and_homebrew():
     assert merged["start"]["ability_method"] == "roll"
 
 
+CAMPAIGN_BOOKS_T13 = (
+    "gos",
+    "toa",
+    "vrgr",
+    "wbw",
+    "scc",
+    "aag",
+    "bgg",
+    "sat",
+    "sotdq",
+    "bgdia",
+    "bmt",
+)
+
+
 def test_book_source_aliases():
     assert canonicalize_source("PHB 2014") == "phb"
     assert canonicalize_source("srd-5.1") == "phb"
@@ -90,6 +105,92 @@ def test_book_source_aliases():
     assert source_matches_allowed("toh", ["toh"])
     assert not source_matches_allowed("tce-2014", ["phb"])
     assert not source_matches_allowed("toh", ["phb"])
+
+
+def test_campaign_books_t13_in_catalog_and_aliases():
+    from app.services.book_sources import BOOK_SOURCE_CATALOG
+
+    ids = [str(entry["id"]) for entry in BOOK_SOURCE_CATALOG]
+    assert len(ids) == len(set(ids))
+    for book_id in CAMPAIGN_BOOKS_T13:
+        assert book_id in ids
+    assert canonicalize_source("gos") == "gos"
+    assert canonicalize_source("ttg:GOS") == "gos"
+    assert canonicalize_source("GOS 2014") == "gos"
+    assert canonicalize_source("toa") == "toa"
+    assert canonicalize_source("vrgr") == "vrgr"
+    assert canonicalize_source("wbtw") == "wbw"
+    assert canonicalize_source("scc-2014") == "scc"
+    assert canonicalize_source("aag") == "aag"
+    assert canonicalize_source("bpgg") == "bgg"
+    assert canonicalize_source("BPGG 2014") == "bgg"
+    assert canonicalize_source("pam") == "sat"
+    assert canonicalize_source("SatO") == "sat"
+    assert canonicalize_source("sdq") == "sotdq"
+    assert canonicalize_source("dragonlance") == "sotdq"
+    assert canonicalize_source("BGDA 2014") == "bgdia"
+    assert canonicalize_source("bmt-2014") == "bmt"
+    assert source_matches_allowed("gos", ["gos"])
+    assert source_matches_allowed("sotdq", ["sotdq"])
+    assert source_matches_allowed("sdq", ["sotdq"])
+    assert not source_matches_allowed("gos", ["phb", "scag"])
+    assert not source_matches_allowed("sotdq", ["phb", "scag"])
+    assert not source_matches_allowed("totally-unknown-book", ["phb"])
+
+
+def test_phb_scag_background_filter_keeps_core_list():
+    import json
+    from pathlib import Path
+
+    spec = json.loads(
+        (
+            Path(__file__).resolve().parents[1]
+            / "data"
+            / "backgrounds"
+            / "phb2014_background_catalog_spec.json"
+        ).read_text(encoding="utf-8")
+    )
+    rows = spec["backgrounds"] if isinstance(spec, dict) and "backgrounds" in spec else spec
+    allowed = [
+        row
+        for row in rows
+        if source_matches_allowed(row.get("source"), ["phb", "scag"])
+    ]
+    slugs = {row["slug"] for row in allowed}
+    variant_slugs = {"spy", "gladiator", "guild-merchant", "knight", "pirate"}
+    assert variant_slugs <= slugs
+    assert "fisher" not in slugs
+    assert "anthropologist" not in slugs
+    assert len(slugs - variant_slugs) == 25
+    gos_allowed = [
+        row for row in rows if source_matches_allowed(row.get("source"), ["phb", "scag", "gos"])
+    ]
+    assert any(row["slug"] == "fisher" for row in gos_allowed)
+
+
+def test_book_source_catalog_matches_frontend():
+    import re
+    from pathlib import Path
+
+    from app.services.book_sources import BOOK_SOURCE_CATALOG
+
+    text = (
+        Path(__file__).resolve().parents[2]
+        / "frontend"
+        / "src"
+        / "features"
+        / "lobby"
+        / "campaignRules.ts"
+    ).read_text(encoding="utf-8")
+    start = text.index("export const BOOK_SOURCE_CATALOG")
+    end = text.index("const ALIAS_TO_CANON", start)
+    block = text[start:end]
+    fe_ids = re.findall(r"id: '([^']+)'", block)
+    be_ids = [str(entry["id"]) for entry in BOOK_SOURCE_CATALOG]
+    assert fe_ids == be_ids
+    for entry in BOOK_SOURCE_CATALOG:
+        for alias in entry["aliases"]:  # type: ignore[union-attr]
+            assert f"'{alias}'" in block
 
 
 def test_check_level_and_banned_class():
