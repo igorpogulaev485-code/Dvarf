@@ -7,6 +7,8 @@ import {
   formatBackgroundGrantSummary,
   formatChoiceTableSummary,
   mergeBackgroundLanguages,
+  CUSTOM_BACKGROUND_SLUG,
+  picksFromAppliedGrant,
   readAppliedBackgroundGrant,
   resolveBackgroundGrantDef,
   upsertBackgroundFeatureBlock,
@@ -282,6 +284,8 @@ export function applyBackgroundGrantToDraft(input: {
   selected: CatalogEntry
   picks?: BackgroundGrantPicks
   def?: BackgroundGrantDef | null
+  /** Keep current coins and the gold already recorded on the grant. */
+  preserveCoins?: boolean
 }): { draft: BackgroundGrantDraftSlice; summary: string } | null {
   const def =
     input.def ??
@@ -297,6 +301,14 @@ export function applyBackgroundGrantToDraft(input: {
   const pickError = validateBackgroundGrantPicks({ def, picks })
   if (pickError) return null
 
+  const coinsBefore = {
+    cp: input.draft.inventory.coins.cp,
+    sp: input.draft.inventory.coins.sp,
+    ep: input.draft.inventory.coins.ep,
+    gp: input.draft.inventory.coins.gp,
+    pp: input.draft.inventory.coins.pp,
+  }
+  const previousCoinsGp = input.draft.backgroundGrant?.equipmentCoinsGp ?? 0
   const cleared = revokeBackgroundGrant(input.draft)
   const skillsApplied = uniqueStrings([...def.skillProficiencies, ...picks.skills])
   let toolsApplied = uniqueStrings([...def.toolProficiencies, ...picks.tools])
@@ -384,7 +396,7 @@ export function applyBackgroundGrantToDraft(input: {
       }
       if (pack.coinsGp && pack.coinsGp > 0) {
         equipmentCoinsGp = pack.coinsGp
-        inventory.coins.gp += pack.coinsGp
+        if (!input.preserveCoins) inventory.coins.gp += pack.coinsGp
       }
       nextWeapons = mergeStartingWeaponAttacksByIdentity(nextWeapons)
       equipmentAttackIds.splice(
@@ -441,6 +453,11 @@ export function applyBackgroundGrantToDraft(input: {
     }
     return block
   })
+
+  if (input.preserveCoins) {
+    inventory = { ...inventory, coins: { ...coinsBefore } }
+    equipmentCoinsGp = previousCoinsGp
+  }
 
   const nextGrant: AppliedBackgroundGrant = {
     backgroundCatalogId: input.selected.id,
@@ -593,6 +610,87 @@ export function ensureBackgroundFeatureOnDraft(
     backgroundGrant: nextGrant,
     textBlocks,
   }
+}
+
+/**
+ * Recompute skills, languages, tools and background gear from the catalog
+ * when a sheet opens. Gold on the sheet stays as the player left it.
+ * Custom backgrounds keep their stored grant and only refresh overlays.
+ */
+export function recalcBackgroundGrantOnOpen(
+  draft: BackgroundGrantDraftSlice,
+  selected: CatalogEntry | null,
+  catalogDef?: BackgroundGrantDef | null,
+): BackgroundGrantDraftSlice {
+  const grant = draft.backgroundGrant
+  if (!grant) return draft
+
+  if (grant.slug === CUSTOM_BACKGROUND_SLUG || !selected || !catalogDef) {
+    return reapplyBackgroundOverlays(ensureBackgroundFeatureOnDraft(draft, catalogDef))
+  }
+
+  const picks = picksFromAppliedGrant(grant)
+  // Fixed catalog skills/tools/languages live on the def. Choice picks were
+  // stored on the grant together with the fixed ones, so recover the choice
+  // portion before re-applying.
+  const fixedSkills = new Set(catalogDef.skillProficiencies)
+  const fixedTools = new Set(
+    catalogDef.toolProficiencies.map((item) => item.trim().toLowerCase()),
+  )
+  const fixedLangs = new Set(
+    catalogDef.languages.map((item) => item.trim().toLowerCase()),
+  )
+  picks.skills = grant.skills.filter((key) => !fixedSkills.has(key))
+  picks.tools = grant.tools.filter(
+    (item) => !fixedTools.has(item.trim().toLowerCase()),
+  )
+  picks.languages = grant.languages.filter(
+    (item) => !fixedLangs.has(item.trim().toLowerCase()),
+  )
+  if (!picks.equipmentPackageId && catalogDef.equipment.length > 0) {
+    picks.equipmentPackageId = grant.equipmentItemIds.length > 0 ? catalogDef.equipment[0]?.id ?? 'skip' : 'skip'
+  }
+
+  const applied = applyBackgroundGrantToDraft({
+    draft,
+    selected,
+    picks,
+    def: catalogDef,
+    preserveCoins: true,
+  })
+  if (!applied) {
+    return reapplyBackgroundOverlays(ensureBackgroundFeatureOnDraft(draft, catalogDef))
+  }
+
+  const next = applied.draft
+  const sameSkills =
+    JSON.stringify([...(next.backgroundGrant?.skills ?? [])].sort()) ===
+    JSON.stringify([...grant.skills].sort())
+  const sameTools =
+    JSON.stringify(
+      [...(next.backgroundGrant?.tools ?? [])].map((item) => item.toLowerCase()).sort(),
+    ) === JSON.stringify([...grant.tools].map((item) => item.toLowerCase()).sort())
+  const sameLangs =
+    JSON.stringify(
+      [...(next.backgroundGrant?.languages ?? [])].map((item) => item.toLowerCase()).sort(),
+    ) === JSON.stringify([...grant.languages].map((item) => item.toLowerCase()).sort())
+  const prevItems = draft.inventory.items
+    .filter((item) => grant.equipmentItemIds.includes(item.id))
+    .map((item) => `${item.name}:${item.qty ?? 1}`)
+    .sort()
+  const nextItems = next.inventory.items
+    .filter((item) => (next.backgroundGrant?.equipmentItemIds ?? []).includes(item.id))
+    .map((item) => `${item.name}:${item.qty ?? 1}`)
+    .sort()
+  const sameGear = JSON.stringify(prevItems) === JSON.stringify(nextItems)
+  const sameFeature =
+    (next.backgroundGrant?.featureNameRu ?? '') === (grant.featureNameRu ?? '') &&
+    (next.backgroundGrant?.featureTextRu ?? '') === (catalogDef.featureTextRu ?? grant.featureTextRu ?? '')
+
+  if (sameSkills && sameTools && sameLangs && sameGear && sameFeature) {
+    return ensureBackgroundFeatureOnDraft(draft, catalogDef)
+  }
+  return next
 }
 
 export { readAppliedBackgroundGrant }

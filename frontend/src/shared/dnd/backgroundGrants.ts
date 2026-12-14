@@ -409,6 +409,156 @@ export function emptyBackgroundPicks(): BackgroundGrantPicks {
   }
 }
 
+/** PHB 2014 «своя предыстория»: 2 навыка и 2 пункта инструментов/языков. */
+export const CUSTOM_BACKGROUND_SLUG = 'custom'
+export const CUSTOM_BACKGROUND_SKILL_COUNT = 2
+export const CUSTOM_BACKGROUND_PROFICIENCY_COUNT = 2
+
+export type CustomBackgroundChoice = {
+  name: string
+  skills: string[]
+  tools: string[]
+  languages: string[]
+  featureSlug: string
+  equipmentPackageId: string | null
+  equipmentOrPicks: Record<string, string>
+  personalityTraits: string[]
+  ideal: string | null
+  bond: string | null
+  flaw: string | null
+}
+
+export function customBackgroundBlockingReasons(
+  choice: CustomBackgroundChoice,
+  featureDef: BackgroundGrantDef | null,
+): string[] {
+  const reasons: string[] = []
+  if (!choice.name.trim()) reasons.push('Введи название предыстории.')
+  if (choice.skills.length !== CUSTOM_BACKGROUND_SKILL_COUNT) {
+    reasons.push(
+      `Выбери навыки: нужно ${CUSTOM_BACKGROUND_SKILL_COUNT}, сейчас ${choice.skills.length}.`,
+    )
+  }
+  if (new Set(choice.skills).size !== choice.skills.length) {
+    reasons.push('Нельзя выбрать один навык дважды.')
+  }
+  const profCount = choice.tools.length + choice.languages.length
+  if (profCount !== CUSTOM_BACKGROUND_PROFICIENCY_COUNT) {
+    reasons.push(
+      `Выбери инструменты и языки: нужно ${CUSTOM_BACKGROUND_PROFICIENCY_COUNT} в любом сочетании, сейчас ${profCount}.`,
+    )
+  }
+  if (!choice.featureSlug.trim() || !featureDef?.featureNameRu) {
+    reasons.push('Выбери умение из справочника предысторий.')
+  }
+  if (!choice.equipmentPackageId) {
+    reasons.push('Выбери снаряжение похожей предыстории или «Без снаряжения».')
+  } else if (
+    choice.equipmentPackageId !== 'skip' &&
+    featureDef &&
+    !featureDef.equipment.some((pack) => pack.id === choice.equipmentPackageId)
+  ) {
+    reasons.push('Неизвестный пакет снаряжения.')
+  } else   if (choice.personalityTraits.length > 0 && choice.personalityTraits.length !== 2) {
+    reasons.push('Черты характера: выбери две или ни одной.')
+  }
+  if (
+    choice.equipmentPackageId &&
+    choice.equipmentPackageId !== 'skip' &&
+    featureDef
+  ) {
+    for (const fork of featureDef.equipmentOrChoices) {
+      const picked = choice.equipmentOrPicks[fork.id]
+      if (!picked) reasons.push(`Выбери вариант: ${fork.labelRu}.`)
+      else if (!fork.options.includes(picked)) {
+        reasons.push(`Неизвестный вариант снаряжения: ${fork.labelRu}.`)
+      }
+    }
+  }
+  return reasons
+}
+
+export function customBackgroundGrantDef(input: {
+  name: string
+  skills: string[]
+  tools: string[]
+  languages: string[]
+  featureDef: BackgroundGrantDef
+}): BackgroundGrantDef {
+  return {
+    slug: CUSTOM_BACKGROUND_SLUG,
+    labelRu: input.name.trim(),
+    source: 'custom',
+    skillProficiencies: [...input.skills],
+    skillChoices: null,
+    toolProficiencies: [...input.tools],
+    toolChoices: null,
+    languages: [...input.languages],
+    languagesChoose: 0,
+    languagesChooseNoteRu: null,
+    featureNameRu: input.featureDef.featureNameRu,
+    featureTextRu: input.featureDef.featureTextRu,
+    featNoteRu: null,
+    equipment: input.featureDef.equipment,
+    equipmentOrChoices: input.featureDef.equipmentOrChoices,
+    equipmentNoteRu: input.featureDef.equipmentNoteRu,
+    choiceTables: [],
+    personalityTraits: input.featureDef.personalityTraits,
+    ideals: input.featureDef.ideals,
+    bonds: input.featureDef.bonds,
+    flaws: input.featureDef.flaws,
+    isVariant: false,
+    variantOf: null,
+    notesRu: null,
+  }
+}
+
+export function customBackgroundCatalogData(def: BackgroundGrantDef): Record<string, unknown> {
+  return {
+    source: def.source,
+    skill_proficiencies: def.skillProficiencies,
+    skill_choices: null,
+    tool_proficiencies: def.toolProficiencies,
+    tool_choices: null,
+    languages: def.languages,
+    languages_choose: 0,
+    feature_name_ru: def.featureNameRu,
+    feature_text_ru: def.featureTextRu,
+    feat_note_ru: null,
+    starting_equipment: def.equipment.map((pack) => ({
+      id: pack.id,
+      labelRu: pack.labelRu,
+      summary: pack.summary,
+      items: pack.items,
+      coinsGp: pack.coinsGp ?? 0,
+    })),
+    equipment_or_choices: def.equipmentOrChoices,
+    equipment_note_ru: def.equipmentNoteRu,
+    personality_traits: def.personalityTraits,
+    ideals: def.ideals,
+    bonds: def.bonds,
+    flaws: def.flaws,
+    choice_tables: [],
+  }
+}
+
+export function picksFromAppliedGrant(
+  grant: AppliedBackgroundGrant,
+): BackgroundGrantPicks {
+  return {
+    skills: [],
+    tools: [],
+    languages: [],
+    equipmentPackageId: grant.equipmentPackageId,
+    equipmentOrPicks: { ...grant.equipmentOrPicks },
+    choiceTablePicks: { ...grant.choiceTablePicks },
+    personalityTraits: [...grant.personalityTraits],
+    ideal: grant.ideal,
+    bond: grant.bond,
+    flaw: grant.flaw,
+  }
+}
+
 export function backgroundGrantNeedsSetupDialog(def: BackgroundGrantDef): boolean {
   if ((def.skillChoices?.count ?? 0) > 0) return true
   if ((def.toolChoices?.count ?? 0) > 0) return true
