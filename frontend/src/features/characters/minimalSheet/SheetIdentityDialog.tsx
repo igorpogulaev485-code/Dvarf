@@ -11,7 +11,6 @@ import {
 } from '../../../shared/dnd/pendingFeatureChoices2024'
 import { XpProgressField } from '../XpProgressField'
 import { revokeClassGrant } from '../classEffects'
-import { revokeBackgroundGrant } from '../backgroundEffects'
 import { isBackgroundComboboxRoot } from '../../../shared/dnd/backgroundGrants'
 import { revokeSubclassGrant } from '../subclassEffects'
 import {
@@ -39,7 +38,7 @@ import {
 } from '../../../shared/dnd/expertise'
 import { featureLockedExpertiseSkillIds } from '../../../shared/dnd/fighterArchetypeGrants'
 import { clearFeaturePicksAboveClassLevel, listUnlockedExpertiseKeys } from '../../../shared/dnd/pendingFeatureChoices'
-import { revokeFeatGrantFromDraft, revokeFeatGrantsForAsi, revokeFeatGrantsForBackground, syncFeatProficiencyResources } from '../featEffects'
+import { revokeFeatGrantFromDraft, revokeFeatGrantsForAsi, syncFeatProficiencyResources } from '../featEffects'
 import { syncHitDicePools } from '../../../shared/dnd/classHitDice'
 import { trimLevelUpSpellbookRows } from '../../../shared/dnd/wizardSpellbook'
 import { trimWizardBookPicksOnLevelDown2024 } from '../../../shared/dnd/wizardBook2024Features'
@@ -787,33 +786,9 @@ export function SheetIdentityDialog({ model }: { model: SheetModel }) {
                 value={model.draft.identity.background}
                 placeholder="Начните вводить предысторию"
                 filterEntry={(entry) => isBackgroundComboboxRoot(entry)}
-                onChange={(value, selected) => {
-                  if (!selected) {
-                    model.setDraft((prev) => {
-                      const cleared = revokeBackgroundGrant(model.backgroundSliceFrom(prev))
-                      let merged = model.mergeBackgroundSlice(prev, cleared)
-                      const prevSlug = prev.identity.backgroundSlug
-                      if (prevSlug) {
-                        merged = model.mergeFeatSlice(
-                          merged,
-                          revokeFeatGrantsForBackground({
-                            draft: model.featSliceFrom(merged),
-                            backgroundSlug: prevSlug,
-                          }),
-                        )
-                      }
-                      return {
-                        ...merged,
-                        identity: {
-                          ...merged.identity,
-                          background: value,
-                          backgroundSlug: null,
-                        },
-                        backgroundCatalogId: null,
-                      }
-                    })
-                    return
-                  }
+                commitOnSelect
+                onChange={(_value, selected) => {
+                  if (!selected) return
                   void model.requestOrApplyBackgroundGrant(selected)
                 }}
               />
@@ -823,7 +798,7 @@ export function SheetIdentityDialog({ model }: { model: SheetModel }) {
                   variant="secondary"
                   onClick={() => model.setBackgroundHomebrewOpen(true)}
                 >
-                  Хомбрю
+                  Своя
                 </Button>
               </div>
             </Field>

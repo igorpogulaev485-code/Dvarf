@@ -5,7 +5,7 @@ import { getCharacter, updateCharacter } from '../../../shared/api/characters'
 import { ApiRequestError } from '../../../shared/api/client'
 import { publishSheetSync } from '../../../shared/sync/characterSheetChannel'
 import { formatClassSummary, totalCharacterLevel } from '../../../shared/dnd/classLevels'
-import { armorKindLabel, computeArmorClass, mageArmorCompetingFormula } from '../../../shared/dnd/armor'
+import { armorKindLabel, computeArmorClass, mageArmorCompetingFormula, wornArmorBeatsNatural } from '../../../shared/dnd/armor'
 import {
   abilityFloorsFromActiveEffects,
   acFormulasFromActiveEffects,
@@ -1173,35 +1173,59 @@ export function useSheetEditorPart3(model: SheetModel) {
       pieces.armor,
       model.draft.featGrants,
     )
-    const withoutShield = computeArmorClass({
+    const acInput = {
       dexMod: mods.dex,
       abilityMods: mods,
       armor: armorForAc,
+      naturalArmor,
+      unarmoredDefense,
+      extraFormulas,
+      acMinFloor,
+    }
+    let withoutShield = computeArmorClass({
+      ...acInput,
       shield: null,
-      naturalArmor,
-      unarmoredDefense,
-      extraFormulas,
       preferredFormulaKey: preferredKey,
-      acMinFloor,
     })
-    const base = computeArmorClass({
-      dexMod: mods.dex,
-      abilityMods: mods,
-      armor: armorForAc,
+    let base = computeArmorClass({
+      ...acInput,
       shield: pieces.shield,
-      naturalArmor,
-      unarmoredDefense,
-      extraFormulas,
       preferredFormulaKey: preferredKey,
-      acMinFloor,
     })
     const styleBonus = fightingStyleAcBonusFromIds({
       styleIds: model.fightingStyleIds ?? [],
       wearingArmor: Boolean(pieces.armor),
     })
+    if (pieces.armor && naturalArmor) {
+      const armorCand = base.candidates.find((row) => row.key === 'armor')
+      const naturalCand = base.candidates.find((row) => row.key !== 'armor')
+      if (armorCand && naturalCand) {
+        const keepArmor = wornArmorBeatsNatural({
+          armorAc: armorCand.ac,
+          naturalAc: naturalCand.ac,
+          styleBonus,
+          preferredFormulaKey: preferredKey,
+          naturalKey: naturalCand.key,
+        })
+        const chosenKey = keepArmor ? 'armor' : naturalCand.key
+        if (base.formulaKey !== chosenKey) {
+          base = computeArmorClass({
+            ...acInput,
+            shield: pieces.shield,
+            preferredFormulaKey: chosenKey,
+          })
+          withoutShield = computeArmorClass({
+            ...acInput,
+            shield: null,
+            preferredFormulaKey: chosenKey,
+          })
+        }
+      }
+    }
     let coreAc = base.ac
     let gearSummary = base.summary
-    if (styleBonus > 0) {
+    const styleApplies = styleBonus > 0 && (!pieces.armor || base.formulaKey === 'armor')
+    if (styleApplies) {
       coreAc += styleBonus
       gearSummary = `${gearSummary} · стиль +${styleBonus}`
     }
@@ -1279,11 +1303,12 @@ export function useSheetEditorPart3(model: SheetModel) {
     const stacked = applyBonusStack(coreAc, acBonuses, formulaVars)
     const bonusSummary = formatBonusSummary(stacked.applied)
     const summary = bonusSummary ? `${gearSummary} · ${bonusSummary}` : gearSummary
-    const baseLabel = pieces.armor
-      ? `${pieces.armor.baseAc} ${
-          pieces.armor.name || armorKindLabel(pieces.armor.kind)
-        } · ${armorKindLabel(pieces.armor.kind).toLowerCase()} доспех`
-      : withoutShield.summary
+    const baseLabel =
+      pieces.armor && base.formulaKey === 'armor'
+        ? `${pieces.armor.baseAc} ${
+            pieces.armor.name || armorKindLabel(pieces.armor.kind)
+          } · ${armorKindLabel(pieces.armor.kind).toLowerCase()} доспех`
+        : withoutShield.summary
     const spareShield = listShieldItems(model.draft.inventory.items)[0]
     const shieldBonus = pieces.shield
       ? Math.max(0, Math.floor(pieces.shield.baseAc || 2))

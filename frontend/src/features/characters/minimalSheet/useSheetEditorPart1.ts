@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { type CharacterDetail, type RulesEdition } from '../../../shared/api/characters'
 import { formatClassSummary, totalCharacterLevel } from '../../../shared/dnd/classLevels'
 import type { ClassGrantDef } from '../../../shared/dnd/classGrants'
-import { ensureBackgroundFeatureOnDraft } from '../backgroundEffects'
+import { recalcBackgroundGrantOnOpen } from '../backgroundEffects'
 import { backgroundFeatureCardFromGrant, buildBackgroundFeatureText, resolveBackgroundGrantDef, upsertBackgroundFeatureBlock } from '../../../shared/dnd/backgroundGrants'
 import { type SubclassChangeMode, type SubclassGrantDef } from '../../../shared/dnd/subclassGrants'
 import { listCatalogEntries, type CatalogEntry } from '../../../shared/api/catalog'
@@ -664,32 +664,31 @@ export function useSheetEditorPart1(model: SheetModel, props: MinimalSheetEditor
                   nameRu: entry.name_ru,
                 })
               : null
-            const next = ensureBackgroundFeatureOnDraft(
-              {
-                identity: prev.identity,
-                skills: prev.skills,
-                inventory: prev.inventory,
-                textBlocks: prev.textBlocks,
-                weapons: prev.weapons,
-                backgroundGrant: prev.backgroundGrant,
-                protectedSkills: new Set(),
-                protectedTools: new Set(),
-                protectedLanguages: new Set(),
-                protectedWeaponExtras: new Set(),
-              },
-              catalogDef,
-            )
-            if (
+            const slice =
+              typeof model.backgroundSliceFrom === 'function'
+                ? model.backgroundSliceFrom(prev)
+                : {
+                    identity: prev.identity,
+                    skills: prev.skills,
+                    inventory: prev.inventory,
+                    textBlocks: prev.textBlocks,
+                    weapons: prev.weapons,
+                    backgroundGrant: prev.backgroundGrant,
+                    protectedSkills: new Set<string>(),
+                    protectedTools: new Set<string>(),
+                    protectedLanguages: new Set<string>(),
+                    protectedWeaponExtras: new Set<string>(),
+                  }
+            const next = recalcBackgroundGrantOnOpen(slice, entry ?? null, catalogDef)
+            const unchanged =
               next.backgroundGrant === prev.backgroundGrant &&
-              next.textBlocks === prev.textBlocks
-            ) {
-              return prev
-            }
-            return {
-              ...prev,
-              backgroundGrant: next.backgroundGrant,
-              textBlocks: next.textBlocks,
-            }
+              next.skills === prev.skills &&
+              next.inventory === prev.inventory &&
+              next.textBlocks === prev.textBlocks &&
+              next.identity === prev.identity &&
+              next.weapons === prev.weapons
+            if (unchanged) return prev
+            return model.mergeBackgroundSlice(prev, next)
           }
           // Name/slug-only sheets: stamp traits from catalog; panel soft-reads catalog.
           // Do not invent a background_grant (skills/tools ownership stays untouched).

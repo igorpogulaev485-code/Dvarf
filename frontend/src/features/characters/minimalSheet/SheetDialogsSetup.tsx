@@ -6,7 +6,8 @@ import { totalCharacterLevel } from '../../../shared/dnd/classLevels'
 import { applyClassGrantToDraft } from '../classEffects'
 import { ClassSetupDialog, HomebrewClassDialog } from '../ClassSetupDialog'
 import { RaceSetupDialog, HomebrewRaceDialog } from '../RaceSetupDialog'
-import { BackgroundSetupDialog, HomebrewBackgroundDialog } from '../BackgroundSetupDialog'
+import { BackgroundSetupDialog } from '../BackgroundSetupDialog'
+import { CustomBackgroundDialog } from '../CustomBackgroundDialog'
 import { SubclassSetupDialog } from '../SubclassSetupDialog'
 import { SubclassChangeConfirmDialog } from '../SubclassChangeConfirmDialog'
 import { GuidedWizardDialog } from '../GuidedWizardDialog'
@@ -559,12 +560,17 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         }}
       />
 
-      <HomebrewBackgroundDialog
+      <CustomBackgroundDialog
         open={model.backgroundHomebrewOpen}
         initialName={model.draft.identity.background}
+        catalog={model.backgroundCatalogRows ?? []}
+        blockedLanguageNames={[
+          ...(model.draft.raceGrant?.languages ?? []),
+          ...(model.draft.identity.languages ?? []),
+        ]}
         onClose={() => model.setBackgroundHomebrewOpen(false)}
-        onConfirm={(name) => {
-          model.applyHomebrewBackground(name)
+        onConfirm={(result) => {
+          model.applyHomebrewBackground(result)
           model.setBackgroundHomebrewOpen(false)
         }}
       />

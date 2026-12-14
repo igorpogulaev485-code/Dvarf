@@ -4,6 +4,7 @@ import { CreateCharacter2024Page } from './CreateCharacter2024Page'
 import { RULES_EDITION_2024_OPEN } from '../shared/dnd/rulesEdition2024'
 import {
   BackgroundSetupDialog,
+  HomebrewBackgroundDialog,
   type BackgroundSetupConfirm,
 } from '../features/characters/BackgroundSetupDialog'
 import {
@@ -97,7 +98,11 @@ import {
   resolveSubclassFeatureSlug,
   unlockFeaturesForClasses,
 } from '../shared/dnd/classFeatures'
-import { resolveBackgroundGrantDef } from '../shared/dnd/backgroundGrants'
+import {
+  backgroundVariantsForRoot,
+  isBackgroundComboboxRoot,
+  resolveBackgroundGrantDef,
+} from '../shared/dnd/backgroundGrants'
 import {
   grantNeedsSetupDialog,
   resolveClassGrantDef,
@@ -207,6 +212,8 @@ import { Button, Stack, Text, Toast } from '../ui'
 
 const CASTER_NAME_RE =
   /бард|жрец|друид|паладин|следопыт|чародей|колдун|волшебник|изобретатель|артефактор/i
+
+const CUSTOM_BACKGROUND_CARD_ID = 'custom-background'
 
 function catalogRef(entry: CatalogEntry) {
   return { id: entry.id, slug: entry.slug, nameRu: entry.name_ru }
@@ -518,6 +525,8 @@ function CreateCharacterPage2014() {
     root: CatalogEntry
     variants: CatalogEntry[]
   } | null>(null)
+  const [homebrewBackgroundOpen, setHomebrewBackgroundOpen] = useState(false)
+  const [customBackgroundSelected, setCustomBackgroundSelected] = useState(false)
   const [raceSetup, setRaceSetup] = useState<{
     root: CatalogEntry
     subraces: CatalogEntry[]
@@ -634,7 +643,7 @@ function CreateCharacterPage2014() {
     ])
       .then(([bg, cls, featRows]) => {
         if (!active) return
-        setAllBackgrounds(bg.filter((row) => !row.parent_id))
+        setAllBackgrounds(bg)
         setAllClasses(cls.filter((row) => !row.parent_id && row.is_active))
         setAllFeats(featRows.filter((row) => row.is_active))
       })
@@ -1410,6 +1419,8 @@ function CreateCharacterPage2014() {
         stepDirty: { ...state.stepDirty, background: false },
       })
       setSelectedBackground(null)
+      setCustomBackgroundSelected(false)
+      setHomebrewBackgroundOpen(false)
       return
     }
     if (step === 'feat') {
@@ -1681,9 +1692,34 @@ function CreateCharacterPage2014() {
   }
 
   function openBackgroundSetupFor(entry: CatalogEntry) {
+    setCustomBackgroundSelected(false)
     setSelectedBackground(entry)
-    const variants = backgrounds.filter((row) => row.parent_id === entry.id)
+    // Variants live in the full campaign-filtered catalog; the card list shows roots only.
+    const variants = backgroundVariantsForRoot(entry, backgrounds)
     setBgSetup({ root: entry, variants })
+  }
+
+  function openCustomBackground() {
+    setCustomBackgroundSelected(true)
+    setSelectedBackground(null)
+    setHomebrewBackgroundOpen(true)
+  }
+
+  function applyCustomBackground(name: string) {
+    const sheetDraft = { ...state.sheetDraft }
+    delete sheetDraft.background_grant
+    setState({
+      ...state,
+      background: { id: '', slug: '', nameRu: name },
+      backgroundSetup: null,
+      sheetDraft,
+      stepDirty: { ...state.stepDirty, background: true },
+      step: 'class',
+    })
+    setSelectedBackground(null)
+    setCustomBackgroundSelected(true)
+    setHomebrewBackgroundOpen(false)
+    setToast(`Своя предыстория «${name}». Далее — класс.`)
   }
 
   function openClassSetupFor(entry: CatalogEntry) {
@@ -1901,25 +1937,64 @@ function CreateCharacterPage2014() {
   }
 
   if (step === 'background') {
+    const backgroundRoots = backgrounds.filter((entry) => isBackgroundComboboxRoot(entry))
+    const customApplied = Boolean(state.background && !state.background.id)
+    const showCustomBackground =
+      !lobbyStart || sourceMatchesAllowed('phb', lobbyStart.allowed_sources)
     cards = (
       <CatalogCardList
         resetToken={step}
-        items={backgrounds.map((entry) => ({
-          id: entry.id,
-          title: entry.name_ru,
-          subtitle: entry.name_en ?? undefined,
-          source: entry.source,
-          meta: backgroundCardMeta(entry),
-        }))}
-        selectedId={selectedBackground?.id ?? state.background?.id ?? null}
+        items={[
+          ...(showCustomBackground
+            ? [
+                {
+                  id: CUSTOM_BACKGROUND_CARD_ID,
+                  title: 'Своя предыстория',
+                  subtitle: 'Custom background',
+                  source: 'phb',
+                  meta: 'Название на листе',
+                },
+              ]
+            : []),
+          ...backgroundRoots.map((entry) => ({
+            id: entry.id,
+            title: entry.name_ru,
+            subtitle: entry.name_en ?? undefined,
+            source: entry.source,
+            meta: backgroundCardMeta(entry),
+          })),
+        ]}
+        selectedId={
+          customBackgroundSelected || customApplied
+            ? CUSTOM_BACKGROUND_CARD_ID
+            : (selectedBackground?.id ?? state.background?.id ?? null)
+        }
         onSelect={(id) => {
-          const entry = backgrounds.find((row) => row.id === id) ?? null
+          if (id === CUSTOM_BACKGROUND_CARD_ID) {
+            setCustomBackgroundSelected(true)
+            setSelectedBackground(null)
+            if (createPhoneLayout) openCustomBackground()
+            return
+          }
+          const entry = backgroundRoots.find((row) => row.id === id) ?? null
+          setCustomBackgroundSelected(false)
           setSelectedBackground(entry)
           if (entry && createPhoneLayout) openBackgroundSetupFor(entry)
         }}
       />
     )
-    detail = (
+    detail = customBackgroundSelected || customApplied ? (
+      <Stack gap={12}>
+        <Text as="h2">Своя предыстория</Text>
+        <Text tone="muted">
+          Название на листе. Навыки, владения и умение задаёшь сам.
+        </Text>
+        <Button onClick={() => openCustomBackground()}>Настроить свою предысторию</Button>
+        {state.background ? (
+          <Text tone="muted">Выбрано: {state.background.nameRu}</Text>
+        ) : null}
+      </Stack>
+    ) : (
       <CatalogDetailPanel
         kind="background"
         entry={selectedBackground}
@@ -1941,16 +2016,24 @@ function CreateCharacterPage2014() {
     )
     footer = (
       <Button
-        disabled={!state.background && !selectedBackground}
+        disabled={!state.background && !selectedBackground && !customBackgroundSelected}
         onClick={() => {
           if (state.background) {
             advanceFrom('background')
             return
           }
+          if (customBackgroundSelected) {
+            openCustomBackground()
+            return
+          }
           if (selectedBackground) openBackgroundSetupFor(selectedBackground)
         }}
       >
-        {state.background ? 'Далее · Класс' : 'Настроить предысторию'}
+        {state.background
+          ? 'Далее · Класс'
+          : customBackgroundSelected
+            ? 'Настроить свою предысторию'
+            : 'Настроить предысторию'}
       </Button>
     )
   }
@@ -2324,8 +2407,18 @@ function CreateCharacterPage2014() {
             step: 'class',
           })
           setBgSetup(null)
+          setCustomBackgroundSelected(false)
           setToast(`Предыстория «${result.entry.name_ru}». Далее — класс.`)
         }}
+      />
+
+      <HomebrewBackgroundDialog
+        open={homebrewBackgroundOpen}
+        initialName={
+          state.background && !state.background.id ? state.background.nameRu : ''
+        }
+        onClose={() => setHomebrewBackgroundOpen(false)}
+        onConfirm={(name) => applyCustomBackground(name)}
       />
 
       <RaceSetupDialog

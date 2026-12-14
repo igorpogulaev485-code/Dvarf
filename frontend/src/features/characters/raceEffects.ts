@@ -410,7 +410,7 @@ export function applyRaceGrantToDraft(input: {
       if (base.length) return base
       if (picks.ancestryId) {
         const ancestry = def.ancestryChoices.find((row) => row.id === picks.ancestryId)
-        if (ancestry?.damage) return [ancestry.damage]
+        if (ancestry?.damage && ancestry.grantsResistance) return [ancestry.damage]
       }
       return base
     })(),
