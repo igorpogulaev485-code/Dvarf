@@ -57,6 +57,7 @@ import {
   SPELLCASTING_ABILITY_LABELS,
   clampPactSlots,
   levelLabel,
+  racialSpellAbilityLabel,
   spellAttackBonus,
   spellSaveDc,
   type SpellcastingAbility,
@@ -211,7 +212,9 @@ export function PlayDeskSpellsCompact({
     isAvailableToCast(spell, {
       learnMode,
       hasSpellbook,
-    }),
+    }) ||
+    (spell.race_grant === 'spell_list' &&
+      (spell.notes ?? '').includes('доступно только заклинателям')),
   )
   const ritualBookSpells = castable.filter((spell) =>
     isRitualFromBook(spell, learnMode, hasSpellbook),
@@ -816,7 +819,13 @@ export function PlayDeskSpellsCompact({
                               onConcentrateSpell(spell)
                             }
                           }}
-                          hasCast={Boolean(onCastSpell || onConcentrateSpell)}
+                          hasCast={
+                            Boolean(onCastSpell || onConcentrateSpell) &&
+                            !(
+                              spell.race_grant === 'spell_list' &&
+                              (spell.notes ?? '').includes('доступно только заклинателям')
+                            )
+                          }
                         />
                       )
                     })
@@ -878,7 +887,7 @@ export function PlayDeskSpellsCompact({
                   fallbackAbility: spells.casting_ability ?? null,
                 })
                 return modStats.ability
-                  ? SPELLCASTING_ABILITY_LABELS[modStats.ability]
+                  ? racialSpellAbilityLabel(modStats.ability)
                   : null
               })()
             : null
@@ -897,7 +906,16 @@ export function PlayDeskSpellsCompact({
             : undefined
         }
         onCast={
-          detailSpell && (onCastSpell || onConcentrateSpell)
+          detailSpell &&
+          (onCastSpell || onConcentrateSpell) &&
+          !(
+            (spells.known.find((row) => row.id === detailSpell.id) ?? detailSpell)
+              .race_grant === 'spell_list' &&
+            (
+              (spells.known.find((row) => row.id === detailSpell.id) ?? detailSpell).notes ??
+              ''
+            ).includes('доступно только заклинателям')
+          )
             ? () => {
                 const spell =
                   spells.known.find((row) => row.id === detailSpell.id) ?? detailSpell
@@ -1149,7 +1167,7 @@ function SpellRow({
         ? `от ${spell.item_cast.charges} зар.`
         : `${spell.item_cast.charges} зар.`
     : ''
-  const meta = compactSpellMeta(spell, {
+  const metaBase = compactSpellMeta(spell, {
     knownInvocationIds,
     warlockLevel,
     edition,
@@ -1162,11 +1180,30 @@ function SpellRow({
     proficiencyBonus,
     fallbackAbility: castingAbility,
   })
+  const racialCastBits =
+    spell.source_kind === 'race' && modStats.ability
+      ? [
+          racialSpellAbilityLabel(modStats.ability),
+          modStats.saveDc != null ? `Сл ${modStats.saveDc}` : null,
+          modStats.attackBonus != null ? formatModifier(modStats.attackBonus) : null,
+        ].filter((bit): bit is string => Boolean(bit))
+      : []
+  const markListOnly =
+    spell.race_grant === 'spell_list' &&
+    (spell.notes ?? '').includes('доступно только заклинателям')
+  const racialNotes = [
+    markListOnly ? 'доступно только заклинателям' : null,
+    spell.source_kind === 'race' && (spell.notes ?? '').includes('только змеи')
+      ? 'только змеи'
+      : null,
+  ].filter((bit): bit is string => Boolean(bit))
+  const metaParts = [...racialCastBits, ...racialNotes]
+  const meta = metaParts.length > 0 ? `${metaBase} · ${metaParts.join(' · ')}` : metaBase
   const damage = compactDamage(
     spell,
     characterLevel,
     modStats.ability ? abilityModifier(abilities[modStats.ability]) : null,
-    modStats.ability ? SPELLCASTING_ABILITY_LABELS[modStats.ability] : null,
+    modStats.ability ? racialSpellAbilityLabel(modStats.ability) : null,
     affinity,
     {
       knownInvocationIds,
@@ -1327,7 +1364,7 @@ function SpellRow({
           ) : null}
         </p>
       </div>
-      {hasCast ? (
+      {hasCast && !markListOnly ? (
         <div className="play-desk-compact__spell-cast-wrap">
           <button
             type="button"

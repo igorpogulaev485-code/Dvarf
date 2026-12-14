@@ -41,8 +41,8 @@ import {
   canSpendPactSlot,
   levelLabel,
   slotsRemaining,
-  SPELLCASTING_ABILITY_LABELS,
-  type SpellcastingAbility,
+  racialSpellAbilityLabel,
+  type RacialSpellAbility,
 } from '../../shared/dnd/spells'
 import { canCastWizardRitualFromBook } from '../../shared/dnd/wizardSpellbook'
 import { canCastPreparedSpellAsRitual, castAccessAllowsRitual } from '../../shared/dnd/ritualCasting'
@@ -740,7 +740,7 @@ export function CastSpellDialog({
       ? resolveSpellCastStats({
           spell: rulesSpell,
           profiles: castProfiles ?? [],
-          abilityModFor: (ability: SpellcastingAbility) =>
+          abilityModFor: (ability: RacialSpellAbility) =>
             abilityModifier(abilities[ability]),
           proficiencyBonus,
           fallbackAbility: spells.casting_ability,
@@ -768,7 +768,7 @@ export function CastSpellDialog({
       slotLevel: castSlot || rulesSpell.level,
       spellMod: resolved?.ability ? abilityModifier(abilities![resolved.ability]) : null,
       spellModLabel: resolved?.ability
-        ? SPELLCASTING_ABILITY_LABELS[resolved.ability]
+        ? racialSpellAbilityLabel(resolved.ability)
         : null,
       damageChoice,
       affinity,
@@ -931,7 +931,7 @@ export function CastSpellDialog({
     const resolved = resolveSpellCastStats({
       spell,
       profiles: castProfiles ?? [],
-      abilityModFor: (ability: SpellcastingAbility) =>
+      abilityModFor: (ability: RacialSpellAbility) =>
         abilityModifier(abilities[ability]),
       proficiencyBonus,
       fallbackAbility: spells.casting_ability,

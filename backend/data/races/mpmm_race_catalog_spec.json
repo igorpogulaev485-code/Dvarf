@@ -2395,6 +2395,7 @@
           "grant": "innate",
           "unlock_level": 1,
           "notes_ru": "только змеи",
+          "uses": "unlimited",
           "casting_ability_choices": [
             "int",
             "wis",

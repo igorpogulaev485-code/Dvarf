@@ -432,6 +432,7 @@ export function installSheetActions3(model: SheetModel) {
               characterLevel: nextLevel,
               hasCasterClass: characterHasCasterClass(nextClasses),
               raceLabelRu: withFeatPools.raceName,
+              picks: withFeatPools.raceGrantPicks,
             }),
           }
       const reconciled = reconcileSubclassSpellcasting({

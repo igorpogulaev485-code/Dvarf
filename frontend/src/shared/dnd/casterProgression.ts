@@ -11,6 +11,7 @@ import {
   clampSlot,
   type PactSlotState,
   type SpellSlotState,
+  type RacialSpellAbility,
   type SpellcastingAbility,
 } from './spells'
 
@@ -487,7 +488,7 @@ export function warlockLevels(classes: ClassLevelEntry[]): number {
 export function suggestSpellcasting(input: {
   className: string
   level: number
-  abilityModFor: (ability: SpellcastingAbility) => number
+  abilityModFor: (ability: RacialSpellAbility) => number
   classes?: ClassLevelEntry[]
   subclassCasters?: SubclassCasterOverlay[]
 }): SpellcastingSuggestion | null {
@@ -628,7 +629,7 @@ function slotContributors(
 
 export function suggestSpellcastingFromClasses(input: {
   classes: ClassLevelEntry[]
-  abilityModFor: (ability: SpellcastingAbility) => number
+  abilityModFor: (ability: RacialSpellAbility) => number
   subclassCasters?: SubclassCasterOverlay[]
 }): SpellcastingSuggestion | null {
   const classes = input.classes.filter((row) => row.name.trim() && row.level > 0)
@@ -961,7 +962,7 @@ export function spellLearnModeForSlug(slug: string | null): SpellLearnMode | nul
  */
 export function resolveSpellLearnBudget(input: {
   classes: ClassLevelEntry[]
-  abilityModFor: (ability: SpellcastingAbility) => number
+  abilityModFor: (ability: RacialSpellAbility) => number
   subclassCasters?: SubclassCasterOverlay[]
 }): SpellLearnBudget | null {
   const suggestion = suggestSpellcastingFromClasses(input)

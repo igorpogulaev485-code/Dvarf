@@ -8,8 +8,10 @@ import {
   clampPactSlots,
   clampSlot,
   countsTowardPrepareLimit,
+  isRacialSpellAbility,
   isSpellcastingAbility,
   type PactSlotState,
+  type RacialSpellAbility,
   type SpellSlotState,
   type SpellcastingAbility,
 } from '../../shared/dnd/spells'
@@ -121,7 +123,13 @@ export type SheetSpell = {
   /** Feature or ki spend when `cast_access` is `feature`. */
   feature_spend?: SpellFeatureSpend
   /** Grant / ritual-book casting ability when the row has no class profile. */
-  casting_ability?: SpellcastingAbility | null
+  casting_ability?: RacialSpellAbility | null
+  /**
+   * Explicit innate free-cast rule from race data.
+   * `unlimited` skips the long-rest counter.
+   */
+  innate_cast_limit?: 'unlimited' | 'proficiency_bonus' | number
+  innate_cast_reset?: 'short' | 'long'
   /** This row spends a pact slot only (invocation), never a regular slot. */
   pact_only?: boolean
   /**
@@ -522,7 +530,24 @@ function readSpell(raw: unknown, index: number): SheetSpell {
   const ritualBook = readRitualBookKind(row.ritual_book ?? row.ritualBook)
   const featureSpend = readFeatureSpend(row.feature_spend ?? row.featureSpend)
   const castingAbilityRaw = row.casting_ability ?? row.castingAbility
-  const castingAbility = isSpellcastingAbility(castingAbilityRaw) ? castingAbilityRaw : undefined
+  const castingAbility =
+    sourceKind === 'race' || id.startsWith('race-spell:')
+      ? isRacialSpellAbility(castingAbilityRaw)
+        ? castingAbilityRaw
+        : undefined
+      : isSpellcastingAbility(castingAbilityRaw)
+        ? castingAbilityRaw
+        : undefined
+  const innateLimitRaw = row.innate_cast_limit ?? row.innateCastLimit
+  const innateCastLimit =
+    innateLimitRaw === 'unlimited' || innateLimitRaw === 'proficiency_bonus'
+      ? innateLimitRaw
+      : typeof innateLimitRaw === 'number' && Number.isFinite(innateLimitRaw)
+        ? Math.max(0, Math.floor(innateLimitRaw))
+        : undefined
+  const innateResetRaw = row.innate_cast_reset ?? row.innateCastReset
+  const innateCastReset =
+    innateResetRaw === 'short' || innateResetRaw === 'long' ? innateResetRaw : undefined
   const ritualBookRole =
     row.ritual_book_role === 'starter' || row.ritual_book_role === 'copied'
       ? row.ritual_book_role
@@ -618,6 +643,8 @@ function readSpell(raw: unknown, index: number): SheetSpell {
     ...(ritualBookRole ? { ritual_book_role: ritualBookRole } : {}),
     ...(featureSpend ? { feature_spend: featureSpend } : {}),
     ...(castingAbility ? { casting_ability: castingAbility } : {}),
+    ...(innateCastLimit !== undefined ? { innate_cast_limit: innateCastLimit } : {}),
+    ...(innateCastReset ? { innate_cast_reset: innateCastReset } : {}),
     ...(row.pact_only === true || row.pactOnly === true ? { pact_only: true } : {}),
     ...(acquisition ? { spellbook_acquisition: acquisition } : {}),
     ...(inSpellbook !== undefined ? { in_spellbook: inSpellbook } : {}),
@@ -835,9 +862,20 @@ export function withInnateGrantCast(
     const { grant_cast: _drop, ...rest } = spell
     return rest
   }
+  if (spell.innate_cast_limit === 'unlimited' || spell.innate_cast_limit === 0) {
+    if (!spell.grant_cast) return spell
+    const { grant_cast: _drop, ...rest } = spell
+    return rest
+  }
   const parsed = parseGrantCastLimitFromNotes(spell.notes, options.proficiencyBonus)
-  const max = parsed?.max ?? 1
-  const reset = parsed?.reset ?? 'long'
+  const explicitMax =
+    spell.innate_cast_limit === 'proficiency_bonus'
+      ? Math.max(1, Math.floor(options.proficiencyBonus))
+      : typeof spell.innate_cast_limit === 'number'
+        ? Math.max(1, spell.innate_cast_limit)
+        : null
+  const max = explicitMax ?? parsed?.max ?? 1
+  const reset = spell.innate_cast_reset ?? parsed?.reset ?? 'long'
   const label =
     options.label ??
     spell.prepare_source_label ??
@@ -993,7 +1031,9 @@ export function spellSourceBadge(spell: SheetSpell): SpellSourceBadge | null {
       const label = custom || 'Метка'
       return {
         label,
-        title: `Список расы/метки · ${label} — готовь как классовое, только ячейки`,
+        title: (spell.notes ?? '').includes('доступно только заклинателям')
+          ? `Список расы/метки · ${label} — доступно только заклинателям`
+          : `Список расы/метки · ${label} — готовь как классовое, только ячейки`,
         kind: 'race',
       }
     }
@@ -1338,6 +1378,10 @@ export function spellsToSheet(state: SpellsState): Record<string, unknown> {
         ...(spell.ritual_book_role ? { ritual_book_role: spell.ritual_book_role } : {}),
         ...(spell.feature_spend ? { feature_spend: spell.feature_spend } : {}),
         ...(spell.casting_ability ? { casting_ability: spell.casting_ability } : {}),
+        ...(spell.innate_cast_limit !== undefined
+          ? { innate_cast_limit: spell.innate_cast_limit }
+          : {}),
+        ...(spell.innate_cast_reset ? { innate_cast_reset: spell.innate_cast_reset } : {}),
         ...(spell.pact_only ? { pact_only: true } : {}),
         ...(spell.spellbook_acquisition
           ? { spellbook_acquisition: spell.spellbook_acquisition }

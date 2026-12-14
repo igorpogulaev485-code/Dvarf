@@ -53,7 +53,15 @@ export type RaceRacialSpell = {
    */
   level: number
   castingAbility: AbilityKey | null
+  /** MPMM races that choose Int/Wis/Cha. Empty when the ability is fixed. */
+  castingAbilityChoices: AbilityKey[]
   notesRu: string | null
+  /**
+   * Explicit free-cast limit from catalog.
+   * `unlimited` = no long-rest counter. Null = fall back to notes.
+   */
+  uses: number | 'proficiency_bonus' | 'unlimited' | null
+  usesReset: 'short' | 'long'
   /**
    * Minimum total character level before this entry applies.
    * Omitted / 1 = available from level 1. Used mainly for innate unlocks.
@@ -966,6 +974,21 @@ function readRacialSpells(raw: unknown): RaceRacialSpell[] {
       typeof abilityRaw === 'string' && ABILITY_KEYS.includes(abilityRaw as AbilityKey)
         ? (abilityRaw as AbilityKey)
         : null
+    const abilityChoicesRaw = row.casting_ability_choices ?? row.castingAbilityChoices
+    const castingAbilityChoices = Array.isArray(abilityChoicesRaw)
+      ? abilityChoicesRaw.filter(isAbilityKey)
+      : []
+    const usesRaw = row.uses ?? row.uses_max ?? row.cast_limit ?? row.free_casts
+    let uses: RaceRacialSpell['uses'] = null
+    if (usesRaw === 'unlimited' || usesRaw === 'at_will' || usesRaw === 'неограниченно') {
+      uses = 'unlimited'
+    } else if (usesRaw === 'proficiency_bonus' || usesRaw === 'pb' || usesRaw === 'ПБ') {
+      uses = 'proficiency_bonus'
+    } else if (typeof usesRaw === 'number' && Number.isFinite(usesRaw)) {
+      uses = Math.max(0, Math.floor(usesRaw))
+    }
+    const resetRaw = row.uses_reset ?? row.usesReset ?? row.reset
+    const usesReset = resetRaw === 'short' || resetRaw === 'short_rest' ? 'short' : 'long'
     const notesRu =
       typeof row.notes_ru === 'string'
         ? row.notes_ru.trim()
@@ -983,8 +1006,11 @@ function readRacialSpells(raw: unknown): RaceRacialSpell[] {
       nameRu,
       level,
       castingAbility,
+      castingAbilityChoices,
       notesRu: notesRu || null,
       unlockLevel,
+      uses,
+      usesReset,
       grant: readRaceSpellGrant(row.grant ?? row.grant_mode ?? row.grantMode),
     })
   }
@@ -1007,7 +1033,6 @@ export function selectActiveRacialSpells(input: {
 }): RaceRacialSpell[] {
   return input.racialSpells.filter((spell) => {
     if (!racialSpellUnlocked(spell, input.characterLevel)) return false
-    if (spell.grant === 'spell_list' && !input.hasCasterClass) return false
     return true
   })
 }
@@ -1313,12 +1338,31 @@ export function resolveRaceSpellChoicesToRacialSpells(input: {
       nameRu,
       level: 0,
       castingAbility,
+      castingAbilityChoices: choice.castingAbilityChoices,
       notesRu: choice.labelRu,
       unlockLevel: 1,
+      uses: null,
+      usesReset: 'long',
       grant: 'innate',
     })
   }
   return out
+}
+
+/** Fixed ability, a single allowed choice, or the one ability already picked. */
+export function racialSpellCastingAbility(
+  spell: Pick<RaceRacialSpell, 'castingAbility' | 'castingAbilityChoices'>,
+  picks?: Pick<RaceGrantPicks, 'spellChoiceAbility'> | null,
+): AbilityKey | null {
+  if (spell.castingAbility) return spell.castingAbility
+  const choices = spell.castingAbilityChoices ?? []
+  if (choices.length === 1) return choices[0] ?? null
+  if (!picks || choices.length === 0) return null
+  const picked = Object.values(picks.spellChoiceAbility).filter((key) =>
+    choices.includes(key),
+  )
+  const unique = [...new Set(picked)]
+  return unique.length === 1 ? unique[0]! : null
 }
 
 export function resolveRacialSpellsForGrant(input: {
@@ -1326,7 +1370,10 @@ export function resolveRacialSpellsForGrant(input: {
   picks: RaceGrantPicks
 }): RaceRacialSpell[] {
   const chosen = resolveRaceSpellChoicesToRacialSpells(input)
-  return [...input.def.racialSpells, ...chosen]
+  return [...input.def.racialSpells, ...chosen].map((spell) => ({
+    ...spell,
+    castingAbility: racialSpellCastingAbility(spell, input.picks),
+  }))
 }
 
 export function listMissingRaceSpellChoiceLabels(input: {

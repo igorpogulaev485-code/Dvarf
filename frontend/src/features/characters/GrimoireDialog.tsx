@@ -48,7 +48,7 @@ import {
   parseSpellCatalogData,
   spellAvailableOnClassList,
 } from '../../shared/dnd/spellCatalog'
-import { levelLabel } from '../../shared/dnd/spells'
+import { levelLabel, type RacialSpellAbility } from '../../shared/dnd/spells'
 import {
   formatGpTotal,
   type CoinPurse,
@@ -127,7 +127,7 @@ type GrimoireDialogProps = {
   learnBudget?: SpellLearnBudget | null
   /** 2024 only: extra cantrips per class slug (Druid Magician +1), same value as the Play Desk budget. */
   extraCantripsBySlug?: Record<string, number>
-  abilityModFor?: (ability: 'int' | 'wis' | 'cha') => number
+  abilityModFor?: (ability: RacialSpellAbility) => number
   /** Character classes — restrict list to their spell lists + slot level. */
   classes?: ClassLevelEntry[]
   subclassCasters?: SubclassCasterOverlay[]

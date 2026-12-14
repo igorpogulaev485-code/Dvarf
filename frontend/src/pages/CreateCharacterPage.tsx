@@ -205,7 +205,7 @@ import {
   resolveSpellLearnBudget,
   suggestSpellcastingFromClasses,
 } from '../shared/dnd/casterProgression'
-import type { SpellcastingAbility } from '../shared/dnd/spells'
+import type { RacialSpellAbility } from '../shared/dnd/spells'
 import { remainingFreeSpellbookSlots } from '../shared/dnd/wizardSpellbook'
 import { inventoryToSheet, readInventory } from '../features/characters/inventory'
 import { Button, Stack, Text, Toast } from '../ui'
@@ -722,7 +722,7 @@ function CreateCharacterPage2014() {
   }, [finalAbilities, state.classAsi])
 
   const abilityModFor = useCallback(
-    (ability: SpellcastingAbility) => abilityModifier(wizardAbilities[ability] ?? 10),
+    (ability: RacialSpellAbility) => abilityModifier(wizardAbilities[ability] ?? 10),
     [wizardAbilities],
   )
 

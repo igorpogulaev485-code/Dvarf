@@ -189,6 +189,7 @@ export function installSheetActions1(model: SheetModel) {
       characterLevel: totalCharacterLevel(nextClasses),
       hasCasterClass: characterHasCasterClass(nextClasses),
       raceLabelRu: prev.raceName,
+      picks: prev.raceGrantPicks,
     })
     return { ...prev, classes: nextClasses, spells }
   }
