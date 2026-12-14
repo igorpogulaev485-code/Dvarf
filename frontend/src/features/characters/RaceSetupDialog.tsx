@@ -72,6 +72,12 @@ type RaceSetupDialogProps = {
   proficientSkills?: string[]
   allowedSources?: string[] | null
   allowUa?: boolean
+  knownLanguages?: string[]
+  knownTools?: string[]
+  takenFightingStyles?: string[]
+  knownSpellSlugs?: string[]
+  pactBoon?: string | null
+  ownedInvocationIds?: string[]
   /** Initial / current character name (required to confirm). */
   characterName?: string
   /**
@@ -125,6 +131,12 @@ export function RaceSetupDialog({
   proficientSkills = [],
   allowedSources = null,
   allowUa = false,
+  knownLanguages = [],
+  knownTools = [],
+  takenFightingStyles = [],
+  knownSpellSlugs = [],
+  pactBoon = null,
+  ownedInvocationIds = [],
   characterName: characterNameProp = '',
   deferFeatPick = false,
   gender: genderProp = null,
@@ -1171,6 +1183,12 @@ export function RaceSetupDialog({
       proficientSkills={proficientSkills}
       allowedSources={allowedSources}
       allowUa={allowUa}
+      knownLanguages={knownLanguages}
+      knownTools={knownTools}
+      takenFightingStyles={takenFightingStyles}
+      knownSpellSlugs={knownSpellSlugs}
+      pactBoon={pactBoon}
+      ownedInvocationIds={ownedInvocationIds}
       onClose={() => setFeatPickerOpen(false)}
       onConfirm={(result) => {
         setFeatResult(result)
