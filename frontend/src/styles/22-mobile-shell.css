@@ -372,28 +372,27 @@
   color: #fff;
 }
 
-/* Combat roll mode: норм / преим / помех / броски (M1.4 / SCN-01: без ellipsis) */
+/* Combat roll mode: норм / преим / помех / броски (M1.4 / SCN-01: без ellipsis).
+ * Ход и «кубики» — один блок: если ряд не влезает, пара переносится целиком. */
 .mobile-combat-roll {
   display: flex;
   flex-wrap: wrap;
+  align-items: stretch;
   gap: 0;
   border: 1px solid var(--desk-line, var(--line));
   border-radius: 10px;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: hidden;
   background: #fff;
   min-width: 0;
   max-width: 100%;
   width: 100%;
   box-sizing: border-box;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
 }
 
 .mobile-combat-roll__btn {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   min-width: max-content;
-  min-height: 40px;
+  min-height: var(--tap-min, 44px);
   border: 0;
   border-right: 1px solid var(--desk-line, var(--line));
   background: transparent;
@@ -418,17 +417,38 @@
 }
 
 .mobile-combat-roll__btn--history {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
 }
 
-/* SCN-01: ход/кубики входят в тот же segmented row */
 .mobile-combat-roll .scene-turn-controls {
-  display: contents;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  min-width: max-content;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.mobile-combat-roll .scene-turn-controls > .has-onboarding-tip,
+.mobile-combat-roll .scene-turn-controls > span {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: max-content;
 }
 
 .mobile-combat-roll .scene-turn-controls__begin,
 .mobile-combat-roll .scene-turn-controls__dice {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  min-height: var(--tap-min, 44px);
+  border-right: 1px solid var(--desk-line, var(--line));
+}
+
+.mobile-combat-roll .scene-turn-controls__dice {
+  border-right: 0;
 }
 
 .mobile-combat-roll--turn-only {
@@ -438,7 +458,10 @@
 }
 
 .mobile-combat-roll--turn-only .scene-turn-controls {
-  display: contents;
+  display: flex;
+  flex: 1 1 auto;
+  border: 0;
+  border-radius: 0;
 }
 
 /* UIKIT-02: навыки — одна строка + скролл (как ресурсы); legacy grid только у --skills-mobile */
@@ -471,8 +494,8 @@
   min-width: max-content;
   max-width: none;
   width: auto;
-  min-height: 40px;
-  padding: 4px 6px;
+  min-height: var(--tap-min, 44px);
+  padding: 4px 8px;
   white-space: nowrap;
 }
 
@@ -727,8 +750,8 @@
 
 .play-desk--mobile .mobile-combat-seg__btn,
 .play-desk--mobile .mobile-combat-roll__btn {
-  min-height: 40px;
-  padding: 4px 8px;
+  min-height: var(--tap-min, 44px);
+  padding: 6px 8px;
 }
 
 .play-desk--mobile .play-desk-attacks-more {
