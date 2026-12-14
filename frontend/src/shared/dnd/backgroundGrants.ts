@@ -44,6 +44,14 @@ export type BackgroundGrantDef = {
   languages: string[]
   languagesChoose: number
   languagesChooseNoteRu: string | null
+  /** Closed language list from the book. Empty means the usual preset list. */
+  languagesFrom: string[]
+  /** Haunted One: at least one chosen language must be exotic. */
+  languagesFromExotic: string[]
+  /** Guild merchant: navigator's tools, or one extra language instead. */
+  navigatorOrLanguage: boolean
+  /** House agent: house first, then that row of the ERLW table. */
+  houseAgent: boolean
   featureNameRu: string | null
   featureTextRu: string | null
   featNoteRu: string | null
@@ -108,24 +116,116 @@ export const GAMING_SET_CHOICES = [
   'Ставка трёх драконов',
 ] as const
 
-/** Common tools from Eberron dragonmarked houses (House Agent fork). */
-export const HOUSE_AGENT_TOOL_CHOICES = [
-  'Инструменты алхимика',
-  'Инструменты ремонтника',
-  'Инструменты пивовара',
-  'Инструменты повара',
-  'Набор травника',
-  'Воровские инструменты',
-  'Инструменты навигатора',
-  'Набор для грима',
-  'Инструменты стеклодува',
-  'Инструменты кузнеца',
-  'Инструменты ювелира',
-  'Транспорт (наземный)',
-  'Транспорт (водный)',
-  'Транспорт (воздушный)',
-  ...GAMING_SET_CHOICES,
-] as const
+export const HOUSE_CHOICE_TABLE_ID = 'house'
+export const NAVIGATOR_OR_LANGUAGE_ID = 'navigator_or_language'
+export const NAVIGATOR_TOOLS = 'Инструменты навигатора'
+export const EXTRA_LANGUAGE = 'Ещё один язык'
+export const DWARVISH_LANGUAGE = 'Дварфийский'
+
+export type HouseAgentRow = {
+  id: string
+  labelRu: string
+  fixed: string[]
+  /** One gaming set or one musical instrument from this house row. */
+  chooseFrom: string[] | null
+}
+
+/** ERLW House Tool Proficiencies. */
+export const HOUSE_AGENT_ROWS: HouseAgentRow[] = [
+  {
+    id: 'cannith',
+    labelRu: 'Каннит',
+    fixed: ['Инструменты алхимика', 'Инструменты ремонтника'],
+    chooseFrom: null,
+  },
+  {
+    id: 'deneith',
+    labelRu: 'Денейт',
+    fixed: ['Транспорт (наземный)'],
+    chooseFrom: [...GAMING_SET_CHOICES],
+  },
+  {
+    id: 'ghallanda',
+    labelRu: 'Галланда',
+    fixed: ['Инструменты пивовара', 'Инструменты повара'],
+    chooseFrom: null,
+  },
+  {
+    id: 'jorasco',
+    labelRu: 'Джораско',
+    fixed: ['Инструменты алхимика', 'Набор травника'],
+    chooseFrom: null,
+  },
+  {
+    id: 'kundarak',
+    labelRu: 'Кундарак',
+    fixed: ['Воровские инструменты', 'Инструменты ремонтника'],
+    chooseFrom: null,
+  },
+  {
+    id: 'lyrandar',
+    labelRu: 'Лирандар',
+    fixed: ['Инструменты навигатора', 'Транспорт (водный)', 'Транспорт (воздушный)'],
+    chooseFrom: null,
+  },
+  {
+    id: 'medani',
+    labelRu: 'Медани',
+    fixed: ['Набор для грима', 'Воровские инструменты'],
+    chooseFrom: null,
+  },
+  {
+    id: 'orien',
+    labelRu: 'Ориен',
+    fixed: ['Транспорт (наземный)'],
+    chooseFrom: [...GAMING_SET_CHOICES],
+  },
+  {
+    id: 'phiarlan',
+    labelRu: 'Фиарлан',
+    fixed: ['Набор для грима'],
+    chooseFrom: [...MUSICAL_INSTRUMENT_CHOICES],
+  },
+  {
+    id: 'sivis',
+    labelRu: 'Сивис',
+    fixed: ['Инструменты каллиграфа', 'Набор для фальсификации'],
+    chooseFrom: null,
+  },
+  {
+    id: 'tharashk',
+    labelRu: 'Тарашк',
+    fixed: ['Воровские инструменты'],
+    chooseFrom: [...GAMING_SET_CHOICES],
+  },
+  {
+    id: 'thuranni',
+    labelRu: 'Туранни',
+    fixed: ['Набор отравителя'],
+    chooseFrom: [...MUSICAL_INSTRUMENT_CHOICES],
+  },
+  {
+    id: 'vadalis',
+    labelRu: 'Вадалис',
+    fixed: ['Набор травника', 'Транспорт (наземный)'],
+    chooseFrom: null,
+  },
+]
+
+export function houseAgentRow(labelRu: string | null | undefined): HouseAgentRow | null {
+  const key = (labelRu || '').trim().toLowerCase()
+  if (!key) return null
+  return HOUSE_AGENT_ROWS.find((row) => row.labelRu.toLowerCase() === key) ?? null
+}
+
+export function houseAgentToolsFor(labelRu: string | null | undefined, chosen: string[]): string[] {
+  const row = houseAgentRow(labelRu)
+  if (!row) return []
+  const picked = chosen.filter((name) =>
+    (row.chooseFrom ?? []).some((item) => item.toLowerCase() === name.trim().toLowerCase()),
+  )
+  return [...row.fixed, ...picked.slice(0, row.chooseFrom ? 1 : 0)]
+}
 
 function asRecord(raw: unknown): Record<string, unknown> {
   return raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
@@ -175,8 +275,19 @@ function expandToolToken(token: string): string[] {
       return ['Инструменты картографа', 'Инструменты навигатора']
     case 'disguise_or_musical':
       return ['Набор для грима', ...MUSICAL_INSTRUMENT_CHOICES]
-    case 'house_agent_tools':
-      return [...HOUSE_AGENT_TOOL_CHOICES]
+    case 'house_agent_tools': {
+      const names: string[] = []
+      const seen = new Set<string>()
+      for (const row of HOUSE_AGENT_ROWS) {
+        for (const name of [...row.fixed, ...(row.chooseFrom ?? [])]) {
+          const key = name.toLowerCase()
+          if (seen.has(key)) continue
+          seen.add(key)
+          names.push(name)
+        }
+      }
+      return names
+    }
     default:
       return [token]
   }
@@ -338,6 +449,12 @@ export function backgroundGrantDefFromCatalog(input: {
       typeof data.languages_choose_note_ru === 'string'
         ? data.languages_choose_note_ru
         : null,
+    languagesFrom: readStringList(data.languages_from),
+    languagesFromExotic: readStringList(data.languages_from_exotic),
+    navigatorOrLanguage: data.navigator_or_language === true,
+    houseAgent:
+      input.slug === 'house-agent' ||
+      readStringList(asRecord(data.tool_choices).from).includes('house_agent_tools'),
     featureNameRu:
       typeof data.feature_name_ru === 'string' ? data.feature_name_ru : null,
     featureTextRu:
@@ -496,6 +613,10 @@ export function customBackgroundGrantDef(input: {
     languages: [...input.languages],
     languagesChoose: 0,
     languagesChooseNoteRu: null,
+    languagesFrom: [],
+    languagesFromExotic: [],
+    navigatorOrLanguage: false,
+    houseAgent: false,
     featureNameRu: input.featureDef.featureNameRu,
     featureTextRu: input.featureDef.featureTextRu,
     featNoteRu: null,
@@ -601,11 +722,74 @@ export function skillOptionsForBackground(def: BackgroundGrantDef): string[] {
  * Returns **all** open forks (not only the first) so the dialog can list them.
  * Shared by UI and `validateBackgroundGrantPicks` — one source of truth.
  */
+function languageKey(name: string): string {
+  return name.trim().toLowerCase()
+}
+
+export function clanCrafterDwarvishKnown(knownLanguages: string[] | undefined): boolean {
+  return (knownLanguages ?? []).some((name) => languageKey(name) === languageKey(DWARVISH_LANGUAGE))
+}
+
+export function effectiveLanguageNeed(def: BackgroundGrantDef, picks: BackgroundGrantPicks): number {
+  if (!def.navigatorOrLanguage) return def.languagesChoose
+  const fork = picks.choiceTablePicks[NAVIGATOR_OR_LANGUAGE_ID]?.[0]
+  if (fork === EXTRA_LANGUAGE) return def.languagesChoose + 1
+  return def.languagesChoose
+}
+
+export function effectiveToolNeed(def: BackgroundGrantDef, picks: BackgroundGrantPicks): number {
+  if (def.houseAgent) {
+    const house = houseAgentRow(picks.choiceTablePicks[HOUSE_CHOICE_TABLE_ID]?.[0])
+    if (!house) return 0
+    return house.fixed.length + (house.chooseFrom ? 1 : 0)
+  }
+  if (def.navigatorOrLanguage) {
+    const fork = picks.choiceTablePicks[NAVIGATOR_OR_LANGUAGE_ID]?.[0]
+    if (fork === EXTRA_LANGUAGE) return 0
+    if (fork === NAVIGATOR_TOOLS) return 1
+    return def.toolChoices?.count ?? 0
+  }
+  return def.toolChoices?.count ?? 0
+}
+
+export function languageOptionsForBackground(
+  def: BackgroundGrantDef,
+  presets: readonly string[],
+  knownLanguages: string[] | undefined,
+): string[] {
+  const fixed = new Set(def.languages.map((item) => languageKey(item)))
+  const base = (def.languagesFrom.length > 0 ? def.languagesFrom : [...presets]).filter((name) => {
+    const key = languageKey(name)
+    if (key === 'общий') return false
+    if (fixed.has(key)) return false
+    return true
+  })
+  if (def.slug !== 'clan-crafter') return base
+  if (!clanCrafterDwarvishKnown(knownLanguages)) return [DWARVISH_LANGUAGE]
+  return base.filter((name) => languageKey(name) !== languageKey(DWARVISH_LANGUAGE))
+}
+
+export function toolOptionsForBackground(def: BackgroundGrantDef, picks: BackgroundGrantPicks): string[] {
+  if (def.houseAgent) {
+    const house = houseAgentRow(picks.choiceTablePicks[HOUSE_CHOICE_TABLE_ID]?.[0])
+    if (!house?.chooseFrom) return []
+    return [...house.chooseFrom]
+  }
+  if (def.navigatorOrLanguage) {
+    const fork = picks.choiceTablePicks[NAVIGATOR_OR_LANGUAGE_ID]?.[0]
+    if (fork === NAVIGATOR_TOOLS) return [NAVIGATOR_TOOLS]
+    return []
+  }
+  return def.toolChoices?.from ?? []
+}
+
 export function backgroundSetupBlockingReasons(input: {
   def: BackgroundGrantDef | null
   picks: BackgroundGrantPicks
   /** True while a parent with variants is open and nothing chosen yet. */
   variantPending?: boolean
+  /** Languages already known from race. Clan crafter uses this for the Dwarvish rule. */
+  knownLanguages?: string[]
 }): string[] {
   const reasons: string[] = []
   if (input.variantPending) {
@@ -635,14 +819,38 @@ export function backgroundSetupBlockingReasons(input: {
     reasons.push('Нельзя выбрать один навык дважды.')
   }
 
-  const toolNeed = def.toolChoices?.count ?? 0
-  if (picks.tools.length !== toolNeed) {
+  if (def.houseAgent) {
+    const houseName = picks.choiceTablePicks[HOUSE_CHOICE_TABLE_ID]?.[0]
+    const house = houseAgentRow(houseName)
+    if (!house) {
+      reasons.push('Выбери дом.')
+    } else {
+      const expected = houseAgentToolsFor(house.labelRu, picks.tools)
+      const got = [...picks.tools].map((item) => item.trim().toLowerCase()).sort()
+      const want = expected.map((item) => item.toLowerCase()).sort()
+      if (got.join('|') !== want.join('|')) {
+        reasons.push(
+          house.chooseFrom
+            ? `Инструменты дома ${house.labelRu}: выбери недостающее из строки дома.`
+            : `Инструменты дома ${house.labelRu} выдаются по таблице домов.`,
+        )
+      }
+    }
+  } else if (def.navigatorOrLanguage) {
+    const fork = picks.choiceTablePicks[NAVIGATOR_OR_LANGUAGE_ID]?.[0]
+    if (fork !== NAVIGATOR_TOOLS && fork !== EXTRA_LANGUAGE) {
+      reasons.push('Выбери инструменты навигатора или ещё один язык.')
+    }
+  }
+
+  const toolNeed = effectiveToolNeed(def, picks)
+  if (!def.houseAgent && picks.tools.length !== toolNeed) {
     reasons.push(
       `Выбери инструменты: нужно ${toolNeed}, сейчас ${picks.tools.length}.`,
     )
-  } else if (def.toolChoices) {
+  } else if (!def.houseAgent && toolNeed > 0) {
     const allowed = new Set(
-      def.toolChoices.from.map((item) => item.toLowerCase()),
+      toolOptionsForBackground(def, picks).map((item) => item.toLowerCase()),
     )
     if (picks.tools.some((name) => !allowed.has(name.trim().toLowerCase()))) {
       reasons.push('Инструмент вне списка предыстории.')
@@ -655,9 +863,10 @@ export function backgroundSetupBlockingReasons(input: {
     reasons.push('Нельзя выбрать один инструмент дважды.')
   }
 
-  if (picks.languages.length !== def.languagesChoose) {
+  const langNeed = effectiveLanguageNeed(def, picks)
+  if (picks.languages.length !== langNeed) {
     reasons.push(
-      `Выбери языки: нужно ${def.languagesChoose}, сейчас ${picks.languages.length}.`,
+      `Выбери языки: нужно ${langNeed}, сейчас ${picks.languages.length}.`,
     )
   }
   if (
@@ -665,6 +874,28 @@ export function backgroundSetupBlockingReasons(input: {
     picks.languages.length
   ) {
     reasons.push('Нельзя выбрать один язык дважды.')
+  }
+  if (def.languagesFrom.length > 0) {
+    const allowed = new Set(def.languagesFrom.map((item) => languageKey(item)))
+    if (picks.languages.some((name) => !allowed.has(languageKey(name)))) {
+      reasons.push('Язык вне списка предыстории.')
+    }
+  }
+  if (def.languagesFromExotic.length > 0 && picks.languages.length === langNeed) {
+    const exotic = new Set(def.languagesFromExotic.map((item) => languageKey(item)))
+    if (!picks.languages.some((name) => exotic.has(languageKey(name)))) {
+      reasons.push('Один из языков должен быть экзотическим.')
+    }
+  }
+  if (def.slug === 'clan-crafter' && picks.languages.length === langNeed) {
+    const dwarvishKnown = clanCrafterDwarvishKnown(input.knownLanguages)
+    const picked = picks.languages[0] ? languageKey(picks.languages[0]) : ''
+    if (!dwarvishKnown && picked !== languageKey(DWARVISH_LANGUAGE)) {
+      reasons.push('Клановый ремесленник: дварфийский, пока этот язык ещё не известен.')
+    }
+    if (dwarvishKnown && picked === languageKey(DWARVISH_LANGUAGE)) {
+      reasons.push('Дварфийский уже известен: выбери другой язык.')
+    }
   }
 
   if (def.equipment.length > 0) {
@@ -737,10 +968,12 @@ export function backgroundSetupBlockingReasons(input: {
 export function validateBackgroundGrantPicks(input: {
   def: BackgroundGrantDef
   picks: BackgroundGrantPicks
+  knownLanguages?: string[]
 }): string | null {
   const reasons = backgroundSetupBlockingReasons({
     def: input.def,
     picks: input.picks,
+    knownLanguages: input.knownLanguages,
   })
   return reasons[0] ?? null
 }
@@ -820,6 +1053,10 @@ export function formatChoiceTableSummary(
   picks: BackgroundGrantPicks,
 ): string {
   const bits: string[] = []
+  const house = picks.choiceTablePicks[HOUSE_CHOICE_TABLE_ID]?.[0]
+  if (def.houseAgent && house) bits.push(`Дом: ${house}`)
+  const fork = picks.choiceTablePicks[NAVIGATOR_OR_LANGUAGE_ID]?.[0]
+  if (def.navigatorOrLanguage && fork) bits.push(fork)
   for (const table of def.choiceTables) {
     const selected = picks.choiceTablePicks[table.id] ?? []
     if (selected.length) bits.push(`${table.labelRu}: ${selected.join('; ')}`)

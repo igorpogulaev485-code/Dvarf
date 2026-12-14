@@ -35,6 +35,7 @@
     "selfcheck:race-naming": "tsx src/shared/dnd/raceNaming.selfcheck.ts",
     "selfcheck:feat-stealthy": "tsx src/shared/dnd/featGrants.stealthy.selfcheck.ts",
     "selfcheck:background-setup": "tsx src/shared/dnd/backgroundSetupValidation.selfcheck.ts",
+    "selfcheck:background-choices": "tsx src/shared/dnd/backgroundChoiceRules.selfcheck.ts",
     "selfcheck:race-effects-contract": "tsx src/shared/dnd/raceEffectsContract.selfcheck.ts",
     "selfcheck:racial-spells-sheet": "tsx --tsconfig tsconfig.app.json src/features/characters/racialSpellsSheet.selfcheck.ts",
     "selfcheck:race-create-choices": "tsx src/shared/dnd/raceCreateChoices.selfcheck.ts",
