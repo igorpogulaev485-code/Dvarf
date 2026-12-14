@@ -599,7 +599,10 @@ export function raceMovementSpecForPicks(input: {
     swim = extra.swim ?? swim
     fly = extra.fly ?? fly
   }
-  const legacy = resolveLegacyTraitChoice(input)
+  const legacy = resolveLegacyTraitChoice({
+    def: input.def,
+    picks: { legacyTraitId: input.picks.legacyTraitId ?? null },
+  })
   const legacyMove = legacy?.movement
   if (!legacyMove) return { climb, swim, fly }
   return {
