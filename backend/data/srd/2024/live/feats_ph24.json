@@ -297,7 +297,7 @@
     {
       "kind": "feat",
       "slug": "actor",
-      "name_ru": "Актёр",
+      "name_ru": "Артистичный",
       "name_en": "Actor",
       "source": "ph24",
       "sort_order": 211,
@@ -331,7 +331,7 @@
     {
       "kind": "feat",
       "slug": "athlete",
-      "name_ru": "Атлет",
+      "name_ru": "Атлетичный",
       "name_en": "Athlete",
       "source": "ph24",
       "sort_order": 212,
@@ -467,7 +467,7 @@
     {
       "kind": "feat",
       "slug": "crusher",
-      "name_ru": "Дробитель",
+      "name_ru": "Крушитель",
       "name_en": "Crusher",
       "source": "ph24",
       "sort_order": 216,
@@ -533,7 +533,7 @@
     {
       "kind": "feat",
       "slug": "dual-wielder",
-      "name_ru": "Мастер двуоружия",
+      "name_ru": "Использование двух оружий",
       "name_en": "Dual Wielder",
       "source": "ph24",
       "sort_order": 218,
@@ -632,7 +632,7 @@
     {
       "kind": "feat",
       "slug": "fey-touched",
-      "name_ru": "Отмеченный феями",
+      "name_ru": "Затронутый феями",
       "name_en": "Fey-Touched",
       "source": "ph24",
       "sort_order": 221,
@@ -699,7 +699,7 @@
     {
       "kind": "feat",
       "slug": "heavily-armored",
-      "name_ru": "Тяжелобронированный",
+      "name_ru": "Знаток тяжёлых доспехов",
       "name_en": "Heavily Armored",
       "source": "ph24",
       "sort_order": 223,
@@ -761,7 +761,7 @@
     {
       "kind": "feat",
       "slug": "inspiring-leader",
-      "name_ru": "Вдохновляющий лидер",
+      "name_ru": "Воодушевляющий лидер",
       "name_en": "Inspiring Leader",
       "source": "ph24",
       "sort_order": 225,
@@ -796,7 +796,7 @@
     {
       "kind": "feat",
       "slug": "keen-mind",
-      "name_ru": "Острый ум",
+      "name_ru": "Отличная память",
       "name_en": "Keen Mind",
       "source": "ph24",
       "sort_order": 226,
@@ -830,7 +830,7 @@
     {
       "kind": "feat",
       "slug": "lightly-armored",
-      "name_ru": "Легкобронированный",
+      "name_ru": "Знаток лёгких доспехов",
       "name_en": "Lightly Armored",
       "source": "ph24",
       "sort_order": 227,
@@ -955,7 +955,7 @@
     {
       "kind": "feat",
       "slug": "moderately-armored",
-      "name_ru": "Среднебронированный",
+      "name_ru": "Знаток средних доспехов",
       "name_en": "Moderately Armored",
       "source": "ph24",
       "sort_order": 231,
@@ -1018,7 +1018,7 @@
     {
       "kind": "feat",
       "slug": "observant",
-      "name_ru": "Наблюдательный",
+      "name_ru": "Внимательный",
       "name_en": "Observant",
       "source": "ph24",
       "sort_order": 233,
@@ -1175,7 +1175,7 @@
     {
       "kind": "feat",
       "slug": "ritual-caster",
-      "name_ru": "Заклинатель ритуалов",
+      "name_ru": "Ритуальный заклинатель",
       "name_en": "Ritual Caster",
       "source": "ph24",
       "sort_order": 238,
@@ -1246,7 +1246,7 @@
     {
       "kind": "feat",
       "slug": "shadow-touched",
-      "name_ru": "Отмеченный тенями",
+      "name_ru": "Затронутый тенью",
       "name_en": "Shadow-Touched",
       "source": "ph24",
       "sort_order": 240,
@@ -1312,7 +1312,7 @@
     {
       "kind": "feat",
       "slug": "shield-master",
-      "name_ru": "Мастер щита",
+      "name_ru": "Мастер щитов",
       "name_en": "Shield Master",
       "source": "ph24",
       "sort_order": 242,
@@ -1367,7 +1367,7 @@
     {
       "kind": "feat",
       "slug": "skulker",
-      "name_ru": "Скрытный",
+      "name_ru": "Проныра",
       "name_en": "Skulker",
       "source": "ph24",
       "sort_order": 244,
@@ -1468,7 +1468,7 @@
     {
       "kind": "feat",
       "slug": "spell-sniper",
-      "name_ru": "Заклинательный снайпер",
+      "name_ru": "Меткие заклинания",
       "name_en": "Spell Sniper",
       "source": "ph24",
       "sort_order": 247,
@@ -1500,7 +1500,7 @@
     {
       "kind": "feat",
       "slug": "telekinetic",
-      "name_ru": "Телекинез",
+      "name_ru": "Телекинетик",
       "name_en": "Telekinetic",
       "source": "ph24",
       "sort_order": 248,
@@ -1649,7 +1649,7 @@
     {
       "kind": "feat",
       "slug": "healer",
-      "name_ru": "Целитель",
+      "name_ru": "Лекарь",
       "name_en": "Healer",
       "source": "ph24",
       "sort_order": 103,
@@ -1670,7 +1670,7 @@
     {
       "kind": "feat",
       "slug": "lucky",
-      "name_ru": "Везучий",
+      "name_ru": "Везунчик",
       "name_en": "Lucky",
       "source": "ph24",
       "sort_order": 104,

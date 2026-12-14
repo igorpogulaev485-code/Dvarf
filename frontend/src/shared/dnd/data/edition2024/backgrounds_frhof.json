@@ -80,7 +80,7 @@
         "origin_feat": {
           "id": "skilled",
           "slug": "skilled",
-          "name_ru": "Умелый",
+          "name_ru": "Одарённый",
           "name_en": "Skilled"
         },
         "skill_proficiencies": [
@@ -126,7 +126,7 @@
         "origin_feat": {
           "id": "healer",
           "slug": "healer",
-          "name_ru": "Целитель",
+          "name_ru": "Лекарь",
           "name_en": "Healer"
         },
         "skill_proficiencies": [
@@ -542,7 +542,7 @@
         "origin_feat": {
           "id": "lucky",
           "slug": "lucky",
-          "name_ru": "Везучий",
+          "name_ru": "Везунчик",
           "name_en": "Lucky"
         },
         "skill_proficiencies": [
@@ -726,7 +726,7 @@
         "origin_feat": {
           "id": "savage-attacker",
           "slug": "savage-attacker",
-          "name_ru": "Свирепый атакующий",
+          "name_ru": "Дикий атакующий",
           "name_en": "Savage Attacker"
         },
         "skill_proficiencies": [

@@ -7,6 +7,9 @@ import json
 from pathlib import Path
 from typing import Any
 
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+
 MIGRATION = (
     Path(__file__).resolve().parents[1]
     / "alembic/versions/b14featcat01_feats2014_catalog_data.py"
@@ -153,3 +156,6 @@ def test_revision_follows_background_gold() -> None:
     mod = _load()
     assert mod.revision == "b14featcat01"
     assert mod.down_revision == "b14bggold01"
+    cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    script = ScriptDirectory.from_config(cfg)
+    assert script.get_heads() == ["b14featcat01"]
