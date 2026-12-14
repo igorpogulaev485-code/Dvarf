@@ -81,11 +81,13 @@ const ASI_SCORE_LABELS: Record<AbilityKey, string> = {
 }
 
 /** Short label for ASI ledger row in abilities/features UI. */
-export function formatAppliedClassAsiLabel(entry: AppliedClassAsi): string {
+export function formatAppliedClassAsiLabel(
+  entry: AppliedClassAsi,
+  featNameRu?: string | null,
+): string {
   if (entry.resolution.kind === 'feat') {
-    return entry.resolution.featSlug
-      ? `черта «${entry.resolution.featSlug}»`
-      : 'черта'
+    const name = featNameRu?.trim() || entry.resolution.featSlug
+    return name ? `черта «${name}»` : 'черта'
   }
   const parts: string[] = []
   for (const [key, amount] of Object.entries(entry.bonuses) as Array<

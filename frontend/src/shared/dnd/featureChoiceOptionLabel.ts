@@ -89,7 +89,7 @@ export const FEATURE_OPTION_LABELS_RU: Record<string, string> = {
   protector: 'Защитник',
   plus2: '+2 к одной характеристике',
   plus1x2: '+1 к двум характеристикам',
-  feat_coming_soon: 'Черта (скоро)',
+  feat_coming_soon: 'Черта',
   trip: 'Сбить с ног',
   push_15ft: 'Оттолкнуть на 15 фт.',
   no_reactions: 'Без реакций',

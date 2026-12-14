@@ -2519,7 +2519,14 @@ function FeatureRow({
   const asiEntry = isAsiFeature(feature)
     ? findAppliedClassAsi(classAsi, feature.classEntryId, feature.id)
     : null
-  const asiLabel = asiEntry ? formatAppliedClassAsiLabel(asiEntry) : null
+  const asiFeatResolution =
+    asiEntry?.resolution.kind === 'feat' ? asiEntry.resolution : null
+  const asiFeatName = asiFeatResolution
+    ? featGrants.find((row) => row.id === asiFeatResolution.featGrantId)?.nameRu ??
+      featGrants.find((row) => row.slug === asiFeatResolution.featSlug)?.nameRu ??
+      null
+    : null
+  const asiLabel = asiEntry ? formatAppliedClassAsiLabel(asiEntry, asiFeatName) : null
   const isAsi = isAsiFeature(feature)
 
   const choiceMulti =

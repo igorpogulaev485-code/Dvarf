@@ -21,7 +21,7 @@ import {
   resolveDisplayFlySpeed,
 } from '../../../shared/dnd/b08RaceCombat'
 import { aggregateGearEffects } from '../gearEffects'
-import { fightingStyleFromFeatGrants, sumFeatInitiativeBonus, sumFeatPassiveBonus, type AppliedFeatGrant } from '../../../shared/dnd/featGrants'
+import { fightingStyleFromFeatGrants, resolveFeatResourceMax, sumFeatInitiativeBonus, sumFeatPassiveBonus, type AppliedFeatGrant } from '../../../shared/dnd/featGrants'
 import { buildAsiFeatGrantFromCatalog, findMissingAsiFeatEntries, matchFeatCatalogEntry } from '../asiFeatHydrate'
 import { hydrateManeuversFromSubclassGrants } from '../../../shared/dnd/battleMasterManeuverBridge'
 import { hydrateSwordsFightingStyleFromGrants } from '../../../shared/dnd/swordsFightingStyleBridge'
@@ -854,6 +854,34 @@ export function useSheetEditorPart2(model: SheetModel) {
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot backfill
   }, [model.draft.featGrants, model.draft.spells.known, model.draft.classes])
+
+  // Create used to store the feat card and drop its resource pool. Restore missing pools.
+  useEffect(() => {
+    model.setDraft((prev) => {
+      let resources = prev.play.resources
+      let changed = false
+      const level = totalCharacterLevel(prev.classes)
+      for (const grant of prev.featGrants) {
+        const pool = grant.applied.resource
+        if (!pool) continue
+        const id = `feat-grant:${grant.id}:${pool.pool_id}`
+        if (resources.some((row) => row.id === id)) continue
+        resources = [
+          ...resources,
+          {
+            id,
+            name: pool.pool_name_ru,
+            max: resolveFeatResourceMax(pool, level),
+            used: 0,
+            reset: pool.recovery === 'short_rest' ? 'short' : 'long',
+          },
+        ]
+        changed = true
+      }
+      if (!changed) return prev
+      return { ...prev, play: { ...prev.play, resources } }
+    })
+  }, [model.draft.featGrants])
 
   // Older create discarded ASI→feat packages; rebuild Alert/Mobile/etc. from catalog once.
   useEffect(() => {
