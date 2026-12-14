@@ -487,8 +487,8 @@
 .mobile-vitals__collapse-who strong {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   font-family: var(--font-display, "Source Serif 4", Georgia, serif);
   font-size: 0.95rem;
   color: var(--accent);

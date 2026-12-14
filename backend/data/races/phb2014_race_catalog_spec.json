@@ -41,7 +41,7 @@
         "Лёгкий молот",
         "Боевой молот"
       ],
-      "traits_text": "Дварф (2014): +2 Тел. Скорость 25 фт (не снижается тяжёлым доспехом). Тёмное зрение 60 фт. Устойчивость к яду. Владение топорами и молотами. Инструменты камнетёса/кузнеца/пивовара — на выбор.",
+      "traits_text": "Дварф (2014): +2 Тел. Скорость 25 фт (не снижается тяжёлым доспехом). Тёмное зрение 60 фт. Устойчивость к яду. Владение топорами и молотами. Инструменты каменщика/кузнеца/пивовара — на выбор.",
       "subrace_required": true,
       "naming": {
         "patterns": [
@@ -263,11 +263,11 @@
     },
     {
       "slug": "duergar",
-      "name_ru": "Дварф (дуэргар)",
+      "name_ru": "Дварф (дуэргар, SCAG)",
       "name_en": "Duergar",
       "parent_slug": "dwarf",
       "selectable": true,
-      "source": "mpmm",
+      "source": "scag",
       "sort_order": 13,
       "speed": 25,
       "size": "medium",
@@ -278,8 +278,7 @@
       },
       "languages": [
         "Общий",
-        "Дварфийский",
-        "Подземный"
+        "Дварфийский"
       ],
       "languages_choose": 0,
       "tool_choices": {
@@ -296,7 +295,7 @@
         "Лёгкий молот",
         "Боевой молот"
       ],
-      "traits_text": "Дуэргар (MPMM): ASI гибкий или дварфийские. Тёмное зрение 120. Псионическая стойкость: преимущество на спасброски от очарования и ошеломления. Сопротивление яду. Увеличение/уменьшение и Невидимость — расовые заклинания (с уровней по книге).",
+      "traits_text": "Дуэргар (SCAG, 2014): +2 Тел, +1 Сил. Скорость 25. Тёмное зрение 120. Дварфийская устойчивость: сопротивление яду и преимущество на спасброски от яда. Устойчивость дуэргара: преимущество на спасброски от иллюзий, очарования и паралича. Магия дуэргара: Увеличение/уменьшение с 3 ур. и Невидимость с 5 ур., только на себя, 1/длинный отдых, характеристика Интеллект. Чувствительность к солнцу. Владение топорами и молотами. Инструменты на выбор. Языки: Общий и Дварфийский.",
       "content_layer": "community_ref",
       "damage_resistances": [
         "яд"
@@ -312,6 +311,33 @@
           "name_ru": "Устойчивость дуэргаров",
           "summary_ru": "Сопротивление урону ядом."
         }
+      ],
+      "racial_spells": [
+        {
+          "id": "enlarge_reduce",
+          "spell_slug": "enlarge_reduce",
+          "name_ru": "Увеличение/уменьшение",
+          "level": 2,
+          "grant": "innate",
+          "unlock_level": 3,
+          "casting_ability": "int",
+          "notes_ru": "только на себя; 1/длинный отдых"
+        },
+        {
+          "id": "invisibility",
+          "spell_slug": "invisibility",
+          "name_ru": "Невидимость",
+          "level": 2,
+          "grant": "innate",
+          "unlock_level": 5,
+          "casting_ability": "int",
+          "notes_ru": "только на себя; 1/длинный отдых"
+        }
+      ],
+      "version_family": "duergar",
+      "rules_version": "scag",
+      "alternate_slugs": [
+        "duergar_mpmm"
       ]
     },
     {
@@ -432,7 +458,7 @@
         "con": 2,
         "int": 1
       },
-      "traits_text": "Дварф (метка опеки, ERLW): +2 Тел, +1 Инт. Дварфские черты. Интуиция стража (d4 к Анализу / воровским инструментам). Охрана и печати: Тревога и Доспехи мага; с 3 ур. — Волшебный замок (1/длинный отдых, ИНТ). Заклинания метки — если есть классовое колдовство.",
+      "traits_text": "Дварф (метка опеки, ERLW): +2 Тел, +1 Инт. Метка заменяет только прирост характеристик. Дварфийская устойчивость: сопротивление яду. Знание камня. Боевая подготовка дварфов. Интуиция стража. Охрана и печати: Тревога и Доспехи мага; с 3 ур. Волшебный замок. Список метки: Тревога и Доспех Агатиса.",
       "racial_spells": [
         {
           "id": "alarm",
@@ -474,9 +500,9 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "list_mage_armor",
-          "spell_slug": "mage_armor",
-          "name_ru": "Доспехи мага",
+          "id": "list_armor_of_agathys",
+          "spell_slug": "armor_of_agathys",
+          "name_ru": "Доспех Агатиса",
           "level": 1,
           "grant": "spell_list",
           "unlock_level": 1,
@@ -492,7 +518,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "knock",
+          "id": "list_knock",
           "spell_slug": "knock",
           "name_ru": "Стук",
           "level": 2,
@@ -501,7 +527,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "glyph_of_warding",
+          "id": "list_glyph_of_warding",
           "spell_slug": "glyph_of_warding",
           "name_ru": "Символ охраны",
           "level": 3,
@@ -510,7 +536,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "magic_circle",
+          "id": "list_magic_circle",
           "spell_slug": "magic_circle",
           "name_ru": "Магический круг",
           "level": 3,
@@ -519,7 +545,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "leomunds_secret_chest",
+          "id": "list_leomunds_secret_chest",
           "spell_slug": "leomunds_secret_chest",
           "name_ru": "Тайный сундук Леомунда",
           "level": 4,
@@ -528,7 +554,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "mordenkainens_faithful_hound",
+          "id": "list_mordenkainens_faithful_hound",
           "spell_slug": "mordenkainens_faithful_hound",
           "name_ru": "Верный пёс Морденкайнена",
           "level": 4,
@@ -537,7 +563,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "antilife_shell",
+          "id": "list_antilife_shell",
           "spell_slug": "antilife_shell",
           "name_ru": "Преграда жизни",
           "level": 5,
@@ -559,6 +585,9 @@
             "Воровские инструменты"
           ]
         }
+      ],
+      "damage_resistances": [
+        "яд"
       ]
     },
     {
@@ -894,11 +923,11 @@
     },
     {
       "slug": "eladrin",
-      "name_ru": "Эльф (эладрин)",
+      "name_ru": "Эльф (эладрин, MToF)",
       "name_en": "Eladrin",
       "parent_slug": "elf",
       "selectable": true,
-      "source": "mpmm",
+      "source": "mtf",
       "sort_order": 24,
       "speed": 30,
       "size": "medium",
@@ -915,7 +944,7 @@
       "skill_proficiencies": [
         "perception"
       ],
-      "traits_text": "Эладрин (MPMM): ASI гибкий. Тёмное зрение 60. Наследие фей. Шаг фей: бонусным действием телепорт до 30 фт (ПБ раз / длинный отдых). С 3 ур. сезонный эффект (осень/зима/весна/лето) при телепорте. Сезон можно сменить после длинного отдыха.",
+      "traits_text": "Эладрин (MToF, 2014): +2 Лов, +1 Хар. Тёмное зрение 60. Наследие фей. Шаг фей: бонусным действием телепорт до 30 фт, 1/короткий или длинный отдых. Сезон (осень, зима, весна, лето) выбирается при создании и меняет эффект Шага фей. Языки: Общий и Эльфийский.",
       "content_layer": "community_ref",
       "trait_cards": [
         {
@@ -946,15 +975,20 @@
           "id": "summer",
           "label_ru": "Лето"
         }
+      ],
+      "version_family": "eladrin",
+      "rules_version": "mtf",
+      "alternate_slugs": [
+        "eladrin_mpmm"
       ]
     },
     {
       "slug": "sea_elf",
-      "name_ru": "Эльф (морской)",
+      "name_ru": "Эльф (морской, MToF)",
       "name_en": "Sea Elf",
       "parent_slug": "elf",
       "selectable": true,
-      "source": "mpmm",
+      "source": "mtf",
       "sort_order": 25,
       "speed": 30,
       "size": "medium",
@@ -978,14 +1012,11 @@
         "Лёгкий арбалет",
         "Сеть"
       ],
-      "traits_text": "Морской эльф (MPMM): ASI гибкий или +2 Лов/+1 Тел. Тёмное зрение 60. Наследие фей. Скорость плавания равна ходьбе. Дитя моря: дыхание воздухом и водой; сопротивление холоду. Друг моря: можете передавать простые идеи любому зверю со скоростью плавания.",
+      "traits_text": "Морской эльф (MToF, 2014): +2 Лов, +1 Тел. Тёмное зрение 60. Наследие фей. Владение копьём, трезубцем, лёгким арбалетом и сетью. Скорость плавания 30 фт. Дитя моря: дыхание воздухом и водой. Друг моря. Языки: Общий, Эльфийский, Акван. Сопротивления холоду в этой версии нет.",
       "movement": {
         "swim": 30
       },
       "content_layer": "community_ref",
-      "damage_resistances": [
-        "холод"
-      ],
       "trait_cards": [
         {
           "id": "fey_ancestry",
@@ -1002,15 +1033,20 @@
           "name_ru": "Друг моря",
           "summary_ru": "Передача простых идей зверям со скоростью плавания."
         }
+      ],
+      "version_family": "sea_elf",
+      "rules_version": "mtf",
+      "alternate_slugs": [
+        "sea_elf_mpmm"
       ]
     },
     {
       "slug": "shadar_kai",
-      "name_ru": "Эльф (шадар-кай)",
+      "name_ru": "Эльф (шадар-кай, MToF)",
       "name_en": "Shadar-kai",
       "parent_slug": "elf",
       "selectable": true,
-      "source": "mpmm",
+      "source": "mtf",
       "sort_order": 26,
       "speed": 30,
       "size": "medium",
@@ -1027,7 +1063,7 @@
       "skill_proficiencies": [
         "perception"
       ],
-      "traits_text": "Шадар-кай (MPMM): ASI гибкий. Тёмное зрение 60. Наследие фей. Сопротивление некротике. Благословение Королевы воронов: бонусным действием телепорт до 30 фт (ПБ раз / длинный отдых); с 3 ур. после телепорта — сопротивление всему урону до начала следующего хода.",
+      "traits_text": "Шадар-кай (MToF, 2014): +2 Лов, +1 Тел. Тёмное зрение 60. Наследие фей. Сопротивление некротическому урону. Благословение Королевы воронов: телепорт до 30 фт, 1/длинный отдых. Языки: Общий и Эльфийский.",
       "content_layer": "community_ref",
       "damage_resistances": [
         "некротический"
@@ -1048,6 +1084,11 @@
           "name_ru": "Благословение Королевы воронов",
           "summary_ru": "Бонусным: телепорт 30 фт (ПБ/LR); с 3 ур. сопротивление всему урону до начала следующего хода."
         }
+      ],
+      "version_family": "shadar_kai",
+      "rules_version": "mtf",
+      "alternate_slugs": [
+        "shadar_kai_mpmm"
       ]
     },
     {
@@ -1599,9 +1640,9 @@
           "name_ru": "Малое восстановление",
           "level": 2,
           "grant": "innate",
-          "unlock_level": 1,
+          "unlock_level": 3,
           "casting_ability": "wis",
-          "notes_ru": "1/длинный отдых"
+          "notes_ru": "1/длинный отдых; с 3 ур."
         },
         {
           "id": "list_cure_wounds",
@@ -1667,9 +1708,9 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "death_ward",
-          "spell_slug": "death_ward",
-          "name_ru": "Защита от смерти",
+          "id": "list_aura_of_life",
+          "spell_slug": "aura_of_life",
+          "name_ru": "Аура жизни",
           "level": 4,
           "grant": "spell_list",
           "unlock_level": 1,
@@ -1753,43 +1794,43 @@
           "notes_ru": "1/длинный отдых"
         },
         {
-          "id": "list_purify_food_and_drink",
-          "spell_slug": "purify_food_and_drink",
-          "name_ru": "Очищение пищи и питья",
+          "id": "list_goodberry",
+          "spell_slug": "goodberry",
+          "name_ru": "Чудо-ягоды",
           "level": 1,
           "grant": "spell_list",
           "unlock_level": 1,
           "notes_ru": "список метки"
         },
         {
-          "id": "list_unseen_servant",
-          "spell_slug": "unseen_servant",
-          "name_ru": "Невидимый слуга",
+          "id": "list_sleep",
+          "spell_slug": "sleep",
+          "name_ru": "Усыпление",
           "level": 1,
           "grant": "spell_list",
           "unlock_level": 1,
           "notes_ru": "список метки"
         },
         {
-          "id": "gentle_repose",
-          "spell_slug": "gentle_repose",
-          "name_ru": "Покой",
+          "id": "list_aid",
+          "spell_slug": "aid",
+          "name_ru": "Подмога",
           "level": 2,
           "grant": "spell_list",
           "unlock_level": 1,
           "notes_ru": "список метки"
         },
         {
-          "id": "ray_of_enfeeblement",
-          "spell_slug": "ray_of_enfeeblement",
-          "name_ru": "Луч слабости",
+          "id": "list_calm_emotions",
+          "spell_slug": "calm_emotions",
+          "name_ru": "Умиротворение",
           "level": 2,
           "grant": "spell_list",
           "unlock_level": 1,
           "notes_ru": "список метки"
         },
         {
-          "id": "create_food_and_water",
+          "id": "list_create_food_and_water",
           "spell_slug": "create_food_and_water",
           "name_ru": "Сотворение пищи и воды",
           "level": 3,
@@ -1798,7 +1839,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "leomunds_tiny_hut",
+          "id": "list_leomunds_tiny_hut",
           "spell_slug": "leomunds_tiny_hut",
           "name_ru": "Хижина Леомунда",
           "level": 3,
@@ -1807,7 +1848,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "aura_of_purity",
+          "id": "list_aura_of_purity",
           "spell_slug": "aura_of_purity",
           "name_ru": "Аура очищения",
           "level": 4,
@@ -1816,7 +1857,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "mordenkainens_private_sanctum",
+          "id": "list_mordenkainens_private_sanctum",
           "spell_slug": "mordenkainens_private_sanctum",
           "name_ru": "Уединение Морденкайнена",
           "level": 4,
@@ -1825,7 +1866,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "hallow",
+          "id": "list_hallow",
           "spell_slug": "hallow",
           "name_ru": "Святилище",
           "level": 5,
@@ -1845,7 +1886,7 @@
           ],
           "tools": [
             "Инструменты пивовара",
-            "Инструменты повара"
+            "Кухонная утварь"
           ]
         }
       ]
@@ -2105,9 +2146,10 @@
         "con": 1
       },
       "languages": [
-        "Общий"
+        "Общий",
+        "Гоблинский"
       ],
-      "languages_choose": 1,
+      "languages_choose": 0,
       "traits_text": "Человек (метка поиска, ERLW): +2 Муд, +1 Тел (вместо PHB). Тёмное зрение 60. Интуиция охотника (d4 к Восприятию / Выживанию). Магия искателя: Метка охотника; с 3 ур. Поиск предмета (МУД). Заклинания метки — если есть классовое колдовство. Язык на выбор.",
       "racial_spells": [
         {
@@ -2405,7 +2447,7 @@
           "Инструменты плотника",
           "Инструменты картографа",
           "Инструменты сапожника",
-          "Инструменты повара",
+          "Кухонная утварь",
           "Инструменты стеклодува",
           "Инструменты ювелира",
           "Инструменты кожевника",
@@ -2486,9 +2528,9 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "glyph_of_warding",
-          "spell_slug": "glyph_of_warding",
-          "name_ru": "Символ охраны",
+          "id": "list_conjure_barrage",
+          "spell_slug": "conjure_barrage",
+          "name_ru": "Призыв заграждения",
           "level": 3,
           "grant": "spell_list",
           "unlock_level": 1,
@@ -2572,7 +2614,7 @@
           "level": 2,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "int",
+          "casting_ability": "dex",
           "notes_ru": "Магический проход; 1/длинный отдых"
         },
         {
@@ -3336,14 +3378,14 @@
       ],
       "languages_choose": 0,
       "tool_proficiencies": [
-        "Инструменты ремонтника"
+        "Инструменты жестянщика"
       ],
-      "traits_text": "Гном (скальный, 2014): +2 Инт, +1 Тел. Гномьи черты + знание ремесла и болтун-механизм. Владение инструментами ремонтника.",
+      "traits_text": "Гном (скальный, 2014): +2 Инт, +1 Тел. Гномьи черты + знание ремесла и болтун-механизм. Владение инструментами жестянщика.",
       "content_layer": "community_ref"
     },
     {
       "slug": "deep_gnome",
-      "name_ru": "Гном (глубинный)",
+      "name_ru": "Гном (глубинный, MToF)",
       "name_en": "Deep Gnome (Svirfneblin)",
       "parent_slug": "gnome",
       "selectable": true,
@@ -3363,7 +3405,12 @@
       ],
       "languages_choose": 0,
       "traits_text": "Гном (глубинный / свирфнеблин, EE/MToF): +2 Инт, +1 Лов. Гномьи черты. Превосходное тёмное зрение 120 фт. Каменная маскировка (преимущество Скрытности в каменистой местности). Язык: Подземный.",
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "version_family": "deep_gnome",
+      "rules_version": "mtf",
+      "alternate_slugs": [
+        "deep_gnome_mpmm"
+      ]
     },
     {
       "slug": "mark_of_scribing",
@@ -3407,13 +3454,14 @@
           "casting_ability": "int"
         },
         {
-          "id": "illusory_script",
-          "spell_slug": "illusory_script",
-          "name_ru": "Иллюзорное письмо",
-          "level": 1,
+          "id": "magic_mouth",
+          "spell_slug": "magic_mouth",
+          "name_ru": "Волшебные уста",
+          "level": 2,
           "grant": "innate",
-          "unlock_level": 1,
-          "casting_ability": "int"
+          "unlock_level": 3,
+          "casting_ability": "int",
+          "notes_ru": "1/длинный отдых"
         },
         {
           "id": "list_comprehend_languages",
@@ -3434,7 +3482,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "animal_messenger",
+          "id": "list_animal_messenger",
           "spell_slug": "animal_messenger",
           "name_ru": "Животный посыльный",
           "level": 2,
@@ -3443,7 +3491,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "silence",
+          "id": "list_silence",
           "spell_slug": "silence",
           "name_ru": "Тишина",
           "level": 2,
@@ -3452,7 +3500,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "sending",
+          "id": "list_sending",
           "spell_slug": "sending",
           "name_ru": "Послание",
           "level": 3,
@@ -3461,7 +3509,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "tongues",
+          "id": "list_tongues",
           "spell_slug": "tongues",
           "name_ru": "Языки",
           "level": 3,
@@ -3470,7 +3518,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "arcane_eye",
+          "id": "list_arcane_eye",
           "spell_slug": "arcane_eye",
           "name_ru": "Магический глаз",
           "level": 4,
@@ -3479,16 +3527,16 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "confusion",
-          "spell_slug": "confusion",
-          "name_ru": "Смятение",
+          "id": "list_divination",
+          "spell_slug": "divination",
+          "name_ru": "Предсказание",
           "level": 4,
           "grant": "spell_list",
           "unlock_level": 1,
           "notes_ru": "список метки"
         },
         {
-          "id": "dream",
+          "id": "list_dream",
           "spell_slug": "dream",
           "name_ru": "Сон",
           "level": 5,
@@ -3507,8 +3555,7 @@
             "history"
           ],
           "tools": [
-            "Инструменты каллиграфа",
-            "Инструменты фальсификатора"
+            "Инструменты каллиграфа"
           ]
         }
       ]
@@ -3677,7 +3724,7 @@
       "selectable": true,
       "source": "scag",
       "sort_order": 71,
-      "speed": 35,
+      "speed": 30,
       "size": "medium",
       "darkvision": 60,
       "ability_bonuses": {
@@ -3696,14 +3743,30 @@
         "Эльфийский"
       ],
       "languages_choose": 1,
-      "weapon_proficiencies": [
-        "Длинный меч",
-        "Короткий меч",
-        "Короткий лук",
-        "Длинный лук"
-      ],
-      "traits_text": "Полуэльф (лесной, SCAG): +2 Хар и +1 к двум другим. Вместо универсальности навыков — эльфийское оружие / скорость 35 / маскировка в дикой местности (в каталоге: оружие + скорость 35; маскировка в тексте). Наследие фей. Язык на выбор.",
-      "content_layer": "community_ref"
+      "traits_text": "Полуэльф (лесной, SCAG): +2 Хар и +1 к двум другим. Наследие фей. Вместо универсальности навыков выбери одну черту: владение эльфийским оружием, быстрые ноги (скорость 35) или маска дикой природы. Скорость 35 только при выборе быстрых ног. Язык на выбор.",
+      "content_layer": "community_ref",
+      "legacy_trait_choices": [
+        {
+          "id": "elf_weapon_training",
+          "label_ru": "Владение эльфийским оружием",
+          "weapon_proficiencies": [
+            "Длинный меч",
+            "Короткий меч",
+            "Короткий лук",
+            "Длинный лук"
+          ]
+        },
+        {
+          "id": "fleet_of_foot",
+          "label_ru": "Быстрые ноги",
+          "speed": 35
+        },
+        {
+          "id": "mask_of_the_wild",
+          "label_ru": "Маска дикой природы",
+          "summary_ru": "Можно прятаться, будучи лишь слегка заслонённым листвой, сильным дождём, снегопадом, туманом или другим природным явлением."
+        }
+      ]
     },
     {
       "slug": "half_elf_high",
@@ -3870,7 +3933,7 @@
         "Эльфийский"
       ],
       "languages_choose": 1,
-      "traits_text": "Полуэльф (метка обнаружения, ERLW): +2 Муд и +1 к другой (вместо PHB ASI/навыков). Интуиция сыщика (d4 к Анализу / Проницательности). Чутьё угроз: Обнаружение магии и Обнаружение яда (1/длинный отдых, МУД). Заклинания метки — если есть классовое колдовство. Наследие фей.",
+      "traits_text": "Полуэльф (метка обнаружения, ERLW): +2 Инт и +1 к другой (вместо PHB ASI/навыков). Интуиция сыщика (d4 к Анализу / Проницательности). Чутьё угроз: Обнаружение магии и Обнаружение яда (1/длинный отдых, ИНТ). Заклинания метки — если есть классовое колдовство. Наследие фей.",
       "racial_spells": [
         {
           "id": "detect_magic",
@@ -3879,7 +3942,7 @@
           "level": 1,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "wis",
+          "casting_ability": "int",
           "notes_ru": "Чутьё угроз"
         },
         {
@@ -3889,7 +3952,7 @@
           "level": 1,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "wis"
+          "casting_ability": "int"
         },
         {
           "id": "see_invisibility",
@@ -3898,7 +3961,7 @@
           "level": 2,
           "grant": "innate",
           "unlock_level": 3,
-          "casting_ability": "wis",
+          "casting_ability": "int",
           "notes_ru": "1/длинный отдых"
         },
         {
@@ -3920,25 +3983,25 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "list_see_invisibility",
-          "spell_slug": "see_invisibility",
-          "name_ru": "Видение невидимого",
+          "id": "list_detect_thoughts",
+          "spell_slug": "detect_thoughts",
+          "name_ru": "Обнаружение мыслей",
           "level": 2,
           "grant": "spell_list",
           "unlock_level": 1,
           "notes_ru": "список метки"
         },
         {
-          "id": "zone_of_truth",
-          "spell_slug": "zone_of_truth",
-          "name_ru": "Зона истины",
+          "id": "list_find_traps",
+          "spell_slug": "find_traps",
+          "name_ru": "Поиск ловушек",
           "level": 2,
           "grant": "spell_list",
           "unlock_level": 1,
           "notes_ru": "список метки"
         },
         {
-          "id": "clairvoyance",
+          "id": "list_clairvoyance",
           "spell_slug": "clairvoyance",
           "name_ru": "Ясновидение",
           "level": 3,
@@ -3947,7 +4010,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "nondetection",
+          "id": "list_nondetection",
           "spell_slug": "nondetection",
           "name_ru": "Необнаружимость",
           "level": 3,
@@ -3956,7 +4019,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "arcane_eye",
+          "id": "list_arcane_eye",
           "spell_slug": "arcane_eye",
           "name_ru": "Магический глаз",
           "level": 4,
@@ -3965,7 +4028,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "divination",
+          "id": "list_divination",
           "spell_slug": "divination",
           "name_ru": "Предсказание",
           "level": 4,
@@ -3974,7 +4037,7 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "legend_lore",
+          "id": "list_legend_lore",
           "spell_slug": "legend_lore",
           "name_ru": "Знание легенд",
           "level": 5,
@@ -4103,18 +4166,18 @@
           "notes_ru": "список метки"
         },
         {
-          "id": "storm_sphere",
-          "spell_slug": "storm_sphere",
-          "name_ru": "Сфера бури",
+          "id": "list_control_water",
+          "spell_slug": "control_water",
+          "name_ru": "Власть над водами",
           "level": 4,
           "grant": "spell_list",
           "unlock_level": 1,
           "notes_ru": "список метки"
         },
         {
-          "id": "control_winds",
-          "spell_slug": "control_winds",
-          "name_ru": "Управление ветрами",
+          "id": "list_conjure_elemental",
+          "spell_slug": "conjure_elemental",
+          "name_ru": "Призыв элементаля",
           "level": 5,
           "grant": "spell_list",
           "unlock_level": 1,
@@ -4399,13 +4462,10 @@
       },
       "languages": [
         "Общий",
-        "Орочий"
+        "Гоблинский"
       ],
       "languages_choose": 0,
-      "skill_proficiencies": [
-        "perception"
-      ],
-      "traits_text": "Полуорк (метка поиска, ERLW): +2 Муд, +1 Тел (вместо PHB ASI). Интуиция охотника (d4 к Восприятию / Выживанию). Магическое чутьё: Обнаружение магии и Поиск предмета (1/длинный отдых, МУД). Заклинания метки — если есть классовое колдовство. Тёмное зрение 60.",
+      "traits_text": "Полуорк (метка поиска, ERLW): +2 Муд, +1 Тел. Метка заменяет черты полуорка, включая Пугающий вид: владения Восприятием эта метка не даёт. Интуиция охотника (к4 к Восприятию и Выживанию). Магия искателя: Метка охотника; с 3 ур. Поиск предмета (Мудрость). Языки: Общий и Гоблинский.",
       "racial_spells": [
         {
           "id": "hunters_mark",
@@ -4992,7 +5052,10 @@
           "casting_ability": "cha"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "damage_resistances": [
+        "огонь"
+      ]
     },
     {
       "slug": "tiefling_dispater",
@@ -5045,7 +5108,10 @@
           "casting_ability": "cha"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "damage_resistances": [
+        "огонь"
+      ]
     },
     {
       "slug": "tiefling_fierna",
@@ -5098,7 +5164,10 @@
           "casting_ability": "cha"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "damage_resistances": [
+        "огонь"
+      ]
     },
     {
       "slug": "tiefling_glasya",
@@ -5151,7 +5220,10 @@
           "casting_ability": "cha"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "damage_resistances": [
+        "огонь"
+      ]
     },
     {
       "slug": "tiefling_levistus",
@@ -5204,7 +5276,10 @@
           "casting_ability": "cha"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "damage_resistances": [
+        "огонь"
+      ]
     },
     {
       "slug": "tiefling_mammon",
@@ -5257,7 +5332,10 @@
           "casting_ability": "cha"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "damage_resistances": [
+        "огонь"
+      ]
     },
     {
       "slug": "tiefling_mephistopheles",
@@ -5310,7 +5388,10 @@
           "casting_ability": "cha"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "damage_resistances": [
+        "огонь"
+      ]
     },
     {
       "slug": "tiefling_zariel",
@@ -5363,7 +5444,10 @@
           "casting_ability": "cha"
         }
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "damage_resistances": [
+        "огонь"
+      ]
     },
     {
       "slug": "tiefling_feral",
@@ -5386,7 +5470,250 @@
         "int": 1
       },
       "traits_text": "Тифлинг (звероподобный, SCAG): +2 Лов, +1 Инт (вместо PHB ASI). Тёмное зрение 60. Сопротивление огню. Адское наследие PHB (или согласуй с Мастером вариант языка/пламени/крыльев из SCAG).",
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "damage_resistances": [
+        "огонь"
+      ],
+      "racial_spells": [
+        {
+          "id": "thaumaturgy",
+          "spell_slug": "thaumaturgy",
+          "name_ru": "Чудотворство",
+          "level": 0,
+          "grant": "innate",
+          "unlock_level": 1,
+          "casting_ability": "cha",
+          "notes_ru": "Адское наследие"
+        },
+        {
+          "id": "hellish_rebuke",
+          "spell_slug": "hellish_rebuke",
+          "name_ru": "Адское возмездие",
+          "level": 2,
+          "grant": "innate",
+          "unlock_level": 3,
+          "casting_ability": "cha",
+          "notes_ru": "как заклинание 2 ур. (наследие)"
+        },
+        {
+          "id": "darkness",
+          "spell_slug": "darkness",
+          "name_ru": "Тьма",
+          "level": 2,
+          "grant": "innate",
+          "unlock_level": 5,
+          "casting_ability": "cha"
+        }
+      ]
+    },
+    {
+      "slug": "duergar_mpmm",
+      "name_ru": "Дварф (дуэргар, MPMM)",
+      "name_en": "Duergar (MPMM)",
+      "parent_slug": "dwarf",
+      "selectable": true,
+      "source": "mpmm",
+      "sort_order": 14,
+      "size": "medium",
+      "ability_bonuses": {},
+      "ability_bonus_choices": {
+        "from": "any",
+        "preset": "tasha_flexible"
+      },
+      "languages": [
+        "Общий"
+      ],
+      "languages_choose": 1,
+      "content_layer": "community_ref",
+      "version_family": "duergar",
+      "rules_version": "mpmm",
+      "alternate_slugs": [
+        "duergar"
+      ],
+      "speed": 25,
+      "darkvision": 120,
+      "damage_resistances": [
+        "яд"
+      ],
+      "racial_spells": [
+        {
+          "id": "enlarge_reduce",
+          "spell_slug": "enlarge_reduce",
+          "name_ru": "Увеличение/уменьшение",
+          "level": 2,
+          "grant": "innate",
+          "unlock_level": 3,
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "только на себя; 1/длинный отдых"
+        },
+        {
+          "id": "invisibility",
+          "spell_slug": "invisibility",
+          "name_ru": "Невидимость",
+          "level": 2,
+          "grant": "innate",
+          "unlock_level": 5,
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "только на себя; 1/длинный отдых"
+        }
+      ],
+      "traits_text": "Дуэргар (MPMM): гибкие бонусы характеристик. Скорость 25. Тёмное зрение 120. Дварфийская устойчивость: сопротивление яду. Псионическая стойкость: преимущество на спасброски от очарования и ошеломления. Магия дуэргара: Увеличение/уменьшение с 3 ур. и Невидимость с 5 ур. Чувствительности к солнцу нет. Язык на выбор."
+    },
+    {
+      "slug": "sea_elf_mpmm",
+      "name_ru": "Эльф (морской, MPMM)",
+      "name_en": "Sea Elf (MPMM)",
+      "parent_slug": "elf",
+      "selectable": true,
+      "source": "mpmm",
+      "sort_order": 44,
+      "size": "medium",
+      "ability_bonuses": {},
+      "ability_bonus_choices": {
+        "from": "any",
+        "preset": "tasha_flexible"
+      },
+      "languages": [
+        "Общий"
+      ],
+      "languages_choose": 1,
+      "content_layer": "community_ref",
+      "version_family": "sea_elf",
+      "rules_version": "mpmm",
+      "alternate_slugs": [
+        "sea_elf"
+      ],
+      "speed": 30,
+      "darkvision": 60,
+      "skill_proficiencies": [
+        "perception"
+      ],
+      "damage_resistances": [
+        "холод"
+      ],
+      "movement": {
+        "swim": "walk"
+      },
+      "traits_text": "Морской эльф (MPMM): гибкие бонусы. Тёмное зрение 60. Внимательность. Наследие фей. Скорость плавания равна ходьбе. Дитя моря: дыхание воздухом и водой, сопротивление холоду. Друг моря. Язык на выбор."
+    },
+    {
+      "slug": "eladrin_mpmm",
+      "name_ru": "Эльф (эладрин, MPMM)",
+      "name_en": "Eladrin (MPMM)",
+      "parent_slug": "elf",
+      "selectable": true,
+      "source": "mpmm",
+      "sort_order": 42,
+      "size": "medium",
+      "ability_bonuses": {},
+      "ability_bonus_choices": {
+        "from": "any",
+        "preset": "tasha_flexible"
+      },
+      "languages": [
+        "Общий"
+      ],
+      "languages_choose": 1,
+      "content_layer": "community_ref",
+      "version_family": "eladrin",
+      "rules_version": "mpmm",
+      "alternate_slugs": [
+        "eladrin"
+      ],
+      "speed": 30,
+      "darkvision": 60,
+      "skill_proficiencies": [
+        "perception"
+      ],
+      "season_choices": [
+        {
+          "id": "autumn",
+          "label_ru": "Осень"
+        },
+        {
+          "id": "winter",
+          "label_ru": "Зима"
+        },
+        {
+          "id": "spring",
+          "label_ru": "Весна"
+        },
+        {
+          "id": "summer",
+          "label_ru": "Лето"
+        }
+      ],
+      "traits_text": "Эладрин (MPMM): гибкие бонусы. Тёмное зрение 60. Внимательность. Наследие фей. Шаг фей: телепорт до 30 фт, ПБ раз за длинный отдых. Сезон меняет эффект с 3 ур. Язык на выбор."
+    },
+    {
+      "slug": "shadar_kai_mpmm",
+      "name_ru": "Эльф (шадар-кай, MPMM)",
+      "name_en": "Shadar-kai (MPMM)",
+      "parent_slug": "elf",
+      "selectable": true,
+      "source": "mpmm",
+      "sort_order": 46,
+      "size": "medium",
+      "ability_bonuses": {},
+      "ability_bonus_choices": {
+        "from": "any",
+        "preset": "tasha_flexible"
+      },
+      "languages": [
+        "Общий"
+      ],
+      "languages_choose": 1,
+      "content_layer": "community_ref",
+      "version_family": "shadar_kai",
+      "rules_version": "mpmm",
+      "alternate_slugs": [
+        "shadar_kai"
+      ],
+      "speed": 30,
+      "darkvision": 60,
+      "skill_proficiencies": [
+        "perception"
+      ],
+      "damage_resistances": [
+        "некротический"
+      ],
+      "traits_text": "Шадар-кай (MPMM): гибкие бонусы. Тёмное зрение 60. Внимательность. Наследие фей. Сопротивление некротическому урону. Благословение Королевы воронов: телепорт, ПБ раз. Язык на выбор."
+    },
+    {
+      "slug": "deep_gnome_mpmm",
+      "name_ru": "Гном (глубинный, MPMM)",
+      "name_en": "Deep Gnome (MPMM)",
+      "parent_slug": "gnome",
+      "selectable": true,
+      "source": "mpmm",
+      "sort_order": 64,
+      "size": "small",
+      "ability_bonuses": {},
+      "ability_bonus_choices": {
+        "from": "any",
+        "preset": "tasha_flexible"
+      },
+      "languages": [
+        "Общий"
+      ],
+      "languages_choose": 1,
+      "content_layer": "community_ref",
+      "version_family": "deep_gnome",
+      "rules_version": "mpmm",
+      "alternate_slugs": [
+        "deep_gnome"
+      ],
+      "speed": 30,
+      "darkvision": 120,
+      "traits_text": "Глубинный гном (MPMM): гибкие бонусы. Скорость 30. Тёмное зрение 120. Гномья устойчивость. Каменная маскировка. Язык на выбор."
     }
   ]
 }

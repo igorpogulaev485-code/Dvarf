@@ -62,7 +62,11 @@
         "medium",
         "small"
       ],
-      "content_layer": "community_ref"
+      "content_layer": "community_ref",
+      "damage_resistances": [
+        "кислота",
+        "яд"
+      ]
     },
     {
       "slug": "thri_kreen",
@@ -129,7 +133,35 @@
       "content_layer": "community_ref",
       "damage_resistances": [
         "яд"
-      ]
+      ],
+      "tool_choices": {
+        "count": 2,
+        "from": [
+          "Инструменты алхимика",
+          "Инструменты пивовара",
+          "Инструменты каллиграфа",
+          "Инструменты плотника",
+          "Инструменты картографа",
+          "Инструменты сапожника",
+          "Кухонная утварь",
+          "Инструменты стеклодува",
+          "Инструменты ювелира",
+          "Инструменты кожевника",
+          "Инструменты каменщика",
+          "Инструменты художника",
+          "Инструменты гончара",
+          "Инструменты кузнеца",
+          "Инструменты жестянщика",
+          "Инструменты ткача",
+          "Инструменты резчика по дереву",
+          "Инструменты навигатора",
+          "Набор для грима",
+          "Набор фальшивомонетчика",
+          "Набор травника",
+          "Набор отравителя",
+          "Воровские инструменты"
+        ]
+      }
     },
     {
       "slug": "dhampir",
@@ -154,7 +186,7 @@
       "traits_text": "Дампир (VRGtR): ASI гибкий. Размер Средний или Маленький. Скорость 35. Тёмное зрение 60. Наследие предка (навык). Паучья ходьба (лазание = ходьбе; руки свободны). Укус вампира (1к4+ТЕЛ колющий; исцеление/бонус к проверке; ПБ раз / длинный отдых).",
       "subrace_required": false,
       "skill_choices": {
-        "count": 1,
+        "count": 2,
         "from": "any"
       },
       "natural_weapons": [
@@ -179,7 +211,7 @@
     },
     {
       "slug": "hexblood",
-      "name_ru": "Ведьмакровка",
+      "name_ru": "Хексблад",
       "name_en": "Hexblood",
       "parent_slug": null,
       "selectable": true,
@@ -197,10 +229,10 @@
         "Общий"
       ],
       "languages_choose": 1,
-      "traits_text": "Ведьмакровка (VRGtR): ASI гибкий. Размер Средний или Маленький. Тёмное зрение 60. Наследие предка. Едкая магия (малая иллюзия + маскировка, ПБ раз / длинный отдых). Токен ведьмы (телепатия 10 миль; удалённый взгляд; смерть токена → бессознательность).",
+      "traits_text": "Хексблад (VRGtR): ASI гибкий. Тёмное зрение 60. Наследие предка: два навыка. Магия сглаза: Маскировка и Сглаз, каждое 1/длинный отдых. Характеристика: Интеллект, Мудрость или Харизма. Жетон ведьмы.",
       "subrace_required": false,
       "skill_choices": {
-        "count": 1,
+        "count": 2,
         "from": "any"
       },
       "size_choices": [
@@ -209,24 +241,32 @@
       ],
       "racial_spells": [
         {
-          "id": "minor_illusion",
-          "spell_slug": "minor_illusion",
-          "name_ru": "Малая иллюзия",
-          "level": 0,
-          "grant": "innate",
-          "unlock_level": 1,
-          "casting_ability": "cha",
-          "notes_ru": "Едкая магия"
-        },
-        {
           "id": "disguise_self",
           "spell_slug": "disguise_self",
           "name_ru": "Маскировка",
           "level": 1,
           "grant": "innate",
           "unlock_level": 1,
-          "casting_ability": "cha",
-          "notes_ru": "ПБ раз / длинный отдых"
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "1/длинный отдых"
+        },
+        {
+          "id": "hex",
+          "spell_slug": "hex",
+          "name_ru": "Сглаз",
+          "level": 1,
+          "grant": "innate",
+          "unlock_level": 1,
+          "casting_ability_choices": [
+            "int",
+            "wis",
+            "cha"
+          ],
+          "notes_ru": "1/длинный отдых"
         }
       ],
       "content_layer": "community_ref"
@@ -254,7 +294,7 @@
       "traits_text": "Возрождённый (VRGtR): ASI гибкий. Размер Средний или Маленький. Наследие предка. Знание смерти (сопротивление яду; преимущество к спас. от болезней/отравления; еда/питьё/сон не обязательны). Знание прошлого (к6 к проверке навыка/инструмента, ПБ раз).",
       "subrace_required": false,
       "skill_choices": {
-        "count": 1,
+        "count": 2,
         "from": "any"
       },
       "size_choices": [
@@ -746,7 +786,7 @@
       "languages_choose": 0,
       "subrace_required": false,
       "content_layer": "community_ref",
-      "traits_text": "Дженази воздуха (EEPC): +2 Тел, +1 Лов. Нескончаемое дыхание. Слияние с ветром: Левитация 1/длинный отдых (Тел).",
+      "traits_text": "Дженази воздуха (EEPC): +2 Тел, +1 Лов. Нескончаемое дыхание. Слияние с ветром: Левитация 1/длинный отдых, характеристика Телосложение.",
       "trait_cards": [
         {
           "id": "unending_breath",
@@ -757,6 +797,18 @@
           "id": "mingle_with_the_wind",
           "name_ru": "Слияние с ветром",
           "summary_ru": "1/длинный отдых — «Левитация» на себя без ячейки и компонентов (Тел)."
+        }
+      ],
+      "racial_spells": [
+        {
+          "id": "levitate",
+          "spell_slug": "levitate",
+          "name_ru": "Левитация",
+          "level": 2,
+          "grant": "innate",
+          "unlock_level": 1,
+          "casting_ability": "con",
+          "notes_ru": "1/длинный отдых"
         }
       ]
     },
@@ -782,7 +834,7 @@
       "languages_choose": 0,
       "subrace_required": false,
       "content_layer": "community_ref",
-      "traits_text": "Дженази земли (EEPC): +2 Тел, +1 Сил. Хождение по земле. Слияние с камнем: Бесследное передвижение 1/длинный отдых (Тел).",
+      "traits_text": "Дженази земли (EEPC): +2 Тел, +1 Сил. Хождение по земле. Слияние с камнем: Бесследное передвижение 1/длинный отдых, характеристика Телосложение.",
       "trait_cards": [
         {
           "id": "earth_walk",
@@ -793,6 +845,18 @@
           "id": "merge_with_stone",
           "name_ru": "Слияние с камнем",
           "summary_ru": "1/длинный отдых — «Бесследное передвижение» (+10 Скрытность себе и союзникам в 30 фт; переключатель «в ауре»)."
+        }
+      ],
+      "racial_spells": [
+        {
+          "id": "pass_without_trace",
+          "spell_slug": "pass_without_trace",
+          "name_ru": "Бесследное передвижение",
+          "level": 2,
+          "grant": "innate",
+          "unlock_level": 1,
+          "casting_ability": "con",
+          "notes_ru": "1/длинный отдых; без материальных компонентов"
         }
       ]
     },
@@ -879,12 +943,33 @@
       },
       "subrace_required": false,
       "content_layer": "community_ref",
-      "traits_text": "Дженази воды (EEPC): +2 Тел, +1 Муд. Сопротивление кислоте. Амфибия. Плавание 30 фт. Зов волны: создание/управление водой с уровней по книге.",
+      "traits_text": "Дженази воды (EEPC): +2 Тел, +1 Муд. Сопротивление кислоте. Амфибия. Плавание 30. Зов волны: Формование воды; с 3 ур. Сотворение или уничтожение воды, характеристика Телосложение.",
       "trait_cards": [
         {
           "id": "acid_resistance",
           "name_ru": "Сопротивление кислоте",
           "summary_ru": "Сопротивление урону кислотой; амфибия; плавание 30 фт."
+        }
+      ],
+      "racial_spells": [
+        {
+          "id": "shape_water",
+          "spell_slug": "shape_water",
+          "name_ru": "Формование воды",
+          "level": 0,
+          "grant": "innate",
+          "unlock_level": 1,
+          "casting_ability": "con"
+        },
+        {
+          "id": "create_or_destroy_water",
+          "spell_slug": "create_or_destroy_water",
+          "name_ru": "Сотворение или уничтожение воды",
+          "level": 1,
+          "grant": "innate",
+          "unlock_level": 3,
+          "casting_ability": "con",
+          "notes_ru": "1/длинный отдых"
         }
       ]
     },
@@ -913,66 +998,76 @@
           "id": "black",
           "label_ru": "Чёрный",
           "damage": "кислота",
-          "breath": "5×30 фт линия (Лов)"
+          "breath": "5×30 фт линия (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "blue",
           "label_ru": "Синий",
           "damage": "электричество",
-          "breath": "5×30 фт линия (Лов)"
+          "breath": "5×30 фт линия (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "brass",
           "label_ru": "Латунный",
           "damage": "огонь",
-          "breath": "5×30 фт линия (Лов)"
+          "breath": "5×30 фт линия (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "bronze",
           "label_ru": "Бронзовый",
           "damage": "электричество",
-          "breath": "5×30 фт линия (Лов)"
+          "breath": "5×30 фт линия (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "copper",
           "label_ru": "Медный",
           "damage": "кислота",
-          "breath": "5×30 фт линия (Лов)"
+          "breath": "5×30 фт линия (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "gold",
           "label_ru": "Золотой",
           "damage": "огонь",
-          "breath": "15 фт конус (Лов)"
+          "breath": "15 фт конус (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "green",
           "label_ru": "Зелёный",
           "damage": "яд",
-          "breath": "15 фт конус (Тел)"
+          "breath": "15 фт конус (Тел)",
+          "grants_resistance": false
         },
         {
           "id": "red",
           "label_ru": "Красный",
           "damage": "огонь",
-          "breath": "15 фт конус (Лов)"
+          "breath": "15 фт конус (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "silver",
           "label_ru": "Серебряный",
           "damage": "холод",
-          "breath": "15 фт конус (Тел)"
+          "breath": "15 фт конус (Тел)",
+          "grants_resistance": false
         },
         {
           "id": "white",
           "label_ru": "Белый",
           "damage": "холод",
-          "breath": "15 фт конус (Тел)"
+          "breath": "15 фт конус (Тел)",
+          "grants_resistance": false
         }
       ],
       "subrace_required": false,
       "content_layer": "community_ref",
-      "traits_text": "Драконокровный (EGW): +2 Инт, +1 Хар. Тёмное зрение 60. Драконье происхождение (сопротивление и дыхание). Сила личности: 1/короткий отдых — преимущество на одну проверку Харизмы (Запугивание или Убеждение).",
+      "traits_text": "Драконокровный (EGW): +2 Инт, +1 Хар. Тёмное зрение 60. Драконье происхождение: оружие дыхания остаётся, сопротивление предка заменяется. Властное присутствие.",
       "trait_cards": [
         {
           "id": "forceful_presence",
@@ -991,7 +1086,7 @@
       "sort_order": 416,
       "speed": 30,
       "size": "medium",
-      "darkvision": 0,
+      "darkvision": 60,
       "ability_bonuses": {
         "str": 2,
         "con": 1
@@ -1006,66 +1101,76 @@
           "id": "black",
           "label_ru": "Чёрный",
           "damage": "кислота",
-          "breath": "5×30 фт линия (Лов)"
+          "breath": "5×30 фт линия (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "blue",
           "label_ru": "Синий",
           "damage": "электричество",
-          "breath": "5×30 фт линия (Лов)"
+          "breath": "5×30 фт линия (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "brass",
           "label_ru": "Латунный",
           "damage": "огонь",
-          "breath": "5×30 фт линия (Лов)"
+          "breath": "5×30 фт линия (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "bronze",
           "label_ru": "Бронзовый",
           "damage": "электричество",
-          "breath": "5×30 фт линия (Лов)"
+          "breath": "5×30 фт линия (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "copper",
           "label_ru": "Медный",
           "damage": "кислота",
-          "breath": "5×30 фт линия (Лов)"
+          "breath": "5×30 фт линия (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "gold",
           "label_ru": "Золотой",
           "damage": "огонь",
-          "breath": "15 фт конус (Лов)"
+          "breath": "15 фт конус (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "green",
           "label_ru": "Зелёный",
           "damage": "яд",
-          "breath": "15 фт конус (Тел)"
+          "breath": "15 фт конус (Тел)",
+          "grants_resistance": false
         },
         {
           "id": "red",
           "label_ru": "Красный",
           "damage": "огонь",
-          "breath": "15 фт конус (Лов)"
+          "breath": "15 фт конус (Лов)",
+          "grants_resistance": false
         },
         {
           "id": "silver",
           "label_ru": "Серебряный",
           "damage": "холод",
-          "breath": "15 фт конус (Тел)"
+          "breath": "15 фт конус (Тел)",
+          "grants_resistance": false
         },
         {
           "id": "white",
           "label_ru": "Белый",
           "damage": "холод",
-          "breath": "15 фт конус (Тел)"
+          "breath": "15 фт конус (Тел)",
+          "grants_resistance": false
         }
       ],
       "subrace_required": false,
       "content_layer": "community_ref",
-      "traits_text": "Равенит (EGW): +2 Сил, +1 Тел. Драконье происхождение. Мстительный удар: когда получаете урон от существа в пределах вашей атаки, реакцией одна атака оружием по нему (1/короткий отдых).",
+      "traits_text": "Равенит (EGW): +2 Сил, +1 Тел. Тёмное зрение 60. Драконье происхождение: оружие дыхания остаётся, сопротивление предка заменяется. Мстительный удар.",
       "trait_cards": [
         {
           "id": "vengeful_assault",

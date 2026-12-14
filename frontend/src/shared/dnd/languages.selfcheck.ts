@@ -22,6 +22,9 @@ assert(!merged.some((name) => name.toLowerCase() === 'водяной'), 'alias n
 assert(merged.filter((name) => name === 'Общий').length === 1, 'common once')
 
 assert(LANGUAGE_PRESETS.includes('Акван'), 'sheet language picker')
+assert(!LANGUAGE_PRESETS.includes('Друидический'), 'druidic stays a class language')
+assert(canonicalLanguageName('Язык полуросликов') === 'Полуросликов', 'halfling alias')
+assert(canonicalLanguageName('halfling') === 'Полуросликов', 'halfling slug')
 assert(commonLanguageOptions().includes('Акван'), 'feat language picker')
 
 assert(canonicalLanguageName('common') === 'Общий', '2024 slug common → RU')
