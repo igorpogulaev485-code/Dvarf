@@ -5,6 +5,14 @@ import type { RaceRacialResourceDef } from './raceGrants'
 
 export const RACE_RESOURCE_PREFIX = 'race-res:'
 
+/**
+ * Racial resource ids that must not become sheet race-res:* cards.
+ * Uses for these traits live on innate spell grant_cast badges instead
+ * (e.g. Firbolg Magic → «Фирболг 1/1» on Detect Magic / Disguise Self).
+ * Catalog may still list the id for docs/traits; sync drops the pool.
+ */
+export const RACE_RESOURCES_WITHOUT_SHEET_POOL = new Set(['firbolg_magic'])
+
 export function isRaceManagedResourceId(id: string): boolean {
   return id.startsWith(RACE_RESOURCE_PREFIX)
 }
@@ -29,6 +37,7 @@ export function desiredRaceResources(input: {
 }): DesiredRaceResource[] {
   const out: DesiredRaceResource[] = []
   for (const row of input.racialResources) {
+    if (RACE_RESOURCES_WITHOUT_SHEET_POOL.has(row.id)) continue
     const max =
       row.maxFrom === 'proficiency_bonus'
         ? Math.max(0, Math.floor(input.proficiencyBonus))

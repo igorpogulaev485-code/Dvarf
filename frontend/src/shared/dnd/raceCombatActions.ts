@@ -289,5 +289,5 @@ export const RACE_ACTIVATABLE_TRAIT_IDS = new Set([
   'nimble_escape',
   'fortune_from_the_many',
   'vigilant_guardian',
-  'firbolg_magic',
+  // firbolg_magic: uses live on spell grant_cast badges, not a race-res pool
 ])

@@ -114,6 +114,80 @@ assert(
   'kobold casting ability choice',
 )
 
+// Firbolg Magic: catalog may still list the resource for docs, but the sheet
+// must not show race-res:firbolg_magic (uses are per-spell grant_cast badges).
+const firbolgRow = mpmm.races.find((row) => row.slug === 'firbolg')
+assert(firbolgRow, 'firbolg row')
+const firbolg = raceGrantDefFromCatalog({
+  slug: firbolgRow.slug,
+  nameRu: firbolgRow.name_ru,
+  data: firbolgRow,
+})
+assert(firbolg, 'firbolg def')
+assert(
+  firbolg.racialResources.some((row) => row.id === 'firbolg_magic'),
+  'catalog still declares firbolg_magic',
+)
+assert(
+  firbolg.racialResources.some((row) => row.id === 'hidden_step'),
+  'firbolg keeps hidden_step pool',
+)
+const firbolgDesired = desiredRaceResources({
+  racialResources: firbolg.racialResources,
+  proficiencyBonus: 2,
+})
+assert(
+  !firbolgDesired.some((row) => row.id === 'race-res:firbolg_magic'),
+  'firbolg_magic must not become a sheet pool',
+)
+assert(
+  firbolgDesired.some((row) => row.id === 'race-res:hidden_step' && row.max === 2),
+  'hidden_step still syncs to sheet',
+)
+const firbolgSynced = syncRaceResources(
+  [
+    {
+      id: 'race-res:firbolg_magic',
+      name: 'Магия фирболга',
+      max: 2,
+      used: 0,
+      reset: 'long',
+      track: 'spend',
+    },
+    {
+      id: 'race-res:hidden_step',
+      name: 'Скрытый шаг',
+      max: 2,
+      used: 1,
+      reset: 'short',
+      track: 'spend',
+    },
+    {
+      id: 'gold',
+      name: 'Золото',
+      max: 9999,
+      used: 42,
+      reset: 'manual',
+      track: 'stock',
+    },
+  ],
+  firbolgDesired,
+)
+assert(
+  !firbolgSynced.some((row) => row.id === 'race-res:firbolg_magic'),
+  'old firbolg_magic pool is dropped on sync',
+)
+assert(
+  firbolgSynced.some(
+    (row) => row.id === 'race-res:hidden_step' && row.used === 1 && row.max === 2,
+  ),
+  'hidden_step used preserved',
+)
+assert(
+  firbolgSynced.some((row) => row.id === 'gold' && row.used === 42),
+  'manual gold untouched',
+)
+
 // validateRaceGrantPicks rejects incomplete spell choice when ASI/langs satisfied enough to reach it
 const badSpell = validateRaceGrantPicks({
   def: astral,
