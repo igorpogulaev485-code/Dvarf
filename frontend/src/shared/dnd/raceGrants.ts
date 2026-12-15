@@ -270,6 +270,9 @@ export type RaceGrantDef = {
   slug: string
   labelRu: string
   parentSlug: string | null
+  /** Same stats, different book (aarakocra MPMM vs EEPC, duergar SCAG vs MPMM). */
+  versionFamily: string | null
+  rulesVersion: string | null
   selectable: boolean
   speed: number
   /** Default / fixed size when there is no choice fork. */
@@ -649,6 +652,25 @@ export function resolveRaceMovement(input: {
 /** Catalog says racial fly tracks current walk (MPMM aarakocra/fairy/owlin, …). */
 export function raceMovementFlyEqualsWalk(movement: RaceMovementSpec): boolean {
   return movement.fly === 'walk'
+}
+
+/** Subrace rows that are alternate book versions of the same race (not PHB subraces). */
+export function raceBookVersionForkPicker(
+  root: Pick<RaceGrantDef, 'versionFamily'> | null | undefined,
+  forks: Array<Pick<RaceGrantDef, 'versionFamily'>>,
+): boolean {
+  const family = root?.versionFamily
+  if (!family || forks.length === 0) return false
+  return forks.every((row) => row.versionFamily === family)
+}
+
+export function raceRulesVersionLabelRu(rulesVersion: string | null | undefined): string {
+  const key = (rulesVersion ?? '').trim().toLowerCase()
+  if (key === 'mpmm') return 'MPMM'
+  if (key === 'eepc') return 'EEPC / POA'
+  if (key === 'scag') return 'SCAG'
+  if (key === 'mtf') return 'MToF'
+  return key ? key.toUpperCase() : ''
 }
 
 /**
@@ -1365,6 +1387,18 @@ export function raceGrantDefFromCatalog(input: {
     slug: input.slug,
     labelRu: input.nameRu,
     parentSlug: input.parentSlug ?? parentFromData,
+    versionFamily:
+      typeof data.version_family === 'string'
+        ? data.version_family.trim() || null
+        : typeof data.versionFamily === 'string'
+          ? data.versionFamily.trim() || null
+          : null,
+    rulesVersion:
+      typeof data.rules_version === 'string'
+        ? data.rules_version.trim() || null
+        : typeof data.rulesVersion === 'string'
+          ? data.rulesVersion.trim() || null
+          : null,
     selectable: isRaceSelectable(data),
     speed: Math.max(0, Math.floor(readNumber(data.speed, 30))),
     size: readSize(data.size),

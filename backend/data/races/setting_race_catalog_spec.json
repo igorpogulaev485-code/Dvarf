@@ -1236,11 +1236,16 @@
     },
     {
       "slug": "aarakocra_eepc",
-      "name_ru": "Ааракокра (EEPC)",
+      "name_ru": "Ааракокра (EEPC/POA)",
       "name_en": "Aarakocra (EEPC)",
-      "parent_slug": null,
+      "parent_slug": "aarakocra",
       "selectable": true,
       "source": "eepc",
+      "version_family": "aarakocra",
+      "rules_version": "eepc",
+      "alternate_slugs": [
+        "aarakocra"
+      ],
       "sort_order": 410,
       "speed": 25,
       "size": "medium",
