@@ -40,6 +40,11 @@
       "movement": {
         "fly": "walk"
       },
+      "version_family": "aarakocra",
+      "rules_version": "mpmm",
+      "alternate_slugs": [
+        "aarakocra_eepc"
+      ],
       "content_layer": "community_ref",
       "racial_spells": [
         {

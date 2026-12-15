@@ -13,6 +13,8 @@ import {
   RACE_SIZE_LABELS,
   effectiveRaceSkillChoices,
   resolveAbilityBonusModes,
+  raceBookVersionForkPicker,
+  raceRulesVersionLabelRu,
   resolveRaceGrantDef,
   resolveSelectedAbilityBonusMode,
   resolveVariableTraitChoice,
@@ -168,6 +170,25 @@ export function RaceSetupDialog({
   const def = useMemo(
     () => (effectiveEntry ? defForEntry(effectiveEntry) : null),
     [effectiveEntry],
+  )
+
+  const rootDef = useMemo(() => (root ? defForEntry(root) : null), [root])
+  const bookVersionFork = useMemo(
+    () =>
+      raceBookVersionForkPicker(
+        rootDef,
+        subraces.map((row) => defForEntry(row)).filter((row): row is RaceGrantDef => row != null),
+      ),
+    [rootDef, subraces],
+  )
+  const rootSourceFallback =
+    typeof root?.source === 'string'
+      ? root.source
+      : typeof root?.data?.source === 'string'
+        ? root.data.source
+        : null
+  const rootBookLabel = raceRulesVersionLabelRu(
+    rootDef?.rulesVersion ?? rootSourceFallback,
   )
 
   const namingContext = useMemo(() => {
@@ -646,13 +667,23 @@ export function RaceSetupDialog({
       <Stack gap={14}>
         <Text tone="muted">
           {hasSubraceFork
-            ? `Сначала разновидность${subraceRequired ? ' (обязательно)' : ''} — от неё зависят имена и черты. Затем пол и имя.`
+            ? bookVersionFork
+              ? `Сначала выбери книгу${subraceRequired ? ' (обязательно)' : ''} — от версии зависят скорость и полёт. Затем пол и имя.`
+              : `Сначала разновидность${subraceRequired ? ' (обязательно)' : ''} — от неё зависят имена и черты. Затем пол и имя.`
             : 'Укажи пол и имя. Имя можно ввести сам или сгенерировать.'}
         </Text>
 
         {hasSubraceFork ? (
           <Field
-            label={subraceRequired ? 'Разновидности (обязательно)' : 'Разновидности (необязательно)'}
+            label={
+              bookVersionFork
+                ? subraceRequired
+                  ? 'Книга (обязательно)'
+                  : 'Книга (источник)'
+                : subraceRequired
+                  ? 'Разновидности (обязательно)'
+                  : 'Разновидности (необязательно)'
+            }
           >
             <Stack gap={8}>
               {!subraceRequired ? (
@@ -662,9 +693,21 @@ export function RaceSetupDialog({
                   style={{ display: 'block', width: '100%', textAlign: 'left' }}
                   onClick={() => setSubraceKey(SKIP_SUBRACE)}
                 >
-                  <strong>Без подрасы</strong>
+                  <strong>
+                    {bookVersionFork
+                      ? `${root?.name_ru ?? 'Базовая версия'}${rootBookLabel ? ` (${rootBookLabel})` : ''}`
+                      : 'Без подрасы'}
+                  </strong>
                   <div style={{ opacity: 0.85, fontWeight: 400 }}>
-                    Оставить базовую «{root.name_ru}»
+                    {bookVersionFork
+                      ? (typeof root?.data.traits_text === 'string'
+                          ? String(root.data.traits_text).slice(0, 120)
+                          : 'Версия из каталога по умолчанию') +
+                        (typeof root?.data.traits_text === 'string' &&
+                        root.data.traits_text.length > 120
+                          ? '…'
+                          : '')
+                      : `Оставить базовую «${root?.name_ru ?? ''}»`}
                   </div>
                 </button>
               ) : null}
