@@ -17,6 +17,7 @@ assert.match(dialog, /speed_climb/)
 assert.match(dialog, /speed_swim/)
 assert.match(dialog, /speed_fly/)
 assert.match(dialog, /ac-breakdown__badge/)
+assert.match(dialog, /autoLines/)
 
 const mods = read('src/features/characters/modifiers.ts')
 assert.match(mods, /\| 'speed'/)

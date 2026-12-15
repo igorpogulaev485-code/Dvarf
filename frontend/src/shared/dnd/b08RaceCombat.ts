@@ -28,6 +28,8 @@ export function resolveDisplayFlySpeed(input: {
   baseFly: number | null | undefined
   walkSpeed: number
   flyEqualWalk?: boolean
+  /** Racial fly equals current walk (MPMM aarakocra / fairy / owlin). */
+  racialFlyEqualsWalk?: boolean
   flySpeedFt?: number | null
   armorKind?: ArmorKind | null
   /** When true, apply medium/heavy armor gate to racial base fly. */
@@ -46,8 +48,14 @@ export function resolveDisplayFlySpeed(input: {
   if (input.flyEqualWalk) fromEffects = input.walkSpeed
   else if (input.flySpeedFt != null) fromEffects = Math.floor(input.flySpeedFt)
 
-  let fromRace: number | null =
-    input.baseFly != null && input.baseFly > 0 ? input.baseFly : null
+  const walkForFly =
+    input.walkSpeed > 0 ? Math.floor(input.walkSpeed) : 0
+  let fromRace: number | null = null
+  if (input.racialFlyEqualsWalk && walkForFly > 0) {
+    fromRace = walkForFly
+  } else if (input.baseFly != null && input.baseFly > 0) {
+    fromRace = input.baseFly
+  }
   let note: string | null = null
   if (blocked && fromRace != null) {
     fromRace = 0

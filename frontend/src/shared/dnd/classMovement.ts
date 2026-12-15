@@ -147,6 +147,12 @@ export function resolveWalkSpeedFt(input: {
 
   if (stored == null && race == null && !activeBonus && !feat && !gear) return null
 
+  // No walk speed (only swim/fly/etc.) — feat/class walk bonuses do not apply.
+  if (race != null && race <= 0) {
+    if (stored == null) return gear || null
+    return stored + gear
+  }
+
   // Without a race baseline we cannot detect baked class/feat — trust stored.
   if (race == null) {
     if (stored == null) {

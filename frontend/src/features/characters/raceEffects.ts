@@ -13,6 +13,7 @@ import {
   resolveAbilityBonusModes,
   raceTraitCardsForPicks,
   resolveRaceMovement,
+  raceMovementFlyEqualsWalk,
   resolveRaceSize,
   racialSpellCastingAbility,
   resolveRaceSpeed,
@@ -433,10 +434,16 @@ export function applyRaceGrantToDraft(input: {
 
   const size = resolveRaceSize({ def, picks })
   const darkvision = resolveRaceDarkvision({ def, picks })
+  const movementSpec = raceMovementSpecForPicks({
+    def,
+    picks,
+    characterLevel: applyLevel,
+  })
   const movement = resolveRaceMovement({
     walk: raceSpeed,
-    movement: raceMovementSpecForPicks({ def, picks, characterLevel: applyLevel }),
+    movement: movementSpec,
   })
+  const flyEqualsWalk = raceMovementFlyEqualsWalk(movementSpec)
 
   const nextGrant: AppliedRaceGrant = {
     raceCatalogId: input.selected.id,
@@ -458,6 +465,7 @@ export function applyRaceGrantToDraft(input: {
     naturalArmor: def.naturalArmor,
     naturalWeapons,
     movement,
+    flyEqualsWalk,
     activatedMovement: def.activatedMovement,
     damageResistances: (() => {
       const base = [...def.damageResistances]
@@ -501,7 +509,7 @@ export function applyRaceGrantToDraft(input: {
     // Permanent movement only — activated fly (Radiant Soul, …) stays off the vitals row.
     climbSpeed: movement.climb,
     swimSpeed: movement.swim,
-    flySpeed: movement.fly,
+    flySpeed: flyEqualsWalk ? null : movement.fly,
     weapons,
     spells,
     identity: {
@@ -801,14 +809,16 @@ export function recalcRaceGrantOnOpen(input: {
   const raceSpeed = resolveRaceSpeed({ def, picks })
   const size = resolveRaceSize({ def, picks })
   const darkvision = resolveRaceDarkvision({ def, picks })
+  const movementSpec = raceMovementSpecForPicks({
+    def,
+    picks,
+    characterLevel: Math.max(1, Math.floor(input.characterLevel ?? 1)),
+  })
   const movement = resolveRaceMovement({
     walk: raceSpeed,
-    movement: raceMovementSpecForPicks({
-      def,
-      picks,
-      characterLevel: Math.max(1, Math.floor(input.characterLevel ?? 1)),
-    }),
+    movement: movementSpec,
   })
+  const flyEqualsWalk = raceMovementFlyEqualsWalk(movementSpec)
   const resists = raceResistsFromCatalog(def, picks.ancestryId ?? grant.ancestryId)
   const racialSpells = resolveRacialSpellsForGrant({ def, picks })
   const healLevel = Math.max(1, Math.floor(input.characterLevel ?? 1))
@@ -894,6 +904,16 @@ export function recalcRaceGrantOnOpen(input: {
 
   let speed = input.draft.speed
   if (speed == null || speed === grant.speed) speed = raceSpeed
+  // EEPC: walk 25 / fly 50 — heal sheets that swapped or stored fly in combat.speed.
+  if (
+    def.slug === 'aarakocra_eepc' &&
+    movement.fly != null &&
+    raceSpeed > 0 &&
+    speed === movement.fly &&
+    speed !== raceSpeed
+  ) {
+    speed = raceSpeed
+  }
   let climbSpeed = input.draft.climbSpeed
   let swimSpeed = input.draft.swimSpeed
   let flySpeed = input.draft.flySpeed
@@ -903,7 +923,22 @@ export function recalcRaceGrantOnOpen(input: {
   if (swimSpeed == null || swimSpeed === (grant.movement?.swim ?? null)) {
     swimSpeed = movement.swim
   }
-  if (flySpeed == null || flySpeed === (grant.movement?.fly ?? null)) {
+  if (flyEqualsWalk) {
+    if (
+      flySpeed == null ||
+      flySpeed === grant.movement?.fly ||
+      flySpeed === movement.fly
+    ) {
+      flySpeed = null
+    }
+  } else if (flySpeed == null || flySpeed === (grant.movement?.fly ?? null)) {
+    flySpeed = movement.fly
+  }
+  if (
+    def.slug === 'aarakocra_eepc' &&
+    movement.fly != null &&
+    (flySpeed == null || flySpeed === grant.speed || flySpeed === raceSpeed)
+  ) {
     flySpeed = movement.fly
   }
 
@@ -938,6 +973,7 @@ export function recalcRaceGrantOnOpen(input: {
     naturalArmor: def.naturalArmor,
     naturalWeapons,
     movement,
+    flyEqualsWalk,
     activatedMovement: def.activatedMovement,
     damageResistances: resists,
     damageImmunities: [...(def.damageImmunities ?? [])],
