@@ -1029,8 +1029,12 @@ export function SheetDialogsRolls({ model }: { model: SheetModel }) {
           {
             target: 'speed',
             label: 'Ходьба',
-            baseFt: model.displaySpeedAuto ?? model.draft.speed,
+            baseFt:
+              model.displaySpeedWalkNoFeat ??
+              model.displaySpeedAuto ??
+              model.draft.speed,
             baseHint: 'раса / класс / снаряжение / эффекты',
+            autoLines: model.speedWalkFeatAutoLines ?? [],
           },
           {
             target: 'speed_climb',

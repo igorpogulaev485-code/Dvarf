@@ -378,6 +378,8 @@ export type AppliedRaceGrant = {
   naturalArmor: NaturalArmor | null
   naturalWeapons: RaceNaturalWeapon[]
   movement: RaceMovementResolved
+  /** True when catalog fly is tied to walk (persists fly=walk trait after numeric resolve). */
+  flyEqualsWalk?: boolean
   activatedMovement: RaceActivatedMovement[]
   damageResistances: string[]
   /** Permanent damage immunities from catalog.data.damage_immunities. */
@@ -642,6 +644,31 @@ export function resolveRaceMovement(input: {
     swim: resolve(input.movement.swim),
     fly: resolve(input.movement.fly),
   }
+}
+
+/** Catalog says racial fly tracks current walk (MPMM aarakocra/fairy/owlin, …). */
+export function raceMovementFlyEqualsWalk(movement: RaceMovementSpec): boolean {
+  return movement.fly === 'walk'
+}
+
+/**
+ * Legacy sheets only stored a numeric fly snapshot. Infer fly=walk races when
+ * permanent fly matches racial walk and the slug uses the medium/heavy armor gate.
+ */
+export function inferRacialFlyEqualsWalk(input: {
+  slug: string | null | undefined
+  raceWalkFt: number
+  resolvedFlyFt: number | null | undefined
+  movementSpec?: RaceMovementSpec | null
+}): boolean {
+  if (input.movementSpec && raceMovementFlyEqualsWalk(input.movementSpec)) return true
+  if (input.movementSpec?.fly != null && input.movementSpec.fly !== 'walk') return false
+  const fly = input.resolvedFlyFt
+  if (fly == null || fly <= 0) return false
+  const walk = Math.max(0, Math.floor(input.raceWalkFt))
+  if (fly !== walk) return false
+  const slug = (input.slug ?? '').trim()
+  return slug === 'aarakocra' || slug === 'fairy' || slug === 'owlin'
 }
 
 export function formatRaceMovementHint(movement: RaceMovementResolved): string | null {

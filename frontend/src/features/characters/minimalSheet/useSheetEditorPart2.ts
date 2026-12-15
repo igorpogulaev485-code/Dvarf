@@ -11,6 +11,7 @@ import {
   raceTraitCardsForPicks,
   resolveRaceDarkvision,
   resolveRaceGrantDef,
+  inferRacialFlyEqualsWalk,
   resolveRaceMovement,
   resolveRacialSpellsForGrant,
 } from '../../../shared/dnd/raceGrants'
@@ -1558,6 +1559,77 @@ export function useSheetEditorPart2(model: SheetModel) {
   ])
   model.displaySpeedAuto = displaySpeedAuto
 
+  const displaySpeedWalkNoFeat = useMemo(() => {
+    const wearingHeavy = armorPiecesForSpeed.armor?.kind === 'heavy'
+    const wearingArmorOrShield = Boolean(
+      armorPiecesForSpeed.armor || armorPiecesForSpeed.shield,
+    )
+    const edition2024 =
+      (model.rulesEdition ?? model.baseCharacter?.rules_edition ?? '2014') === '2024'
+    const classBonus = classWalkSpeedBonusFt({
+      classes: model.draft.classes,
+      wearingHeavyArmor: wearingHeavy,
+      wearingArmorOrShield,
+      rulesEdition: edition2024 ? '2024' : '2014',
+    })
+    const classBonusMax = classWalkSpeedBonusFt({
+      classes: model.draft.classes,
+      wearingHeavyArmor: false,
+      wearingArmorOrShield: false,
+      rulesEdition: edition2024 ? '2024' : '2014',
+    })
+    const song2024 = bladesongBonuses2024({
+      rulesEdition: edition2024 ? '2024' : '2014',
+      subclassSlug:
+        Object.values(model.subclassSlugByEntryId ?? {}).find(
+          (slug): slug is string =>
+            typeof slug === 'string' && slug.toLowerCase().includes('bladesinger'),
+        ) ?? null,
+      resources: model.draft.play.resources,
+      intelligenceScore: model.draft.abilities.int ?? 10,
+      wizardLevel:
+        model.draft.classes.find((row) => /волшебник|wizard/i.test(row.name))?.level ?? 0,
+    })
+    const song = edition2024
+      ? song2024
+      : bladesongBonuses({
+          resources: model.draft.play.resources,
+          intelligenceScore: model.draft.abilities.int ?? 10,
+        })
+    const alacrityBonus = edition2024
+      ? auraOfAlacritySpeedBonusFt2024(model.unlockedFeatures ?? [])
+      : 0
+    const base =
+      (resolveWalkSpeedFt({
+        storedSpeed: model.draft.speed,
+        raceSpeed: model.draft.raceGrant?.speed ?? null,
+        classBonusFt: classBonus,
+        classBonusFtMax: classBonusMax,
+        featBonusFt: 0,
+        gearBonusFt: gearEffects.speedBonusFt,
+      }) ?? 0) +
+      song.speed +
+      (model.infusionBonuses?.speedWalkBonusFt ?? 0) +
+      alacrityBonus
+    const effectMods = speedModsFromActiveEffects(model.draft.play.effects)
+    return applySpeedModsToWalk(base, effectMods)
+  }, [
+    armorPiecesForSpeed,
+    model.draft.classes,
+    model.draft.speed,
+    model.draft.play.resources,
+    model.draft.play.effects,
+    model.draft.abilities.int,
+    model.draft.raceGrant?.speed,
+    gearEffects.speedBonusFt,
+    model.infusionBonuses?.speedWalkBonusFt,
+    model.rulesEdition,
+    model.baseCharacter?.rules_edition,
+    model.unlockedFeatures,
+    model.subclassSlugByEntryId,
+  ])
+  model.displaySpeedWalkNoFeat = displaySpeedWalkNoFeat
+
   const formHeaderVitals = useMemo(
     () =>
       wildShapeHeaderVitals2024({
@@ -1663,10 +1735,19 @@ export function useSheetEditorPart2(model: SheetModel) {
       raceSlug,
       model.draft.raceGrant?.legacyTraitId ?? model.draft.raceGrantPicks?.legacyTraitId,
     )
+    const grant = model.draft.raceGrant
+    const racialFlyEqualsWalk =
+      grant?.flyEqualsWalk === true ||
+      inferRacialFlyEqualsWalk({
+        slug: grant?.slug,
+        raceWalkFt: grant?.speed ?? 0,
+        resolvedFlyFt: grant?.movement?.fly ?? model.draft.flySpeed,
+      })
     const resolved = resolveDisplayFlySpeed({
       baseFly: model.draft.flySpeed,
       walkSpeed: displaySpeedAuto,
       flyEqualWalk: mods.flyEqualWalk,
+      racialFlyEqualsWalk,
       flySpeedFt: mods.flySpeedFt,
       armorKind,
       armorGate,
@@ -1677,6 +1758,9 @@ export function useSheetEditorPart2(model: SheetModel) {
     model.draft.play.effects,
     model.draft.flySpeed,
     model.draft.raceGrant?.slug,
+    model.draft.raceGrant?.flyEqualsWalk,
+    model.draft.raceGrant?.speed,
+    model.draft.raceGrant?.movement,
     model.draft.raceGrant?.legacyTraitId,
     model.draft.raceGrantPicks?.legacyTraitId,
     displaySpeedAuto,

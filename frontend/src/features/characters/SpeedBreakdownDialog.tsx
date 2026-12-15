@@ -19,12 +19,20 @@ import { VariablePicker } from './VariablePicker'
 
 export type SpeedChannel = 'speed' | 'speed_climb' | 'speed_swim' | 'speed_fly'
 
+export type SpeedAutoBonusLine = {
+  id: string
+  label: string
+  ft: number
+}
+
 type SpeedChannelSpec = {
   target: SpeedChannel
   label: string
   /** Auto base (race / gear / effects) before manual lines; null = no mode. */
   baseFt: number | null
   baseHint: string
+  /** Read-only feat/class/gear lines (not stored in modifiers). */
+  autoLines?: SpeedAutoBonusLine[]
 }
 
 type SpeedBreakdownDialogProps = {
@@ -48,11 +56,13 @@ function insertToken(expr: string, token: string, caret: number | null): string 
 
 function channelTotal(
   baseFt: number | null,
+  autoLines: SpeedAutoBonusLine[],
   lines: BonusLine[],
   vars: FormulaVars,
 ): number | null {
-  if (baseFt == null && lines.length === 0) return null
-  const core = baseFt ?? 0
+  const autoSum = autoLines.reduce((sum, row) => sum + row.ft, 0)
+  if (baseFt == null && autoSum === 0 && lines.length === 0) return null
+  const core = (baseFt ?? 0) + autoSum
   return applyBonusStack(core, lines, vars).total
 }
 
@@ -90,18 +100,19 @@ export function SpeedBreakdownDialog({
   const walk = visible.find((ch) => ch.target === 'speed') ?? visible[0]
   const walkLines = walk ? bonusesForTarget(modifiers, walk.target) : []
   const walkTotal = walk
-    ? channelTotal(walk.baseFt, walkLines, formulaVars)
+    ? channelTotal(walk.baseFt, walk.autoLines ?? [], walkLines, formulaVars)
     : null
+  const walkAutoSum = (walk?.autoLines ?? []).reduce((sum, row) => sum + row.ft, 0)
   const walkHint = walk
     ? formatBonusSummary(
-        applyBonusStack(walk.baseFt ?? 0, walkLines, formulaVars).applied,
+        applyBonusStack((walk.baseFt ?? 0) + walkAutoSum, walkLines, formulaVars).applied,
       )
     : ''
 
   const summaryBits = visible
     .map((ch) => {
       const lines = bonusesForTarget(modifiers, ch.target)
-      const total = channelTotal(ch.baseFt, lines, formulaVars)
+      const total = channelTotal(ch.baseFt, ch.autoLines ?? [], lines, formulaVars)
       if (total == null) return null
       return `${ch.label} ${total} фт`
     })
@@ -196,9 +207,10 @@ export function SpeedBreakdownDialog({
 
         {visible.map((ch) => {
           const lines = bonusesForTarget(modifiers, ch.target)
-          const total = channelTotal(ch.baseFt, lines, formulaVars)
+          const autoSum = (ch.autoLines ?? []).reduce((sum, row) => sum + row.ft, 0)
+          const total = channelTotal(ch.baseFt, ch.autoLines ?? [], lines, formulaVars)
           const hint = formatBonusSummary(
-            applyBonusStack(ch.baseFt ?? 0, lines, formulaVars).applied,
+            applyBonusStack((ch.baseFt ?? 0) + autoSum, lines, formulaVars).applied,
           )
           return (
             <section key={ch.target} className="ac-breakdown__section">
@@ -213,6 +225,11 @@ export function SpeedBreakdownDialog({
                 {hint ? ` · ${hint}` : ''}
               </div>
               <div className="ac-breakdown__bonuses">
+                {(ch.autoLines ?? []).map((row) => (
+                  <div key={row.id} className="ac-breakdown__base">
+                    {row.label} +{row.ft}
+                  </div>
+                ))}
                 {lines.map((line) => (
                   <BonusRow
                     key={line.id}

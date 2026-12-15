@@ -55,6 +55,14 @@ assert(!racialFlyBlockedByArmor('light'), 'light ok')
     applyArmorGate: true,
   })
   assert(eepc.fly === 0, 'eepc 50 gated to 0')
+  const aarakocraWalkFly = resolveDisplayFlySpeed({
+    baseFly: 30,
+    walkSpeed: 40,
+    racialFlyEqualsWalk: true,
+    armorKind: null,
+    armorGate: 'medium',
+  })
+  assert(aarakocraWalkFly.fly === 40, 'racial fly tracks current walk (Mobile +10)')
 }
 
 // —— B30: dwarf/tiefling/dragonborn resists ——

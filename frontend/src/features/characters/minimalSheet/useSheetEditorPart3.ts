@@ -207,6 +207,19 @@ export function useSheetEditorPart3(model: SheetModel) {
   model.classSpeedHint = classSpeedHint
   model.effectSpeedMods = speedModsFromActiveEffects(model.draft.play.effects)
 
+  const speedWalkFeatAutoLines = useMemo(
+    () =>
+      model.draft.featGrants
+        .filter((row) => (row.applied.speedBonus ?? 0) > 0)
+        .map((row) => ({
+          id: `feat-speed-${row.id}`,
+          label: row.nameRu,
+          ft: row.applied.speedBonus,
+        })),
+    [model.draft.featGrants],
+  )
+  model.speedWalkFeatAutoLines = speedWalkFeatAutoLines
+
   const attunedItemIds = useMemo(
     () =>
       new Set(

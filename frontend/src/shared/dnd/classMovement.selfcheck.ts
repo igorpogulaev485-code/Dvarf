@@ -169,5 +169,15 @@ assert(
   }) === 40,
   'armor blocks monk bonus; keep race+Mobile',
 )
+assert(
+  resolveWalkSpeedFt({
+    storedSpeed: null,
+    raceSpeed: 0,
+    classBonusFt: 10,
+    featBonusFt: 10,
+    gearBonusFt: 0,
+  }) === null,
+  'zero walk — Mobile does not add',
+)
 
 console.log('classMovement.selfcheck: ok')
