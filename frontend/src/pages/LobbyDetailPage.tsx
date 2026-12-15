@@ -44,6 +44,7 @@ import {
 } from '../features/onboarding'
 import { exportNotes, type Note } from '../shared/api/notes'
 import {
+  closeSession,
   createJournalEntry,
   choosePrimarySetting,
   createSession,
@@ -105,6 +106,11 @@ export function LobbyDetailPage() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
   const [deleteConfirmName, setDeleteConfirmName] = useState('')
+  const [closeConfirmOpen, setCloseConfirmOpen] = useState(false)
+  const [closeTarget, setCloseTarget] = useState<{ id: string; name: string } | null>(null)
+  const [closeTitle, setCloseTitle] = useState('')
+  const [closeSummary, setCloseSummary] = useState('')
+  const [writeJournal, setWriteJournal] = useState(true)
   const [lobbyDeleteOpen, setLobbyDeleteOpen] = useState(false)
   const [lobbyDeleteName, setLobbyDeleteName] = useState('')
   const [rotateConfirmOpen, setRotateConfirmOpen] = useState(false)
@@ -633,6 +639,22 @@ export function LobbyDetailPage() {
                           >
                             Открыть
                           </Link>
+                          {canRun && !s.closed_at ? (
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              disabled={busy}
+                              onClick={() => {
+                                setCloseTarget({ id: s.id, name: s.name })
+                                setCloseTitle(`Итог: ${s.name}`)
+                                setCloseSummary('')
+                                setWriteJournal(true)
+                                setCloseConfirmOpen(true)
+                              }}
+                            >
+                              Закрыть сессию
+                            </Button>
+                          ) : null}
                           {lobby.can_delete_session ? (
                             <Button
                               type="button"
@@ -992,6 +1014,77 @@ export function LobbyDetailPage() {
           </Stack>
         ) : null}
       </Stack>
+
+      <Dialog
+        open={closeConfirmOpen}
+        title="Закрыть сессию"
+        primaryLabel={
+          busy ? 'Закрываем…' : writeJournal ? 'Закрыть и в дневник' : 'Закрыть'
+        }
+        secondaryLabel="Отмена"
+        busy={busy}
+        onPrimary={() => {
+          if (!closeTarget) return
+          void run(async () => {
+            const result = await closeSession(closeTarget.id, {
+              title: closeTitle.trim() || undefined,
+              summary: closeSummary,
+              write_journal: writeJournal,
+            })
+            setCloseConfirmOpen(false)
+            setCloseTarget(null)
+            if (result.journal_entry) {
+              setToast('Сессия закрыта · итог в дневнике')
+              setTab('journal')
+              navigate(`${location.pathname}#journal`, { replace: true })
+            } else {
+              setToast('Сессия закрыта')
+            }
+            await reload()
+          })
+        }}
+        onSecondary={() => {
+          setCloseConfirmOpen(false)
+          setCloseTarget(null)
+        }}
+      >
+        <Stack gap={12}>
+          <Text tone="muted">
+            Закрытая сессия остаётся в истории лобби; бой и ходы на ней больше не
+            принимаются. Итог можно сразу записать в дневник.
+          </Text>
+          <label className="session-feed-filter">
+            <input
+              type="checkbox"
+              checked={writeJournal}
+              onChange={(e) => setWriteJournal(e.target.checked)}
+            />
+            Записать итог в дневник
+          </label>
+          {writeJournal ? (
+            <>
+              <Field label="Заголовок">
+                <Input
+                  value={closeTitle}
+                  onChange={(e) => setCloseTitle(e.target.value)}
+                  placeholder={
+                    closeTarget ? `Итог: ${closeTarget.name}` : 'Итог сессии'
+                  }
+                />
+              </Field>
+              <Field label="Что произошло">
+                <textarea
+                  className="ui-input ui-textarea"
+                  rows={5}
+                  value={closeSummary}
+                  onChange={(e) => setCloseSummary(e.target.value)}
+                  placeholder="Краткий итог сессии для дневника…"
+                />
+              </Field>
+            </>
+          ) : null}
+        </Stack>
+      </Dialog>
 
       <Dialog
         open={deleteConfirmOpen}

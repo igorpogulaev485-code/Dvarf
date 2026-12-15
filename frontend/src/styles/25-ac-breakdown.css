@@ -633,7 +633,9 @@
   }
 
   .lobbies-list .list-row__actions .ui-button,
-  .lobbies-list .list-row__actions a.ui-button {
+  .lobbies-list .list-row__actions a.ui-button,
+  .page--lobby-hub .list-row__actions .ui-button,
+  .page--lobby-hub .list-row__actions a.ui-button {
     min-height: 44px;
   }
 
