@@ -158,4 +158,4 @@ def test_revision_follows_background_gold() -> None:
     assert mod.down_revision == "b14bggold01"
     cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["r15firblg01"]
+    assert script.get_heads() == ["r16aarak01"]
