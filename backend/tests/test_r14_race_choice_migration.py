@@ -39,7 +39,7 @@ def test_single_alembic_head_is_choice_revision() -> None:
     cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     script = ScriptDirectory.from_config(cfg)
     heads = script.get_heads()
-    assert heads == ["r15firblg01"]
+    assert heads == ["r16aarak01"]
     rev = ScriptDirectory.from_config(
         Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     ).get_revision("r14racechoice01")
