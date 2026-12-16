@@ -18,6 +18,7 @@ import {
   hungryJawsTempHp,
   shifterTempHp,
   healingHandsDiceCount,
+  isAasimarVgtmHealingHands,
 } from './b08RaceCombat.ts'
 import { resolveB08FeatureSpend } from '../../features/characters/b08FeatureSpend.ts'
 
@@ -144,6 +145,8 @@ assert(hasRelentlessEndurance('orc'), 'orc relentless')
 assert(hungryJawsTempHp(3) === 3, 'hungry jaws')
 assert(shifterTempHp(3) === 6, 'shifting 2×PB')
 assert(healingHandsDiceCount(4) === 4, 'healing hands dice')
+assert(isAasimarVgtmHealingHands('aasimar_protector'), 'protector is VGtM heal')
+assert(!isAasimarVgtmHealingHands('aasimar'), 'MPMM root is not VGtM heal')
 
 {
   const fx = buildBuffEffect({
@@ -157,6 +160,16 @@ assert(healingHandsDiceCount(4) === 4, 'healing hands dice')
     fx?.mods.some((m) => m.target === 'fly_speed' && m.condition === 'equal_walk'),
     'revelation fly',
   )
+  const soul = buildBuffEffect({ slug: 'radiant_soul', classLevel: 5 })
+  assert(soul?.slug === 'radiant_soul', 'radiant soul buff')
+  assert(
+    soul?.mods.some((m) => m.target === 'fly_speed' && m.condition === 'equal_walk'),
+    'radiant soul fly',
+  )
+  assert(
+    soul?.mods.some((m) => m.condition === 'radiant_soul_level_5'),
+    'radiant soul level label',
+  )
   const merge = buildBuffEffect({ slug: 'merge_with_stone' })
   assert(merge?.mods.some((m) => m.target === 'check' && m.value === 10), 'merge +10 stealth')
   const spent = buildBuffEffect({ slug: 'relentless_endurance_spent' })
@@ -168,9 +181,33 @@ assert(healingHandsDiceCount(4) === 4, 'healing hands dice')
     featureId: 'race:healing_hands',
     featureNameRu: 'Исцеляющие руки',
     proficiencyBonus: 3,
+    characterLevel: 5,
+    raceSlug: 'aasimar',
     rng: () => 0, // all 1s → 3
   })
-  assert(heal.kind === 'heal' && heal.amount === 3, `healing hands heal got ${JSON.stringify(heal)}`)
+  assert(heal.kind === 'heal' && heal.amount === 3, `MPMM healing hands got ${JSON.stringify(heal)}`)
+  const volo = resolveB08FeatureSpend({
+    featureId: 'race:healing_hands',
+    featureNameRu: 'Целительные руки',
+    proficiencyBonus: 3,
+    characterLevel: 5,
+    raceSlug: 'aasimar_protector',
+    rng: () => 0,
+  })
+  assert(
+    volo.kind === 'heal' && volo.amount === 5,
+    `VGtM healing hands = level, got ${JSON.stringify(volo)}`,
+  )
+  const soulSpend = resolveB08FeatureSpend({
+    featureId: 'race:radiant_soul',
+    featureNameRu: 'Сияющая душа',
+    characterLevel: 5,
+    raceSlug: 'aasimar_protector',
+  })
+  assert(
+    soulSpend.kind === 'buff' && soulSpend.slug === 'radiant_soul',
+    `radiant soul spend got ${JSON.stringify(soulSpend)}`,
+  )
   const stone = resolveB08FeatureSpend({
     featureId: 'stones_endurance',
     featureNameRu: 'Каменная стойкость',

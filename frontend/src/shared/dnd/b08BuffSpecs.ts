@@ -191,6 +191,64 @@ export const B08_BUFF_SPEC_BUILDERS: Record<string, SpecBuilder> = {
     }
   },
 
+  /** VGtM Protector — Radiant Soul (fly = walk, extra radiant = level). */
+  radiant_soul: (ctx) => {
+    const level = levelOf(ctx, 1)
+    return {
+      name: 'Сияющая душа',
+      slug: 'radiant_soul',
+      kind: 'race',
+      concentration: false,
+      duration: minutes(1),
+      mods: [
+        { target: 'fly_speed', op: 'set', condition: 'equal_walk' },
+        {
+          target: 'label',
+          op: 'set',
+          condition: `radiant_soul_level_${level}`,
+        },
+      ],
+    }
+  },
+
+  /** VGtM Scourge — Radiant Consumption. */
+  radiant_consumption: (ctx) => {
+    const level = levelOf(ctx, 1)
+    return {
+      name: 'Сияющее поглощение',
+      slug: 'radiant_consumption',
+      kind: 'race',
+      concentration: false,
+      duration: minutes(1),
+      mods: [
+        {
+          target: 'label',
+          op: 'set',
+          condition: `radiant_consumption_level_${level}`,
+        },
+      ],
+    }
+  },
+
+  /** VGtM Fallen — Necrotic Shroud (distinct from MPMM revelation option). */
+  necrotic_shroud: (ctx) => {
+    const level = levelOf(ctx, 1)
+    return {
+      name: 'Некротическая пелена',
+      slug: 'necrotic_shroud',
+      kind: 'race',
+      concentration: false,
+      duration: minutes(1),
+      mods: [
+        {
+          target: 'label',
+          op: 'set',
+          condition: `necrotic_shroud_level_${level}`,
+        },
+      ],
+    }
+  },
+
   fey_step: (ctx) => {
     const opt = optionOf(ctx)
     return {
@@ -557,6 +615,9 @@ export const B08_NAME_TO_SLUG: Array<{ re: RegExp; slug: string }> = [
   { re: /^голодн.*челюст/i, slug: 'hungry_jaws' },
   { re: /^кошач.*ловкост/i, slug: 'feline_agility' },
   { re: /^небесн.*откровен/i, slug: 'celestial_revelation' },
+  { re: /^сияющ.*душ/i, slug: 'radiant_soul' },
+  { re: /^сияющ.*поглощ/i, slug: 'radiant_consumption' },
+  { re: /^некротическ.*(пелен|саван)/i, slug: 'necrotic_shroud' },
   { re: /^исцеляющ.*рук/i, slug: 'healing_hands' },
   { re: /^целительн.*рук/i, slug: 'healing_hands' },
   { re: /^шаг\s*фей/i, slug: 'fey_step' },

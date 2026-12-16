@@ -223,7 +223,7 @@
           "notes_ru": "Носитель света"
         }
       ],
-      "traits_text": "Аасимар (VGtM, 2014): +2 Хар. Тёмное зрение 60. Небесное сопротивление. Целительные руки. Носитель света. Выбери ветку: защитник, каратель или падший.",
+      "traits_text": "Аасимар (VGtM, 2014): +2 Хар. Тёмное зрение 60. Небесное сопротивление. Целительные руки (хиты = уровень, 1/длинный отдых). Носитель света. Выбери ветку: защитник, каратель или падший.",
       "content_layer": "community_ref",
       "version_family": "aasimar",
       "rules_version": "vgtm",
@@ -239,7 +239,7 @@
         {
           "id": "healing_hands",
           "name_ru": "Целительные руки",
-          "summary_ru": "Действием коснуться существа и восстановить хиты. 1/длинный отдых."
+          "summary_ru": "Действием коснитесь существа и восстановите хиты, равные вашему уровню (1/длинный отдых)."
         },
         {
           "id": "light_bearer",
@@ -250,6 +250,15 @@
           "id": "aasimar_branch",
           "name_ru": "Ветка",
           "summary_ru": "Защитник, каратель или падший — выбирается при создании."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "healing_hands",
+          "name_ru": "Целительные руки",
+          "max_from": "fixed",
+          "max_fixed": 1,
+          "reset": "long"
         }
       ]
     },
@@ -334,7 +343,7 @@
       "racial_resources": [
         {
           "id": "healing_hands",
-          "name_ru": "Исцеляющие руки",
+          "name_ru": "Целительные руки",
           "max_from": "fixed",
           "max_fixed": 1,
           "reset": "long"
@@ -418,7 +427,7 @@
       "racial_resources": [
         {
           "id": "healing_hands",
-          "name_ru": "Исцеляющие руки",
+          "name_ru": "Целительные руки",
           "max_from": "fixed",
           "max_fixed": 1,
           "reset": "long"
@@ -502,14 +511,14 @@
       "racial_resources": [
         {
           "id": "healing_hands",
-          "name_ru": "Исцеляющие руки",
+          "name_ru": "Целительные руки",
           "max_from": "fixed",
           "max_fixed": 1,
           "reset": "long"
         },
         {
           "id": "necrotic_shroud",
-          "name_ru": "Некротический саван",
+          "name_ru": "Некротическая пелена",
           "max_from": "fixed",
           "max_fixed": 1,
           "reset": "long"

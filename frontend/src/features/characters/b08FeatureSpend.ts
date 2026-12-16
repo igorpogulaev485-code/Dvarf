@@ -3,8 +3,8 @@
  * Feature ids come from race trait_cards (`race:{id}`) or ClassFeaturesPanel.
  */
 import {
-  healingHandsDiceCount,
   hungryJawsTempHp,
+  resolveHealingHandsHeal,
   shifterTempHp,
 } from '../../shared/dnd/b08RaceCombat'
 
@@ -63,34 +63,59 @@ export function resolveB08FeatureSpend(input: {
   const season = (input.seasonId || '').trim() || 'autumn'
 
   if (id === 'healing_hands' || /исцеляющ.*рук|целительн.*рук/i.test(name)) {
-    const dice = healingHandsDiceCount(pb)
-    let sum = 0
-    for (let i = 0; i < dice; i += 1) sum += 1 + Math.floor(rng() * 4)
+    const heal = resolveHealingHandsHeal({
+      raceSlug: input.raceSlug,
+      characterLevel: level,
+      proficiencyBonus: pb,
+      rng,
+    })
     return {
       kind: 'heal',
-      amount: sum,
-      label: `Исцеляющие руки: +${sum} хитов (${dice}к4)`,
+      amount: heal.amount,
+      label: heal.label,
     }
   }
 
-  if (id === 'celestial_revelation' || /небесн.*откровен|сияющ.*душ|radiant_soul/i.test(name)) {
+  // VGtM branches before MPMM revelation — name «Сияющая душа» must not route to revelation.
+  if (id === 'radiant_soul' || /сияющ.*душ/i.test(name)) {
     return {
       kind: 'buff',
-      slug: 'celestial_revelation',
-      name: 'Небесное откровение',
-      option: revelation,
+      slug: 'radiant_soul',
+      name: 'Сияющая душа',
       classLevel: level,
       casterMod: pb,
       targetsSelf: true,
     }
   }
 
-  if (id === 'radiant_soul') {
+  if (id === 'radiant_consumption' || /сияющ.*поглощ|испускан.*сияни/i.test(name)) {
+    return {
+      kind: 'buff',
+      slug: 'radiant_consumption',
+      name: 'Сияющее поглощение',
+      classLevel: level,
+      casterMod: pb,
+      targetsSelf: true,
+    }
+  }
+
+  if (id === 'necrotic_shroud' || /некротическ.*(пелен|саван)/i.test(name)) {
+    return {
+      kind: 'buff',
+      slug: 'necrotic_shroud',
+      name: 'Некротическая пелена',
+      classLevel: level,
+      casterMod: pb,
+      targetsSelf: true,
+    }
+  }
+
+  if (id === 'celestial_revelation' || /небесн.*откровен/i.test(name)) {
     return {
       kind: 'buff',
       slug: 'celestial_revelation',
       name: 'Небесное откровение',
-      option: 'heavenly_wings',
+      option: revelation,
       classLevel: level,
       casterMod: pb,
       targetsSelf: true,

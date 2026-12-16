@@ -1271,6 +1271,12 @@ export function PlayDeskAttacksCompact({
     // Race trait actions and pools — not class features.
     const raceTurnTraits = raceCombatActionsFor(raceSlug, raceParentSlug)
     for (const trait of raceTurnTraits) {
+      if (
+        typeof trait.fromLevel === 'number' &&
+        characterLevel < Math.max(1, Math.floor(trait.fromLevel))
+      ) {
+        continue
+      }
       const pool = trait.poolId
         ? resources.find((row) => row.id === `race-res:${trait.poolId}`)
         : null
