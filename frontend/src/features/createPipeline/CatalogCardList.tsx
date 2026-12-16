@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { compareRu } from '../../shared/localeSortRu'
 import { EmptyState, Field, Input } from '../../ui'
 
 export type CatalogCardItem = {
@@ -66,7 +67,7 @@ export function CatalogCardList({
       const src = item.source?.trim()
       if (src) set.add(src)
     }
-    return [...set].sort((a, b) => a.localeCompare(b, 'ru'))
+    return [...set].sort(compareRu)
   }, [items])
 
   const filtered = useMemo(() => {
@@ -79,7 +80,7 @@ export function CatalogCardList({
       if (!q) return true
       const hay = `${item.title} ${item.subtitle ?? ''} ${item.source ?? ''} ${item.meta ?? ''}`
       return normalize(hay).includes(q)
-    })
+    }).sort((a, b) => compareRu(a.title, b.title))
   }, [items, query, sources])
 
   function toggleSource(source: string) {

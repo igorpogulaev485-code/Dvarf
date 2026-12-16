@@ -6,6 +6,7 @@ import {
   CHARACTER_GENDER_LABELS,
   type CharacterGender,
 } from '../../shared/dnd/characterGender'
+import { compareRu, sortStringsRu } from '../../shared/localeSortRu'
 import {
   abilityBonusModeSlotCount,
   abilityKeysForBonusChoice,
@@ -233,10 +234,15 @@ export function RaceSetupDialog({
     return abilityKeysForBonusChoice(def.abilityBonusChoices)
   }, [def])
 
-  const toolOptions = def?.toolChoices?.from ?? []
+  const toolOptions = useMemo(
+    () => sortStringsRu(def?.toolChoices?.from ?? []),
+    [def],
+  )
   const languageOptions = useMemo(() => {
     const fixed = new Set((def?.languages ?? []).map((item) => item.toLowerCase()))
-    return LANGUAGE_PRESETS.filter((name) => !fixed.has(name.toLowerCase()))
+    return sortStringsRu(
+      LANGUAGE_PRESETS.filter((name) => !fixed.has(name.toLowerCase())),
+    )
   }, [def])
 
   const [abilityBonusModeId, setAbilityBonusModeId] = useState<string | null>(null)
@@ -306,8 +312,15 @@ export function RaceSetupDialog({
   const skillNeed = skillChoice?.count ?? 0
   const skillOptions = useMemo(() => {
     if (!skillChoice) return []
-    if (skillChoice.from === 'any') return SKILL_DEFS.map((item) => item.key)
-    return skillChoice.from
+    const keys =
+      skillChoice.from === 'any'
+        ? SKILL_DEFS.map((item) => item.key)
+        : skillChoice.from
+    return [...keys].sort((a, b) => {
+      const label = (key: string) =>
+        SKILL_DEFS.find((item) => item.key === key)?.label ?? key
+      return compareRu(label(a), label(b))
+    })
   }, [skillChoice])
 
   const selectedAsiMode: AbilityBonusMode | null = useMemo(

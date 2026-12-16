@@ -22,6 +22,7 @@ import { hitDieSides, type HitDie } from '../../shared/dnd/hitDice'
 import { pruneInvalidMulticlassRows } from '../../shared/dnd/multiclassPrune'
 import type { RaceRacialSpell } from '../../shared/dnd/raceGrants'
 import type { HpLevelChoice } from './createPipelineTypes'
+import { compareRu } from '../../shared/localeSortRu'
 import { RacialEffectsPanel } from './RacialEffectsPanel'
 
 type LevelingStepProps = {
@@ -187,10 +188,7 @@ export function LevelingStep({
           : unmetPrerequisiteDetail(prereq, abilities) ?? check.reason
         return { entry, ok: check.ok, detail, prereq }
       })
-      .sort(
-        (a, b) =>
-          Number(b.ok) - Number(a.ok) || a.entry.name_ru.localeCompare(b.entry.name_ru, 'ru'),
-      )
+      .sort((a, b) => compareRu(a.entry.name_ru, b.entry.name_ru))
   }, [abilities, classCatalog, classes])
 
   function setClassLevel(classId: string, level: number) {
