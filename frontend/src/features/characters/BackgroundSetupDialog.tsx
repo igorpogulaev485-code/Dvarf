@@ -22,6 +22,7 @@ import {
   type BackgroundGrantPicks,
 } from '../../shared/dnd/backgroundGrants'
 import { canonicalLanguageName } from '../../shared/dnd/languages'
+import { compareRu, sortStringsRu } from '../../shared/localeSortRu'
 import { LANGUAGE_PRESETS } from './languagesTools'
 import { SKILL_DEFS } from './sheetTypes'
 import { Dialog, Field, Input, Stack, Text } from '../../ui'
@@ -133,13 +134,16 @@ export function BackgroundSetupDialog({
 
   const skillNeed = def?.skillChoices?.count ?? 0
   const traitNeed = def ? personalityPickCount(def) : 0
-  const skillOptions = useMemo(
-    () => (def ? skillOptionsForBackground(def) : []),
-    [def],
-  )
+  const skillOptions = useMemo(() => {
+    if (!def) return []
+    const keys = skillOptionsForBackground(def)
+    return [...keys].sort((a, b) => compareRu(skillLabel(a), skillLabel(b)))
+  }, [def])
   const languageOptions = useMemo(() => {
     if (!def) return []
-    return languageOptionsForBackground(def, LANGUAGE_PRESETS, blockedLanguageNames)
+    return sortStringsRu(
+      languageOptionsForBackground(def, LANGUAGE_PRESETS, blockedLanguageNames),
+    )
   }, [def, blockedLanguageNames])
   const equipmentPackages = def?.equipment ?? []
   const hasRp = def ? backgroundHasRoleplayTables(def) : false
@@ -175,7 +179,9 @@ export function BackgroundSetupDialog({
   }
   const toolNeed = def ? effectiveToolNeed(def, picksDraft) : 0
   const langNeed = def ? effectiveLanguageNeed(def, picksDraft) : 0
-  const toolOptions = def ? toolOptionsForBackground(def, picksDraft) : []
+  const toolOptions = sortStringsRu(
+    def ? toolOptionsForBackground(def, picksDraft) : [],
+  )
   const houseLabel = choiceTablePicks[HOUSE_CHOICE_TABLE_ID]?.[0] ?? null
   const house = houseAgentRow(houseLabel)
   const navigatorFork = choiceTablePicks[NAVIGATOR_OR_LANGUAGE_ID]?.[0] ?? null

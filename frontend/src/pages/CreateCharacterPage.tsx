@@ -68,6 +68,7 @@ import {
   type CreatePipelineStepId,
 } from '../features/createPipeline/createPipelineTypes'
 import { listCatalogEntries, type CatalogEntry } from '../shared/api/catalog'
+import { sortByRu } from '../shared/localeSortRu'
 import {
   createCharacter,
   getCharacter,
@@ -655,7 +656,12 @@ function CreateCharacterPage2014() {
     listCatalogEntries({ kind: 'race', edition: '2014' })
       .then((race) => {
         if (!active) return
-        setAllRaces(race.filter((row) => isRaceComboboxRoot(row) && row.is_active))
+        setAllRaces(
+          sortByRu(
+            race.filter((row) => isRaceComboboxRoot(row) && row.is_active),
+            (row) => row.name_ru,
+          ),
+        )
       })
       .catch((err: unknown) => {
         if (!active) return
@@ -669,9 +675,16 @@ function CreateCharacterPage2014() {
     ])
       .then(([bg, cls, featRows]) => {
         if (!active) return
-        setAllBackgrounds(bg)
-        setAllClasses(cls.filter((row) => !row.parent_id && row.is_active))
-        setAllFeats(featRows.filter((row) => row.is_active))
+        setAllBackgrounds(sortByRu(bg, (row) => row.name_ru))
+        setAllClasses(
+          sortByRu(
+            cls.filter((row) => !row.parent_id && row.is_active),
+            (row) => row.name_ru,
+          ),
+        )
+        setAllFeats(
+          sortByRu(featRows.filter((row) => row.is_active), (row) => row.name_ru),
+        )
       })
       .catch(() => {
         // Non-blocking warm; step handlers will surface errors if still empty.
@@ -1837,14 +1850,17 @@ function CreateCharacterPage2014() {
     } catch {
       // keep cached roots
     }
-    const subraces = all.filter((row) => {
-      if (row.parent_id !== entry.id) return false
-      if (!row.is_active) return false
-      // B-08 / R24: VGM/MTF forks marked selectable:false stay in DB but leave the picker.
-      const data = (row.data ?? {}) as { selectable?: boolean }
-      if (data.selectable === false) return false
-      return true
-    })
+    const subraces = sortByRu(
+      all.filter((row) => {
+        if (row.parent_id !== entry.id) return false
+        if (!row.is_active) return false
+        // B-08 / R24: VGM/MTF forks marked selectable:false stay in DB but leave the picker.
+        const data = (row.data ?? {}) as { selectable?: boolean }
+        if (data.selectable === false) return false
+        return true
+      }),
+      (row) => row.name_ru,
+    )
     setRaceSetup({
       root: entry,
       subraces,
@@ -1856,7 +1872,7 @@ function CreateCharacterPage2014() {
     setCustomBackgroundSelected(false)
     setSelectedBackground(entry)
     // Variants live in the full campaign-filtered catalog; the card list shows roots only.
-    const variants = backgroundVariantsForRoot(entry, backgrounds)
+    const variants = sortByRu(backgroundVariantsForRoot(entry, backgrounds), (row) => row.name_ru)
     setBgSetup({ root: entry, variants })
   }
 

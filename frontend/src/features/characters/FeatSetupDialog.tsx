@@ -324,9 +324,11 @@ export function FeatSetupDialog({
         if (allowedSlugs && allowedSlugs.length > 1) {
           const wanted = new Set(allowedSlugs)
           setChoiceFeats(
-            rows.filter(
-              (row) => wanted.has(row.slug) && !takenSlugs.includes(row.slug),
-            ),
+            [...rows]
+              .filter(
+                (row) => wanted.has(row.slug) && !takenSlugs.includes(row.slug),
+              )
+              .sort((a, b) => a.name_ru.localeCompare(b.name_ru, 'ru')),
           )
         }
         if (!lockSlug) return

@@ -16,6 +16,7 @@ import {
   type ClassGrantPicks,
 } from '../../shared/dnd/classGrants'
 import type { RulesEdition } from '../../shared/api/characters'
+import { compareRu, sortStringsRu } from '../../shared/localeSortRu'
 import { SKILL_DEFS } from './sheetTypes'
 import { Dialog, Field, Input, Stack, Text } from '../../ui'
 import { EquipmentLinesField } from './EquipmentLinesField'
@@ -71,9 +72,14 @@ export function ClassSetupDialog({
   const toolNeed = pkg?.toolChoices?.count ?? 0
   const skillOptions = useMemo(() => {
     if (!def) return []
-    return skillOptionsForPackage(packageForMode(def, mode))
+    const keys = skillOptionsForPackage(packageForMode(def, mode))
+    return [...keys].sort((a, b) => compareRu(skillLabel(a), skillLabel(b)))
   }, [def, mode])
-  const toolOptions = def ? packageForMode(def, mode).toolChoices?.from ?? [] : []
+  const toolOptions = useMemo(() => {
+    if (!def) return []
+    const list = packageForMode(def, mode).toolChoices?.from ?? []
+    return sortStringsRu(list)
+  }, [def, mode])
   const equipmentLines = def && mode === 'start' ? equipmentLinesFor(def) : []
   const allEquipmentPackages = def && mode === 'start' ? equipmentPackagesFor(def) : []
   const equipmentPackages = useMemo(() => {
