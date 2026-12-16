@@ -1,6 +1,7 @@
 import {
   carryingCapacityLb,
   formatLb,
+  raceCountsAsLargerForCarry,
   totalCarriedLb,
 } from '../../shared/dnd/weight'
 import { filledAttunementCount, MAX_ATTUNEMENTS, type AttunementSlot } from './attunement'
@@ -14,6 +15,8 @@ import {
 type PlayDeskExploreCompactProps = {
   inventory: InventoryState
   strengthScore: number
+  /** Race slug for Hippo Build / Powerful Build capacity. */
+  raceSlug?: string | null
   autoAc: number
   acHint: string
   attunements: AttunementSlot[]
@@ -28,6 +31,7 @@ type PlayDeskExploreCompactProps = {
 export function PlayDeskExploreCompact({
   inventory,
   strengthScore,
+  raceSlug = null,
   autoAc,
   acHint,
   attunements,
@@ -42,7 +46,9 @@ export function PlayDeskExploreCompact({
   const favoriteCount = favoriteConsumableIds.length
   const weighable = asWeighableItems(inventory.items)
   const totalLb = totalCarriedLb(inventory.coins, weighable)
-  const capacityLb = carryingCapacityLb(strengthScore)
+  const capacityLb = carryingCapacityLb(strengthScore, {
+    sizeLarger: raceCountsAsLargerForCarry(raceSlug),
+  })
   const over = totalLb > capacityLb
   const pieces = equippedArmorPieces(inventory.items)
   const wornLabel = [

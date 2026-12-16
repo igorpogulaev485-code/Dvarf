@@ -184,6 +184,14 @@ export const RACE_COMBAT_ACTIONS: RaceCombatAction[] = [
     slugs: ['astral_elf'],
   },
   {
+    featureId: 'astral_spark',
+    nameRu: 'Астральная искра',
+    summaryRu: 'При попадании оружием: +ПБ силового. ПБ раз / длинный отдых',
+    group: 'action',
+    poolId: 'astral_spark',
+    slugs: ['giff'],
+  },
+  {
     featureId: 'healing_hands',
     nameRu: 'Исцеляющие руки',
     summaryRu: 'Действием восстановить хиты. 1 / длинный отдых',
@@ -282,6 +290,7 @@ export const RACE_ACTIVATABLE_TRAIT_IDS = new Set([
   'draconic_cry',
   'adrenaline_rush',
   'hadozee_dodge',
+  'astral_spark',
   'shell_defense',
   'shapechanger',
   'vampiric_bite',

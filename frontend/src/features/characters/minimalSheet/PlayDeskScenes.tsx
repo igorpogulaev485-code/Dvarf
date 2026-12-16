@@ -63,6 +63,7 @@ import {
   raceBonusDiceForCheck,
   raceRollBonusesForProficiency,
 } from '../../../shared/dnd/raceRollBonuses'
+import { raceCountsAsLargerForCarry } from '../../../shared/dnd/weight'
 import {
   medicineStabilizes,
   stabilizePlayPatch,
@@ -1150,6 +1151,7 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
         edition={model.baseCharacter.rules_edition as RulesEdition}
         inventory={model.draft.inventory}
         strengthScore={model.effectiveAbilities?.str ?? model.draft.abilities.str}
+        carrySizeLarger={raceCountsAsLargerForCarry(model.draft.raceGrant?.slug)}
         encumbranceVariant={normalizeCampaignRules(model.campaignRulesRaw).homebrew.encumbrance}
         armorProficiency={model.draft.identity.armor}
         weapons={model.draft.weapons}

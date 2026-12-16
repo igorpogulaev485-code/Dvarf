@@ -233,8 +233,18 @@ export function totalCarriedLb(coins: CoinPurse, items: WeighableItem[]): number
 }
 
 /** Basic PHB carrying capacity (not encumbrance variant). */
-export function carryingCapacityLb(strengthScore: number): number {
-  return Math.max(0, Math.floor(strengthScore)) * 15
+export function carryingCapacityLb(
+  strengthScore: number,
+  opts?: { sizeLarger?: boolean },
+): number {
+  const base = Math.max(0, Math.floor(strengthScore)) * 15
+  // Powerful Build / Hippo Build: count as one size larger → ×2 for Medium→Large.
+  return opts?.sizeLarger ? base * 2 : base
+}
+
+/** AAG Giff Hippo Build (and similar) — double carry / push-drag-lift. */
+export function raceCountsAsLargerForCarry(slug?: string | null): boolean {
+  return (slug || '').trim().toLowerCase() === 'giff'
 }
 
 /** PHB variant «Нагрузка»: пороги 5×Сил / 10×Сил. */

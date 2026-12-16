@@ -2,7 +2,7 @@
   "meta": {
     "edition": "2014",
     "source": "setting_wave",
-    "notes_ru": "Волна 3: SAS/AAG + VRGtR lineages + ERLW + GGR + MOT/SCC + грунг/локата/вердан/кендер. Без дублей PHB/MPMM."
+    "notes_ru": "Волна 3: SAS/AAG (+ гифф) + VRGtR lineages + ERLW + GGR + MOT/SCC + грунг/локата/вердан/кендер. Без дублей PHB/MPMM."
   },
   "races": [
     {
@@ -257,6 +257,69 @@
         {
           "id": "built_for_success",
           "name_ru": "Построен для успеха",
+          "max_from": "proficiency_bonus",
+          "reset": "long"
+        }
+      ]
+    },
+    {
+      "slug": "giff",
+      "name_ru": "Гифф",
+      "name_en": "Giff",
+      "parent_slug": null,
+      "selectable": true,
+      "source": "aag",
+      "sort_order": 304,
+      "speed": 30,
+      "size": "medium",
+      "darkvision": 0,
+      "ability_bonuses": {},
+      "ability_bonus_choices": {
+        "from": "any",
+        "preset": "tasha_flexible"
+      },
+      "languages": [
+        "Общий"
+      ],
+      "languages_choose": 1,
+      "weapon_proficiencies": [
+        "Огнестрельное оружие"
+      ],
+      "traits_text": "Гифф (AAG/SAS): ASI гибкий. Тип — гуманоид. Средний. Скорость 30. Астральная искра (при попадании простым/воинским оружием доп. силовой = ПБ, ПБ раз / длинный отдых). Мастерство огнестрела (владение; игнор перезарядки; нет помехи на дальнюю дистанцию). Телосложение бегемота (преимущество на проверки и спасброски Силы; грузоподъёмность как на размер больше).",
+      "subrace_required": false,
+      "content_layer": "community_ref",
+      "roll_bonuses": [
+        {
+          "id": "hippo_build",
+          "name_ru": "Телосложение бегемота",
+          "advantage": true,
+          "skills": [
+            "athletics"
+          ],
+          "tools": []
+        }
+      ],
+      "trait_cards": [
+        {
+          "id": "astral_spark",
+          "name_ru": "Астральная искра",
+          "summary_ru": "При попадании простой или воинской атакой оружием можно нанести доп. урон силовым полем = бонус мастерства. Использований = ПБ, длинный отдых."
+        },
+        {
+          "id": "firearms_mastery",
+          "name_ru": "Мастерство огнестрела",
+          "summary_ru": "Владение огнестрельным оружием. Игнорируете свойство «перезарядка». Атака огнестрелом на дальней дистанции без помехи."
+        },
+        {
+          "id": "hippo_build",
+          "name_ru": "Телосложение бегемота",
+          "summary_ru": "Преимущество на проверки Силы и спасброски Силы. Считаетесь на размер больше для грузоподъёмности и толкания/тяги/подъёма."
+        }
+      ],
+      "racial_resources": [
+        {
+          "id": "astral_spark",
+          "name_ru": "Астральная искра",
           "max_from": "proficiency_bonus",
           "reset": "long"
         }

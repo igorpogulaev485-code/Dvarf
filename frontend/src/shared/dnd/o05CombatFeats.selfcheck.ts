@@ -10,6 +10,7 @@ import {
   canShieldMasterShove,
   healerFeatHealAmount,
   isSpellAttackName,
+  loadingBlocksExtraAttack,
   markDashedThisTurn,
   markMeleeWeaponCritOrKill,
   markWeaponHitThisTurn,
@@ -80,6 +81,42 @@ assert(
 assert(
   rangedLongRangeDisadvantage({ hasSharpshooter: false, longRangeMarked: true }),
   'long range dis without SS',
+)
+assert(
+  !rangedLongRangeDisadvantage({
+    hasSharpshooter: false,
+    longRangeMarked: true,
+    hasFirearmsMastery: true,
+    attackName: 'Мушкет',
+  }),
+  'giff firearms mastery ignores long range on firearm',
+)
+assert(
+  rangedLongRangeDisadvantage({
+    hasSharpshooter: false,
+    longRangeMarked: true,
+    hasFirearmsMastery: true,
+    attackName: 'Длинный лук',
+  }),
+  'giff firearms mastery does not help longbow',
+)
+assert(
+  !loadingBlocksExtraAttack({
+    attackName: 'Пистолет',
+    hasCrossbowExpert: false,
+    hasGunner: false,
+    hasFirearmsMastery: true,
+  }),
+  'giff ignores firearm loading',
+)
+assert(
+  loadingBlocksExtraAttack({
+    attackName: 'Тяжёлый арбалет',
+    hasCrossbowExpert: false,
+    hasGunner: false,
+    hasFirearmsMastery: true,
+  }),
+  'giff does not ignore crossbow loading',
 )
 
 assert(

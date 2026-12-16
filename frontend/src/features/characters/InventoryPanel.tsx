@@ -362,6 +362,8 @@ type InventoryPanelProps = {
   edition: RulesEdition
   inventory: InventoryState
   strengthScore: number
+  /** Powerful Build / Hippo Build — count as one size larger for capacity. */
+  carrySizeLarger?: boolean
   /** L-08: вариант PHB «Нагрузка» из правил кампании. */
   encumbranceVariant?: boolean
   /** Sheet armor proficiencies — blocks wearing untrained armor/shields. */
@@ -407,6 +409,7 @@ export function InventoryPanel({
   edition,
   inventory,
   strengthScore,
+  carrySizeLarger = false,
   encumbranceVariant = false,
   armorProficiency,
   weapons = [],
@@ -563,7 +566,7 @@ export function InventoryPanel({
   const itemsLb = itemsWeightLb(weighable)
   const coinsLb = coinWeightLb(inventory.coins)
   const totalLb = totalCarriedLb(inventory.coins, weighable)
-  const capacityLb = carryingCapacityLb(strengthScore)
+  const capacityLb = carryingCapacityLb(strengthScore, { sizeLarger: carrySizeLarger })
   const variantTier = encumbranceVariant
     ? encumbranceTier(strengthScore, totalLb)
     : null

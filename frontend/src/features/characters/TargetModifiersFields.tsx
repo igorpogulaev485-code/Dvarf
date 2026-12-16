@@ -45,6 +45,8 @@ export type TargetModifiersFlags = {
   hasSharpshooter?: boolean
   hasCrossbowExpert?: boolean
   hasGunner?: boolean
+  /** AAG Giff Firearms Mastery — long-range chip + ignore loading on firearms. */
+  hasFirearmsMastery?: boolean
   hasGrappler?: boolean
   hasMountedCombatant?: boolean
   isMountedNow?: boolean
@@ -77,6 +79,7 @@ export function TargetModifiersFields({
   const panelId = useId()
   const [open, setOpen] = useState(defaultOpen)
   const showPower = Boolean(flags.hasGwm || flags.hasSharpshooter)
+  const showLongRange = Boolean(flags.hasSharpshooter || flags.hasFirearmsMastery)
   const showWithin5 =
     Boolean(flags.hasCrossbowExpert || flags.hasGunner || flags.hasSharpshooter) ||
     (!showPower && Boolean(flags.hasCrossbowExpert || flags.hasGunner))
@@ -128,48 +131,52 @@ export function TargetModifiersFields({
             </div>
           ) : null}
 
-          {showPower ? (
-            <div className="chip-row" style={{ marginBottom: 8 }} role="group" aria-label="Силовой удар">
-              <ToggleChip
-                main={
-                  flags.hasGwm && flags.hasSharpshooter
-                    ? 'Силовой удар −5/+10'
-                    : flags.hasGwm
-                      ? 'Мастер большого оружия −5/+10'
-                      : 'Меткий стрелок −5/+10'
-                }
-                checked={value.powerAttackOn}
-                title={
-                  flags.hasGwm && flags.hasSharpshooter
-                    ? `${POWER_ATTACK_HINT_GWM} · ${POWER_ATTACK_HINT_SS}`
-                    : flags.hasGwm
-                      ? POWER_ATTACK_HINT_GWM
-                      : POWER_ATTACK_HINT_SS
-                }
-                onChange={(next) => onChange({ powerAttackOn: next })}
-              />
-              {flags.hasSharpshooter ? (
+          {showPower || showLongRange || showWithin5 ? (
+            <div
+              className="chip-row"
+              style={{ marginBottom: 8 }}
+              role="group"
+              aria-label={showPower ? 'Силовой удар' : 'Дальнобойные модификаторы'}
+            >
+              {showPower ? (
+                <ToggleChip
+                  main={
+                    flags.hasGwm && flags.hasSharpshooter
+                      ? 'Силовой удар −5/+10'
+                      : flags.hasGwm
+                        ? 'Мастер большого оружия −5/+10'
+                        : 'Меткий стрелок −5/+10'
+                  }
+                  checked={value.powerAttackOn}
+                  title={
+                    flags.hasGwm && flags.hasSharpshooter
+                      ? `${POWER_ATTACK_HINT_GWM} · ${POWER_ATTACK_HINT_SS}`
+                      : flags.hasGwm
+                        ? POWER_ATTACK_HINT_GWM
+                        : POWER_ATTACK_HINT_SS
+                  }
+                  onChange={(next) => onChange({ powerAttackOn: next })}
+                />
+              ) : null}
+              {showLongRange ? (
                 <ToggleChip
                   main="Дальняя дистанция"
                   checked={value.longRangeMarked}
+                  title={
+                    flags.hasFirearmsMastery && !flags.hasSharpshooter
+                      ? 'Мастерство огнестрела: без помехи на дальней дистанции огнестрела'
+                      : undefined
+                  }
                   onChange={(next) => onChange({ longRangeMarked: next })}
                 />
               ) : null}
               {showWithin5 ? (
                 <ToggleChip
-                  main="В 5 фт"
+                  main={showPower ? 'В 5 фт' : 'В 5 фт (дальнобойная)'}
                   checked={value.within5ft}
                   onChange={(next) => onChange({ within5ft: next })}
                 />
               ) : null}
-            </div>
-          ) : showWithin5 ? (
-            <div className="chip-row" style={{ marginBottom: 8 }}>
-              <ToggleChip
-                main="В 5 фт (дальнобойная)"
-                checked={value.within5ft}
-                onChange={(next) => onChange({ within5ft: next })}
-              />
             </div>
           ) : null}
 
