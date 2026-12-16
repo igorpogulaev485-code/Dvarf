@@ -150,13 +150,23 @@ export function powerAttackModifiers(kind: PowerAttackKind): {
   return { attackDelta: -5, damageDelta: 10 }
 }
 
-/** Long-range disadvantage: skip when Sharpshooter + long range marked. */
+/** Long-range disadvantage: skip when Sharpshooter, or Giff firearms mastery on a firearm. */
 export function rangedLongRangeDisadvantage(input: {
   hasSharpshooter: boolean
   longRangeMarked: boolean
+  /** AAG Giff Firearms Mastery — firearms only. */
+  hasFirearmsMastery?: boolean
+  attackName?: string
 }): boolean {
   if (!input.longRangeMarked) return false
   if (input.hasSharpshooter) return false
+  if (
+    input.hasFirearmsMastery &&
+    input.attackName &&
+    isFirearmName(input.attackName)
+  ) {
+    return false
+  }
   return true
 }
 
@@ -182,9 +192,12 @@ export function loadingBlocksExtraAttack(input: {
   attackName: string
   hasCrossbowExpert: boolean
   hasGunner: boolean
+  /** AAG Giff Firearms Mastery — ignore loading on firearms only. */
+  hasFirearmsMastery?: boolean
 }): boolean {
   if (!weaponHasLoading(input.attackName)) return false
   if (input.hasGunner) return false
+  if (input.hasFirearmsMastery && isFirearmName(input.attackName)) return false
   if (input.hasCrossbowExpert && isCrossbowName(input.attackName)) return false
   return true
 }

@@ -51,7 +51,10 @@ import {
   weaponNeedsAmmunition,
 } from '../../shared/dnd/o09DeathInspirationAmmo'
 import { hasFeatFlag, revenantBladeUsesFinesse } from '../../shared/dnd/b07FeatCombat'
-import { isHalflingLuckyRace } from '../../shared/dnd/b08RaceCombat'
+import {
+  isHalflingLuckyRace,
+  raceHasFirearmsMastery,
+} from '../../shared/dnd/b08RaceCombat'
 import { acidSpitDice, acidSpitSaveDc } from '../../shared/dnd/simicEnhancement'
 import {
   raceCombatActionsFor,
@@ -805,6 +808,7 @@ export function PlayDeskAttacksCompact({
   const hasPiercer = hasFeatFlag(featGrants, 'piercer')
   const hasSlasher = hasFeatFlag(featGrants, 'slasher')
   const hasGunner = hasFeatFlag(featGrants, 'gunner')
+  const hasFirearmsMastery = raceHasFirearmsMastery(raceSlug, raceParentSlug)
   const hasSentinel = hasFeatFlag(featGrants, 'sentinel')
   const hasPolearmMaster = hasFeatFlag(featGrants, 'polearm_master')
   const hasMageSlayer = hasFeatFlag(featGrants, 'mage_slayer')
@@ -1635,6 +1639,7 @@ export function PlayDeskAttacksCompact({
         hasSharpshooter,
         hasCrossbowExpert,
         hasGunner,
+        hasFirearmsMastery,
         attackerFrightened,
         hasGrappler,
         hasMountedCombatant,
@@ -3290,6 +3295,8 @@ export function PlayDeskAttacksCompact({
             const longRangeDis = rangedLongRangeDisadvantage({
               hasSharpshooter,
               longRangeMarked,
+              hasFirearmsMastery,
+              attackName: attack.name,
             })
             let attackMode: DeskRollMode =
               attack.mode_active && attack.activation?.advantage

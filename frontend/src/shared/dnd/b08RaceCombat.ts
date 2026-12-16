@@ -290,8 +290,32 @@ export function raceSaveAdvantageSources(input: {
       abilityKeys: ['wis', 'cha'],
     })
   }
+  if (has('giff')) {
+    out.push({
+      labelRu: 'Телосложение бегемота',
+      noteRu: 'Преимущество на спасброски Силы (гифф)',
+      abilityKeys: ['str'],
+    })
+  }
 
   return out
+}
+
+/** AAG Giff Firearms Mastery. */
+export function raceHasFirearmsMastery(
+  slug?: string | null,
+  parentSlug?: string | null,
+): boolean {
+  const keys = [slug, parentSlug].map((value) => (value || '').trim().toLowerCase())
+  return keys.includes('giff')
+}
+
+/** AAG Giff Hippo Build — advantage on Strength ability checks (not only Athletics). */
+export function raceHasStrengthCheckAdvantage(
+  slug?: string | null,
+  parentSlug?: string | null,
+): boolean {
+  return raceHasFirearmsMastery(slug, parentSlug)
 }
 
 export function formatRaceSaveAdvantageNote(rows: RaceSaveAdvantage[]): string {

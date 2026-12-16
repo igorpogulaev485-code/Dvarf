@@ -296,6 +296,24 @@ export const B08_BUFF_SPEC_BUILDERS: Record<string, SpecBuilder> = {
     mods: [{ target: 'label', op: 'set', condition: 'starlight_step' }],
   }),
 
+  astral_spark: (ctx) => {
+    const pb = pbOf(ctx, 2)
+    return {
+      name: 'Астральная искра',
+      slug: 'astral_spark',
+      kind: 'race',
+      concentration: false,
+      duration: manual(),
+      mods: [
+        {
+          target: 'label',
+          op: 'set',
+          condition: `astral_spark_+${pb}_force`,
+        },
+      ],
+    }
+  },
+
   lucky_footwork: (_ctx) => ({
     name: 'Удачливая поступь',
     slug: 'lucky_footwork',
@@ -547,6 +565,7 @@ export const B08_NAME_TO_SLUG: Array<{ re: RegExp; slug: string }> = [
   { re: /^дар\s*фей/i, slug: 'fey_gift' },
   { re: /^создан\s*для\s*успех/i, slug: 'built_for_success' },
   { re: /^зв[её]здн.*шаг/i, slug: 'starlight_step' },
+  { re: /^астральн.*искр/i, slug: 'astral_spark' },
   { re: /^удачлив.*поступ/i, slug: 'lucky_footwork' },
   { re: /^кролич.*прыж/i, slug: 'rabbit_hop' },
   { re: /^удача\s*множеств/i, slug: 'fortune_from_the_many' },

@@ -5,7 +5,13 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { raceSaveAdvantageSources } from './b08RaceCombat.ts'
+import {
+  raceHasFirearmsMastery,
+  raceHasStrengthCheckAdvantage,
+  raceSaveAdvantageSources,
+} from './b08RaceCombat.ts'
+import { carryingCapacityLb, raceCountsAsLargerForCarry } from './weight.ts'
+import { raceCombatActionsFor } from './raceCombatActions.ts'
 import {
   emptyRacePicks,
   raceGrantDefFromCatalog,
@@ -227,6 +233,28 @@ assert(satyr.toolChoices?.count === 1, 'satyr one musical instrument')
 assert(
   Array.isArray(satyr.toolChoices?.from) && satyr.toolChoices.from.includes('Лютня'),
   'satyr instrument list',
+)
+
+const giff = defOf('giff')
+assert(giff.speed === 30 && giff.darkvision === 0, 'giff speed darkvision')
+assert(giff.weaponProficiencies.includes('Огнестрельное оружие'), 'giff firearms')
+assert(giff.abilityBonusChoices?.preset === 'tasha_flexible', 'giff flexible ASI')
+assert(
+  giff.racialResources.some((row) => row.id === 'astral_spark'),
+  'giff astral spark pool',
+)
+assert(raceHasFirearmsMastery('giff'), 'giff firearms mastery flag')
+assert(raceHasStrengthCheckAdvantage('giff'), 'giff hippo str checks')
+assert(raceCountsAsLargerForCarry('giff'), 'giff carry size')
+assert(carryingCapacityLb(10, { sizeLarger: true }) === 300, 'giff carry ×2')
+assert(
+  raceCombatActionsFor('giff').some((row) => row.featureId === 'astral_spark'),
+  'giff combat spark',
+)
+const giffSaves = raceSaveAdvantageSources({ slug: 'giff' })
+assert(
+  giffSaves.some((row) => row.abilityKeys?.includes('str')),
+  'giff str save advantage',
 )
 
 console.log('settingRaces.selfcheck: ok')

@@ -38,6 +38,7 @@ import {
   raceRollBonusesForProficiency,
   raceRollBonusMatches,
 } from '../../../shared/dnd/raceRollBonuses'
+import { raceHasStrengthCheckAdvantage } from '../../../shared/dnd/b08RaceCombat'
 import {
   recordDigitalRoll,
   shouldPostRollToSession,
@@ -2009,14 +2010,26 @@ export function installSheetActions4(model: SheetModel) {
   model.rollAbilityCheck = function rollAbilityCheck(key: AbilityKey, mod: number) {
     const exhaustion = model.exhaustionFlags().disadvantageOnChecks
     const exhPen = exhaustionD20Penalty()
+    const hippoStr =
+      key === 'str' &&
+      raceHasStrengthCheckAdvantage(
+        model.draft.raceGrant?.slug,
+        model.draft.raceGrant?.parentSlug,
+      )
+    const baseMode = mergeDeskRollMode(
+      model.effectiveRollMode(),
+      hippoStr ? 'advantage' : 'normal',
+    )
     const note =
-      exhaustion && model.deskRollMode === 'advantage'
+      exhaustion && baseMode === 'advantage'
         ? ' · истощение отменило преим.'
-        : exhaustion && model.deskRollMode !== 'disadvantage'
+        : exhaustion && baseMode !== 'disadvantage'
           ? ' · помеха от истощения'
           : exhPen > 0
             ? ` · истощение −${exhPen}`
-            : ''
+            : hippoStr
+              ? ' · телосложение бегемота'
+              : ''
     const bonusDice = buffDiceFor('check')
     const rollMod = mod - exhPen
     const checkTitle = `Проверка · ${ABILITY_NAMES[key] ?? ABILITY_LABELS[key]}`
@@ -2041,14 +2054,14 @@ export function installSheetActions4(model: SheetModel) {
         title: checkTitle,
         mode: 'd20',
         modifier: rollMod,
-        advantageMode: model.effectiveRollMode(),
+        advantageMode: resolveRollMode(baseMode, exhaustion),
         bonusDice,
         onDone: () => offerHeroicRerollAfter(abilityLabel, 20),
       })
     } else {
       const suffix = `${note}${model.inspirationRollArmed ? ' · вдохновение' : ''}`
       if (model.inspirationRollArmed) model.spendInspirationForRoll?.()
-      const mode = model.effectiveRollMode()
+      const mode = resolveRollMode(baseMode, exhaustion)
       const atTable =
         Boolean(model.character.open_session_id?.trim()) &&
         shouldPostRollToSession(model.character.id)

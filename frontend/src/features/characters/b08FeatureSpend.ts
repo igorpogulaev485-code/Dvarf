@@ -217,6 +217,16 @@ export function resolveB08FeatureSpend(input: {
     }
   }
 
+  if (id === 'astral_spark' || /астральн.*искр/i.test(name)) {
+    return {
+      kind: 'buff',
+      slug: 'astral_spark',
+      name: 'Астральная искра',
+      casterMod: pb,
+      targetsSelf: true,
+    }
+  }
+
   if (id === 'lucky_footwork' || /удачлив.*поступ/i.test(name)) {
     return {
       kind: 'buff',
