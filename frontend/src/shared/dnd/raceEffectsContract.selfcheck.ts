@@ -10,6 +10,7 @@ import {
   resolveRaceGrantDef,
   resolveRaceMovement,
 } from './raceGrants.ts'
+import { raceCombatActionsFor } from './raceCombatActions.ts'
 
 function assert(cond: unknown, msg: string): asserts cond {
   if (!cond) throw new Error(msg)
@@ -54,6 +55,44 @@ assert(permanent.fly == null, 'resolved permanent fly is null')
 assert(
   protector.traitCards.some((row) => row.id === 'radiant_soul'),
   'protector trait card for Radiant Soul',
+)
+assert(
+  protector.racialResources.some((row) => row.id === 'radiant_soul'),
+  'protector radiant_soul resource',
+)
+assert(
+  protector.traitCards.some(
+    (row) => row.id === 'healing_hands' && /уровн/i.test(row.summaryRu),
+  ),
+  'protector healing hands = level text',
+)
+const scourge = defFor('aasimar_scourge')
+assert(
+  scourge.racialResources.some((row) => row.id === 'radiant_consumption'),
+  'scourge radiant_consumption resource',
+)
+const fallen = defFor('aasimar_fallen')
+assert(
+  fallen.racialResources.some((row) => row.id === 'necrotic_shroud'),
+  'fallen necrotic_shroud resource',
+)
+assert(
+  raceCombatActionsFor('aasimar').some((row) => row.featureId === 'celestial_revelation'),
+  'MPMM celestial revelation on Combat',
+)
+assert(
+  raceCombatActionsFor('aasimar_protector').some(
+    (row) => row.featureId === 'radiant_soul' && row.fromLevel === 3,
+  ),
+  'protector radiant soul on Combat from L3',
+)
+assert(
+  raceCombatActionsFor('aasimar_scourge').some((row) => row.featureId === 'radiant_consumption'),
+  'scourge consumption on Combat',
+)
+assert(
+  raceCombatActionsFor('aasimar_fallen').some((row) => row.featureId === 'necrotic_shroud'),
+  'fallen shroud on Combat',
 )
 assert(
   protector.traitCards.some((row) => row.id === 'celestial_resistance'),

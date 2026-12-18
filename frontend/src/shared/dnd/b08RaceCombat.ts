@@ -376,6 +376,47 @@ export function healingHandsDiceCount(proficiencyBonus: number): number {
   return Math.max(1, Math.floor(proficiencyBonus))
 }
 
+const AASIMAR_VGTM_HEAL_SLUGS = new Set([
+  'aasimar_vgtm',
+  'aasimar_protector',
+  'aasimar_scourge',
+  'aasimar_fallen',
+])
+
+/** VGtM aasimar (root or protector/scourge/fallen): Healing Hands = character level. */
+export function isAasimarVgtmHealingHands(slug?: string | null): boolean {
+  const key = (slug || '').trim().toLowerCase()
+  return AASIMAR_VGTM_HEAL_SLUGS.has(key)
+}
+
+/**
+ * Healing Hands spend amount.
+ * MPMM: roll PB × d4. VGtM: flat hit points = character level.
+ */
+export function resolveHealingHandsHeal(input: {
+  raceSlug?: string | null
+  characterLevel?: number
+  proficiencyBonus?: number
+  rng?: () => number
+}): { amount: number; label: string } {
+  const level = Math.max(1, Math.floor(input.characterLevel ?? 1))
+  if (isAasimarVgtmHealingHands(input.raceSlug)) {
+    return {
+      amount: level,
+      label: `Целительные руки: +${level} хитов (уровень)`,
+    }
+  }
+  const pb = Math.max(1, Math.floor(input.proficiencyBonus ?? 2))
+  const dice = healingHandsDiceCount(pb)
+  const rng = input.rng ?? Math.random
+  let sum = 0
+  for (let i = 0; i < dice; i += 1) sum += 1 + Math.floor(rng() * 4)
+  return {
+    amount: sum,
+    label: `Исцеляющие руки: +${sum} хитов (${dice}к4)`,
+  }
+}
+
 /**
  * Dragonborn ancestry resistance from grant ancestryId + catalog choices,
  * or empty if already listed in damageResistances.

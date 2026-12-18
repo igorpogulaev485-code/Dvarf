@@ -10,6 +10,8 @@ export type RaceCombatAction = {
   /** race-res pool id; null means the action has no rest pool. */
   poolId: string | null
   slugs: string[]
+  /** Hide on Combat until character level reaches this (e.g. aasimar L3 traits). */
+  fromLevel?: number
 }
 
 const KOBOLD = [
@@ -194,10 +196,57 @@ export const RACE_COMBAT_ACTIONS: RaceCombatAction[] = [
   {
     featureId: 'healing_hands',
     nameRu: 'Исцеляющие руки',
-    summaryRu: 'Действием восстановить хиты. 1 / длинный отдых',
+    summaryRu: 'Действием: ПБк4 хитов. 1 / длинный отдых',
     group: 'action',
     poolId: 'healing_hands',
-    slugs: ['aasimar', 'aasimar_protector', 'aasimar_scourge', 'aasimar_fallen', 'aasimar_vgtm'],
+    slugs: ['aasimar'],
+  },
+  {
+    featureId: 'healing_hands',
+    nameRu: 'Целительные руки',
+    summaryRu: 'Действием: хиты = уровень. 1 / длинный отдых',
+    group: 'action',
+    poolId: 'healing_hands',
+    slugs: ['aasimar_protector', 'aasimar_scourge', 'aasimar_fallen', 'aasimar_vgtm'],
+  },
+  {
+    featureId: 'celestial_revelation',
+    nameRu: 'Небесное откровение',
+    summaryRu: 'Бонусным: трансформация на 1 минуту (с 3 ур.). 1 / длинный отдых',
+    group: 'bonus',
+    poolId: 'celestial_revelation',
+    slugs: ['aasimar'],
+    fromLevel: 3,
+  },
+  {
+    featureId: 'radiant_soul',
+    nameRu: 'Сияющая душа',
+    summaryRu:
+      'Действием (с 3 ур.): полёт = ходьба 1 мин; доп. излучение = уровень. 1 / длинный отдых',
+    group: 'action',
+    poolId: 'radiant_soul',
+    slugs: ['aasimar_protector'],
+    fromLevel: 3,
+  },
+  {
+    featureId: 'radiant_consumption',
+    nameRu: 'Сияющее поглощение',
+    summaryRu:
+      'Действием (с 3 ур.): свет и излучение себе/рядом 1 мин; доп. излучение = уровень. 1 / длинный отдых',
+    group: 'action',
+    poolId: 'radiant_consumption',
+    slugs: ['aasimar_scourge'],
+    fromLevel: 3,
+  },
+  {
+    featureId: 'necrotic_shroud',
+    nameRu: 'Некротическая пелена',
+    summaryRu:
+      'Действием (с 3 ур.): испуг рядом 1 мин; доп. некротика = уровень. 1 / длинный отдых',
+    group: 'action',
+    poolId: 'necrotic_shroud',
+    slugs: ['aasimar_fallen'],
+    fromLevel: 3,
   },
   {
     featureId: 'forceful_presence',

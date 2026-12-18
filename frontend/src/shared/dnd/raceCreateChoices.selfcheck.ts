@@ -118,10 +118,22 @@ assert(warforged.toolChoices?.count === 1, 'warforged tool')
 
 const aasimar = defOf(mpmm.races, 'aasimar')
 assert(aasimar.revelationChoices.length === 3, 'revelation choices')
+assert(aasimar.abilityBonusChoices?.preset === 'tasha_flexible', 'MPMM flexible ASI')
 const vgtm = defOf(mpmm.races, 'aasimar_vgtm')
 assert(vgtm.selectable, 'vgtm root selectable')
+assert(vgtm.versionFamily === 'aasimar', 'vgtm version family')
+assert(
+  (mpmm.races.find((row) => row.slug === 'aasimar_vgtm') as { subrace_required?: boolean })
+    ?.subrace_required === true,
+  'vgtm requires branch in catalog',
+)
 const protector = defOf(mpmm.races, 'aasimar_protector')
 assert(protector.selectable, 'protector selectable')
+assert(
+  protector.abilityBonuses.cha === 2 && protector.abilityBonuses.wis === 1,
+  'protector fixed Cha+2 Wis+1',
+)
+assert(!protector.abilityBonusChoices, 'protector must not mix MPMM flexible ASI')
 
 const eladrin = defOf(phb.races, 'eladrin_mpmm')
 assert(eladrin.seasonChoices.length === 4, 'eladrin seasons')
