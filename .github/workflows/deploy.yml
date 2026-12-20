@@ -57,6 +57,37 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+      # Static kit at /br-kit/: build on the runner (not on the 4 GB VPS).
+      # Transient clone/build failures must not fail the main Dvarf verify job.
+      - name: Checkout black-rose-kit
+        id: brkit_checkout
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: igorpogulaev485-code/black-rose-kit
+          ref: main
+          path: black-rose-kit
+          persist-credentials: false
+
+      - name: Сборка black-rose-kit
+        id: brkit_build
+        if: steps.brkit_checkout.outcome == 'success'
+        continue-on-error: true
+        working-directory: black-rose-kit
+        run: |
+          npm ci
+          npm run build
+          test -f dist/index.html
+
+      - name: Сохранить black-rose-kit/dist
+        if: steps.brkit_build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: black-rose-kit-dist
+          path: black-rose-kit/dist
+          retention-days: 1
+          if-no-files-found: warn
+
       - name: Python
         uses: actions/setup-python@v5
         with:
@@ -105,6 +136,14 @@ jobs:
         with:
           name: frontend-dist
           path: frontend/dist
+
+      - name: Скачать black-rose-kit/dist
+        id: brkit_download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: black-rose-kit-dist
+          path: black-rose-kit/dist
 
       - name: Доставка, миграции, перезапуск
         env:

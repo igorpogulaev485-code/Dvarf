@@ -88,6 +88,12 @@ if [[ "$remote" == test\ -f\ * ]]; then
   exit 1
 fi
 
+# Host dir for /br-kit/ static kit (outside /opt/dvarf).
+if [[ "$remote" == mkdir\ -p\ /var/www/black-rose-kit ]]; then
+  mkdir -p "$DRY_ROOT/www-black-rose-kit"
+  exit 0
+fi
+
 args=()
 if [[ "$remote" == *remote-release-ctl.sh* ]]; then
   rest="${remote##*remote-release-ctl.sh }"
