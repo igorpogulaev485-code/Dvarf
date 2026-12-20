@@ -21,6 +21,8 @@ protect *.sql.gz
 exclude .git/***
 exclude .github/***
 exclude .cursor/***
+# Artifact workspace for /br-kit/; synced separately to /var/www/black-rose-kit.
+exclude black-rose-kit/***
 exclude frontend/node_modules/***
 exclude backend/.venv/***
 exclude **/*.pyc

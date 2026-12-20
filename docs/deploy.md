@@ -14,10 +14,11 @@ Workflow из этого репозитория агенты не запуска
 
 Триггер только `workflow_dispatch`. На `push` деплоя нет.
 
-1. **verify** (без environment): отказ, если ref не `refs/heads/main`; `npm ci` и `npm run build` во `frontend`; `pytest` в `backend`; ровно одна голова `alembic heads`.
+1. **verify** (без environment): отказ, если ref не `refs/heads/main`; `npm ci` и `npm run build` во `frontend`; опционально клон и сборка публичного [`black-rose-kit`](https://github.com/igorpogulaev485-code/black-rose-kit) (`main`) на раннере (`continue-on-error` — сбой kit не валит Dvarf); `pytest` в `backend`; ровно одна голова `alembic heads`.
 2. **deploy** (environment `production`, ждёт required reviewer, когда правило включено):
-   - забирает уже собранный `frontend/dist`;
-   - `rsync --delete` на VPS по фильтру [`deploy/rsync-filter.txt`](../deploy/rsync-filter.txt). Не присылает и не удаляет `.env` и `.env.bak` (копия перед правкой bootstrap). Не удаляет `backups/`, `pgdata/`, `postgres-data/`, `uploads/`, `backend/uploads/`, дампы `*.sql` / `*.dump` / `*.sql.gz`. Каталог целиком не стирает;
+   - забирает уже собранный `frontend/dist` (и `black-rose-kit/dist`, если артефакт есть);
+   - `rsync --delete` на VPS по фильтру [`deploy/rsync-filter.txt`](../deploy/rsync-filter.txt). Не присылает и не удаляет `.env` и `.env.bak` (копия перед правкой bootstrap). Не удаляет `backups/`, `pgdata/`, `postgres-data/`, `uploads/`, `backend/uploads/`, дампы `*.sql` / `*.dump` / `*.sql.gz`. Каталог целиком не стирает. `black-rose-kit/` в `/opt/dvarf` не кладётся;
+   - отдельно: `mkdir -p /var/www/black-rose-kit` и (только если на раннере есть `black-rose-kit/dist/index.html`) `rsync --delete` этого `dist/` в `/var/www/black-rose-kit`. Нет артефакта или сбой sync kit — существующий каталог на сервере не трогаем, основная выкладка Dvarf не падает. Путь вне `/opt/dvarf`, основной rsync его не стирает. Caddy (`edge`) монтирует его как `/srv/br-kit` и отдаёт `https://creed20.tech/br-kit/`;
    - при заданном `ADMIN_BOOTSTRAP_EMAIL` — upsert в живой `.env` на VPS (`ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_PANEL_ENABLED=true`) **до** перезапуска; см. ниже «Первый админ»;
    - на VPS [`deploy/remote-release.sh`](../deploy/remote-release.sh): сборка образов (`remote-up` с `DVARF_BUILD_ONLY=1`, старые контейнеры ещё отвечают), `alembic upgrade head` отдельным контейнером, затем перезапуск [`deploy/remote-up.sh`](../deploy/remote-up.sh). Порядок тот же. Запускает его [`deploy/remote-release-ctl.sh`](../deploy/remote-release-ctl.sh) в отдельной сессии (`setsid`), с lock-файлом против второй сборки. Job не держит один длинный ssh на всю сборку: он опрашивает статус и журнал короткими вызовами;
    - с раннера `curl https://creed20.tech/health`.

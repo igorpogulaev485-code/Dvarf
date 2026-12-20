@@ -89,6 +89,8 @@ services:
       net.ipv4.tcp_base_mss: "1024"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Host path filled by deploy/ci-release.sh (Actions-built dist). Outside /opt/dvarf.
+      - /var/www/black-rose-kit:/srv/br-kit:ro
       - dvarf_caddy_data:/data
       - dvarf_caddy_config:/config
     depends_on:

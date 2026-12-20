@@ -14,10 +14,22 @@
 
 creed20.tech {
 	encode gzip
-	reverse_proxy web:80 {
-		header_up X-Forwarded-Proto {scheme}
-		header_up X-Real-IP {remote_host}
-		header_up X-Forwarded-For {remote_host}
+
+	# Public static Vite kit (built in Actions, synced to /var/www/black-rose-kit).
+	redir /br-kit /br-kit/ 308
+	handle_path /br-kit/* {
+		root * /srv/br-kit
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Creed20 (Dvarf): SPA, /api, /health, WebSockets — unchanged via web/nginx.
+	handle {
+		reverse_proxy web:80 {
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+		}
 	}
 }
 

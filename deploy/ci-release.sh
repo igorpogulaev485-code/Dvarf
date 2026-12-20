@@ -379,6 +379,64 @@ fi
 
 retry_rsync
 
+# Public static kit → /var/www/black-rose-kit (outside /opt/dvarf; main rsync never touches it).
+# Built on the Actions runner; VPS only receives the already-built dist/.
+BR_KIT_HOST_DIR="/var/www/black-rose-kit"
+BR_KIT_LOCAL_DIST="${ROOT}/black-rose-kit/dist"
+
+ensure_br_kit_host_dir() {
+  local code=0
+  echo "каталог edge static kit: ${BR_KIT_HOST_DIR}"
+  set +e
+  ssh_capture "$target" "mkdir -p $(printf '%q' "$BR_KIT_HOST_DIR")"
+  code=$?
+  set -e
+  if (( code != 0 )); then
+    echo "ci-release: не удалось создать ${BR_KIT_HOST_DIR} (код ${code})." >&2
+    exit 1
+  fi
+}
+
+sync_black_rose_kit() {
+  if [[ ! -f "${BR_KIT_LOCAL_DIST}/index.html" ]]; then
+    echo "ci-release: нет black-rose-kit/dist/index.html — пропуск sync ${BR_KIT_HOST_DIR} (существующий каталог на сервере не трогаем)"
+    return 0
+  fi
+
+  local attempt=1 code=0
+  local rsh
+  rsh="$(printf '%q ' "${ssh_base[@]}")"
+  while (( attempt <= ssh_attempts )); do
+    echo "rsync black-rose-kit → ${DEPLOY_USER}@${DEPLOY_HOST}:${BR_KIT_HOST_DIR}/"
+    set +e
+    # --delete только внутри /var/www/black-rose-kit; /opt/dvarf не затрагивается.
+    rsync -az --delete \
+      -e "$rsh" \
+      "${BR_KIT_LOCAL_DIST}/" "${DEPLOY_USER}@${DEPLOY_HOST}:${BR_KIT_HOST_DIR}/"
+    code=$?
+    set -e
+    if (( code == 0 )); then
+      echo "ci-release: black-rose-kit синхронизирован в ${BR_KIT_HOST_DIR}"
+      return 0
+    fi
+    if (( code != 255 )); then
+      # Kit is secondary: do not fail the main Dvarf release. Existing host dir stays.
+      echo "ci-release: WARN rsync black-rose-kit код ${code} — выкладка Dvarf продолжается, ${BR_KIT_HOST_DIR} не затираем повторно" >&2
+      return 0
+    fi
+    echo "ci-release: rsync black-rose-kit оборвался (код 255), попытка ${attempt}/${ssh_attempts}" >&2
+    if (( attempt < ssh_attempts )); then
+      retry_pause "$attempt"
+    fi
+    attempt=$((attempt + 1))
+  done
+  echo "ci-release: WARN rsync black-rose-kit не восстановился после ${ssh_attempts} попыток (код 255) — выкладка Dvarf продолжается" >&2
+  return 0
+}
+
+ensure_br_kit_host_dir
+sync_black_rose_kit
+
 # ADM-06: до перезапуска сервисов записать bootstrap-почту админа в живой .env.
 # Секрет только из env раннера (workflow передаёт secrets.ADMIN_BOOTSTRAP_EMAIL через env).
 # Значение на удалённый хост — через stdin (не в argv ssh и не в текст команды).
