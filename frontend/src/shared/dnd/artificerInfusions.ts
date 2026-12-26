@@ -142,7 +142,7 @@ const CORE_INFUSIONS: ArtificerInfusionDef[] = [
   },
   {
     id: 'enhanced_arcane_focus',
-    nameRu: 'Усиленный магический фокус',
+    nameRu: 'Улучшенная магическая фокусировка',
     nameEn: 'Enhanced Arcane Focus',
     summaryRu: '+1 к атакам заклинаниями (+2 с 10 ур.).',
     abilityRu:
@@ -151,7 +151,7 @@ const CORE_INFUSIONS: ArtificerInfusionDef[] = [
   },
   {
     id: 'enhanced_defense',
-    nameRu: 'Усиленная защита',
+    nameRu: 'Улучшенная защита',
     nameEn: 'Enhanced Defense',
     summaryRu: 'Доспех или щит: +1 КД (+2 с 10 ур.).',
     abilityRu:
@@ -160,7 +160,7 @@ const CORE_INFUSIONS: ArtificerInfusionDef[] = [
   },
   {
     id: 'enhanced_weapon',
-    nameRu: 'Усиленное оружие',
+    nameRu: 'Улучшенное оружие',
     nameEn: 'Enhanced Weapon',
     summaryRu: 'Оружие: +1 атака и урон (+2 с 10 ур.).',
     abilityRu:
@@ -172,7 +172,7 @@ const CORE_INFUSIONS: ArtificerInfusionDef[] = [
   },
   {
     id: 'helm_of_awareness',
-    nameRu: 'Шлем бдительности',
+    nameRu: 'Шлем осведомлённости',
     nameEn: 'Helm of Awareness',
     minLevel: 10,
     summaryRu: 'Шлем: преимущество к инициативе; нельзя застать врасплох.',
@@ -191,7 +191,7 @@ const CORE_INFUSIONS: ArtificerInfusionDef[] = [
   },
   {
     id: 'mind_sharpener',
-    nameRu: 'Остриё разума',
+    nameRu: 'Усилитель разума',
     nameEn: 'Mind Sharpener',
     summaryRu: 'Доспех/мантия: при провале концентрации — успех (4 заряда).',
     abilityRu:
@@ -200,7 +200,7 @@ const CORE_INFUSIONS: ArtificerInfusionDef[] = [
   },
   {
     id: 'radiant_weapon',
-    nameRu: 'Сияющее оружие',
+    nameRu: 'Излучающее свет оружие',
     nameEn: 'Radiant Weapon',
     minLevel: 6,
     summaryRu: '+1 атака/урон; бонусным свет; реакция ослепить (4 заряда).',
@@ -214,7 +214,7 @@ const CORE_INFUSIONS: ArtificerInfusionDef[] = [
   },
   {
     id: 'repeating_shot',
-    nameRu: 'Повторяющий выстрел',
+    nameRu: 'Повторный выстрел',
     nameEn: 'Repeating Shot',
     summaryRu: 'Оружие с «боеприпасом»: +1; игнор. заряжания; боеприпасы.',
     abilityRu:
@@ -227,7 +227,7 @@ const CORE_INFUSIONS: ArtificerInfusionDef[] = [
   },
   {
     id: 'repulsion_shield',
-    nameRu: 'Щит отталкивания',
+    nameRu: 'Отталкивающий щит',
     nameEn: 'Repulsion Shield',
     minLevel: 6,
     summaryRu: 'Щит +1 КД; реакцией оттолкнуть на 15 фт. (4 заряда).',
@@ -237,7 +237,7 @@ const CORE_INFUSIONS: ArtificerInfusionDef[] = [
   },
   {
     id: 'resistant_armor',
-    nameRu: 'Стойкий доспех',
+    nameRu: 'Доспех сопротивления',
     nameEn: 'Resistant Armor',
     minLevel: 6,
     summaryRu: 'Доспех: сопротивление одному типу урона (выбор при инфузии).',
@@ -256,7 +256,7 @@ const CORE_INFUSIONS: ArtificerInfusionDef[] = [
   },
   {
     id: 'spell_refueling_ring',
-    nameRu: 'Кольцо подзарядки заклинаний',
+    nameRu: 'Кольцо восстановления заклинаний',
     nameEn: 'Spell-Refueling Ring',
     minLevel: 6,
     summaryRu: 'Действием восстанови ячейку ≤3 круга 1× / рассвет.',
@@ -309,7 +309,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'goggles_of_night',
-    nameRu: 'Очки ночного зрения',
+    nameRu: 'Ночные очки',
     nameEn: 'Goggles of Night',
     minLevel: 2,
     attune: false,
@@ -356,7 +356,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   // —— 6 ——
   {
     slug: 'boots_of_elvenkind',
-    nameRu: 'Сапоги эльфов',
+    nameRu: 'Эльфийские сапоги',
     nameEn: 'Boots of Elvenkind',
     minLevel: 6,
     attune: false,
@@ -365,7 +365,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'cloak_of_elvenkind',
-    nameRu: 'Плащ эльфов',
+    nameRu: 'Эльфийский плащ',
     nameEn: 'Cloak of Elvenkind',
     minLevel: 6,
     attune: true,
@@ -374,7 +374,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'cloak_of_the_manta_ray',
-    nameRu: 'Плащ манты',
+    nameRu: 'Плащ ската',
     nameEn: 'Cloak of the Manta Ray',
     minLevel: 6,
     attune: false,
@@ -383,7 +383,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'eyes_of_charming',
-    nameRu: 'Глаза очарования',
+    nameRu: 'Очки очарования',
     nameEn: 'Eyes of Charming',
     minLevel: 6,
     attune: true,
@@ -401,7 +401,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'lantern_of_revealing',
-    nameRu: 'Фонарь выявления',
+    nameRu: 'Фонарь обнаружения',
     nameEn: 'Lantern of Revealing',
     minLevel: 6,
     attune: false,
@@ -429,7 +429,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   // —— 10 ——
   {
     slug: 'boots_of_striding_and_springing',
-    nameRu: 'Сапоги шага и прыжка',
+    nameRu: 'Сапоги ходьбы и прыжков',
     nameEn: 'Boots of Striding and Springing',
     minLevel: 10,
     attune: true,
@@ -438,7 +438,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'boots_of_the_winterlands',
-    nameRu: 'Сапоги зимних земель',
+    nameRu: 'Заполярные сапоги',
     nameEn: 'Boots of the Winterlands',
     minLevel: 10,
     attune: true,
@@ -447,7 +447,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'bracers_of_archery',
-    nameRu: 'Наручи стрельбы',
+    nameRu: 'Наручи стрельбы из лука',
     nameEn: 'Bracers of Archery',
     minLevel: 10,
     attune: true,
@@ -476,7 +476,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'eyes_of_the_eagle',
-    nameRu: 'Глаза орла',
+    nameRu: 'Очки орлиного зрения',
     nameEn: 'Eyes of the Eagle',
     minLevel: 10,
     attune: true,
@@ -513,7 +513,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'hat_of_disguise',
-    nameRu: 'Шляпа маскировки',
+    nameRu: 'Шапка маскировки',
     nameEn: 'Hat of Disguise',
     minLevel: 10,
     attune: true,
@@ -522,7 +522,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'headband_of_intellect',
-    nameRu: 'Обруч интеллекта',
+    nameRu: 'Повязка интеллекта',
     nameEn: 'Headband of Intellect',
     minLevel: 10,
     attune: true,
@@ -559,7 +559,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'periapt_of_wound_closure',
-    nameRu: 'Амулет закрытия ран',
+    nameRu: 'Медальон затягивающихся ран',
     nameEn: 'Periapt of Wound Closure',
     minLevel: 10,
     attune: true,
@@ -568,7 +568,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'pipes_of_the_sewers',
-    nameRu: 'Свирель стоков',
+    nameRu: 'Свирель канализации',
     nameEn: 'Pipes of the Sewers',
     minLevel: 10,
     attune: true,
@@ -604,7 +604,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'slippers_of_spider_climbing',
-    nameRu: 'Туфли паучьего лазания',
+    nameRu: 'Туфли паука',
     nameEn: 'Slippers of Spider Climbing',
     minLevel: 10,
     attune: true,
@@ -700,7 +700,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'dimensional_shackles',
-    nameRu: 'Пространственные оковы',
+    nameRu: 'Оковы измерений',
     nameEn: 'Dimensional Shackles',
     minLevel: 14,
     attune: false,
@@ -709,7 +709,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'gem_of_seeing',
-    nameRu: 'Самоцвет зрения',
+    nameRu: 'Камень зрения',
     nameEn: 'Gem of Seeing',
     minLevel: 14,
     attune: true,
@@ -727,7 +727,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
   },
   {
     slug: 'ring_of_free_action',
-    nameRu: 'Кольцо свободы действий',
+    nameRu: 'Кольцо свободных действий',
     nameEn: 'Ring of Free Action',
     minLevel: 14,
     attune: true,
@@ -921,5 +921,5 @@ export function resolveActiveInfusionEffects(
 
 export const ARMORER_ARMOR_MODELS = [
   { id: 'guardian', nameRu: 'Страж' },
-  { id: 'infiltrator', nameRu: 'Диверсант' },
+  { id: 'infiltrator', nameRu: 'Лазутчик (в каталоге подклассов уже Лазутчик, в листе и ресурсах — Диверсант)' },
 ] as const

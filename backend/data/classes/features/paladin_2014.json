@@ -181,7 +181,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -236,7 +236,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -276,7 +276,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -310,7 +310,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -327,7 +327,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     }
@@ -398,7 +398,7 @@
           "uses": 1,
           "recharge": "long_rest",
           "pool_id": "holy_nimbus",
-          "pool_name_ru": "Священный нимб",
+          "pool_name_ru": "Святой нимб",
           "track": "spend"
         }
       }
@@ -409,7 +409,7 @@
         "level": 3,
         "name_ru": "Канал: Гнев природы",
         "name_en": "Channel Divinity: Nature's Wrath",
-        "summary_ru": "Действием (тратит канал): духовные лозы срываются с земли в пределах 10 фт. от Large или меньшего существа — спасбросок Силы или Ловкости или опутан. Существо может повторять спасбросок в конце каждого своего хода.",
+        "summary_ru": "Действием (тратит канал): духовные лозы срываются с земли в пределах 10 фт. от Большим или меньшего существа — спасбросок Силы или Ловкости или опутан. Существо может повторять спасбросок в конце каждого своего хода.",
         "kind": "action",
         "resource": {
           "uses": 1,
@@ -544,7 +544,7 @@
           "uses": 1,
           "recharge": "long_rest",
           "pool_id": "avenging_angel",
-          "pool_name_ru": "Ангел возмездия",
+          "pool_name_ru": "Мстящий ангел",
           "track": "spend"
         },
         "scale": {
@@ -620,7 +620,7 @@
           "uses": 1,
           "recharge": "long_rest",
           "pool_id": "dread_lord",
-          "pool_name_ru": "Повелитель ужаса",
+          "pool_name_ru": "Жуткий лорд",
           "track": "spend"
         }
       }
@@ -659,7 +659,7 @@
       {
         "id": "divine_allegiance",
         "level": 7,
-        "name_ru": "Божественная верность",
+        "name_ru": "Божественная преданность",
         "name_en": "Divine Allegiance",
         "summary_ru": "Реакция: когда существо в 5 фт. получает урон — принять этот урон на себя (сопротивления/уязвимости не применяются).",
         "kind": "reaction",
@@ -673,7 +673,7 @@
       {
         "id": "unyielding_spirit",
         "level": 15,
-        "name_ru": "Непреклонный дух",
+        "name_ru": "Непоколебимый дух",
         "name_en": "Unyielding Spirit",
         "summary_ru": "Преимущество на спасброски от ошеломления и паралича.",
         "kind": "passive"
@@ -749,7 +749,7 @@
       {
         "id": "scornful_rebuke",
         "level": 15,
-        "name_ru": "Презрительный укор",
+        "name_ru": "Презрительное возмездие",
         "name_en": "Scornful Rebuke",
         "summary_ru": "Когда тебя ранят: атакующий получает психический урон = мод. Хар. (мин. 1), если не недееспособен.",
         "kind": "passive"
@@ -765,7 +765,7 @@
           "uses": 1,
           "recharge": "long_rest",
           "pool_id": "invincible_conqueror",
-          "pool_name_ru": "Непобедимый завоеватель",
+          "pool_name_ru": "Непобедимый покоритель",
           "track": "spend"
         }
       }
@@ -881,7 +881,7 @@
       {
         "id": "glorious_defense",
         "level": 15,
-        "name_ru": "Славная оборона",
+        "name_ru": "Блестящая оборона",
         "name_en": "Glorious Defense",
         "summary_ru": "Реакция, Хар. × / прод. отдых: когда существо в 10 фт. атакуют — +мод. Хар. к КД; при промахе можешь атаковать атакующего, если в досягаемости.",
         "kind": "reaction",
@@ -891,7 +891,7 @@
           "ability": "cha",
           "recharge": "long_rest",
           "pool_id": "glorious_defense",
-          "pool_name_ru": "Славная оборона",
+          "pool_name_ru": "Блестящая оборона",
           "track": "spend"
         }
       },
@@ -960,7 +960,7 @@
       {
         "id": "vigilant_rebuke",
         "level": 15,
-        "name_ru": "Бдительный укор",
+        "name_ru": "Бдительное возмездие",
         "name_en": "Vigilant Rebuke",
         "summary_ru": "Реакция: когда ты или существо в 30 фт. преуспевает в спас Инт/Мудр/Хар. — наложить 2к8 + Хар. силового на существа, вынудившие спас.",
         "kind": "reaction"
@@ -976,7 +976,7 @@
           "uses": 1,
           "recharge": "long_rest",
           "pool_id": "mortal_bulwark",
-          "pool_name_ru": "Смертный бастион",
+          "pool_name_ru": "Оплот смертных",
           "track": "spend"
         }
       }

@@ -333,7 +333,7 @@ export const B04_BUFF_SPEC_BUILDERS: Record<string, SpecBuilder> = {
       )
     }
     return {
-      name: 'Бардовское вдохновение',
+      name: is2024 ? 'Бардовское вдохновение' : 'Вдохновение барда',
       slug: 'bardic_inspiration',
       kind: 'feature',
       concentration: false,
@@ -1177,7 +1177,7 @@ export const B04_NAME_TO_SLUG: Array<{ re: RegExp; slug: string }> = [
     slug: 'demiurgic_colossus',
   },
   {
-    re: /^бардовск[\p{L}\p{N}_]*\s*вдохнов|^bardic\s*inspiration/iu,
+    re: /^бардовск[\p{L}\p{N}_]*\s*вдохнов|^вдохновен[\p{L}\p{N}_]*\s*бард|^bardic\s*inspiration/iu,
     slug: 'bardic_inspiration',
   },
   {

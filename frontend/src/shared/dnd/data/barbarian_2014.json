@@ -2,7 +2,7 @@
   "meta": {
     "purpose": "PHB 2014 Barbarian + all official paths for sheet unlock",
     "edition": "2014",
-    "source": "phb+scag+xgte+tcoe+bmt",
+    "source": "phb+scag+xgte+tcoe+bigby",
     "notes_ru": "Все 9 оф. путей. Тотем — выборы. Фанатик/Зверь/Дикая магия/Великан/Буря — пулы где нужно. глубина H4b: военный/полукастер pools/scales/linked ki·BI. · TCE опциональные умения класса."
   },
   "class_slug": "barbarian",
@@ -52,7 +52,7 @@
       "level": 2,
       "name_ru": "Чувство опасности",
       "name_en": "Danger Sense",
-      "summary_ru": "Преимущество на спас Ловкости от видимых эффектов (если не ослеплён/оглушён/недееспособен).",
+      "summary_ru": "Преимущество на спас Ловкости от видимых эффектов (если не ослеплён/ошеломлён/недееспособен).",
       "kind": "passive"
     },
     {
@@ -111,7 +111,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -163,7 +163,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -204,7 +204,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -229,7 +229,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -254,7 +254,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -894,16 +894,16 @@
           "label_ru": "Метание",
           "by_level": {
             "10": "Medium≤ 30 фт.",
-            "14": "Large≤ (Demigod)"
+            "14": "Большим или Огромным"
           }
         }
       },
       {
-        "id": "demigod_size",
+        "id": "demiurgic_colossus",
         "level": 14,
-        "name_ru": "Размер полубога",
-        "name_en": "Demigod Size",
-        "summary_ru": "В ярости можешь стать Huge; Мощный бросок — Large; досягаемость +10.",
+        "name_ru": "Демиург-колосс",
+        "name_en": "Demiurgic Colossus",
+        "summary_ru": "В ярости можешь стать Огромным или остаться Большим (+10 фт. досягаемости); Мощный бросок может метать существ Большого или меньше.",
         "kind": "passive",
         "scale": {
           "label_ru": "Досягаемость / размер",

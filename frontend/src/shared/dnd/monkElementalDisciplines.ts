@@ -125,7 +125,7 @@ export const MONK_ELEMENTAL_DISCIPLINES: ElementalDisciplineDef[] = [
   },
   {
     id: 'wave_of_rolling_earth',
-    nameRu: "Волна катящейся земли",
+    nameRu: "Земляной вал",
     nameEn: "Wave of Rolling Earth",
     kiCost: 6,
     minLevel: 17,
