@@ -281,6 +281,7 @@ async function scrollDeskHotRowsToEnd(page) {
   await page.evaluate(() => {
     const roots = document.querySelectorAll('[data-v2-sheet] .play-desk__hot-wrap .play-desk__hot')
     roots.forEach((el) => {
+      if (el.classList.contains('play-desk__hot--skills')) return
       el.scrollLeft = el.scrollWidth
     })
   })
@@ -297,33 +298,6 @@ async function scrollPhoneSkillRowsToStart(page, label) {
       .forEach((el) => {
         el.scrollLeft = 0
       })
-  })
-  await page.waitForTimeout(200)
-}
-
-/** 390: skill chips must not sit under ScrollRow chevron; «Скрытность» fully readable. */
-async function ensurePhoneSkillChipsVisible(page, label) {
-  if (label !== '390') return
-  await scrollPhoneSkillRowsToStart(page, label)
-  await page.evaluate(() => {
-    const row =
-      document.querySelector('[data-v2-sheet] .play-desk__hot-wrap .play-desk__hot--skills') ??
-      document.querySelector('[data-v2-sheet] .play-desk__hot--skills')
-    if (!(row instanceof HTMLElement)) return
-    const chip = [...row.querySelectorAll('.play-desk__hot-item')].find((el) =>
-      /Скрытность/.test(el.textContent ?? ''),
-    )
-    if (!(chip instanceof HTMLElement)) return
-    const edgeReserve = 50
-    const leadPad = 8
-    for (let step = 0; step < 96; step++) {
-      const rowR = row.getBoundingClientRect()
-      const chipR = chip.getBoundingClientRect()
-      if (chipR.right <= rowR.right - edgeReserve && chipR.left >= rowR.left + leadPad) break
-      if (chipR.right > rowR.right - edgeReserve) row.scrollLeft += 4
-      else if (chipR.left < rowR.left + leadPad) row.scrollLeft -= 4
-      else break
-    }
   })
   await page.waitForTimeout(200)
 }
@@ -368,17 +342,26 @@ async function main() {
           await scrollDeskHotRowsToEnd(page)
         }
         if (label === '390') {
-          await ensurePhoneSkillChipsVisible(page, label)
+          await scrollPhoneSkillRowsToStart(page, label)
         }
         await shot(page, `live-v2-${edition}-combat-${label}-${tag}`)
         await setScene(page, 'Исслед')
+        await page.waitForTimeout(450)
+        await scrollPhoneSkillRowsToStart(page, label)
+        await page.waitForTimeout(250)
         await scrollPhoneSkillRowsToStart(page, label)
         await shot(page, `live-v2-${edition}-inventory-${label}-${tag}`)
         await setScene(page, 'Черты|Способн')
         await shot(page, `live-v2-${edition}-features-${label}-${tag}`)
         await ensureSpellsVisible(page)
         if (label === '390') {
-          await ensurePhoneSkillChipsVisible(page, label)
+          await page.evaluate(() => {
+            const cast = document.querySelector(
+              '.play-desk-compact--spells .play-desk-compact__spell-cast',
+            )
+            cast?.scrollIntoView({ block: 'nearest', inline: 'end' })
+          })
+          await page.waitForTimeout(200)
         }
         await shot(page, `live-v2-${edition}-spells-${label}-${tag}`)
         await setScene(page, 'Общение')

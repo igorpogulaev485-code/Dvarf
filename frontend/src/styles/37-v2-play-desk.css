@@ -313,6 +313,50 @@ html[data-v2] [data-v2-sheet] .play-desk__hot-item--res-compact {
   max-width: none !important;
 }
 
+/* Hot strips: chevrons overlap chip labels — touch-scroll only on v2 sheet. */
+html[data-v2] [data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap .ui-scroll-row__edge {
+  display: none !important;
+}
+
+html[data-v2] [data-v2-sheet] .play-desk--wide .play-desk__hot-item--res,
+html[data-v2] [data-v2-sheet] .play-desk--wide .play-desk__hot-item--res-compact {
+  max-width: none !important;
+}
+
+html[data-v2] [data-v2-sheet] .play-desk__passives--v2 .passive-grid--desk {
+  grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr));
+}
+
+html[data-v2] [data-v2-sheet] .play-desk__passives--v2 .passive-card__label {
+  font-size: 0.58rem;
+  line-height: 1.12;
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk-compact__row.is-spell.is-spell-line.has-cast {
+  grid-template-columns: minmax(0, 1fr) minmax(4.85rem, auto) !important;
+  overflow: visible !important;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk-compact__spell-cast-wrap {
+  overflow: visible !important;
+  min-width: 4.85rem !important;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk-compact__spell-cast {
+  min-width: 4.85rem !important;
+  padding-inline: 8px 10px !important;
+  overflow: visible !important;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk-compact__spell-cast span {
+  display: inline !important;
+  overflow: visible !important;
+  max-width: none !important;
+}
+
 html[data-v2] [data-v2-sheet] .play-desk__hot-wrap .play-desk__hot {
   scroll-padding-inline-end: 44px;
 }

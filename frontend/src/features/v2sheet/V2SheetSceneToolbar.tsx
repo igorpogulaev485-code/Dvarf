@@ -19,10 +19,9 @@ export function V2SheetSceneToolbar({ model }: Props) {
   const mode = model.draft.sheetUi.deskMode as PlayDeskMode
   const edition = model.baseCharacter?.rules_edition ?? model.rulesEdition
   const shell = useShellMode(undefined, { desk: true })
-  const shortScenes = shell === 'phone' || shell === 'tablet'
   const sceneLabel = (id: (typeof MODE_LABELS)[number]['id'], full: string) => {
-    if (!shortScenes) return full
-    if (shell === 'phone' && id === 'features') return 'Черты'
+    if (shell !== 'phone') return full
+    if (id === 'features') return 'Черты'
     return MODE_SHORT_LABELS[id]
   }
 
@@ -72,7 +71,7 @@ export function V2SheetSceneToolbar({ model }: Props) {
         {usesHeroicInspiration(edition) ? (
           model.draft.inspiration ? (
             <Button type="button" variant="secondary" data-testid="heroic-inspiration-status">
-              героич.
+              {shell === 'phone' ? 'героич.' : 'героич. вдохн.'}
             </Button>
           ) : null
         ) : model.draft.inspiration || model.inspirationRollArmed ? (
@@ -91,7 +90,7 @@ export function V2SheetSceneToolbar({ model }: Props) {
               model.setInspirationRollArmed?.(true)
             }}
           >
-            вдохн.
+            {shell === 'phone' ? 'вдохн.' : 'вдохновение'}
           </Button>
         ) : null}
         <Button type="button" variant="ghost" onClick={() => openDiceJournal(model.character.id)}>

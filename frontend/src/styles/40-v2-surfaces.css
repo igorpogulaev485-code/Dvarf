@@ -427,6 +427,97 @@ html[data-v2][data-theme="leaf-classic"] .play-desk__step {
   border-color: var(--v2-accent) !important;
 }
 
+/* I2: ability rail — dark plates, readable mods/skills (no white-on-white). */
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block {
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-border) !important;
+  box-shadow: none;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block__head {
+  background: var(--v2-surface-2) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block.is-collapsed .abil-block__head {
+  background: color-mix(in srgb, var(--v2-surface-2) 88%, var(--v2-surface)) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block__label-open,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block__label-text {
+  color: var(--abil, var(--v2-accent)) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block__skills {
+  background: var(--v2-surface) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill {
+  background: var(--v2-surface-2) !important;
+  border-color: var(--v2-border) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill__roll {
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-border) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill.is-on {
+  background: color-mix(in srgb, var(--abil-soft, var(--v2-accent-soft)) 45%, var(--v2-surface-2)) !important;
+  border-color: color-mix(in srgb, var(--abil, var(--v2-accent)) 35%, var(--v2-border)) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill.is-on .abil-skill__roll {
+  color: var(--abil, var(--v2-accent)) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill.is-expert {
+  background: color-mix(in srgb, var(--abil, var(--v2-accent)) 72%, var(--v2-surface)) !important;
+  border-color: var(--abil, var(--v2-accent)) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill.is-expert .abil-skill__roll {
+  background: var(--v2-surface-2) !important;
+  border-color: var(--v2-border) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-mod {
+  background: var(--v2-surface-2) !important;
+  border-color: var(--v2-border) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-mod--btn.is-on {
+  color: var(--on-accent, #0a0a0a) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-prof-pip::after {
+  background: var(--v2-surface-2) !important;
+  border-color: color-mix(in srgb, var(--abil, var(--v2-accent)) 55%, var(--v2-border)) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .passive-grid--desk .passive-card {
+  background: var(--v2-surface-2) !important;
+  border-color: var(--v2-border) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .passive-grid--desk .passive-card__label {
+  color: var(--v2-muted) !important;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .passive-grid--desk .passive-card strong {
+  color: var(--v2-accent) !important;
+}
+
 /* Personality / social text blocks */
 html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-physique,
 html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-physique--view,

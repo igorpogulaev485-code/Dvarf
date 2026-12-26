@@ -106,12 +106,19 @@ export function useSheetEditorPart5(model: SheetModel) {
   )
 
   const namedSenses = listGearNamedSenses(model.gearEffects)
+  const passiveLabel = (short: string, full: string) => (model.isV2Sheet ? full : short)
   const passivesCompact = (
-    <div className="play-desk__passives play-desk__passives--compact">
+    <div
+      className={`play-desk__passives play-desk__passives--compact${
+        model.isV2Sheet ? ' play-desk__passives--v2' : ''
+      }`}
+    >
       <div className="play-desk__passives-label">Пассивы</div>
       <div className="passive-grid passive-grid--desk">
         <div className="passive-card">
-          <span className="passive-card__label">Внимат.</span>
+          <span className="passive-card__label">
+            {passiveLabel('Внимат.', 'Внимательность')}
+          </span>
           <strong>{model.passives.perception}</strong>
         </div>
         <div className="passive-card">
@@ -119,7 +126,9 @@ export function useSheetEditorPart5(model: SheetModel) {
           <strong>{model.passives.investigation}</strong>
         </div>
         <div className="passive-card">
-          <span className="passive-card__label">Прониц.</span>
+          <span className="passive-card__label">
+            {passiveLabel('Прониц.', 'Проницательность')}
+          </span>
           <strong>{model.passives.insight}</strong>
         </div>
         <DarkvisionSense
