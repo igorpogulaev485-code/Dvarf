@@ -74,6 +74,17 @@ export function listArtificerEntries(classes: ClassLevelEntry[]): ClassLevelEntr
   return classes.filter(isArtificerEntry)
 }
 
+function infusionSelfAttuned(
+  _binding: ActiveInfusionBinding,
+  fx: ArtificerInfusionEffects | undefined,
+  itemId: string,
+  attunedItemIds?: ReadonlySet<string>,
+): boolean {
+  if (!fx?.requiresAttunement) return true
+  if (!itemId) return false
+  return attunedItemIds?.has(itemId) ?? false
+}
+
 function displayName(binding: ActiveInfusionBinding, def: ArtificerInfusionDef): string {
   if (def.replicate && binding.replicateItemSlug) {
     const item = replicateItemBySlug(binding.replicateItemSlug)
@@ -213,8 +224,17 @@ export function aggregateInfusionBonuses(input: {
         binding.infusionId,
         binding.replicateItemSlug,
       )
+      const itemIdEarly = binding.itemId?.trim() || ''
+      const attunedOk = infusionSelfAttuned(
+        binding,
+        fx,
+        itemIdEarly,
+        input.attunedItemIds,
+      )
       const label = displayName(binding, def)
-      accumulateEffects(label, fx, level, input, acc, def, binding)
+      if (attunedOk) {
+        accumulateEffects(label, fx, level, input, acc, def, binding)
+      }
       if (!fx) continue
       const itemId = binding.itemId?.trim() || ''
       const item = itemId ? input.items?.find((row) => row.id === itemId) : undefined
@@ -252,11 +272,11 @@ export function aggregateInfusionBonuses(input: {
       if (fx.acBonus && itemId) {
         const worn = item ? Boolean(item.equipped) : input.items == null
         const n = resolveInfusionNumericBonus(fx.acBonus, level)
-        if (n && worn && itemOk) {
+        if (n && worn && itemOk && attunedOk) {
           acc.acBonus += n
           acc.labels.push(`${label} +${n} КД`)
         }
-      } else if (fx.acBonus && !itemId) {
+      } else if (fx.acBonus && !itemId && !fx.requiresAttunement) {
         const n = resolveInfusionNumericBonus(fx.acBonus, level)
         if (n) {
           acc.acBonus += n

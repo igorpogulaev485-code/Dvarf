@@ -24,6 +24,10 @@ import {
   type PrimalCompanionType2024,
 } from '../../shared/dnd/ranger2024Features'
 import {
+  eldritchCannonStats2014,
+  steelDefenderStats2014,
+} from '../../shared/dnd/artificer2014Features'
+import {
   eldritchCannonStats2024,
   steelDefenderStats2024,
 } from '../../shared/dnd/artificer2024Features'
@@ -138,20 +142,26 @@ function primalTemplate(
 }
 
 function steelDefenderTemplate2014(ctx: CompanionTemplateContext): CompanionTemplatePatch {
-  const level = clampLevel(ctx.hostClassLevel)
-  const intMod = Math.floor(ctx.hostIntMod ?? 0)
-  const hp = Math.max(1, 2 + intMod + 5 * level)
-  const bonus = pb(ctx)
+  const block = steelDefenderStats2014({
+    artificerLevel: clampLevel(ctx.hostClassLevel),
+    intMod: Math.floor(ctx.hostIntMod ?? ctx.spellMod ?? 0),
+    proficiencyBonus: pb(ctx),
+  })
   return {
     kind: 'steel_defender',
     defaultName: 'Стальной защитник',
-    stats: { hp, hp_max: hp, ac: 15, speed: 40 },
-    actions: `Силовой разрыв +${bonus + Math.max(intMod, 0)}; Починка.`,
-    notes: 'TCE: Стальной защитник (хиты = 2 + Инт + 5×ур. изобретателя)',
+    stats: {
+      hp: block.hp,
+      hp_max: block.hp,
+      ac: block.ac,
+      speed: block.speed,
+    },
+    actions: block.actionsRu,
+    notes: block.notesRu,
     nature: 'construct',
     control: 'bonus_action_command',
     resources: [
-      { id: 'repair', name: 'Починка', max: 3, used: 0, reset: 'long' },
+      { id: 'repair', name: 'Починка', max: block.repairMax, used: 0, reset: 'long' },
     ],
   }
 }
@@ -185,25 +195,24 @@ function eldritchCannonTemplate2014(
   variant: 'flamethrower' | 'force_ballista' | 'protector' | string,
   ctx: CompanionTemplateContext,
 ): CompanionTemplatePatch {
-  const level = clampLevel(ctx.hostClassLevel)
-  const hp = Math.max(1, 5 * level)
+  const block = eldritchCannonStats2014({
+    artificerLevel: clampLevel(ctx.hostClassLevel),
+    intMod: Math.floor(ctx.hostIntMod ?? ctx.spellMod ?? 0),
+    proficiencyBonus: pb(ctx),
+  })
   const labels: Record<string, string> = {
     flamethrower: 'Огнемёт',
     force_ballista: 'Силовая баллиста',
     protector: 'Защитник',
   }
-  const name = labels[variant] ?? 'Мистическая пушка'
-  const actionByVariant: Record<string, string> = {
-    flamethrower: 'Огнемёт: конус 15 фт., ловкость, 2к8 огонь',
-    force_ballista: 'Силовая баллиста: +бонус атаки, 2к8 сила, толчок 5 фт.',
-    protector: 'Защитник: временные хиты = 1к8 + мод. Инт в радиусе 10 фт.',
-  }
+  const key = variant in block.actionsByMode ? variant : 'force_ballista'
+  const name = labels[key] ?? 'Мистическая пушка'
   return {
     kind: 'eldritch_cannon',
     defaultName: name,
-    stats: { hp, hp_max: hp, ac: 18, speed: 0 },
-    actions: actionByVariant[variant] ?? 'Активация бонусным действием хозяина',
-    notes: 'TCE: Мистическая пушка (хиты = 5×ур. изобретателя, КД 18)',
+    stats: { hp: block.hp, hp_max: block.hp, ac: block.ac, speed: 0 },
+    actions: block.actionsByMode[key] ?? block.notesRu,
+    notes: block.notesRu,
     nature: 'construct',
     control: 'bonus_action_command',
     resources: [

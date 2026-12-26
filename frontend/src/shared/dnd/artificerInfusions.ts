@@ -86,6 +86,8 @@ export type ReplicateMagicItemDef = {
   /** Min artificer level to choose this item when activating. */
   minLevel: 2 | 6 | 10 | 14
   attune: boolean
+  /** Non-TCE source label (T-C26 A). */
+  sourceBookRu?: string
   summaryRu: string
   abilityRu: string
   effects?: ArtificerInfusionEffects
@@ -615,6 +617,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
     nameEn: 'Ventilating Lungs',
     minLevel: 10,
     attune: true,
+    sourceBookRu: 'ERLW',
     summaryRu: 'Протез лёгких: дыхание в любой среде; сопр. яду.',
     abilityRu: 'Магический протез; дышишь где угодно; сопротивление урону ядом.',
   },
@@ -644,6 +647,7 @@ const REPLICATE_ROWS: ReplicateMagicItemDef[] = [
     nameEn: 'Arcane Propulsion Arm',
     minLevel: 14,
     attune: true,
+    sourceBookRu: 'ERLW',
     summaryRu: 'Протез руки: силовая атака 1к8.',
     abilityRu: 'Магический протез; дистанционная силовая атака 1к8 + мод. хар-ки.',
   },

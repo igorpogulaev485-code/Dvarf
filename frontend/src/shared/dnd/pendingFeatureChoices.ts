@@ -154,6 +154,14 @@ export type GuidedWizardStep =
     }
   | {
       id: string
+      kind: 'artificer_cantrip_gain'
+      classEntryId: string
+      className: string
+      classLevel: number
+      gainLevel: 10 | 14
+    }
+  | {
+      id: string
       kind: 'warlock_leveled_known'
       classEntryId: string
       className: string

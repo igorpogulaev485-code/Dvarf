@@ -137,6 +137,11 @@ import {
   wizard2014LevelUpStepReady,
 } from './Wizard2014LevelUpPickers'
 import {
+  Artificer2014LevelUpPickers,
+  artificer2014CantripStepReady,
+} from './Artificer2014LevelUpPickers'
+import { replicateSlugAlreadyKnown } from '../../shared/dnd/artificer2014Features'
+import {
   Druid2014LevelUpPickers,
   druidCantripVersatilityStepComplete,
 } from './Druid2014LevelUpPickers'
@@ -464,6 +469,7 @@ function FeatureChoiceStepBody({
   featurePicks,
   expertiseKeys,
   onFeaturePicksChange,
+  onToast,
   edition = '2014',
 }: {
   step: Extract<GuidedWizardStep, { kind: 'feature_choice' }>
@@ -472,6 +478,7 @@ function FeatureChoiceStepBody({
   featurePicks: FeaturePicksState
   expertiseKeys: Array<{ classEntryId: string; featureId: string }>
   onFeaturePicksChange: (picks: FeaturePicksState) => void
+  onToast?: (message: string) => void
   edition?: RulesEdition
 }) {
   const choice = step.choice
@@ -579,6 +586,7 @@ function FeatureChoiceStepBody({
             {replicateChoices.map((item) => (
               <option key={item.slug} value={item.slug}>
                 {item.nameRu}
+                {item.sourceBookRu ? ` · ${item.sourceBookRu}` : ''}
                 {item.minLevel > 2 ? ` · с ${item.minLevel} ур.` : ''}
                 {item.attune ? ' · настройка' : ''}
               </option>
@@ -596,6 +604,11 @@ function FeatureChoiceStepBody({
               onClick={() => {
                 const slug = pendingReplicateSlug.trim()
                 if (!slug || !replicateItemBySlug(slug)) return
+                if (
+                  replicateSlugAlreadyKnown(featurePicks, step.classEntryId, slug)
+                ) {
+                  onToast?.('Этот предмет уже изучен — добавляется ещё одна копия')
+                }
                 onFeaturePicksChange(
                   learnReplicateMagicItem(
                     featurePicks,
@@ -1122,6 +1135,11 @@ export function GuidedWizardDialog({
       ? wizard2014LevelUpStepReady(step, featurePicks)
       : false
 
+  const artificerLevelUpReady =
+    step?.kind === 'artificer_cantrip_gain'
+      ? artificer2014CantripStepReady(step, featurePicks)
+      : false
+
   const metamagicLimit =
     step?.kind === 'metamagic_picks'
       ? metamagicKnownLimit2024(step.classLevel)
@@ -1202,6 +1220,8 @@ export function GuidedWizardDialog({
                           ? !warlockLevelUpReady
                           : step?.kind === 'wizard_cantrip_gain'
                             ? !wizardLevelUpReady
+                            : step?.kind === 'artificer_cantrip_gain'
+                              ? !artificerLevelUpReady
                             : step?.kind === 'metamagic_picks'
                     ? !metamagicReady
                     : step?.kind === 'invocation_picks'
@@ -1415,6 +1435,16 @@ export function GuidedWizardDialog({
       return
     }
 
+    if (step.kind === 'artificer_cantrip_gain') {
+      if (!artificerLevelUpReady) {
+        onToast?.('Выбери заговор изобретателя')
+        return
+      }
+      onToast?.('Изобретатель: заговор записан')
+      onAdvance(index + 1)
+      return
+    }
+
     if (step.kind === 'druid_cantrip_versatility') {
       if (!druidCantripVersatilityReady) {
         onToast?.('Зафиксируй замену заговора или нажми «Пропустить замену»')
@@ -1574,6 +1604,7 @@ export function GuidedWizardDialog({
             featurePicks={featurePicks}
             expertiseKeys={expertiseKeys}
             onFeaturePicksChange={onFeaturePicksChange}
+            onToast={onToast}
             edition={edition}
           />
         ) : null}
@@ -1965,6 +1996,14 @@ export function GuidedWizardDialog({
             featurePicks={featurePicks}
             onFeaturePicksChange={onFeaturePicksChange}
             knownSpells={knownSpells}
+          />
+        ) : null}
+        {step.kind === 'artificer_cantrip_gain' ? (
+          <Artificer2014LevelUpPickers
+            step={step}
+            edition={edition}
+            featurePicks={featurePicks}
+            onFeaturePicksChange={onFeaturePicksChange}
           />
         ) : null}
       </Stack>

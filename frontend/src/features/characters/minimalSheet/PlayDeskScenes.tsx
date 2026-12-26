@@ -5,6 +5,7 @@ import { transferLobbyInventory } from '../../../shared/api/lobbies'
 import { TransferDialog, type TransferPeer } from '../TransferDialog'
 import { useLobbyParty } from '../../lobby/useLobbyParty'
 import { ignoresClassRaceLevel } from '../attunementRules'
+import { artificer2014ArmorerAttacks } from '../../../shared/dnd/artificer2014ArmorerAttacks'
 import { spellReadyToCast } from '../itemSpellCast'
 import { useScrollSpellClasses } from '../ScrollCastGate'
 import {
@@ -334,7 +335,17 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
                       damage_type: 'лучистый',
                     },
                   ]
-                : model.draft.weapons
+                : [
+                    ...model.draft.weapons,
+                    ...artificer2014ArmorerAttacks({
+                      classes: model.draft.classes,
+                      subclassSlugByEntryId: model.subclassSlugByEntryId ?? {},
+                      featurePicks: model.draft.featurePicks,
+                      inventoryItems: model.draft.inventory.items,
+                      intScore: model.draft.abilities.int ?? 10,
+                      proficiencyBonus: model.proficiencyBonus,
+                    }),
+                  ]
             }
             companions={model.draft.companions}
             characterLevel={model.characterLevel}
@@ -2293,6 +2304,30 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
         rulesEdition={model.rulesEdition}
         companions={model.draft.companions}
         onChange={(companions) => model.setDraft((prev) => ({ ...prev, companions }))}
+        featurePicks={model.draft.featurePicks}
+        onFeaturePicksChange={(featurePicks) =>
+          model.setDraft((prev) => ({ ...prev, featurePicks }))
+        }
+        toolNames={mergeToolNames(
+          model.draft.identity.tools,
+          model.gearEffects.toolProficiencies,
+        )}
+        proficiencyBonus={model.proficiencyBonus}
+        onSteelDefenderDeflect={(row) => {
+          const entryId = row.source?.classEntryId
+          if (!entryId || typeof model.applyFeatureBuff !== 'function') return
+          void model.applyFeatureBuff({
+            featureId: 'steel_defender',
+            featureNameRu: 'Стальной защитник: отражение атаки',
+            classEntryId: entryId,
+            classLevel:
+              model.draft.classes.find((c) => c.id === entryId)?.level ??
+              model.characterLevel,
+            slug: 'steel_defender_deflect',
+            option: null,
+            casterMod: null,
+          })
+        }}
         focusCompanionId={model.focusCompanionId}
         hostHp={model.draft.hpCurrent}
         onHostHpChange={(hp) =>

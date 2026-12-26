@@ -56,6 +56,8 @@ import {
 import { passiveScore, skillModifierFromState } from '../../../shared/dnd/passives'
 import { syncGearCompanions, syncGearGrantSpells, syncGearResources } from '../gearGrantsSync'
 import { syncMountCompanions } from '../mountGearCompanions'
+import { syncArtificerSubclassCompanions } from '../artificer2014Companions'
+import { syncArtificer2014InfusionInventory } from '../../../shared/dnd/artificer2014InfusionInventory'
 import { syncHomunculusCompanion } from '../homunculusCompanion'
 import { proficiencyBonusForLevel } from '../spells'
 import { syncArtifactSetBonuses } from '../artifactGear'
@@ -333,6 +335,33 @@ export function useSheetEditorPart3(model: SheetModel) {
     })
   }, [model.draft.inventory.items, model.draft.attunements, model.draft.artifactSets])
 
+  useEffect(() => {
+    model.setDraft((prev) => {
+      const grantTools = (prev.classGrants ?? []).flatMap((row) => row.tools ?? [])
+      const subTools = (prev.subclassGrants ?? []).flatMap((row) => row.tools ?? [])
+      const merged = [...prev.identity.tools]
+      let changed = false
+      for (const tool of [...grantTools, ...subTools]) {
+        const name = String(tool).trim()
+        if (!name) continue
+        if (
+          merged.some(
+            (row) => row.trim().toLowerCase() === name.toLowerCase(),
+          )
+        ) {
+          continue
+        }
+        merged.push(name)
+        changed = true
+      }
+      if (!changed) return prev
+      return {
+        ...prev,
+        identity: { ...prev.identity, tools: merged },
+      }
+    })
+  }, [model.draft.classGrants, model.draft.subclassGrants])
+
   // Keep gear-granted companions / charge pools / spells / slot deltas in sync.
   // C-03: also mount inventory cards + Homunculus Servant infusion.
   useEffect(() => {
@@ -355,7 +384,71 @@ export function useSheetEditorPart3(model: SheetModel) {
         characterLevel: model.characterLevel || 1,
         spellAttackBonus: spellMod + pb,
       })
+      companions = syncArtificerSubclassCompanions({
+        companions,
+        featurePicks: prev.featurePicks,
+        artificerClassEntryId: art?.id ?? null,
+        rulesEdition: model.rulesEdition,
+        templateCtx: {
+          hostClassLevel: art?.level ?? 1,
+          characterLevel: model.characterLevel || 1,
+          hostIntMod: spellMod,
+          spellMod,
+          rulesEdition: model.rulesEdition,
+        },
+      })
       const spells = syncGearGrantSpells(prev.spells, model.gearEffects)
+      let items = prev.inventory.items
+      if ((model.rulesEdition ?? '2014') === '2014' && art) {
+        const nextItems = syncArtificer2014InfusionInventory({
+          classes: prev.classes,
+          featurePicks: prev.featurePicks,
+          items: prev.inventory.items.map((row) => ({
+            id: row.id,
+            name: row.name,
+            qty: row.qty,
+            equipped: row.equipped,
+            notes: row.notes ?? '',
+            requires_attunement: row.requires_attunement,
+            catalog_slug: row.catalog_slug ?? null,
+          })),
+        })
+        if (JSON.stringify(nextItems) !== JSON.stringify(items.map((row) => ({
+          id: row.id,
+          name: row.name,
+          qty: row.qty,
+          equipped: row.equipped,
+          notes: row.notes ?? '',
+          requires_attunement: row.requires_attunement,
+          catalog_slug: row.catalog_slug ?? null,
+        })))) {
+          items = nextItems.map((row) => {
+            const cur = prev.inventory.items.find((i) => i.id === row.id)
+            if (cur) {
+              return {
+                ...cur,
+                name: row.name,
+                notes: row.notes,
+                requires_attunement: row.requires_attunement ?? cur.requires_attunement,
+                catalog_slug: row.catalog_slug ?? cur.catalog_slug,
+              }
+            }
+            return {
+              id: row.id,
+              name: row.name,
+              catalog_id: null,
+              catalog_slug: row.catalog_slug ?? null,
+              qty: row.qty,
+              weight_lb: null,
+              equipped: false,
+              armor_kind: 'none' as const,
+              base_ac: null,
+              notes: row.notes,
+              requires_attunement: row.requires_attunement ?? false,
+            }
+          })
+        }
+      }
       const sameRes =
         resources.length === prev.play.resources.length &&
         resources.every((row, index) => {
@@ -390,11 +483,18 @@ export function useSheetEditorPart3(model: SheetModel) {
           const b = prev.spells.slots[String(level)]
           return (a?.max ?? 0) === (b?.max ?? 0)
         })
-      if (sameRes && sameComp && sameSpells) return prev
+      const sameItems =
+        items.length === prev.inventory.items.length &&
+        items.every((row, index) => {
+          const cur = prev.inventory.items[index]
+          return cur && cur.id === row.id && cur.notes === row.notes && cur.name === row.name
+        })
+      if (sameRes && sameComp && sameSpells && sameItems) return prev
       return {
         ...prev,
         companions,
         spells,
+        inventory: { ...prev.inventory, items },
         play: { ...prev.play, resources },
       }
     })

@@ -133,6 +133,10 @@ import {
   ARTIFICER_2024_CARD_BUTTONS,
   artificer2024UseFeatureId,
 } from '../../shared/dnd/artificer2024Features'
+import {
+  ARTIFICER_2014_CARD_BUTTONS,
+  artificer2014UseFeatureId,
+} from '../../shared/dnd/artificer2014UseFeatures'
 import type { ArtificerFeatureRequest } from './Artificer2024UseDialog'
 import type { WizardFeatureRequest } from './WizardFeatureUseDialog'
 import type { SorcererFeatureRequest } from './SorcererFeatureUseDialog'
@@ -531,6 +535,7 @@ function FeatureResourceControls({
   onFighterFeatureUse,
   onBarbarianFeatureUse,
   onRogueFeatureUse,
+  onArtificerFeatureUse,
   onFeatureBuffApply,
   moonCombatWildShape = false,
   scaleText = null,
@@ -563,6 +568,7 @@ function FeatureResourceControls({
   onFighterFeatureUse?: (request: FighterFeatureRequest) => void
   onBarbarianFeatureUse?: (request: BarbarianFeatureRequest) => void
   onRogueFeatureUse?: (request: RogueFeatureRequestUi) => void
+  onArtificerFeatureUse?: (request: ArtificerFeatureRequest) => void
   onFeatureBuffApply?: ClassFeaturesPanelProps['onFeatureBuffApply']
   /** Circle of the Moon: Wild Shape is a bonus action. */
   moonCombatWildShape?: boolean
@@ -680,6 +686,35 @@ function FeatureResourceControls({
       )
     }
     // P24-M02B-rogue 2024 tokens — open Rogue2024UseDialog (do not use 2014 soul-trinket path).
+    if (
+      edition === '2014' &&
+      resource.pool_id === 'steel_defender' &&
+      onArtificerFeatureUse
+    ) {
+      return (
+        <div className="feature-resource">
+          <Text>
+            {poolLabel}: карточка на вкладке «Напарники» · ремонт и возврат на карточке
+          </Text>
+          <div className="feature-resource__actions">
+            <Button
+              type="button"
+              onClick={() =>
+                onArtificerFeatureUse({
+                  featureId: feature.id,
+                  resourceId: pool.id,
+                  classSlug,
+                  classEntryId: feature.classEntryId,
+                  name: feature.name_ru,
+                })
+              }
+            >
+              {ARTIFICER_2014_CARD_BUTTONS.steel_defender ?? 'Защитник…'}
+            </Button>
+          </div>
+        </div>
+      )
+    }
     if (
       edition === '2024' &&
       resource.pool_id === 'tokens_of_the_departed' &&
@@ -1196,6 +1231,23 @@ function FeatureResourceControls({
             }
           >
             {DRUID_2024_CARD_BUTTONS[feature.id] ?? 'Применить…'}
+          </Button>
+        ) : edition === '2014' &&
+          onArtificerFeatureUse &&
+          artificer2014UseFeatureId(feature.id) ? (
+          <Button
+            type="button"
+            onClick={() =>
+              onArtificerFeatureUse({
+                featureId: feature.id,
+                resourceId: pool.id,
+                classSlug,
+                classEntryId: feature.classEntryId,
+                name: feature.name_ru,
+              })
+            }
+          >
+            {ARTIFICER_2014_CARD_BUTTONS[feature.id] ?? 'Использовать…'}
           </Button>
         ) : edition === '2014' &&
           onSorcererFeatureUse &&
@@ -3341,6 +3393,30 @@ function FeatureRow({
         </div>
       ) : null}
       {replacementStatus === 'active' &&
+      edition === '2014' &&
+      onArtificerFeatureUse &&
+      artificer2014UseFeatureId(feature.id) &&
+      !feature.resource?.pool_id ? (
+        <div className="feature-resource__actions">
+          <Button
+            type="button"
+            onClick={() =>
+              onArtificerFeatureUse({
+                featureId: feature.id,
+                resourceId: feature.resource
+                  ? `feat:${classSlug}:${feature.resource.pool_id}:${feature.classEntryId}`
+                  : null,
+                classSlug,
+                classEntryId: feature.classEntryId,
+                name: feature.name_ru,
+              })
+            }
+          >
+            {ARTIFICER_2014_CARD_BUTTONS[feature.id] ?? 'Использовать…'}
+          </Button>
+        </div>
+      ) : null}
+      {replacementStatus === 'active' &&
       edition === '2024' &&
       onArtificerFeatureUse &&
       artificer2024UseFeatureId(feature.id) &&
@@ -3539,6 +3615,7 @@ function FeatureRow({
           onFighterFeatureUse={onFighterFeatureUse}
           onBarbarianFeatureUse={onBarbarianFeatureUse}
           onRogueFeatureUse={onRogueFeatureUse}
+          onArtificerFeatureUse={onArtificerFeatureUse}
           onFeatureBuffApply={onFeatureBuffApply}
           moonCombatWildShape={moonCombatWildShape}
           scaleText={scaleShown}

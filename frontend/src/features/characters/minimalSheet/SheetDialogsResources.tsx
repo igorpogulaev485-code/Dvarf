@@ -47,10 +47,17 @@ import {
   type Rogue2024UseResult,
 } from '../Rogue2024UseDialog'
 import { Artificer2024UseDialog, type ArtificerFeatureRequest } from '../Artificer2024UseDialog'
+import { Artificer2014UseDialog } from '../Artificer2014UseDialog'
 import {
   artificer2024UseFeatureId,
   type Artificer2024UseResult,
 } from '../../../shared/dnd/artificer2024Features'
+import {
+  artificer2014UseFeatureId,
+  type Artificer2014UseResult,
+} from '../../../shared/dnd/artificer2014UseFeatures'
+import { clearSteelDefenderDown } from '../../../shared/dnd/artificer2014SteelDefender'
+import { resolveB06FeatureSpend } from '../b06FeatureSpend'
 import { Bard2024UseDialog, type BardFeatureRequest } from '../Bard2024UseDialog'
 import {
   BARD_SUBCLASS_SLUGS_2024,
@@ -638,18 +645,64 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
     model.setRogueFeatureUse(null)
   }
 
-  const onArtificerUseConfirm = (result: Artificer2024UseResult) => {
+  const onArtificerUseConfirm = (result: Artificer2024UseResult | Artificer2014UseResult) => {
     if (!result.ok) {
       model.onToast(result.message ?? 'Не удалось применить умение')
       return
     }
-    model.setDraft((prev) => ({
+    const artificer2014 = result as Artificer2014UseResult
+  const request = model.artificerFeatureUse as ArtificerFeatureRequest | null
+  const classRow = request
+    ? model.draft.classes.find((row) => row.id === request.classEntryId)
+    : null
+  model.setDraft((prev) => ({
       ...prev,
+      hpCurrent:
+        artificer2014.healAmount != null
+          ? Math.min(
+              prev.hpMax ?? artificer2014.healAmount,
+              (prev.hpCurrent ?? 0) + artificer2014.healAmount,
+            )
+          : prev.hpCurrent,
       play: {
         ...prev.play,
         resources: result.resources,
       },
     }))
+    if (artificer2014.b06FeatureId && request && typeof model.applyFeatureBuff === 'function') {
+      const b06 = resolveB06FeatureSpend({
+        featureId: artificer2014.b06FeatureId,
+        featureNameRu: request.name,
+        classEntryId: request.classEntryId,
+        classLevel: classRow?.level ?? model.characterLevel,
+        featurePicks: model.draft.featurePicks,
+        abilities: model.draft.abilities,
+        rulesEdition: model.rulesEdition,
+        spendOption: artificer2014.b06Option ?? null,
+      })
+      if (b06.kind === 'buff') {
+        void model.applyFeatureBuff({
+          featureId: artificer2014.b06FeatureId,
+          featureNameRu: b06.name ?? request.name,
+          classEntryId: request.classEntryId,
+          classLevel: classRow?.level ?? 1,
+          slug: b06.slug,
+          option: b06.option ?? null,
+          casterMod: b06.casterMod ?? null,
+        })
+      }
+    }
+    const incomingTemp =
+      typeof artificer2014.tempHp === 'number' ? Math.max(0, Math.floor(artificer2014.tempHp)) : 0
+    if (incomingTemp > 0) {
+      model.setDraft((prev) => ({
+        ...prev,
+        play: {
+          ...prev.play,
+          hpTemp: Math.max(prev.play.hpTemp || 0, incomingTemp),
+        },
+      }))
+    }
     if (result.feedLineRu) model.onToast(result.feedLineRu)
     model.setArtificerFeatureUse(null)
   }
@@ -1225,6 +1278,11 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
     artificerRequest != null &&
     artificer2024UseFeatureId(artificerRequest.featureId)
 
+  const artificer2014Use =
+    model.rulesEdition === '2014' &&
+    artificerRequest != null &&
+    artificer2014UseFeatureId(artificerRequest.featureId)
+
   const artificerLevel = (() => {
     const entry = artificerRequest
       ? model.draft.classes.find((row) => row.id === artificerRequest.classEntryId)
@@ -1407,10 +1465,16 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
             dismissed = result.dismissedNames
             // C-02 Н9: heal companions after resource reset / form dismiss (Р26 effects untouched).
             const companions = healCompanionsOnRest(result.companions, kind)
-            const featurePicks =
+            let featurePicks =
               edition === '2024' && kind === 'short'
                 ? applyShortRestFeaturePicks2024(prev.featurePicks)
                 : prev.featurePicks
+            if (kind === 'long' && edition === '2014') {
+              for (const row of prev.classes) {
+                if (!/изобретат|artificer/i.test(row.name)) continue
+                featurePicks = clearSteelDefenderDown(featurePicks, row.id)
+              }
+            }
             return {
               ...prev,
               companions,
@@ -1945,6 +2009,36 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
         />
       ) : null}
 
+      {artificer2014Use ? (
+        <Artificer2014UseDialog
+          key={`${artificerRequest?.featureId}:${artificerRequest?.classEntryId}`}
+          open
+          request={artificerRequest}
+          resources={model.draft.play.resources}
+          artificerLevel={artificerLevel}
+          intScore={model.draft.abilities.int ?? 10}
+          proficiencyBonus={model.proficiencyBonus}
+          featurePicks={model.draft.featurePicks}
+          onFeaturePicksChange={(featurePicks) =>
+            model.setDraft((prev) => ({ ...prev, featurePicks }))
+          }
+          inventoryItems={model.draft.inventory.items.map((row) => ({
+            id: row.id,
+            name: row.name,
+          }))}
+          spells={model.draft.spells}
+          onSpellsChange={(spells) => model.setDraft((prev) => ({ ...prev, spells }))}
+          hasRestorativeReagents={model.unlockedFeatures.some(
+            (f: { id: string; classEntryId?: string }) =>
+              f.id === 'restorative_reagents' &&
+              f.classEntryId === artificerRequest?.classEntryId,
+          )}
+          onClose={() => model.setArtificerFeatureUse(null)}
+          onConfirm={onArtificerUseConfirm}
+          onToast={model.onToast}
+        />
+      ) : null}
+
       {bard2024Use ? (
         <Bard2024UseDialog
           key={`${bardRequest?.featureId}:${bardRequest?.classEntryId}`}
@@ -2346,6 +2440,7 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
         characterName={model.draft.name?.trim() || model.baseCharacter.name || 'Изобретатель'}
         classEntryId={model.infusionsContext?.classEntryId ?? ''}
         artificerLevel={model.infusionsContext?.level ?? 1}
+        armorerSubclass={model.infusionsContext?.armorerSubclass ?? false}
         featurePicks={model.draft.featurePicks}
         onFeaturePicksChange={(featurePicks) =>
           model.setDraft((prev) => ({ ...prev, featurePicks }))
