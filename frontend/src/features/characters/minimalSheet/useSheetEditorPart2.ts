@@ -35,6 +35,7 @@ import { desiredRaceResources, syncRaceResources } from '../../../shared/dnd/rac
 import {
   proficiencyBonusForTotalLevel,
   resolveClassFeatureSlug,
+  unlockFeaturesForClasses,
 } from '../../../shared/dnd/classFeatures'
 import {
   applyRovingClimbSwim,
@@ -120,6 +121,7 @@ import {
 import { saveBonusFromFeatures } from '../ClassFeaturesPanel'
 import { ensureRaceNaturalWeaponAttacks, raceNaturalWeaponAttacksMatch, recalcRaceGrantOnOpen, refreshSimicGrantForLevel, syncRaceSpellsForSheetState } from '../raceEffects'
 import { catalogSheetFeatTextRefreshDue, catalogSheetHealDone, stampCatalogSheetHeal } from '../catalogSheetHeal'
+import { refreshClassCatalogOnOpen } from '../classSheetHeal'
 import { characterHasCasterClass, highestSpellSlotLevelForClasses } from '../../../shared/dnd/casterProgression'
 import { syncSubclassAlwaysPreparedSpells } from '../subclassEffects'
 import { resolveDragonbornAncestryBreath } from '../../../shared/dnd/o06StylesBreathInvocations'
@@ -965,6 +967,88 @@ export function useSheetEditorPart2(model: SheetModel) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot catalog heal
   }, [model.draft.featGrants, model.draft.migrations, model.rulesEdition])
+
+  // Class catalog heal (2014 wave): names, spell snapshots, pool formulas; notes and gold stay.
+  const classCatalogHealAttemptedRef = useRef(false)
+  useEffect(() => {
+    if (classCatalogHealAttemptedRef.current) return
+    if (catalogSheetHealDone(model.draft.migrations, 'class')) {
+      classCatalogHealAttemptedRef.current = true
+      return
+    }
+    if (!model.draft.classes.length) {
+      classCatalogHealAttemptedRef.current = true
+      model.setDraft((prev) => {
+        if (catalogSheetHealDone(prev.migrations, 'class')) return prev
+        return { ...prev, migrations: stampCatalogSheetHeal(prev.migrations, 'class') }
+      })
+      return
+    }
+    classCatalogHealAttemptedRef.current = true
+    let active = true
+    Promise.all([
+      listCatalogEntries({ kind: 'class', edition: model.rulesEdition }),
+      listCatalogEntries({ kind: 'subclass', edition: model.rulesEdition }),
+      listCatalogEntries({ kind: 'spell', edition: model.rulesEdition }),
+    ])
+      .then(([classRows, subclassRows, spellRows]) => {
+        if (!active) return
+        model.setDraft((prev) => {
+          if (catalogSheetHealDone(prev.migrations, 'class')) return prev
+          const characterLevel = totalCharacterLevel(prev.classes)
+          const unlocked =
+            model.sheetRulesEdition === '2024' && model.progression2024
+              ? model.progression2024.features
+              : unlockFeaturesForClasses({
+                  classes: prev.classes,
+                  characterLevel,
+                  abilities: prev.abilities,
+                  subclassSlugByEntryId: model.subclassSlugByEntryId,
+                  subclassTransitionByEntryId: model.subclassTransitionByEntryId,
+                })
+          const resourceFeatures =
+            model.playActiveFeatures?.length ? model.playActiveFeatures : unlocked
+          const slice = {
+            classes: prev.classes,
+            identity: prev.identity,
+            spells: prev.spells,
+            play: prev.play,
+            companions: prev.companions,
+            inventory: prev.inventory,
+            textBlocks: prev.textBlocks,
+            customFeatures: prev.customFeatures,
+          }
+          const healed = refreshClassCatalogOnOpen({
+            draft: slice,
+            classCatalog: classRows ?? [],
+            subclassCatalog: subclassRows ?? [],
+            spellCatalog: spellRows ?? [],
+            unlockedFeatures: unlocked,
+            resourceFeatures,
+            abilities: prev.abilities,
+            classSlugByEntryId: Object.fromEntries(
+              prev.classes.map((row) => [
+                row.id,
+                resolveClassFeatureSlug(row.name) || row.catalog_id,
+              ]),
+            ),
+            featurePicks: prev.featurePicks,
+          })
+          const next = healed === slice ? prev : { ...prev, ...healed }
+          return {
+            ...next,
+            migrations: stampCatalogSheetHeal(next.migrations, 'class'),
+          }
+        })
+      })
+      .catch(() => {
+        classCatalogHealAttemptedRef.current = false
+      })
+    return () => {
+      active = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot class catalog heal
+  }, [model.draft.classes, model.draft.migrations, model.rulesEdition])
 
   // Older create dropped feat spells (Magic Initiate) from known while keeping ledger.
   useEffect(() => {
