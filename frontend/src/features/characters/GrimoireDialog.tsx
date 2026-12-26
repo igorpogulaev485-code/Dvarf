@@ -52,6 +52,11 @@ import {
   paladin2014SpellOnClassList,
 } from '../../shared/dnd/tceAdditionalPaladinSpells'
 import {
+  TCE_ADDITIONAL_SORCERER_SPELLS_FEATURE_ID,
+  isTceAdditionalSorcererSpellSlug2014,
+  sorcerer2014SpellOnClassList,
+} from '../../shared/dnd/tceAdditionalSorcererSpells'
+import {
   catalogEntryClasses,
   catalogEntryLevel,
 } from '../../shared/dnd/prepareAvailability'
@@ -649,6 +654,27 @@ export function GrimoireDialog({
                 classes: parsed.classes,
                 tceAdditionalClasses: parsed.tce_additional_classes,
                 additionalPaladinSpellsOn: additionalOn,
+              })
+            ) {
+              return false
+            }
+          }
+        }
+        if (isTceAdditionalSorcererSpellSlug2014(entry.slug)) {
+          const sorcererEntry = (classes ?? []).find(
+            (row) => resolveClassCasterSlug(row.name) === 'sorcerer',
+          )
+          if (sorcererEntry) {
+            const picks = featurePicks ?? { values: {} }
+            const additionalOn =
+              getFeaturePick(picks, sorcererEntry.id, TCE_ADDITIONAL_SORCERER_SPELLS_FEATURE_ID) ===
+              'on'
+            if (
+              !sorcerer2014SpellOnClassList({
+                spellSlug: entry.slug,
+                classes: parsed.classes,
+                tceAdditionalClasses: parsed.tce_additional_classes,
+                additionalSorcererSpellsOn: additionalOn,
               })
             ) {
               return false

@@ -80,6 +80,13 @@ import {
   sorcerer2024UseFeatureId,
 } from '../../shared/dnd/sorcerer2024Features'
 import {
+  createSlotFromPoints2014,
+  convertSlotToPoints2014,
+  sorcerer2014UseFeatureId,
+  isWildSurgeCheckPending,
+} from '../../shared/dnd/sorcerer2014Features'
+import { TCE_OPTIONAL_SPELL_LIST_FEATURE_IDS } from '../../shared/dnd/tceAdditionalSorcererSpells'
+import {
   MONK_2024_CARD_BUTTONS,
   monk2024UseFeatureId,
 } from '../../shared/dnd/monk2024Features'
@@ -155,19 +162,13 @@ import {
   invocationPrerequisiteError,
   pack04CustomSpendFeature,
 } from '../../shared/dnd/pack04SorcererWarlock'
-import {
-  addFlexibleSpellSlot,
-  canSpendSlot,
-  spendSpellSlot,
-  slotsRemaining,
-} from '../../shared/dnd/spells'
+import { canSpendSlot, spendSpellSlot } from '../../shared/dnd/spells'
 import {
   clearSuccessLock,
   consumeStock,
   findFeatureResource,
   grantOneOnInitiativeIfEmpty,
   recoverOneFromPool,
-  regainPoolUses,
   spendFeatureUse,
   spendFeatureUseWithOutcome,
   spendPoolUses,
@@ -1174,6 +1175,27 @@ function FeatureResourceControls({
           >
             {DRUID_2024_CARD_BUTTONS[feature.id] ?? 'Применить…'}
           </Button>
+        ) : edition === '2014' &&
+          onSorcererFeatureUse &&
+          sorcerer2014UseFeatureId(feature.id) ? (
+          <Button
+            type="button"
+            onClick={() =>
+              onSorcererFeatureUse({
+                featureId: feature.id,
+                resourceId: pool.id,
+                classSlug,
+                classEntryId: feature.classEntryId,
+                name: feature.name_ru,
+              })
+            }
+          >
+            {feature.id === 'wild_magic_surge'
+              ? 'Проверка волны (к20)…'
+              : feature.id === 'tides_of_chaos'
+                ? 'Использовать'
+                : 'Применить…'}
+          </Button>
         ) : isPack03CustomSpend(feature.id) ||
           pack04CustomSpendFeature(feature.id) ||
           pack05CustomSpendFeature(feature.id) ||
@@ -2046,48 +2068,93 @@ function FlexibleCastingControls({
     feature.classEntryId,
   )
   const left = spendRemaining(pool)
+  const sorceryMax = pool?.max ?? 0
+  const sorceryUsed = pool?.used ?? 0
+  const pact = spells.pact_slots
+  const pactFree =
+    pact && pact.max > pact.used ? pact : null
 
   return (
     <div className="feature-resource">
-      <Text tone="muted">Ячейка → очки (= ур. ячейки)</Text>
+      <Text tone="muted">Ячейка → единицы (= круг ячейки; при полном запасе недоступно)</Text>
       <div className="feature-resource__actions">
-        {[1, 2, 3, 4, 5].map((level) => {
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((level) => {
           const available = canSpendSlot(spells.slots, level)
+          const fullPool = left <= 0
           return (
             <Button
               key={`to-sp-${level}`}
               type="button"
-              disabled={!available || !pool}
+              disabled={!available || !pool || fullPool}
               onClick={() => {
-                const slotResult = spendSpellSlot(spells.slots, level)
-                if (!slotResult.ok) {
-                  onToast?.(`Нет ячейки ${level} ур.`)
-                  return
-                }
-                const spResult = regainPoolUses({
-                  resources,
-                  classSlug,
-                  poolId: 'sorcery_points',
-                  classEntryId: feature.classEntryId,
-                  amount: level,
-                  label: `Ячейка ${level}→очки`,
+                if (!pool) return
+                const result = convertSlotToPoints2014({
+                  slots: spells.slots,
+                  pact: spells.pact_slots,
+                  slotLevel: level,
+                  sorceryMax,
+                  sorceryUsed,
                 })
-                if (!spResult.ok) {
-                  onToast?.(spResult.message)
+                if (!result.ok) {
+                  onToast?.(result.reasonRu)
                   return
                 }
-                onSpellsChange({ ...spells, slots: slotResult.slots })
-                onResourcesChange(spResult.resources)
-                onToast?.(spResult.message)
+                onSpellsChange({
+                  ...spells,
+                  slots: result.slots,
+                  pact_slots: result.pact ?? spells.pact_slots,
+                })
+                onResourcesChange(
+                  resources.map((row) =>
+                    row.id === pool.id
+                      ? { ...row, used: result.sorceryUsed }
+                      : row,
+                  ),
+                )
+                onToast?.(result.feedLineRu)
               }}
             >
-              {level}→+{level} очк.
+              {level}→+ед.
             </Button>
           )
         })}
+        {pactFree ? (
+          <Button
+            type="button"
+            disabled={left <= 0}
+            onClick={() => {
+              if (!pool) return
+              const result = convertSlotToPoints2014({
+                slots: spells.slots,
+                pact: pactFree,
+                slotLevel: pactFree.level,
+                usePact: true,
+                sorceryMax,
+                sorceryUsed,
+              })
+              if (!result.ok) {
+                onToast?.(result.reasonRu)
+                return
+              }
+              onSpellsChange({
+                ...spells,
+                slots: result.slots,
+                pact_slots: result.pact ?? null,
+              })
+              onResourcesChange(
+                resources.map((row) =>
+                  row.id === pool.id ? { ...row, used: result.sorceryUsed } : row,
+                ),
+              )
+              onToast?.(result.feedLineRu)
+            }}
+          >
+            Договор {pactFree.level} кр.
+          </Button>
+        ) : null}
       </div>
       <Text tone="muted">
-        Очки → новая ячейка до 5 круга (PHB). Созданная ячейка исчезает после продолжительного отдыха.
+        Единицы → новая ячейка до 5 круга (PHB). Созданная ячейка исчезает после продолжительного отдыха.
       </Text>
       <div className="feature-resource__actions">
         {[1, 2, 3, 4, 5].map((level) => {
@@ -2099,26 +2166,24 @@ function FlexibleCastingControls({
               disabled={left < cost}
               title="Создать дополнительную ячейку, даже если круг полон"
               onClick={() => {
-                const spResult = spendPoolUses({
-                  resources,
-                  classSlug,
-                  poolId: 'sorcery_points',
-                  classEntryId: feature.classEntryId,
-                  amount: cost,
-                  label: `Очки→ячейка ${level}`,
+                if (!pool) return
+                const created = createSlotFromPoints2014({
+                  slots: spells.slots,
+                  slotLevel: level,
+                  sorceryMax,
+                  sorceryUsed,
                 })
-                if (!spResult.ok) {
-                  onToast?.(spResult.message)
+                if (!created.ok) {
+                  onToast?.(created.reasonRu)
                   return
                 }
-                const nextSlots = addFlexibleSpellSlot(spells.slots, level)
-                if (!nextSlots) return
-                onResourcesChange(spResult.resources)
-                onSpellsChange({ ...spells, slots: nextSlots })
-                const created = nextSlots[String(level)]
-                onToast?.(
-                  `Новая ячейка ${level} ур.: −${cost} очк. (${slotsRemaining(created)} св., доп. ${created?.flexible ?? 1})`,
+                onSpellsChange({ ...spells, slots: created.slots })
+                onResourcesChange(
+                  resources.map((row) =>
+                    row.id === pool.id ? { ...row, used: created.sorceryUsed } : row,
+                  ),
                 )
+                onToast?.(created.feedLineRu)
               }}
             >
               Новая {level} (−{cost})
@@ -2331,6 +2396,36 @@ function FeatureReplacementControls({
   onFeaturePicksChange: (picks: FeaturePicksState) => void
   onToast?: (message: string) => void
 }) {
+  if (
+    feature.optional &&
+    !feature.replaces &&
+    TCE_OPTIONAL_SPELL_LIST_FEATURE_IDS.has(feature.id)
+  ) {
+    const taken = isReplacementTaken(featurePicks, feature.classEntryId, feature.id)
+    return (
+      <div className="feature-resource">
+        <Text tone="muted">
+          {taken
+            ? 'Расширенный список заклинаний включён для этого персонажа.'
+            : 'TCE: включи, чтобы заклинания из опции появились в гримуаре и мастере.'}
+        </Text>
+        <div className="feature-resource__actions">
+          <Button
+            type="button"
+            onClick={() => {
+              onFeaturePicksChange(
+                setReplacementTaken(featurePicks, feature.classEntryId, feature.id, !taken),
+              )
+              onToast?.(taken ? `«${feature.name_ru}» выключено` : `«${feature.name_ru}» включено`)
+            }}
+          >
+            {taken ? 'Выключить' : 'Включить'}
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
   if (feature.replaces) {
     const targets = findReplaceTargets(feature, unlocked)
     const targetNames = targets.map((row) => row.name_ru || row.id).filter(Boolean)
@@ -3904,6 +3999,15 @@ export function ClassFeaturesPanel({
     if (!visibleFilters.some((row) => row.id === filter)) setFilter('all')
   }, [visibleFilters, filter])
 
+  const wildSurgePendingEntryId = useMemo(() => {
+    if (edition !== '2014') return null
+    for (const row of classes) {
+      if (!/чародей|sorcerer/i.test(row.name)) continue
+      if (isWildSurgeCheckPending(featurePicks, row.id)) return row.id
+    }
+    return null
+  }, [edition, classes, featurePicks])
+
   const extraAttackNote = useMemo(() => {
     const attacks = features.filter(
       (feature) =>
@@ -3966,6 +4070,27 @@ export function ClassFeaturesPanel({
         ) : null}
 
         {extraAttackNote ? <Text tone="muted">{extraAttackNote}</Text> : null}
+
+        {wildSurgePendingEntryId && onSorcererFeatureUse ? (
+          <Text tone="warn">
+            После заклинания 1+ круга —{' '}
+            <button
+              type="button"
+              className="link-button"
+              onClick={() =>
+                onSorcererFeatureUse({
+                  featureId: 'wild_magic_surge',
+                  resourceId: 'wild_magic_surge',
+                  classSlug: 'sorcerer',
+                  classEntryId: wildSurgePendingEntryId,
+                  name: 'Проверка волны (к20)',
+                })
+              }
+            >
+              проверка волны (к20)
+            </button>
+          </Text>
+        ) : null}
 
         <Field label="Поиск">
           <Input

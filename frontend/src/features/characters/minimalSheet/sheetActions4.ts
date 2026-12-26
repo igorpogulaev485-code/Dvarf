@@ -133,6 +133,10 @@ import {
   lunarFreeCastBlocked,
 } from '../sorcererOriginSpells'
 import {
+  markWildSurgeCheckPending,
+  shouldMarkWildSurgeAfterCast,
+} from '../../../shared/dnd/sorcerer2014Features'
+import {
   elementalAffinityPreview,
   normalizeLunarPhase,
 } from '../../../shared/dnd/pack04SorcererWarlock'
@@ -492,6 +496,32 @@ export function installSheetActions4(model: SheetModel) {
   }
 
   model.runDeskCast = function runDeskCast(spell: SheetSpell, choice: CastChoice): boolean {
+    const edition = model.baseCharacter?.rules_edition ?? model.rulesEdition ?? '2014'
+    const noteWildSurgePending = () => {
+      const entryId = spell.class_entry_id ?? ''
+      const subclassSlug = model.subclassSlugByEntryId[entryId] ?? null
+      const slotLevel = choice.usePact
+        ? (model.draft.spells.pact_slots?.level ?? spell.level)
+        : choice.slotLevel || spell.level
+      if (
+        !shouldMarkWildSurgeAfterCast({
+          edition,
+          spellLevel: Math.max(spell.level, slotLevel),
+          ritual: choice.ritual,
+          useGrant: choice.useGrant,
+          classEntryId: entryId,
+          subclassSlug,
+        })
+      ) {
+        return
+      }
+      model.setDraft((prev) => ({
+        ...prev,
+        featurePicks: markWildSurgeCheckPending(prev.featurePicks, entryId),
+      }))
+      model.onToast('Дикая магия: на карточках — «Проверка волны (к20)»')
+    }
+
     const rageBlock = rageCastBlockReason(model.draft.play.effects)
     if (rageBlock) {
       model.onToast(rageBlock)
@@ -1345,6 +1375,7 @@ export function installSheetActions4(model: SheetModel) {
           spell.concentration ? ' · концентрация' : ''
         }${naparnikNote}${formNote}${wardNote}`,
       )
+      noteWildSurgePending()
       return true
     }
     const result = spendSpellSlot(model.draft.spells.slots, choice.slotLevel)
@@ -1374,6 +1405,7 @@ export function installSheetActions4(model: SheetModel) {
         spell.concentration ? ' · концентрация' : ''
       }${naparnikNote}${formNote}${wardNote}`,
     )
+    if (castSucceeded) noteWildSurgePending()
     return castSucceeded
   }
 

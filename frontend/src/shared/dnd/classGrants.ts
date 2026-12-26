@@ -5,6 +5,8 @@ import { MULTICLASS_PROFICIENCIES_2024 } from './edition2024Classes'
 import { CLASS_HIT_DIE, resolveClassSlug } from './multiclassRules'
 import { withStartingGearWeight } from './startingGearWeights'
 
+// re-exported for sorcerer2014Features parity (avoid circular import in UI)
+
 export type AbilityKey = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha'
 
 export type ArmorProfKey = 'light' | 'medium' | 'heavy' | 'shields'
@@ -14,6 +16,15 @@ export type WeaponProfKey = 'simple' | 'martial'
  * PHB druid weapon list: clubs, daggers, darts, javelins, maces,
  * quarterstaffs, scimitars, sickles, slings, spears. Not every simple weapon.
  */
+/** PHB sorcerer weapons — not all simple weapons. */
+export const SORCERER_PHB_WEAPONS = [
+  'Кинжал',
+  'Дротик',
+  'Праща',
+  'Боевой посох',
+  'Лёгкий арбалет',
+] as const
+
 export const DRUID_PHB_WEAPONS = [
   'Дубинка',
   'Кинжал',
@@ -1281,7 +1292,8 @@ export const CLASS_GRANT_DEFS: Record<string, ClassGrantDef> = {
     start: pkg({
       saves: ['con', 'cha'],
       armor: [],
-      weapons: ['simple'],
+      weapons: [],
+      weaponExtras: [...SORCERER_PHB_WEAPONS],
       skillChoices: {
         count: 2,
         from: [

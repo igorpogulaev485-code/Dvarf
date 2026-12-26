@@ -31,6 +31,7 @@ import type { LandTerrain2024 } from '../../../shared/dnd/druid2024Features'
 import { WizardFeatureUseDialog } from '../WizardFeatureUseDialog'
 import { Wizard2024UseDialog } from '../Wizard2024UseDialog'
 import { Sorcerer2024UseDialog } from '../Sorcerer2024UseDialog'
+import { Sorcerer2014UseDialog } from '../Sorcerer2014UseDialog'
 import { Monk2014UseDialog } from '../Monk2014UseDialog'
 import { Monk2024UseDialog } from '../Monk2024UseDialog'
 import { Warlock2024UseDialog } from '../Warlock2024UseDialog'
@@ -78,6 +79,10 @@ import {
   sorcerer2024UseFeatureId,
   type SorcererFeatureUseResult,
 } from '../../../shared/dnd/sorcerer2024Features'
+import {
+  sorcerer2014UseFeatureId,
+  type Sorcerer2014UseResult,
+} from '../../../shared/dnd/sorcerer2014Features'
 import {
   monk2024UseFeatureId,
   type MonkFeatureUseResult,
@@ -243,6 +248,24 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
     })
     model.onToast(result.message)
     model.setWizardFeatureUse(null)
+  }
+
+  const onSorcerer2014UseConfirm = (result: Sorcerer2014UseResult) => {
+    if (!result.ok) {
+      model.onToast(result.message)
+      return
+    }
+    model.setDraft((prev) => ({
+      ...prev,
+      ...(result.featurePicks ? { featurePicks: result.featurePicks } : {}),
+      spells: result.slots ? { ...prev.spells, slots: result.slots } : prev.spells,
+      play: {
+        ...prev.play,
+        resources: result.resources,
+      },
+    }))
+    model.onToast(result.message)
+    model.setSorcererFeatureUse(null)
   }
 
   const onSorcererUseConfirm = (result: SorcererFeatureUseResult) => {
@@ -997,6 +1020,11 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
     model.sorcererFeatureUse != null &&
     sorcerer2024UseFeatureId(model.sorcererFeatureUse.featureId)
 
+  const sorcerer2014Use =
+    model.rulesEdition !== '2024' &&
+    model.sorcererFeatureUse != null &&
+    sorcerer2014UseFeatureId(model.sorcererFeatureUse.featureId)
+
   const monk2024Use =
     model.rulesEdition === '2024' &&
     model.monkFeatureUse != null &&
@@ -1397,6 +1425,13 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
         rulesEdition={model.rulesEdition === '2024' ? '2024' : undefined}
         sorcererLevel={sorcererLevel}
         slots={model.draft.spells.slots}
+        pactSlots={model.draft.spells.pact_slots ?? null}
+        onPactSlotsChange={(pact) =>
+          model.setDraft((prev) => ({
+            ...prev,
+            spells: { ...prev.spells, pact_slots: pact },
+          }))
+        }
         onSetUsed={(used) => {
           if (!model.sorcerySpendId) return
           model.setDraft((prev) => ({
@@ -1638,6 +1673,21 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
           slots={model.draft.spells.slots}
           onClose={() => model.setWizardFeatureUse(null)}
           onConfirm={onWizardUseConfirm}
+        />
+      ) : null}
+
+      {sorcerer2014Use ? (
+        <Sorcerer2014UseDialog
+          key={`2014:${model.sorcererFeatureUse?.featureId}:${model.sorcererFeatureUse?.classEntryId}`}
+          open
+          request={model.sorcererFeatureUse}
+          resources={model.draft.play.resources}
+          slots={model.draft.spells.slots}
+          featurePicks={model.draft.featurePicks}
+          sorcererLevel={sorcererLevel}
+          hasControlledChaos={hasControlledChaos}
+          onClose={() => model.setSorcererFeatureUse(null)}
+          onConfirm={onSorcerer2014UseConfirm}
         />
       ) : null}
 

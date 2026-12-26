@@ -4650,25 +4650,13 @@
           "name_en": "Storm Sorcery",
           "source": "xgte",
           "source_books": "SCAG/XGtE",
-          "sheet_grants": {},
-          "choices": [
-            {
-              "id": "language",
-              "label_ru": "Язык (Primordial/Auran/…)",
-              "kind": "single",
-              "count": 1,
-              "from": [
-                "primordial",
-                "aquan",
-                "auran",
-                "ignan",
-                "terran"
-              ],
-              "applies_to": "sheet_field",
-              "required": true
-            }
-          ],
-          "notes_ru": "Язык первородной группы.",
+          "sheet_grants": {
+            "languages_fixed": [
+              "primordial"
+            ]
+          },
+          "choices": [],
+          "notes_ru": "Первичный язык (и диалекты) автоматически.",
           "detail_status": "forks_stub",
           "features_by_level": {
             "1": [
