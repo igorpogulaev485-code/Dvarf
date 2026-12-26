@@ -1,4 +1,4 @@
-/** Оформление v2: L3/I2, подложка, акцент, шрифт. Аккаунт API пока знает только theme_id и ability_colors. */
+/** Оформление v2: L3/I2, подложка, акцент, шрифт. Аккаунт — источник правды, localStorage — кэш. */
 
 import {
   ACCENT_SWATCHES,
@@ -9,6 +9,8 @@ import {
   LIGHT_BG_SWATCHES,
   type AppearanceBgId,
 } from '../../ui/AppearanceBgSwatch'
+import { updateMe, type User } from '../../shared/api/auth'
+import { getAccessToken } from '../../shared/api/client'
 import type { AbilityColorsMode, ThemeId } from '../../shared/theme/accountAppearance'
 
 export type V2ThemeId = 'light-designer3' | 'leaf-classic'
@@ -163,6 +165,60 @@ export function writeSurveyState(state: SurveyState): void {
   } catch {
     /* ignore */
   }
+}
+
+function surveyFromUnknown(value: unknown): SurveyState | null {
+  if (value === 'pending' || value === 'later' || value === 'done') return value
+  return null
+}
+
+export function appearanceFromUser(user: User): V2Appearance {
+  const cached = readV2Appearance()
+  const accent =
+    user.theme_id && user.theme_id in THEME_TO_ACCENT
+      ? THEME_TO_ACCENT[user.theme_id]
+      : cached.accent
+  return normalizeV2Appearance({
+    theme: user.appearance_theme ?? cached.theme,
+    bgLight: user.appearance_bg_light ?? cached.bgLight,
+    bgDark: user.appearance_bg_dark ?? cached.bgDark,
+    accent,
+    font: user.appearance_font ?? cached.font,
+    abilityColors: user.ability_colors ?? cached.abilityColors,
+  })
+}
+
+export function hydrateV2AppearanceFromUser(user: User): V2Appearance {
+  const next = appearanceFromUser(user)
+  saveV2Appearance(next)
+  const survey = surveyFromUnknown(user.appearance_survey)
+  if (survey) writeSurveyState(survey)
+  return next
+}
+
+export async function persistV2AppearanceToAccount(
+  appearance: V2Appearance,
+  survey?: SurveyState,
+): Promise<User | null> {
+  const next = normalizeV2Appearance(appearance)
+  saveV2Appearance(next)
+  if (survey) writeSurveyState(survey)
+  if (!getAccessToken()) return null
+  return updateMe({
+    theme_id: ACCENT_TO_THEME[next.accent],
+    ability_colors: next.abilityColors,
+    appearance_theme: next.theme,
+    appearance_bg_light: next.bgLight,
+    appearance_bg_dark: next.bgDark,
+    appearance_font: next.font,
+    ...(survey ? { appearance_survey: survey } : {}),
+  })
+}
+
+export async function persistSurveyStateToAccount(state: SurveyState): Promise<void> {
+  writeSurveyState(state)
+  if (!getAccessToken()) return
+  await updateMe({ appearance_survey: state })
 }
 
 const TOUR_KEY = 'dvarf.v2ShellTour.v1'

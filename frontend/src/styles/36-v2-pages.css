@@ -364,6 +364,21 @@ html[data-v2] .ui-chip.is-on {
   justify-content: flex-end;
   margin-top: 16px;
 }
+.v2-survey-preview__name {
+  display: block;
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--heading, var(--ink));
+}
+.v2-survey-preview__meta {
+  display: block;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
 .v2-survey-preview__abils {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

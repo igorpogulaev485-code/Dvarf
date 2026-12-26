@@ -48,11 +48,18 @@ const appearance = readFileSync(join(here, 'v2Appearance.ts'), 'utf8')
 assert.match(appearance, /tablichnaya/)
 assert.match(appearance, /leaf-classic/)
 assert.match(appearance, /bgDark/)
+assert.match(appearance, /appearance_theme/)
+assert.match(appearance, /persistV2AppearanceToAccount/)
 
 const pagesCss = readFileSync(join(here, '../../styles/36-v2-pages.css'), 'utf8')
 assert.match(pagesCss, /data-font="tablichnaya"/)
 assert.match(pagesCss, /v2-char-card__hp-track/)
+assert.match(pagesCss, /v2-survey-preview__name/)
 assert.doesNotMatch(pagesCss, /\.ui-button[^{]*\{[^}]*width:\s*100%/)
+
+const surveySrc = readFileSync(join(here, 'V2AppearanceSurvey.tsx'), 'utf8')
+assert.match(surveySrc, /v2-survey-preview__name/)
+assert.match(surveySrc, /v2-survey-preview__meta/)
 
 const shellCss = readFileSync(join(here, '../../styles/35-v2-shell.css'), 'utf8')
 assert.match(shellCss, /\.v2-shell--mobile \{[\s\S]*padding-bottom:\s*calc\(80px \+ 56px \+ 16px/)

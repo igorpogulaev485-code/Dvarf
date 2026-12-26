@@ -14,6 +14,7 @@ import { V2AppearanceSurvey } from '../../features/v2shell/V2AppearanceSurvey'
 import { V2GuestInvite, V2ShellLayout } from '../../features/v2shell/V2ShellLayout'
 import {
   applyV2Appearance,
+  hydrateV2AppearanceFromUser,
   readV2Appearance,
   type V2Appearance,
 } from '../../features/v2shell/v2Appearance'
@@ -46,7 +47,9 @@ export function V2CabinetPage() {
     setLoading(true)
     getMe()
       .then((me) => {
-        if (active) handleUser(me)
+        if (!active) return
+        setAppearance(hydrateV2AppearanceFromUser(me))
+        handleUser(me)
       })
       .catch((err: unknown) => {
         if (!active) return
@@ -99,8 +102,9 @@ export function V2CabinetPage() {
                 appearance={appearance}
                 user={user}
                 onChange={setAppearance}
-                onSaved={(next) => {
+                onSaved={(next, saved) => {
                   handleUser(next)
+                  setAppearance(saved)
                   setToast('Оформление сохранено')
                 }}
                 onRetakeSurvey={() => setSurveyOpen(true)}

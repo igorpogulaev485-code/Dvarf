@@ -15,8 +15,8 @@ import {
 import {
   FONT_PAIRS,
   applyV2Appearance,
-  saveV2Appearance,
-  writeSurveyState,
+  persistV2AppearanceToAccount,
+  persistSurveyStateToAccount,
   type V2Appearance,
 } from './v2Appearance'
 
@@ -52,8 +52,15 @@ export function V2AppearanceSurvey({ open, appearance, onChange, onClose }: V2Ap
   }
 
   function finish(state: 'later' | 'done') {
-    writeSurveyState(state)
-    if (state === 'done') saveV2Appearance(draft)
+    if (state === 'done') {
+      void persistV2AppearanceToAccount(draft, 'done').catch(() => {
+        void persistSurveyStateToAccount('done')
+      })
+    } else {
+      void persistSurveyStateToAccount('later').catch(() => {
+        /* local cache already written inside persist when possible */
+      })
+    }
     onClose()
     setPhase('offer')
     setStep(0)
@@ -213,11 +220,11 @@ export function V2AppearanceSurvey({ open, appearance, onChange, onClose }: V2Ap
         <Stack gap={10}>
           <Text>
             Тема {draft.theme === 'leaf-classic' ? 'тёмная' : 'светлая'}, акцент и шрифт уже стоят
-            на живом превью. Сохранение запишет выбор на это устройство.
+            на живом превью. Сохранение запишет выбор в аккаунт.
           </Text>
           <aside className="v2-survey-preview">
-            <strong>{previewName}</strong>
-            <span>Друид 5 · полуэльф · 27 хитов</span>
+            <strong className="v2-survey-preview__name">{previewName}</strong>
+            <span className="v2-survey-preview__meta">Друид 5 · полуэльф · 27 хитов</span>
           </aside>
         </Stack>
       </Dialog>
@@ -255,8 +262,8 @@ export function V2AppearanceSurvey({ open, appearance, onChange, onClose }: V2Ap
       </div>
       <aside className="v2-survey-preview">
         <p className="v2-help__kicker">Живое превью</p>
-        <strong>{previewName}</strong>
-        <span>Друид 5 · полуэльф · 27 хитов</span>
+        <strong className="v2-survey-preview__name">{previewName}</strong>
+        <span className="v2-survey-preview__meta">Друид 5 · полуэльф · 27 хитов</span>
         <div className="v2-survey-preview__abils">
           <span>СИЛ 10</span>
           <span>ЛОВ 14</span>

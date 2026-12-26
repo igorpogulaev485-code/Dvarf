@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { updateMe, type User } from '../../shared/api/auth'
+import { type User } from '../../shared/api/auth'
 import { ApiRequestError } from '../../shared/api/client'
 import {
   ACCENT_SWATCHES,
@@ -14,11 +14,10 @@ import {
   Text,
 } from '../../ui'
 import {
-  ACCENT_TO_THEME,
   FONT_PAIRS,
   applyV2Appearance,
-  saveV2Appearance,
-  writeSurveyState,
+  persistSurveyStateToAccount,
+  persistV2AppearanceToAccount,
   type V2Appearance,
 } from './v2Appearance'
 
@@ -54,12 +53,8 @@ export function V2AppearancePanel({
     setPending(true)
     setError(null)
     try {
-      saveV2Appearance(draft)
-      const updated = await updateMe({
-        theme_id: ACCENT_TO_THEME[draft.accent],
-        ability_colors: draft.abilityColors,
-      })
-      onSaved(updated, draft)
+      const updated = await persistV2AppearanceToAccount(draft)
+      if (updated) onSaved(updated, draft)
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : 'Не удалось сохранить оформление')
     } finally {
@@ -179,7 +174,7 @@ export function V2AppearancePanel({
         <Button
           variant="secondary"
           onClick={() => {
-            writeSurveyState('pending')
+            void persistSurveyStateToAccount('pending')
             onRetakeSurvey()
           }}
         >
@@ -187,8 +182,8 @@ export function V2AppearancePanel({
         </Button>
       </div>
       <Text tone="muted">
-        Цвет темы и цвета характеристик уходят в аккаунт ({user.email ?? 'профиль'}). Тема L3/I2,
-        подложка и шрифт пока хранятся на этом устройстве: в API этих полей нет.
+        Тема, подложки, акцент, шрифт и цвета характеристик сохраняются в аккаунт (
+        {user.email ?? 'профиль'}) и подтягиваются при входе.
       </Text>
       {error ? <Text tone="danger">{error}</Text> : null}
     </Stack>

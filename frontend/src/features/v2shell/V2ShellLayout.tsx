@@ -12,6 +12,7 @@ import { V2HelpPanel } from './V2HelpPanel'
 import { V2ShellTour } from './V2ShellTour'
 import {
   applyV2Appearance,
+  hydrateV2AppearanceFromUser,
   readShellTourDone,
   readSurveyState,
   readV2Appearance,
@@ -47,6 +48,7 @@ export function V2ShellLayout({
   const [tourOpen, setTourOpen] = useState(false)
   const [tourStep, setTourStep] = useState(0)
   const [appearance, setAppearance] = useState<V2Appearance>(() => readV2Appearance())
+  const [accountReady, setAccountReady] = useState(() => !getAccessToken() || forceGuest)
   const authed = Boolean(getAccessToken()) && !forceGuest
   const guest = !authed
   const onboarding = useOnboardingState(user?.id ?? null)
@@ -58,15 +60,22 @@ export function V2ShellLayout({
   useEffect(() => {
     if (!getAccessToken() || forceGuest) {
       setUser(null)
+      setAccountReady(true)
       return
     }
     let active = true
+    setAccountReady(false)
     void getMe()
       .then((me) => {
-        if (active) setUser(me)
+        if (!active) return
+        setUser(me)
+        setAppearance(hydrateV2AppearanceFromUser(me))
       })
       .catch(() => {
         if (active) setUser(null)
+      })
+      .finally(() => {
+        if (active) setAccountReady(true)
       })
     return () => {
       active = false
@@ -74,10 +83,10 @@ export function V2ShellLayout({
   }, [forceGuest])
 
   useEffect(() => {
-    if (!authed) return
+    if (!authed || !accountReady) return
     if (readSurveyState() === 'pending') setSurveyOpen(true)
     else if (!readShellTourDone()) setTourOpen(true)
-  }, [authed])
+  }, [authed, accountReady])
 
   const userName = useMemo(() => {
     if (guest) return null
