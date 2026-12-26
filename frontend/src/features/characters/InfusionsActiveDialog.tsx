@@ -6,6 +6,12 @@ import {
 } from '../../shared/dnd/artificerInfusions'
 import { infusionAcceptsItem, infusionNeedsItem } from '../../shared/dnd/infusionItems'
 import {
+  armorPartInfusionSlotsMax,
+  hasArmorModifications2014,
+  infusionItemAlreadyUsed,
+  isArcaneArmorPartItemName,
+} from '../../shared/dnd/artificer2014Features'
+import {
   infusionCanTargetAlly,
   infusionSlotsMax,
   listActiveInfusionBindings,
@@ -35,6 +41,8 @@ type InfusionsActiveDialogProps = {
   characterName: string
   classEntryId: string
   artificerLevel: number
+  /** armorer specialist — T-C39 armor part infusion slots. */
+  armorerSubclass?: boolean
   featurePicks: FeaturePicksState
   onFeaturePicksChange: (picks: FeaturePicksState) => void
   onSlotsUsedChange: (used: number) => void
@@ -83,6 +91,7 @@ export function InfusionsActiveDialog({
   characterName,
   classEntryId,
   artificerLevel,
+  armorerSubclass = false,
   featurePicks,
   onFeaturePicksChange,
   onSlotsUsedChange,
@@ -91,6 +100,10 @@ export function InfusionsActiveDialog({
   items = [],
 }: InfusionsActiveDialogProps) {
   const maxSlots = infusionSlotsMax(artificerLevel)
+  const armorPartMax =
+    armorerSubclass && hasArmorModifications2014(artificerLevel)
+      ? armorPartInfusionSlotsMax(artificerLevel)
+      : 0
   const known = useMemo(
     () => listKnownInfusions(featurePicks, classEntryId),
     [featurePicks, classEntryId],
@@ -211,6 +224,39 @@ export function InfusionsActiveDialog({
     }
     const itemId = needsItem ? pendingItemId : null
     const option = needsResist ? pendingOption.trim() : null
+    if (itemId) {
+      const itemName = items.find((row) => row.id === itemId)?.name ?? ''
+      const bindings = draft.map((row) => ({
+        infusionId: row.infusionId,
+        target: row.target,
+        itemId: row.itemId,
+      }))
+      if (
+        infusionItemAlreadyUsed(
+          bindings,
+          itemId,
+          pendingEditKey
+            ? draft.find((row) => row.key === pendingEditKey)?.infusionId
+            : pendingId,
+        )
+      ) {
+        onToast('На одном предмете не может быть больше одной инфузии')
+        return
+      }
+      if (armorPartMax > 0 && isArcaneArmorPartItemName(itemName)) {
+        const usedArmor = draft.filter(
+          (row) =>
+            row.itemId &&
+            isArcaneArmorPartItemName(
+              items.find((item) => item.id === row.itemId)?.name ?? '',
+            ),
+        ).length
+        if (!pendingEditKey && usedArmor >= armorPartMax) {
+          onToast(`Лимит инфузий на части доспеха: ${armorPartMax}`)
+          return
+        }
+      }
+    }
     if (pendingEditKey) {
       setDraft((prev) =>
         prev.map((row) =>
@@ -333,6 +379,24 @@ export function InfusionsActiveDialog({
           <strong>
             {draft.length}/{maxSlots}
           </strong>
+          {armorPartMax > 0 ? (
+            <>
+              {' '}
+              · части доспеха:{' '}
+              <strong>
+                {
+                  draft.filter(
+                    (row) =>
+                      row.itemId &&
+                      isArcaneArmorPartItemName(
+                        items.find((item) => item.id === row.itemId)?.name ?? '',
+                      ),
+                  ).length
+                }
+                /{armorPartMax}
+              </strong>
+            </>
+          ) : null}
           {resource ? ` · пул ${resource.name}` : ''}
         </Text>
 

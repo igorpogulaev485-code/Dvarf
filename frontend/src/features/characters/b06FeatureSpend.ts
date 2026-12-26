@@ -106,7 +106,7 @@ export function resolveB06FeatureSpend(input: {
     const roll = 1 + Math.floor(rng() * 6)
     const slug = experimentalElixirSlugFromRoll(roll)
     if (slug === 'experimental_elixir_healing') {
-      const heal = rollDiceNotation('2d8', rng) + Math.max(0, int)
+      const heal = rollDiceNotation('2d4', rng) + Math.max(0, int)
       return {
         kind: 'heal',
         amount: Math.max(1, heal),

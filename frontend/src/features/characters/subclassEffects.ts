@@ -23,6 +23,7 @@ import {
   barbarianSubclassRaceError,
   GIANT_LANGUAGE_RU,
 } from '../../shared/dnd/barbarianSubclassRules'
+import { substituteArtificerSpecialistTools } from '../../shared/dnd/artificer2014Features'
 import { bonusCantripGrants, type BonusCantripGrant } from '../../shared/dnd/bonusCantrips'
 import { getFeaturePick, type FeaturePicksState } from '../../shared/dnd/featurePicks'
 import {
@@ -731,7 +732,11 @@ export function applySubclassGrantToDraft(input: {
     ...(input.def.slug === 'path_of_the_giant' ? [GIANT_LANGUAGE_RU] : []),
   ])
   const toolsApplied = uniqueStrings([
-    ...input.def.sheetGrants.toolsFixed,
+    ...substituteArtificerSpecialistTools({
+      parentSlug: input.def.parentSlug,
+      toolsFixed: input.def.sheetGrants.toolsFixed,
+      ownedTools: cleared.identity.tools,
+    }),
     ...resolveToolsFromPicks(input.def, picks),
   ])
   const armorKeys = [...input.def.sheetGrants.armor]

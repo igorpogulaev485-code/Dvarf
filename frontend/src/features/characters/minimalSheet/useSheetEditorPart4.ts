@@ -1456,16 +1456,25 @@ export function useSheetEditorPart4(model: SheetModel) {
       ? null
       : (model.draft.play.resources.find((row) => row.id === infusionsSpendId) ?? null)
   model.infusionsResource = infusionsResource
-  const infusionsContext = useMemo(() => {
+  const infusionsContext = useMemo((): {
+    classEntryId: string
+    level: number
+    armorerSubclass: boolean
+  } | null => {
     if (!infusionsSpendId) return null
     const parsed = parseInfusionSlotsResourceId(infusionsSpendId)
     if (!parsed) return null
     const row = model.draft.classes.find((c) => c.id === parsed.classEntryId)
+    const subSlug =
+      model.subclassSlugByEntryId[parsed.classEntryId] ??
+      row?.subclass_catalog_id ??
+      ''
     return {
       classEntryId: parsed.classEntryId,
       level: Math.max(1, Math.floor(row?.level ?? 1)),
+      armorerSubclass: String(subSlug).toLowerCase().includes('armorer'),
     }
-  }, [infusionsSpendId, model.draft.classes])
+  }, [infusionsSpendId, model.draft.classes, model.subclassSlugByEntryId])
   model.infusionsContext = infusionsContext
 
   const arcanumResource =

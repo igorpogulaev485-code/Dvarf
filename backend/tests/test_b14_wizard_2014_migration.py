@@ -1,4 +1,4 @@
-"""wizard-data: Alembic b14wiz01 and feature pack invariants."""
+"""wizard-data: Alembic b14wiz01 (chain) / head b14art01 and feature pack invariants."""
 
 from __future__ import annotations
 
@@ -51,11 +51,11 @@ def test_migration_module_invariants() -> None:
     assert len(mod.TCE_ADDITIONAL_WIZARD_SPELL_SLUGS) == 23
 
 
-def test_alembic_single_head_is_b14wiz01():
+def test_alembic_single_head_is_b14art01():
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14wiz01"]
+    assert script.get_heads() == ["b14art01"]
 
 
 def test_wizard_pack_has_additional_spells_feature() -> None:

@@ -199,7 +199,7 @@ export const ARTISAN_TOOL_CHOICES = [
   'Инструменты кузнеца',
   'Инструменты жестянщика',
   'Инструменты ткача',
-  'Инструменты резчика',
+  'Инструменты резчика по дереву',
 ]
 
 export const MUSICAL_INSTRUMENT_CHOICES = [
@@ -894,7 +894,7 @@ export const CLASS_EQUIPMENT_LINES: Record<string, ClassEquipmentLine[]> = {
       id: 'armor',
       labelRu: 'Доспех',
       options: [
-        { id: 'studded', labelRu: 'Клёпаный кожаный доспех', items: [studded()] },
+        { id: 'studded', labelRu: 'Проклёпанная кожаная броня', items: [studded()] },
         { id: 'scale', labelRu: 'Чешуйчатый доспех', items: [scale()] },
       ],
     },
@@ -904,8 +904,11 @@ export const CLASS_EQUIPMENT_LINES: Record<string, ClassEquipmentLine[]> = {
       options: [
         {
           id: 'tools_pack',
-          labelRu: 'Воровские инструменты и набор исследователя',
-          items: [item('Воровские инструменты'), item('Набор исследователя')],
+          labelRu: 'Воровские инструменты и набор исследователя подземелий',
+          items: [
+            item('Воровские инструменты'),
+            item('Набор исследователя подземелий'),
+          ],
         },
       ],
     },

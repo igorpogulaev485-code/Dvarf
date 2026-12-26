@@ -329,6 +329,10 @@ import {
   type BonusLine,
 } from './modifiers'
 import { shillelaghDamage } from './shillelagh'
+import {
+  battleReadyAttackAbility,
+  battleReadyWeaponIsMagical,
+} from '../../shared/dnd/artificer2014Features'
 import type { InventoryItem } from './inventory'
 import type { FormulaVars } from '../../shared/dnd/formulas'
 import { isCastableSpellScroll } from './spellScroll'
@@ -3108,20 +3112,9 @@ export function PlayDeskAttacksCompact({
                 const pool = parseFeatureResourceId(row.id)?.poolId
                 return pool === 'bladesong' && Boolean(row.activeLabel)
               })
-            const attackAbility = shillelaghOn
-              ? shillelagh.ability
-              : monkWeapon
-                ? monkAttackAbility({
-                    str: abilities.str,
-                    dex: abilities.dex,
-                    weaponAbility: attack.ability,
-                  })
-                : bladesongIntWeapon
-                  ? 'int'
-                  : revenantBladeUsesFinesse(featGrants, attack.name) &&
-                      (abilities.dex ?? 10) >= (abilities.str ?? 10)
-                    ? 'dex'
-                    : attack.ability
+            const battleReadyOn = (combatFeatures ?? []).some(
+              (feature) => feature.id === 'battle_ready',
+            )
             const face = artifactAttackDamage(attack)
             const requirementOk = artifactRequirementMet(attack, abilities)
             const rawBaseDamage = shillelaghOn
@@ -3153,11 +3146,54 @@ export function PlayDeskAttacksCompact({
               String(rulesEdition ?? '2014').trim() === '2024'
                 ? damageTypeDisplayRu(rawType)
                 : rawType
-            const mod = abilityModifier(abilities[attackAbility])
             const gear =
               attack.inventory_item_id && attack.held && requirementOk
                 ? gearBonusesByItem[attack.inventory_item_id]
                 : undefined
+            const boundInfusionEarly = attack.inventory_item_id
+              ? infusionByItem?.[attack.inventory_item_id]
+              : undefined
+            let attackAbility: AbilityKey = shillelaghOn
+              ? shillelagh.ability
+              : monkWeapon
+                ? monkAttackAbility({
+                    str: abilities.str,
+                    dex: abilities.dex,
+                    weaponAbility: attack.ability,
+                  })
+                : bladesongIntWeapon
+                  ? 'int'
+                  : revenantBladeUsesFinesse(featGrants, attack.name) &&
+                      (abilities.dex ?? 10) >= (abilities.str ?? 10)
+                    ? 'dex'
+                    : attack.ability
+            if (
+              battleReadyOn &&
+              !unarmed &&
+              !shillelaghOn &&
+              battleReadyWeaponIsMagical({
+                gearAttackBonus: gear?.attackBonus,
+                infusionAttackBonus: boundInfusionEarly?.attack,
+                itemName: attack.name,
+              })
+            ) {
+              const defaultAbility: 'str' | 'dex' | 'int' | 'wis' | 'cha' =
+                attack.ability === 'dex' ||
+                attack.ability === 'int' ||
+                attack.ability === 'wis' ||
+                attack.ability === 'cha'
+                  ? attack.ability
+                  : 'str'
+              attackAbility = battleReadyAttackAbility({
+                battleReady: true,
+                weaponMagical: true,
+                defaultAbility,
+                str: abilities.str,
+                dex: abilities.dex,
+                int: abilities.int,
+              })
+            }
+            const mod = abilityModifier(abilities[attackAbility])
             const styleIds =
               fightingStyleIds ?? (fightingStyleId ? [fightingStyleId] : [])
             const styleAtk = fightingStyleAttackBonusFromIds({

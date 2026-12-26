@@ -56,6 +56,7 @@ import {
 import { passiveScore, skillModifierFromState } from '../../../shared/dnd/passives'
 import { syncGearCompanions, syncGearGrantSpells, syncGearResources } from '../gearGrantsSync'
 import { syncMountCompanions } from '../mountGearCompanions'
+import { syncArtificerSubclassCompanions } from '../artificer2014Companions'
 import { syncHomunculusCompanion } from '../homunculusCompanion'
 import { proficiencyBonusForLevel } from '../spells'
 import { syncArtifactSetBonuses } from '../artifactGear'
@@ -333,6 +334,33 @@ export function useSheetEditorPart3(model: SheetModel) {
     })
   }, [model.draft.inventory.items, model.draft.attunements, model.draft.artifactSets])
 
+  useEffect(() => {
+    model.setDraft((prev) => {
+      const grantTools = (prev.classGrants ?? []).flatMap((row) => row.tools ?? [])
+      const subTools = (prev.subclassGrants ?? []).flatMap((row) => row.tools ?? [])
+      const merged = [...prev.identity.tools]
+      let changed = false
+      for (const tool of [...grantTools, ...subTools]) {
+        const name = String(tool).trim()
+        if (!name) continue
+        if (
+          merged.some(
+            (row) => row.trim().toLowerCase() === name.toLowerCase(),
+          )
+        ) {
+          continue
+        }
+        merged.push(name)
+        changed = true
+      }
+      if (!changed) return prev
+      return {
+        ...prev,
+        identity: { ...prev.identity, tools: merged },
+      }
+    })
+  }, [model.draft.classGrants, model.draft.subclassGrants])
+
   // Keep gear-granted companions / charge pools / spells / slot deltas in sync.
   // C-03: also mount inventory cards + Homunculus Servant infusion.
   useEffect(() => {
@@ -354,6 +382,19 @@ export function useSheetEditorPart3(model: SheetModel) {
         intelligenceMod: spellMod,
         characterLevel: model.characterLevel || 1,
         spellAttackBonus: spellMod + pb,
+      })
+      companions = syncArtificerSubclassCompanions({
+        companions,
+        featurePicks: prev.featurePicks,
+        artificerClassEntryId: art?.id ?? null,
+        rulesEdition: model.rulesEdition,
+        templateCtx: {
+          hostClassLevel: art?.level ?? 1,
+          characterLevel: model.characterLevel || 1,
+          hostIntMod: spellMod,
+          spellMod,
+          rulesEdition: model.rulesEdition,
+        },
       })
       const spells = syncGearGrantSpells(prev.spells, model.gearEffects)
       const sameRes =

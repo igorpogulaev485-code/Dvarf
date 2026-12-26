@@ -2346,6 +2346,7 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
         characterName={model.draft.name?.trim() || model.baseCharacter.name || 'Изобретатель'}
         classEntryId={model.infusionsContext?.classEntryId ?? ''}
         artificerLevel={model.infusionsContext?.level ?? 1}
+        armorerSubclass={model.infusionsContext?.armorerSubclass ?? false}
         featurePicks={model.draft.featurePicks}
         onFeaturePicksChange={(featurePicks) =>
           model.setDraft((prev) => ({ ...prev, featurePicks }))

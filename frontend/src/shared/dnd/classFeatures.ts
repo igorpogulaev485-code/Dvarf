@@ -74,6 +74,7 @@ export type FeatureResource = {
     | 'ability_modifier'
     | 'one_plus_ability_modifier'
     | 'twice_class_level_plus_ability'
+    | 'twice_ability_modifier_min_2'
     | 'class_level'
   /** For uses_from: ability_modifier / one_plus_ability_modifier / twice_class_level_plus_ability. */
   ability?: AbilityScoreKey
@@ -983,6 +984,12 @@ function resolveResourceUses(
     const score = abilities?.[key]
     const mod = typeof score === 'number' ? abilityModifierFromScore(score) : 0
     return Math.max(0, classLevel * 2 + mod)
+  }
+  if (resource.uses_from === 'twice_ability_modifier_min_2') {
+    const key = resource.ability ?? 'int'
+    const score = abilities?.[key]
+    const mod = typeof score === 'number' ? abilityModifierFromScore(score) : 0
+    return Math.max(2, 2 * mod)
   }
   if (resource.uses_from === 'class_level') {
     return Math.max(0, Math.floor(classLevel))
