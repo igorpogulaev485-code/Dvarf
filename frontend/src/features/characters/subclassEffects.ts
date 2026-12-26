@@ -80,6 +80,7 @@ function readBestiaryPickFromPicks(
 }
 import type { TextBlock } from './textBlocks'
 import { enrichAlwaysPreparedSheetSpell } from './alwaysPreparedSpellEnrichment'
+import { isSorcererOriginManagedSheetSpell } from './sorcererOriginSpells'
 import {
   LAND_CIRCLE_SPELLS,
   landCircleSpells,
@@ -1240,6 +1241,7 @@ export function syncSubclassAlwaysPreparedSpells(input: {
   }
   const orphanStripped = known.filter((spell) => {
     if (!isSubclassSheetSpell(spell) || !spell.prepared_locked) return true
+    if (isSorcererOriginManagedSheetSpell(spell)) return true
     return tracked.has(spell.id)
   })
   if (orphanStripped.length !== known.length) {
