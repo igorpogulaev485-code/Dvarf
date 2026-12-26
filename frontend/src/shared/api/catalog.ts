@@ -39,7 +39,12 @@ type CatalogListParams = {
   edition?: RulesEdition
   q?: string
   parentId?: string
+  /** Public catalog API max is 500; combobox omits this (server defaults bestiary to 40). */
+  limit?: number
 }
+
+/** Full bestiary for Wild Shape / summons / familiar pickers (~2380 rows in 2014). */
+export const BESTIARY_PICKER_LIMIT = 500
 
 const CACHE_TTL_MS = 5 * 60 * 1000
 
@@ -56,6 +61,7 @@ function cacheKey(params: CatalogListParams): string {
     params.edition ?? '',
     params.q?.trim() ?? '',
     params.parentId ?? '',
+    params.limit != null ? String(params.limit) : '',
   ].join('|')
 }
 
@@ -111,6 +117,7 @@ export async function listCatalogEntries(
   if (params.edition) search.set('edition', params.edition)
   if (params.q?.trim()) search.set('q', params.q.trim())
   if (params.parentId) search.set('parent_id', params.parentId)
+  if (params.limit != null) search.set('limit', String(params.limit))
   const query = search.toString()
 
   // Shared in-flight must not take a caller AbortSignal — StrictMode abort of the first
@@ -125,4 +132,15 @@ export async function listCatalogEntries(
 
   listCache.set(key, { at: now, promise })
   return raceWithSignal(promise, signal)
+}
+
+/** Wild Shape, Animal Friendship, Find Familiar, etc. — not the 40-row combobox cap. */
+export function listBestiaryForPicker(
+  edition: RulesEdition,
+  signal?: AbortSignal,
+): Promise<CatalogEntry[]> {
+  return listCatalogEntries(
+    { kind: 'bestiary', edition, limit: BESTIARY_PICKER_LIMIT },
+    signal,
+  )
 }

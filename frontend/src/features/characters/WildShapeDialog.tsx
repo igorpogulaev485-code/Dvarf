@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { displayDiceNotation } from '../../shared/dnd/diceNotation'
-import { listCatalogEntries } from '../../shared/api/catalog'
+import { listBestiaryForPicker } from '../../shared/api/catalog'
 import { getFeaturePick, setFeaturePick, type FeaturePicksState } from '../../shared/dnd/featurePicks'
 import {
   ELEMENTAL_FURY_PRIMAL_STRIKE,
@@ -196,7 +196,7 @@ export function WildShapeDialog({
     let cancelled = false
     setLoading(true)
     setCatalogError(null)
-    void listCatalogEntries({ kind: 'bestiary', edition })
+    void listBestiaryForPicker(edition)
       .then((entries) => {
         if (cancelled) return
         const picks = entries
@@ -620,6 +620,10 @@ export function WildShapeDialog({
             </>
           ) : (
             <>
+              <Text tone="muted">
+                Зверь, которого вы видели, решает мастер; выберите форму из бестиария в пределах
+                ПО, плавания и полёта для вашего уровня.
+              </Text>
               <Field label="Поиск">
                 <Input
                   value={query}
@@ -631,7 +635,11 @@ export function WildShapeDialog({
               {catalogError ? <Text tone="danger">{catalogError}</Text> : null}
               {!loading && filteredBeasts.length === 0 && knownPicks.length === 0 ? (
                 <Text tone="muted">
-                  Бестиарий пуст или нет зверей в лимите. После «Залей» B1 (MM) список появится.
+                  {catalogError
+                    ? 'Каталог недоступен — попробуйте позже.'
+                    : query.trim()
+                      ? 'Нет зверей по запросу в лимите уровня.'
+                      : 'Нет зверей в лимите для вашего уровня (ПО / плавание / полёт).'}
                 </Text>
               ) : null}
               {knownPicks.length > 0 ? (
@@ -652,7 +660,7 @@ export function WildShapeDialog({
               {filteredBeasts.length > 0 ? (
                 <Stack gap={6}>
                   <Text>Бестиарий ({filteredBeasts.length})</Text>
-                  {filteredBeasts.slice(0, 50).map((p) => (
+                  {filteredBeasts.slice(0, 120).map((p) => (
                     <Button
                       key={p.slug}
                       type="button"
