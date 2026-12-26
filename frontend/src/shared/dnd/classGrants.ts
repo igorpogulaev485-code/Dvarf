@@ -431,8 +431,8 @@ export const CLASS_EQUIPMENT_LINES: Record<string, ClassEquipmentLine[]> = {
       options: [
         {
           id: 'leather_pack_focus',
-          labelRu: 'Кожаный доспех, набор исследователя и фокус друида',
-          items: [leather(), item('Набор исследователя'), item('Фокус друида')],
+          labelRu: 'Кожаный доспех, набор путешественника и фокусировка друидов',
+          items: [leather(), item('Набор путешественника'), item('Фокусировка друидов')],
         },
       ],
     },

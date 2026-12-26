@@ -116,6 +116,15 @@ assert(
 )
 assert(
   wildShapeCastBlock({
+    companions: bearForm.companions,
+    classes: [{ name: 'Друид', level: 20 }],
+    classSlug: 'druid',
+    material: 'веточка омелы, расходуется заклинанием',
+  })?.includes('расходуемый'),
+  'archdruid blocks consumed M',
+)
+assert(
+  wildShapeCastBlock({
     companions: [],
     classes: [{ name: 'Друид', level: 2 }],
     classSlug: 'druid',

@@ -21,7 +21,7 @@ const expected: Record<string, string[]> = {
     'blessed_strikes',
     'additional_cleric_spells',
   ],
-  druid: ['wild_companion', 'cantrip_versatility_druid'],
+  druid: ['wild_companion', 'cantrip_versatility_druid', 'additional_druid_spells'],
   fighter: ['martial_versatility_fighter'],
   monk: ['dedicated_weapon', 'ki_fueled_attack', 'quickened_healing', 'focused_aim'],
   paladin: [

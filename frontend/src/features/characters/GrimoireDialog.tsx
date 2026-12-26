@@ -57,6 +57,11 @@ import {
   sorcerer2014SpellOnClassList,
 } from '../../shared/dnd/tceAdditionalSorcererSpells'
 import {
+  druid2014SpellOnClassList,
+  isTceAdditionalDruidSpellSlug2014,
+  TCE_ADDITIONAL_DRUID_SPELLS_FEATURE_ID,
+} from '../../shared/dnd/tceAdditionalDruidSpells'
+import {
   catalogEntryClasses,
   catalogEntryLevel,
 } from '../../shared/dnd/prepareAvailability'
@@ -689,6 +694,26 @@ export function GrimoireDialog({
                 classes: parsed.classes,
                 tceAdditionalClasses: parsed.tce_additional_classes,
                 additionalSorcererSpellsOn: additionalOn,
+              })
+            ) {
+              return false
+            }
+          }
+        }
+        if (isTceAdditionalDruidSpellSlug2014(entry.slug)) {
+          const druidEntry = (classes ?? []).find(
+            (row) => resolveClassCasterSlug(row.name) === 'druid',
+          )
+          if (druidEntry) {
+            const picks = featurePicks ?? { values: {} }
+            const additionalOn =
+              getFeaturePick(picks, druidEntry.id, TCE_ADDITIONAL_DRUID_SPELLS_FEATURE_ID) === 'on'
+            if (
+              !druid2014SpellOnClassList({
+                spellSlug: entry.slug,
+                classes: parsed.classes,
+                tceAdditionalClasses: parsed.tce_additional_classes,
+                additionalDruidSpellsOn: additionalOn,
               })
             ) {
               return false

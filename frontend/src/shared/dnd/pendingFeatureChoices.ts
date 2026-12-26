@@ -131,6 +131,13 @@ export type GuidedWizardStep =
     }
   | {
       id: string
+      kind: 'druid_cantrip_versatility'
+      classEntryId: string
+      className: string
+      classLevel: number
+    }
+  | {
+      id: string
       kind: 'blessed_warrior_cantrips'
       classEntryId: string
       className: string

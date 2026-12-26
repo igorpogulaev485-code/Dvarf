@@ -521,10 +521,13 @@ export function wildShapeCastBlock(input: {
     return `${who}: в облике нельзя предоставить расходуемый материальный компонент. Каст не выполнен.`
   }
 
-  // 2014 path (unchanged)
-  if (level >= 20 && !costly) return null
+  // 2014: Archdruid ignores only non-priced, non-consumed material components.
+  if (level >= 20 && !costly && !consumed) return null
   if (level >= 20) {
-    return 'Архидруид не отменяет материальный компонент с указанной ценой. Каст не выполнен.'
+    if (costly) {
+      return 'Архидруид не отменяет материальный компонент с указанной ценой. Каст не выполнен.'
+    }
+    return 'Архидруид не отменяет расходуемый материальный компонент. Каст не выполнен.'
   }
   if (moonCircle && level < 18) {
     return costly
