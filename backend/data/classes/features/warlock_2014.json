@@ -76,7 +76,7 @@
       "kind": "passive",
       "choice": {
         "id": "pact_boon",
-        "label_ru": "Дар договора",
+        "label_ru": "Предмет договора",
         "options_from": "warlock_pact_boons"
       }
     },
@@ -246,7 +246,7 @@
         "uses": 1,
         "recharge": "long_rest",
         "pool_id": "eldritch_master",
-        "pool_name_ru": "Мистический мастер",
+        "pool_name_ru": "Таинственный мастер",
         "track": "spend"
       }
     }
@@ -256,7 +256,7 @@
       {
         "id": "fey_presence",
         "level": 1,
-        "name_ru": "Присутствие фей",
+        "name_ru": "Фейское присутствие",
         "name_en": "Fey Presence",
         "summary_ru": "Действием: куб 10 фт. — спас Мудр. или очарован/испуган до конца твоего след. хода. 1× / короткий или прод. отдых.",
         "kind": "action",
@@ -264,14 +264,14 @@
           "uses": 1,
           "recharge": "short_rest",
           "pool_id": "fey_presence",
-          "pool_name_ru": "Присутствие фей",
+          "pool_name_ru": "Фейское присутствие",
           "track": "spend"
         }
       },
       {
         "id": "misty_escape",
         "level": 6,
-        "name_ru": "Туманный побег",
+        "name_ru": "Туманное исчезновение",
         "name_en": "Misty Escape",
         "summary_ru": "Реакция при получении урона: невидимость + телепорт 60 фт. до нач. след. хода. 1× / короткий или прод. отдых.",
         "kind": "reaction",
@@ -279,14 +279,14 @@
           "uses": 1,
           "recharge": "short_rest",
           "pool_id": "misty_escape",
-          "pool_name_ru": "Туманный побег",
+          "pool_name_ru": "Туманное исчезновение",
           "track": "spend"
         }
       },
       {
         "id": "beguiling_defenses",
         "level": 10,
-        "name_ru": "Обманчивая защита",
+        "name_ru": "Чарующая защита",
         "name_en": "Beguiling Defenses",
         "summary_ru": "Иммунитет к очарованию; при попытке очар. — спас Мудр. атакующего или он очарован 1 мин.",
         "kind": "passive"
@@ -294,7 +294,7 @@
       {
         "id": "dark_delirium",
         "level": 14,
-        "name_ru": "Тёмный бред",
+        "name_ru": "Тёмное исступление",
         "name_en": "Dark Delirium",
         "summary_ru": "Действием: существо в 60 фт. спас Мудр. или очарован/испуган + иллюзия. 1× / короткий или прод. отдых.",
         "kind": "action",
@@ -302,7 +302,7 @@
           "uses": 1,
           "recharge": "short_rest",
           "pool_id": "dark_delirium",
-          "pool_name_ru": "Тёмный бред",
+          "pool_name_ru": "Тёмное исступление",
           "track": "spend"
         }
       }
@@ -311,7 +311,7 @@
       {
         "id": "dark_ones_blessing",
         "level": 1,
-        "name_ru": "Благословение Тёмного",
+        "name_ru": "Благословение Темнейшего",
         "name_en": "Dark One's Blessing",
         "summary_ru": "При убийстве врага: временные хиты = мод. Хар. + ур. колдуна.",
         "kind": "passive",
@@ -325,7 +325,7 @@
       {
         "id": "dark_ones_own_luck",
         "level": 6,
-        "name_ru": "Удача Тёмного",
+        "name_ru": "Удача Темнейшего",
         "name_en": "Dark One's Own Luck",
         "summary_ru": "К проверке/спасу добавь 1к10. 1× / короткий или прод. отдых.",
         "kind": "passive",
@@ -333,14 +333,14 @@
           "uses": 1,
           "recharge": "short_rest",
           "pool_id": "dark_ones_own_luck",
-          "pool_name_ru": "Удача Тёмного",
+          "pool_name_ru": "Удача Темнейшего",
           "track": "spend"
         }
       },
       {
         "id": "fiendish_resilience",
         "level": 10,
-        "name_ru": "Дьявольская стойкость",
+        "name_ru": "Устойчивость исчадия",
         "name_en": "Fiendish Resilience",
         "summary_ru": "После короткого или продолжительного отдыха выбери тип урона — сопротивление (преодолевается только магическим оружием, игнорирующим сопротивление).",
         "kind": "passive",
@@ -404,7 +404,7 @@
       {
         "id": "entropic_ward",
         "level": 6,
-        "name_ru": "Энтропийный щит",
+        "name_ru": "Энтропическая опека",
         "name_en": "Entropic Ward",
         "summary_ru": "Реакция: помеха на атаку по тебе; при промахе — преимущество на твою след. атаку до конца след. хода. 1× / короткий или прод. отдых.",
         "kind": "reaction",
@@ -412,14 +412,14 @@
           "uses": 1,
           "recharge": "short_rest",
           "pool_id": "entropic_ward",
-          "pool_name_ru": "Энтропийный щит",
+          "pool_name_ru": "Энтропическая опека",
           "track": "spend"
         }
       },
       {
         "id": "thought_shield",
         "level": 10,
-        "name_ru": "Мысленный щит",
+        "name_ru": "Ментальный щит",
         "name_en": "Thought Shield",
         "summary_ru": "Сопр. психическому; отражаешь психический урон атакующему; разум нельзя читать без согласия.",
         "kind": "passive",
@@ -472,7 +472,7 @@
       {
         "id": "defy_death",
         "level": 6,
-        "name_ru": "Бросок смерти",
+        "name_ru": "Отринув смерть",
         "name_en": "Defy Death",
         "summary_ru": "1× / прод. отдых: при 0 хитов или spare the dying — 1к8+Тел хитов.",
         "kind": "reaction",
@@ -480,14 +480,14 @@
           "uses": 1,
           "recharge": "long_rest",
           "pool_id": "defy_death",
-          "pool_name_ru": "Бросок смерти",
+          "pool_name_ru": "Отринув смерть",
           "track": "spend"
         }
       },
       {
         "id": "undying_nature",
         "level": 10,
-        "name_ru": "Нетленная природа",
+        "name_ru": "Бессмертная природа",
         "name_en": "Undying Nature",
         "summary_ru": "Не нужна еда/вода/воздух; возраст медленнее; иммунитет к эффектам старения.",
         "kind": "passive",
@@ -501,7 +501,7 @@
       {
         "id": "indestructible_life",
         "level": 14,
-        "name_ru": "Несокрушимая жизнь",
+        "name_ru": "Нерушимая жизнь",
         "name_en": "Indestructible Life",
         "summary_ru": "Бонусным: хиты = 1к8+ур. колдуна; можешь реаттачить конечность. 1× / короткий или прод. отдых.",
         "kind": "bonus",
@@ -509,7 +509,7 @@
           "uses": 1,
           "recharge": "short_rest",
           "pool_id": "indestructible_life",
-          "pool_name_ru": "Несокрушимая жизнь",
+          "pool_name_ru": "Нерушимая жизнь",
           "track": "spend"
         }
       }
@@ -518,7 +518,7 @@
       {
         "id": "bonus_cantrips_celestial",
         "level": 1,
-        "name_ru": "Доп. заговоры",
+        "name_ru": "Дополнительные заговоры",
         "name_en": "Bonus Cantrips",
         "summary_ru": "light и sacred flame известны.",
         "kind": "passive",
@@ -532,7 +532,7 @@
       {
         "id": "healing_light",
         "level": 1,
-        "name_ru": "Исцеляющий свет",
+        "name_ru": "Лечащий свет",
         "name_en": "Healing Light",
         "summary_ru": "Пул d6 = 1 + мод. Хар. Бонусным: существо в 60 фт. тратит кости из пула на хиты. Сброс на прод. отдыхе.",
         "kind": "bonus",
@@ -542,7 +542,7 @@
           "ability": "cha",
           "recharge": "long_rest",
           "pool_id": "healing_light",
-          "pool_name_ru": "Исцеляющий свет",
+          "pool_name_ru": "Лечащий свет",
           "track": "spend"
         }
       },
@@ -563,7 +563,7 @@
       {
         "id": "celestial_resilience",
         "level": 10,
-        "name_ru": "Небесная стойкость",
+        "name_ru": "Небесное сопротивление",
         "name_en": "Celestial Resilience",
         "summary_ru": "После короткого/продолжительного отдыха: временные хиты себе и союзникам.",
         "kind": "passive",
@@ -577,7 +577,7 @@
       {
         "id": "searing_vengeance",
         "level": 14,
-        "name_ru": "Жгучая месть",
+        "name_ru": "Жгучее возмездие",
         "name_en": "Searing Vengeance",
         "summary_ru": "При спасброске от смерти: встаёшь с ½ хитов; враги в 30 фт. — лучистый + ослепление. 1× / прод. отдых.",
         "kind": "reaction",
@@ -585,7 +585,7 @@
           "uses": 1,
           "recharge": "long_rest",
           "pool_id": "searing_vengeance",
-          "pool_name_ru": "Жгучая месть",
+          "pool_name_ru": "Жгучее возмездие",
           "track": "spend"
         }
       }
@@ -594,7 +594,7 @@
       {
         "id": "hexblades_curse",
         "level": 1,
-        "name_ru": "Проклятие хексблейда",
+        "name_ru": "Проклятие ведьмовского клинка",
         "name_en": "Hexblade's Curse",
         "summary_ru": "Бонусным: проклясть видимое существо в 30 фт. — бонус к урону = БМ, крит на 19–20, при смерти хиты = ур. колдуна + Хар. 1× / короткий или прод. отдых.",
         "kind": "bonus",
@@ -602,7 +602,7 @@
           "uses": 1,
           "recharge": "short_rest",
           "pool_id": "hexblades_curse",
-          "pool_name_ru": "Проклятие хексблейда",
+          "pool_name_ru": "Проклятие ведьмовского клинка",
           "track": "spend"
         }
       },
@@ -638,7 +638,7 @@
       {
         "id": "armor_of_hexes",
         "level": 10,
-        "name_ru": "Доспех проклятий",
+        "name_ru": "Проклятый доспех",
         "name_en": "Armor of Hexes",
         "summary_ru": "При попадании проклятой цели: d6, на 4+ — промах.",
         "kind": "passive",
@@ -668,7 +668,7 @@
       {
         "id": "tentacle_of_the_deeps",
         "level": 1,
-        "name_ru": "Щупальце глубин",
+        "name_ru": "Щупальце из глубин",
         "name_en": "Tentacle of the Deeps",
         "summary_ru": "Бонусным: создать щупальце в 60 фт. (атака, урон, затруднённая местность). БМ раз / прод. отдых. Урон растёт на 6/10.",
         "kind": "bonus",
@@ -677,7 +677,7 @@
           "uses_from": "proficiency_bonus",
           "recharge": "long_rest",
           "pool_id": "tentacle_of_the_deeps",
-          "pool_name_ru": "Щупальце глубин",
+          "pool_name_ru": "Щупальце из глубин",
           "track": "spend"
         }
       },
@@ -698,7 +698,7 @@
       {
         "id": "oceanic_soul",
         "level": 6,
-        "name_ru": "Океанская душа",
+        "name_ru": "Океаническая душа",
         "name_en": "Oceanic Soul",
         "summary_ru": "Сопр. холоду; речь с любым дышащим водой; при холодном уроне по тебе — союзник в 30 фт. тоже сопротивляется этому урону.",
         "kind": "passive",
@@ -712,7 +712,7 @@
       {
         "id": "guardian_coil",
         "level": 6,
-        "name_ru": "Страж-спираль",
+        "name_ru": "Защитный изгиб",
         "name_en": "Guardian Coil",
         "summary_ru": "Реакция: щупальце снижает урон союзнику/себе в 10 фт. на 1к8 (с 10 — 2к8).",
         "kind": "reaction",
@@ -727,7 +727,7 @@
       {
         "id": "grasping_tentacles",
         "level": 10,
-        "name_ru": "Хватающие щупальца",
+        "name_ru": "Опутывающие щупальца",
         "name_en": "Grasping Tentacles",
         "summary_ru": "При Чёрные щупальца Эварда: хиты = мод. Хар. при касте; концентрация не от урона; бонусным — урон+замедление.",
         "kind": "passive",
@@ -741,7 +741,7 @@
       {
         "id": "fathomless_plunge",
         "level": 14,
-        "name_ru": "Погружение в бездну",
+        "name_ru": "Бездонное погружение",
         "name_en": "Fathomless Plunge",
         "summary_ru": "Действием телепорт себя+до 5 согласных ≤60 фт. через водный тоннель. 1× / короткий или прод. отдых.",
         "kind": "action",
@@ -749,7 +749,7 @@
           "uses": 1,
           "recharge": "short_rest",
           "pool_id": "fathomless_plunge",
-          "pool_name_ru": "Погружение в бездну",
+          "pool_name_ru": "Бездонное погружение",
           "track": "spend"
         }
       }
@@ -758,7 +758,7 @@
       {
         "id": "genies_vessel",
         "level": 1,
-        "name_ru": "Сосуд джинна",
+        "name_ru": "Сосуд гения",
         "name_en": "Genie's Vessel",
         "summary_ru": "Крошечный сосуд; бонусным вход/выход; хиты внутри; бутылочный отдых 1× / прод. отдых.",
         "kind": "passive",
@@ -776,7 +776,7 @@
       {
         "id": "genies_wrath",
         "level": 1,
-        "name_ru": "Гнев джинна",
+        "name_ru": "Гнев гения",
         "name_en": "Genie's Wrath",
         "summary_ru": "1× / ход при попадании атакой: +БМ урона типа джинна.",
         "kind": "passive",
@@ -813,7 +813,7 @@
       {
         "id": "sanctuary_vessel",
         "level": 10,
-        "name_ru": "Убежище сосуда",
+        "name_ru": "Спасительный сосуд",
         "name_en": "Sanctuary Vessel",
         "summary_ru": "В сосуд до 5 согласных; при бутылочном отдыхе — доп. временные хиты.",
         "kind": "passive",
@@ -844,7 +844,7 @@
       {
         "id": "form_of_dread",
         "level": 1,
-        "name_ru": "Облик ужаса",
+        "name_ru": "Ужасающий облик",
         "name_en": "Form of Dread",
         "summary_ru": "Бонусным 1 мин.: временные хиты = 1к10+ур.; иммунитет к испугу; при атакой в ближнем — цель спас Мудр. или испугана. Число = мод. Хар. (мин. 1) / прод. отдых.",
         "kind": "bonus",
@@ -854,14 +854,14 @@
           "ability": "cha",
           "recharge": "long_rest",
           "pool_id": "form_of_dread",
-          "pool_name_ru": "Облик ужаса",
+          "pool_name_ru": "Ужасающий облик",
           "track": "spend"
         }
       },
       {
         "id": "grave_touched",
         "level": 6,
-        "name_ru": "Коснутый могилой",
+        "name_ru": "Затронутый могилой",
         "name_en": "Grave Touched",
         "summary_ru": "Не нужна еда/дыхание/сон (покой 4 ч.); 1× / ход некротический урон атаки вместо обычного; в облике ужаса +доп. кость некротического.",
         "kind": "passive"
@@ -869,7 +869,7 @@
       {
         "id": "necrotic_husk",
         "level": 10,
-        "name_ru": "Некротическая оболочка",
+        "name_ru": "Омертвевшая оболочка",
         "name_en": "Necrotic Husk",
         "summary_ru": "Сопр. некротическому (в облике — иммунитет). 1× / прод. отдых при 0 хитов: взрыв 2к10+ур. некротического, встаёшь с 1 хитом.",
         "kind": "reaction",
@@ -877,14 +877,14 @@
           "uses": 1,
           "recharge": "long_rest",
           "pool_id": "necrotic_husk",
-          "pool_name_ru": "Некротическая оболочка",
+          "pool_name_ru": "Омертвевшая оболочка",
           "track": "spend"
         }
       },
       {
         "id": "spirit_projection",
         "level": 14,
-        "name_ru": "Проекция духа",
+        "name_ru": "Духовная проекция",
         "name_en": "Spirit Projection",
         "summary_ru": "Действием 1× / прод. отдых: тело без сознания, дух на 1 час — полёт, сопротивление, проход сквозь предметы; в облике ужаса — доп. эффекты.",
         "kind": "action",
@@ -892,7 +892,7 @@
           "uses": 1,
           "recharge": "long_rest",
           "pool_id": "spirit_projection",
-          "pool_name_ru": "Проекция духа",
+          "pool_name_ru": "Духовная проекция",
           "track": "spend"
         }
       }

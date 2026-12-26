@@ -33,7 +33,7 @@ def test_alembic_single_head_is_b14art01():
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14bard01"]
+    assert script.get_heads() == ["b14text01"]
 
 
 def test_barbarian_json_rage_unlimited_from_level_20():

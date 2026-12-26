@@ -25,14 +25,14 @@ def test_migration_revision_chain():
     assert mod.down_revision == "b14art01"
 
 
-def test_alembic_single_head_is_b14bard01():
+def test_alembic_single_head_is_b14text01_after_names_slice():
     from alembic.config import Config
     from alembic.script import ScriptDirectory
 
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14bard01"]
+    assert script.get_heads() == ["b14text01"]
 
 
 def test_bard_pack_has_expertise_skills_only():

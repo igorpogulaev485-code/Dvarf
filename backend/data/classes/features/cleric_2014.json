@@ -98,14 +98,14 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
     {
       "id": "cantrip_versatility_cleric",
       "level": 4,
-      "name_ru": "Универсальность заговора",
+      "name_ru": "Универсальность заговоров",
       "name_en": "Cantrip Versatility",
       "summary_ru": "TCE (опционально): когда берёшь Увеличение характеристик, можешь заменить один известный заговор жреца на другой из списка жреца.",
       "kind": "passive",
@@ -153,14 +153,14 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
     {
       "id": "blessed_strikes",
       "level": 8,
-      "name_ru": "Благословенные удары",
+      "name_ru": "Благословлённые удары",
       "name_en": "Blessed Strikes",
       "summary_ru": "TCE (опционально): альтернатива Божественный удар / Мощное колдовство домена. Раз в ход +1к8 урона излучением к атаке оружием или к урону заговора жреца.",
       "kind": "passive",
@@ -202,7 +202,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -219,7 +219,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -236,7 +236,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     }
@@ -246,7 +246,7 @@
       {
         "id": "blessings_of_knowledge",
         "level": 1,
-        "name_ru": "Благословение знания",
+        "name_ru": "Благословение знаний",
         "name_en": "Blessings of Knowledge",
         "summary_ru": "Выучи два языка. Выбери 2 навыка из: Магия, История, Природа, Религия — владение и компетентность.",
         "kind": "passive",
@@ -310,7 +310,7 @@
       {
         "id": "potent_spellcasting_knowledge",
         "level": 8,
-        "name_ru": "Мощное колдовство",
+        "name_ru": "Могущественное колдовство (5 доменов)",
         "name_en": "Potent Spellcasting",
         "summary_ru": "+Мудр. к урону заговоров жреца.",
         "kind": "passive",
@@ -326,7 +326,7 @@
         "level": 17,
         "name_ru": "Видения прошлого",
         "name_en": "Visions of the Past",
-        "summary_ru": "Медитация: читать историю предмета или места (см. PHB). (Божественный канал / доменное умение — см. PHB).",
+        "summary_ru": "Медитация: читать историю предмета или места. .",
         "kind": "action",
         "resource": {
           "uses": 1,
@@ -355,7 +355,7 @@
       {
         "id": "disciple_of_life",
         "level": 1,
-        "name_ru": "Ученик жизни",
+        "name_ru": "Поборник жизни",
         "name_en": "Disciple of Life",
         "summary_ru": "Заклинания лечения ≥1 ур.: цель дополнительно получает 2 + уровень ячейки хитов.",
         "kind": "passive",
@@ -420,7 +420,7 @@
         "level": 17,
         "name_ru": "Высшее исцеление",
         "name_en": "Supreme Healing",
-        "summary_ru": "Лечение заклинаниями и Божественный канал всегда использует максимум на костях.",
+        "summary_ru": "Лечение заклинаниями  всегда использует максимум на костях.",
         "kind": "passive",
         "scale": {
           "label_ru": "Кости лечения",
@@ -434,7 +434,7 @@
       {
         "id": "bonus_cantrip_light",
         "level": 1,
-        "name_ru": "Доп. заговор",
+        "name_ru": "Дополнительный заговор",
         "name_en": "Bonus Cantrip",
         "summary_ru": "Знаешь свет (light).",
         "kind": "passive",
@@ -448,7 +448,7 @@
       {
         "id": "warding_flare",
         "level": 1,
-        "name_ru": "Оберегающая вспышка",
+        "name_ru": "Защищающая вспышка",
         "name_en": "Warding Flare",
         "summary_ru": "Реакция: помеха на атаку по тебе (видишь атакующего в 30 фт.). Использований = мод. Мудрости (мин. 1) / прод. отдых.",
         "kind": "reaction",
@@ -458,7 +458,7 @@
           "ability": "wis",
           "recharge": "long_rest",
           "pool_id": "warding_flare",
-          "pool_name_ru": "Оберегающая вспышка",
+          "pool_name_ru": "Защищающая вспышка",
           "track": "spend"
         }
       },
@@ -490,7 +490,7 @@
         "summary_ru": "Оберегающую вспышку можно использовать, когда атакуют другое существо в 30 фт.",
         "kind": "passive",
         "scale": {
-          "label_ru": "Оберегающая вспышка",
+          "label_ru": "Защищающая вспышка",
           "by_level": {
             "6": "можно на союзника в 30 фт."
           }
@@ -499,7 +499,7 @@
       {
         "id": "potent_spellcasting_light",
         "level": 8,
-        "name_ru": "Мощное колдовство",
+        "name_ru": "Могущественное колдовство (5 доменов)",
         "name_en": "Potent Spellcasting",
         "summary_ru": "+Мудр. к урону заговоров жреца.",
         "kind": "passive",
@@ -537,7 +537,7 @@
       {
         "id": "acolyte_of_nature",
         "level": 1,
-        "name_ru": "Служитель природы",
+        "name_ru": "Послушник природы",
         "name_en": "Acolyte of Nature",
         "summary_ru": "Один заговор друида + владение Природой / Уходом за животными / Выживанием.",
         "kind": "passive",
@@ -580,7 +580,7 @@
       {
         "id": "dampen_elements",
         "level": 6,
-        "name_ru": "Приглушение стихий",
+        "name_ru": "Сдерживание стихий",
         "name_en": "Dampen Elements",
         "summary_ru": "Реакция: существо в 30 фт. получает сопротивление выбранному типу урона (огонь/холод/…).",
         "kind": "reaction",
@@ -621,14 +621,14 @@
       {
         "id": "master_of_nature",
         "level": 17,
-        "name_ru": "Владыка природы",
+        "name_ru": "Мастер природы",
         "name_en": "Master of Nature",
-        "summary_ru": "Можешь командовать очарованными звездами/растениями телепатически.",
+        "summary_ru": "Бонусным действием можешь устно указать очарованным животным и растениям, что они должны делать в свой следующий ход.",
         "kind": "passive",
         "scale": {
-          "label_ru": "Очарованные звери/растения",
+          "label_ru": "Очарованные животные и растения",
           "by_level": {
-            "17": "телепатические команды"
+            "17": "устные команды бонусным действием"
           }
         }
       }
@@ -684,7 +684,7 @@
         "level": 6,
         "name_ru": "Удар грома",
         "name_en": "Thunderbolt Strike",
-        "summary_ru": "При уроне электричеством существу Large или меньше — можно оттолкнуть на 10 фт.",
+        "summary_ru": "При уроне электричеством существу Большим или меньше — можно оттолкнуть на 10 фт.",
         "kind": "passive"
       },
       {
@@ -692,7 +692,7 @@
         "level": 8,
         "name_ru": "Божественный удар",
         "name_en": "Divine Strike",
-        "summary_ru": "Раз в ход +1к8 грома к урону оружия (+2к8 с 14).",
+        "summary_ru": "Раз в ход +1к8 урона звуком к урону оружия (+2к8 с 14).",
         "kind": "passive",
         "scale": {
           "label_ru": "Урон",
@@ -721,7 +721,7 @@
       {
         "id": "blessing_of_the_trickster",
         "level": 1,
-        "name_ru": "Благословение плута",
+        "name_ru": "Благословение обманщика",
         "name_en": "Blessing of the Trickster",
         "summary_ru": "Действием: существо кроме тебя — преимущество на Скрытность на 1 час.",
         "kind": "action"
@@ -784,14 +784,14 @@
       {
         "id": "improved_duplicity",
         "level": 17,
-        "name_ru": "Улучшенный двойник",
+        "name_ru": "Улучшенная двуличность",
         "name_en": "Improved Duplicity",
         "summary_ru": "Можно создать до четырёх двойников; перемещать любого бонусным действием.",
         "kind": "passive",
         "scale": {
           "label_ru": "Двойник",
           "by_level": {
-            "17": "4 иллюзии; обмен реакцией"
+            "17": "до 4 копий; перемещение бонусным действием"
           }
         }
       }
@@ -808,7 +808,7 @@
       {
         "id": "war_priest",
         "level": 1,
-        "name_ru": "Жрец войны",
+        "name_ru": "Боевой священник",
         "name_en": "War Priest",
         "summary_ru": "Бонусным: атака оружием после действия Атака. Использований = мод. Мудрости (мин. 1) / прод. отдых.",
         "kind": "bonus",
@@ -818,7 +818,7 @@
           "ability": "wis",
           "recharge": "long_rest",
           "pool_id": "war_priest",
-          "pool_name_ru": "Жрец войны",
+          "pool_name_ru": "Боевой священник",
           "track": "spend"
         }
       },
@@ -880,7 +880,7 @@
       {
         "id": "avatar_of_battle",
         "level": 17,
-        "name_ru": "Аватар битвы",
+        "name_ru": "Воплощение битвы",
         "name_en": "Avatar of Battle",
         "summary_ru": "Сопротивление дробящему, колющему и рубящему от немагического оружия.",
         "kind": "passive"
@@ -932,9 +932,9 @@
       {
         "id": "inescapable_destruction",
         "level": 6,
-        "name_ru": "Неотвратимое разрушение",
+        "name_ru": "Неизбежное разрушение",
         "name_en": "Inescapable Destruction",
-        "summary_ru": "Некротический урон от твоих заклинаний и Божественный канал игнорирует сопротивление некротическому.",
+        "summary_ru": "Некротический урон от твоих заклинаний  игнорирует сопротивление некротическому.",
         "kind": "passive",
         "scale": {
           "label_ru": "Некротика",
@@ -977,7 +977,7 @@
       {
         "id": "arcane_initiate",
         "level": 1,
-        "name_ru": "Чародейский посвящённый",
+        "name_ru": "Начинающий маг",
         "name_en": "Arcane Initiate",
         "summary_ru": "Владение Магией; два заговора волшебника (считаются заговорами жреца).",
         "kind": "passive",
@@ -1025,7 +1025,7 @@
       {
         "id": "potent_spellcasting_arcana",
         "level": 8,
-        "name_ru": "Мощное колдовство",
+        "name_ru": "Могущественное колдовство (5 доменов)",
         "name_en": "Potent Spellcasting",
         "summary_ru": "+Мудр. к урону заговоров жреца.",
         "kind": "passive",
@@ -1179,7 +1179,7 @@
       {
         "id": "circle_of_mortality",
         "level": 1,
-        "name_ru": "Круг смертности",
+        "name_ru": "Круг смерти",
         "name_en": "Circle of Mortality",
         "summary_ru": "Лечение существа с 0 хитов — максимум на костях. Заговор spare the dying на 30 фт. бонусным действием.",
         "kind": "passive",
@@ -1230,7 +1230,7 @@
       {
         "id": "sentinel_at_deaths_door",
         "level": 6,
-        "name_ru": "Страж у врат смерти",
+        "name_ru": "Страж на пороге смерти",
         "name_en": "Sentinel at Death's Door",
         "summary_ru": "Реакция: отменить крит по существу в 30 фт. (становится обычным попаданием). Использований = Мудр. / прод. отдых.",
         "kind": "reaction",
@@ -1240,14 +1240,14 @@
           "ability": "wis",
           "recharge": "long_rest",
           "pool_id": "sentinel_at_deaths_door",
-          "pool_name_ru": "Страж у врат смерти",
+          "pool_name_ru": "Страж на пороге смерти",
           "track": "spend"
         }
       },
       {
         "id": "potent_spellcasting_grave",
         "level": 8,
-        "name_ru": "Мощное колдовство",
+        "name_ru": "Могущественное колдовство (5 доменов)",
         "name_en": "Potent Spellcasting",
         "summary_ru": "+Мудр. к урону заговоров жреца.",
         "kind": "passive",
@@ -1285,7 +1285,7 @@
       {
         "id": "voice_of_authority",
         "level": 1,
-        "name_ru": "Голос власти",
+        "name_ru": "Голос авторитета",
         "name_en": "Voice of Authority",
         "summary_ru": "Если заклинание 1+ круга нацелено на союзника, он может реакцией атаковать оружием одно существо на твой выбор. Не только лечение.",
         "kind": "passive"
@@ -1315,7 +1315,7 @@
         "level": 6,
         "name_ru": "Воплощение закона",
         "name_en": "Embodiment of the Law",
-        "summary_ru": "Заклинание очарования жреца 1+ круга — каст бонусным действием. Использований = Мудр. / прод. отдых.",
+        "summary_ru": "С 6 ур.: добавляешь к одному подготовленному заклинанию Очарования (1+ круг) время «1 действие» в атрибут времени наложения.",
         "kind": "passive",
         "resource": {
           "uses": 1,
@@ -1347,7 +1347,7 @@
         "level": 17,
         "name_ru": "Гнев порядка",
         "name_en": "Order's Wrath",
-        "summary_ru": "Если ты попал по существу, союзник до конца твоего следующего хода при попадании наносит +2к8 психического (1×/ход).",
+        "summary_ru": "С 17 ур.: после урона заклинанием или Божественным ударом цель с Божественным ударом (гром/небесная кара и т.п.) совершает спасбросок Мудрости или получает оглушение до конца твоего следующего хода.",
         "kind": "passive"
       }
     ],
@@ -1355,7 +1355,7 @@
       {
         "id": "implement_of_peace",
         "level": 1,
-        "name_ru": "Орудие мира",
+        "name_ru": "Установление мира",
         "name_en": "Implement of Peace",
         "summary_ru": "Владение Проницательностью / Выступлением / Убеждением (на выбор).",
         "kind": "passive",
@@ -1372,7 +1372,7 @@
       {
         "id": "emboldening_bond",
         "level": 1,
-        "name_ru": "Укрепляющая связь",
+        "name_ru": "Ободряющая связь",
         "name_en": "Emboldening Bond",
         "summary_ru": "Действием: свяжи число существ ≤ мастерства на 10 мин; если в 30 фт. друг от друга — d4 к атаке/проверке/спасу (1×/ход). Использований = бонус мастерства / прод. отдых.",
         "kind": "action",
@@ -1381,7 +1381,7 @@
           "uses_from": "proficiency_bonus",
           "recharge": "long_rest",
           "pool_id": "emboldening_bond",
-          "pool_name_ru": "Укрепляющая связь",
+          "pool_name_ru": "Ободряющая связь",
           "track": "spend"
         }
       },
@@ -1422,7 +1422,7 @@
       {
         "id": "potent_spellcasting_peace",
         "level": 8,
-        "name_ru": "Мощное колдовство",
+        "name_ru": "Могущественное колдовство (5 доменов)",
         "name_en": "Potent Spellcasting",
         "summary_ru": "+Мудр. к урону заговоров жреца.",
         "kind": "passive",
@@ -1436,7 +1436,7 @@
       {
         "id": "expansive_bond",
         "level": 17,
-        "name_ru": "Обширная связь",
+        "name_ru": "Расширенная связь",
         "name_en": "Expansive Bond",
         "summary_ru": "Дистанция связи 60 фт.; Защитная связь даёт сопротивление принятому урону.",
         "kind": "passive",
@@ -1475,7 +1475,7 @@
       {
         "id": "vigilant_blessing",
         "level": 1,
-        "name_ru": "Бдительное благословение",
+        "name_ru": "Благословение бдительности",
         "name_en": "Vigilant Blessing",
         "summary_ru": "Действием: одно существо — преимущество на следующий бросок инициативы.",
         "kind": "action"
@@ -1534,7 +1534,7 @@
       {
         "id": "twilight_shroud",
         "level": 17,
-        "name_ru": "Сумеречный покров",
+        "name_ru": "Сумеречная пелена",
         "name_en": "Twilight Shroud",
         "summary_ru": "Пока действует Сумеречное святилище: ты и союзники в сфере в полуукрытии.",
         "kind": "passive",

@@ -198,7 +198,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -308,7 +308,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -333,7 +333,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -383,7 +383,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -416,7 +416,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -490,7 +490,7 @@
           "uses": 1,
           "recharge": "long_rest",
           "pool_id": "wholeness_of_body",
-          "pool_name_ru": "Целостность тела",
+          "pool_name_ru": "Исцеление тела",
           "track": "spend"
         },
         "scale": {
@@ -870,7 +870,7 @@
           "uses": 0,
           "recharge": "short_rest",
           "pool_id": "tipsy_sway",
-          "pool_name_ru": "Хмельное покачивание",
+          "pool_name_ru": "Пьяная походка",
           "track": "spend",
           "linked_spend": {
             "pool_id": "ki",
@@ -968,7 +968,7 @@
           "uses": 0,
           "recharge": "short_rest",
           "pool_id": "sharpen_the_blade",
-          "pool_name_ru": "Заточить клинок",
+          "pool_name_ru": "Заостренный клинок",
           "track": "spend",
           "linked_spend": {
             "pool_id": "ki",
@@ -1020,7 +1020,7 @@
           "uses": 0,
           "recharge": "short_rest",
           "pool_id": "hand_of_healing",
-          "pool_name_ru": "Рука исцеления",
+          "pool_name_ru": "Исцеляющая рука",
           "track": "spend",
           "linked_spend": {
             "pool_id": "ki",
@@ -1047,7 +1047,7 @@
           "uses": 0,
           "recharge": "short_rest",
           "pool_id": "hand_of_harm",
-          "pool_name_ru": "Рука вреда",
+          "pool_name_ru": "Повреждающая рука",
           "track": "spend",
           "linked_spend": {
             "pool_id": "ki",
@@ -1096,7 +1096,7 @@
           "uses": 1,
           "recharge": "long_rest",
           "pool_id": "hand_of_ultimate_mercy",
-          "pool_name_ru": "Рука высшего милосердия",
+          "pool_name_ru": "Рука абсолютного милосердия",
           "track": "spend",
           "linked_spend": {
             "pool_id": "ki",
@@ -1119,7 +1119,7 @@
           "uses": 0,
           "recharge": "short_rest",
           "pool_id": "arms_of_the_astral_self",
-          "pool_name_ru": "Руки астрального я",
+          "pool_name_ru": "Руки астрального тела",
           "track": "spend",
           "linked_spend": {
             "pool_id": "ki",
@@ -1140,7 +1140,7 @@
           "uses": 0,
           "recharge": "short_rest",
           "pool_id": "visage_of_the_astral_self",
-          "pool_name_ru": "Лик астрального я",
+          "pool_name_ru": "Лик астрального тела",
           "track": "spend",
           "linked_spend": {
             "pool_id": "ki",
@@ -1169,7 +1169,7 @@
           "uses": 0,
           "recharge": "short_rest",
           "pool_id": "awakened_astral_self",
-          "pool_name_ru": "Пробуждённое астральное я",
+          "pool_name_ru": "Пробуждение астрального тела",
           "track": "spend",
           "linked_spend": {
             "pool_id": "ki",

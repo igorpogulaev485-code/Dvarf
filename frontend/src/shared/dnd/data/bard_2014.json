@@ -3,7 +3,7 @@
     "purpose": "PHB 2014 Bard + official colleges for sheet unlock",
     "edition": "2014",
     "source": "phb+xgte+tcoe+vrgr",
-    "notes_ru": "Бардовское вдохновение = мод. Хар (мин. 1); кость d6→d12. Источник магии@5 → короткий отдых (тот же пул). Превосходное вдохновение@20. 8 коллегий каркас. глубина H4b: военный/полукастер pools/scales/linked ki·BI. · TCE опциональные умения класса."
+    "notes_ru": "Вдохновение барда = мод. Хар (мин. 1); кость d6→d12. Источник магии@5 → короткий отдых (тот же пул). Превосходное вдохновение@20. 8 коллегий каркас. глубина H4b: военный/полукастер pools/scales/linked ki·BI. · TCE опциональные умения класса."
   },
   "class_slug": "bard",
   "features": [
@@ -128,7 +128,7 @@
     {
       "id": "bardic_versatility",
       "level": 4,
-      "name_ru": "Универсальность барда",
+      "name_ru": "Многогранность барда",
       "name_en": "Bardic Versatility",
       "summary_ru": "TCE (опционально): при Увеличении характеристик можешь заменить одну компетентность на другой навык с владением (без компетентности) либо одно известное заклинание барда на другое того же круга.",
       "kind": "passive",
@@ -148,14 +148,14 @@
         "ability": "cha",
         "recharge": "short_rest",
         "pool_id": "bardic_inspiration",
-        "pool_name_ru": "Бардовское вдохновение",
+        "pool_name_ru": "Вдохновение барда",
         "track": "spend"
       }
     },
     {
       "id": "countercharm",
       "level": 6,
-      "name_ru": "Контрчары",
+      "name_ru": "Контрочарование",
       "name_en": "Countercharm",
       "summary_ru": "Действием: до конца твоего след. хода ты и союзники в 30 фт. с преимуществом на спас vs очарование/страх.",
       "kind": "action"
@@ -194,7 +194,7 @@
     {
       "id": "magical_secrets_10",
       "level": 10,
-      "name_ru": "Магические тайны",
+      "name_ru": "Тайны магии",
       "name_en": "Magical Secrets",
       "summary_ru": "Выбери 2 заклинания любого класса (круг ≤ ячеек барда). Входят в число известных. Ещё на 14 и 18.",
       "kind": "passive"
@@ -219,7 +219,7 @@
     {
       "id": "magical_secrets_14",
       "level": 14,
-      "name_ru": "Магические тайны",
+      "name_ru": "Тайны магии",
       "name_en": "Magical Secrets",
       "summary_ru": "Ещё 2 заклинания любого класса.",
       "kind": "passive"
@@ -244,7 +244,7 @@
     {
       "id": "magical_secrets_18",
       "level": 18,
-      "name_ru": "Магические тайны",
+      "name_ru": "Тайны магии",
       "name_en": "Magical Secrets",
       "summary_ru": "Ещё 2 заклинания любого класса.",
       "kind": "passive"
@@ -279,7 +279,7 @@
         "ability": "cha",
         "recharge": "short_rest",
         "pool_id": "bardic_inspiration",
-        "pool_name_ru": "Бардовское вдохновение",
+        "pool_name_ru": "Вдохновение барда",
         "track": "spend",
         "grant_one_on_initiative_if_empty": true
       }
@@ -403,7 +403,7 @@
       {
         "id": "extra_attack_valor",
         "level": 6,
-        "name_ru": "Доп. атака",
+        "name_ru": "Дополнительная атака",
         "name_en": "Extra Attack",
         "summary_ru": "При действии Атака — две атаки вместо одной.",
         "kind": "passive",
@@ -560,7 +560,7 @@
       {
         "id": "extra_attack_swords",
         "level": 6,
-        "name_ru": "Доп. атака",
+        "name_ru": "Дополнительная атака",
         "name_en": "Extra Attack",
         "summary_ru": "При действии Атака — две атаки вместо одной.",
         "kind": "passive",
@@ -579,7 +579,7 @@
         "summary_ru": "При Расцвет клинка можешь бросить d6 вместо кости вдохновения (не тратя вдохновение).",
         "kind": "passive",
         "scale": {
-          "label_ru": "Без кости BI",
+          "label_ru": "Без кости вдохновения",
           "by_level": {
             "14": "можно d6 вместо кости вдохновения"
           }
@@ -697,7 +697,7 @@
         "summary_ru": "Если существо добавляет твою кость вдохновения к броску и всё равно проваливает — кость не тратится.",
         "kind": "passive",
         "scale": {
-          "label_ru": "Кость BI",
+          "label_ru": "кость вдохновения",
           "by_level": {
             "6": "не тратится при провале броска с костью"
           }
