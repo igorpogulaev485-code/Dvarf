@@ -53,7 +53,7 @@ html[data-v2] .v2-sheet-desk--rail .v2-sheet-desk__body {
 }
 
 html[data-v2] .v2-sheet-desk--tablet .v2-sheet-desk__body {
-  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 html[data-v2] .v2-sheet-desk--phone .v2-sheet-desk__body {
@@ -109,68 +109,94 @@ html[data-v2] .v2-sheet-toolbar__tools {
   align-items: center;
 }
 
-html[data-v2] .ui-sheet-ability-rail {
+html[data-v2] .v2-sheet-ability-rail {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   min-height: 0;
   flex: 1 1 auto;
 }
 
-html[data-v2] .ui-sheet-ability-rail__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
+html[data-v2] .v2-sheet-ability-rail .abil-column {
+  min-height: 0;
+  flex: 1 1 auto;
 }
 
-html[data-v2] .ui-sheet-ability-rail__list {
-  overflow: auto;
-  min-height: 0;
+html[data-v2] .v2-sheet-toolbar__scenes .ui-scroll-row {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+html[data-v2] .v2-sheet-scenes-segmented.ui-segmented {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  min-width: min(100%, max-content);
+}
+
+html[data-v2] .v2-sheet-scenes-segmented .ui-segmented__item {
+  flex: 0 0 auto;
+  min-width: 3.25rem;
+  padding-inline: 10px;
+  white-space: nowrap;
+  text-overflow: clip;
+  overflow: visible;
+}
+
+html[data-v2] .v2-sheet-desk--phone .v2-sheet-scenes-segmented .ui-segmented__item {
+  min-width: 2.65rem;
+  padding-inline: 6px;
+  font-size: 0.72rem;
+}
+
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__identity,
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__sub {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  max-width: none;
+  line-height: 1.25;
+}
+
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__name-text {
+  font-size: clamp(1rem, 2.6vw, 1.35rem);
+  line-height: 1.15;
+  white-space: normal;
+}
+
+html[data-v2] body:has(.ui-dialog-backdrop) .v2-sheet-desk__rail,
+html[data-v2] body:has(.ui-dialog-backdrop) [data-v2-ability-rail],
+html[data-v2] body:has(.ui-bottom-sheet--open) [data-v2-ability-rail] {
+  display: none;
+}
+
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: stretch;
+  gap: 10px;
 }
 
-html[data-v2] .ui-sheet-ability-block {
-  border-radius: var(--radius-item, 12px);
-  padding: 8px;
-  background: color-mix(in srgb, var(--card) 90%, var(--accent-soft));
-  border: 1px solid color-mix(in srgb, var(--accent) 12%, transparent);
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__who,
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__mid,
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__right {
+  width: 100%;
+  max-width: none;
 }
 
-html[data-v2] .ui-sheet-ability-block[data-ability='str'] {
-  --ability-color: var(--swatch-accent-copper, #9a4a32);
-}
-html[data-v2] .ui-sheet-ability-block[data-ability='dex'] {
-  --ability-color: var(--swatch-accent-foliage, #3d6b5a);
-}
-html[data-v2] .ui-sheet-ability-block[data-ability='con'] {
-  --ability-color: var(--swatch-accent-ochre, #8a6a2f);
-}
-html[data-v2] .ui-sheet-ability-block[data-ability='int'] {
-  --ability-color: var(--swatch-accent-ink, #3f5f8a);
-}
-html[data-v2] .ui-sheet-ability-block[data-ability='wis'] {
-  --ability-color: var(--swatch-accent-foliage, #5a6b3d);
-}
-html[data-v2] .ui-sheet-ability-block[data-ability='cha'] {
-  --ability-color: var(--swatch-accent-bordeaux, #7a4a6e);
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__meta-line {
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
 
-html[data-v2] .ui-sheet-ability-block__head {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  gap: 6px;
-  align-items: center;
-}
-
-html[data-v2] .ui-sheet-skill-row {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 8px;
-  align-items: center;
-  padding: 4px 6px;
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__name-text,
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__identity,
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__class {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  max-width: none;
 }
 
 html[data-v2] .v2-sheet-desk [data-v2-sheet] .mobile-scene-nav,

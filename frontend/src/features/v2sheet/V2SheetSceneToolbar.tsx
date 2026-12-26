@@ -4,10 +4,12 @@ import { openDiceJournal } from '../diceRoller'
 import { usesHeroicInspiration } from '../../shared/dnd/heroicInspiration'
 import {
   MODE_LABELS,
+  MODE_SHORT_LABELS,
   modeUsesSpellSplit,
   type PlayDeskMode,
 } from '../characters/playDeskUi'
 import type { SheetModel } from '../characters/minimalSheet/sheetModel'
+import { useShellMode } from '../v2shell/useShellMode'
 
 type Props = {
   model: SheetModel
@@ -16,18 +18,26 @@ type Props = {
 export function V2SheetSceneToolbar({ model }: Props) {
   const mode = model.draft.sheetUi.deskMode as PlayDeskMode
   const edition = model.baseCharacter?.rules_edition ?? model.rulesEdition
+  const shell = useShellMode()
+  const shortScenes = shell === 'phone' || shell === 'tablet'
+  const sceneLabel = (id: (typeof MODE_LABELS)[number]['id'], full: string) => {
+    if (!shortScenes) return full
+    if (shell === 'phone' && id === 'features') return 'Черты'
+    return MODE_SHORT_LABELS[id]
+  }
 
   return (
     <div className="v2-sheet-toolbar" data-onboarding="desk-modes">
       <ScrollRow className="v2-sheet-toolbar__scenes">
         <SegmentedControl
           aria-label="Сцены листа"
+          className="v2-sheet-scenes-segmented"
           value={mode}
           onChange={(id) => model.setDeskMode(id)}
           size="sm"
           options={MODE_LABELS.map(({ id, label }) => ({
             id,
-            label,
+            label: sceneLabel(id, label),
             testId: `v2-desk-mode-${id}`,
           }))}
         />

@@ -1,0 +1,58 @@
+/* v2 sheet: compact scene rows/chips use kit tokens (inside [data-v2-sheet] only). */
+
+html[data-v2] [data-v2-sheet] [data-v2-scene-kit] .play-desk-compact__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: var(--radius-item, 12px);
+  border: 1px solid color-mix(in srgb, var(--line, var(--accent)) 14%, transparent);
+  background: color-mix(in srgb, var(--card) 96%, var(--accent-soft));
+}
+
+html[data-v2] [data-v2-sheet] [data-v2-scene-kit] .play-desk-compact__row-main {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-v2] [data-v2-sheet] [data-v2-scene-kit] .play-desk-compact__chip,
+html[data-v2] [data-v2-sheet] [data-v2-scene-kit] .play-desk-mode-tabs__btn {
+  font: inherit;
+  font-size: var(--text-sm, 0.8125rem);
+  line-height: 1.2;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  background: var(--card);
+  padding: 6px 12px;
+}
+
+html[data-v2] [data-v2-sheet] [data-v2-scene-kit] .play-desk-compact__chip.is-on,
+html[data-v2] [data-v2-sheet] [data-v2-scene-kit] .play-desk-mode-tabs__btn.is-active {
+  background: var(--accent);
+  color: var(--accent-contrast, #fff);
+  border-color: var(--accent);
+}
+
+html[data-v2] [data-v2-sheet] [data-v2-scene-kit] .feature-card,
+html[data-v2] [data-v2-sheet] [data-v2-scene-kit] .play-desk-compact__card {
+  overflow: visible;
+  word-break: break-word;
+}
+
+html[data-v2] [data-v2-sheet] [data-v2-scene-kit] .feature-card__text,
+html[data-v2] [data-v2-sheet] [data-v2-scene-kit] .play-desk-compact__card-body {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: unset;
+}
+
+html[data-v2] [data-v2-sheet] .ui-sheet-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-item, 12px);
+}

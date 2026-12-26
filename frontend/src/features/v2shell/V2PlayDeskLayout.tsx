@@ -26,7 +26,7 @@ import { usePlayDeskRailCap } from '../characters/minimalSheet/usePlayDeskRailCa
 
 export function V2PlayDeskLayout({ model }: { model: SheetModel }) {
   const shell = useShellMode()
-  const showRail = shell !== 'phone'
+  const showRail = shell === 'wide' || shell === 'rail'
   const { leftRef, stageRef } = usePlayDeskRailCap(showRail)
   const [abilitiesSheetOpen, setAbilitiesSheetOpen] = useState(false)
 
@@ -188,7 +188,8 @@ function V2SheetStage({
   onOpenAbilities: () => void
 }) {
   const shell = useShellMode()
-  const combatMobile = shell === 'phone' && model.draft.sheetUi.deskMode === 'combat'
+  const combatMobile =
+    (shell === 'phone' || shell === 'tablet') && model.draft.sheetUi.deskMode === 'combat'
   return (
     <div
       className="v2-sheet-desk__stage"
@@ -197,7 +198,7 @@ function V2SheetStage({
       }}
     >
       <V2SheetSceneToolbar model={model} />
-      {shell === 'phone' ? (
+      {shell === 'phone' || shell === 'tablet' ? (
         <Button type="button" variant="secondary" onClick={onOpenAbilities}>
           Характеристики
         </Button>
@@ -254,7 +255,7 @@ function V2SheetStage({
         </Text>
       ) : null}
       <SheetIdentityDialog model={model} />
-      <div className="v2-sheet-desk__scenes">
+      <div className="v2-sheet-desk__scenes" data-v2-scene-kit>
         <PlayDeskScenes model={model} />
       </div>
       {model.error ? (

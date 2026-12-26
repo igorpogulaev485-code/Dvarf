@@ -1,20 +1,18 @@
-#!/usr/bin/env node
+#!/usr/bin/env npx
 /**
  * Stage 3 screenshots: live /characters/:id route with mocked API (viewport, not fullPage).
+ * Run: npx tsx scripts/capture-stage-3-live.mjs
  */
-import { mkdirSync, existsSync, readFileSync } from 'node:fs'
-import { join, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { mkdirSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { stage3CaptureCharacter } from './stage3LiveFixtures.ts'
 
 const OUT =
   process.argv[2] ||
   '/cursor/stores/bc-5518b5bc-aeac-5297-b73f-246f7738ae4b/media/stage-3'
 const BASE = process.env.VITE_DEV_URL || 'http://127.0.0.1:5173'
 const API = process.env.VITE_API_URL || 'http://127.0.0.1:8000'
-
-const __dir = dirname(fileURLToPath(import.meta.url))
-const fixturePath = join(__dir, '../src/features/classicSheet/sampleClassicCharacter.ts')
 
 const WIDTHS = [
   { w: 1440, label: '1440' },
@@ -44,67 +42,15 @@ const ONBOARDING_DONE = {
   joinIntroDone: true,
 }
 
-function quackFixture(edition) {
+function appearancePayload(theme, bg) {
   return {
-    id: edition === '2024' ? 'stage3-live-2024' : 'stage3-live-2014',
-    name: 'Квакк-Арканист',
-    avatar_url: null,
-    level: 12,
-    class_name: 'Изобретатель / Колдун',
-    race_name: 'Грунг',
-    hp_current: 99,
-    hp_max: 99,
-    rules_edition: edition,
-    sheet_version: 3,
-    is_draft: false,
-    can_edit: true,
-    open_session_id: null,
-    created_at: '2026-01-01T00:00:00Z',
-    updated_at: '2026-01-01T00:00:00Z',
-    sheet: {
-      identity: {
-        background: 'Ремесленник',
-        alignment: 'Хаотично-нейтральный',
-        player_name: 'Игорь',
-        subclass_name: 'Артиллерист / Исчадие',
-        armor: { light: true, medium: true, heavy: false, shields: true },
-        weapons: { simple: true, martial: false },
-        tools: ['инструменты ремесленника'],
-        languages: ['общий', 'грунг'],
-      },
-      proficiency: { bonus: 4 },
-      abilities: { str: 8, dex: 12, con: 14, int: 20, wis: 10, cha: 19 },
-      saves: { str: false, dex: false, con: true, int: true, wis: false, cha: false },
-      skills: {},
-      combat: { ac: 17, initiative: 1, speed: 25, hp_temp: 0, hit_die: 'к8' },
-      sheetUi: {
-        abilityOrder: ['str', 'dex', 'con', 'int', 'wis', 'cha'],
-        collapsedAbilities: [],
-        deskMode: 'combat',
-        deskSplit: true,
-        combatConsumableFavoriteIds: [],
-        forgeBlessingPinnedItemId: null,
-        xpHistory: [],
-        rollHistory: [],
-        diceOnTablePref: false,
-      },
-      play: {
-        exhaustion: 0,
-        concentration: null,
-        resources: [],
-        effects: [],
-      },
-      inventory: { items: [], coins: { cp: 0, sp: 5, ep: 0, gp: 120, pp: 0 } },
-      weapons: { attacks: [] },
-      spells: {
-        casting_ability: 'int',
-        known: [],
-        slots: { '1': { max: 4, used: 1 } },
-      },
-      companions: [],
-      text_blocks: [],
-      features: [],
-    },
+    theme,
+    bgLight: 'parchment',
+    bgDark: 'ink',
+    accent: 'foliage',
+    font: 'antiqua',
+    abilityColors: 'identity',
+    bg,
   }
 }
 
@@ -127,8 +73,9 @@ function apiPathname(pathname) {
   )
 }
 
-async function installMocks(page, edition) {
-  const char = quackFixture(edition)
+async function installMocks(page, edition, theme, bg) {
+  const char = stage3CaptureCharacter(edition)
+  const appearance = appearancePayload(theme, bg)
   await page.route((url) => apiPathname(url.pathname), (route) => {
     if (!isApiRequest(route)) return route.continue()
     const path = new URL(route.request().url()).pathname
@@ -154,11 +101,11 @@ async function installMocks(page, edition) {
           email: 'stage3@example.com',
           display_name: 'Игорь',
           theme_id: 'wis',
-          ability_colors: 'unique',
-          appearance_theme: 'light-designer3',
-          appearance_bg_light: 'parchment',
-          appearance_bg_dark: 'ink',
-          appearance_font: 'antikva',
+          ability_colors: appearance.abilityColors,
+          appearance_theme: appearance.theme,
+          appearance_bg_light: appearance.bgLight,
+          appearance_bg_dark: appearance.bgDark,
+          appearance_font: appearance.font,
         }),
       })
     }
@@ -205,19 +152,21 @@ async function installMocks(page, edition) {
 }
 
 async function preparePage(page, theme, bg) {
+  const appearance = appearancePayload(theme, bg)
   await page.addInitScript(
-    ([t, b, onboarding]) => {
+    ([onboarding, appearanceJson, dataTheme, dataBg]) => {
       localStorage.setItem('dvarf.v2', '1')
       localStorage.setItem('dvarf.access_token', 'stage3-test-token')
       localStorage.setItem('dvarf.refresh_token', 'stage3-test-refresh')
       localStorage.setItem('creed20.onboarding.v1', onboarding)
       localStorage.setItem('creed20.onboarding.v1:user-stage3', onboarding)
+      localStorage.setItem('dvarf.v2Appearance.v1', appearanceJson)
       document.documentElement.setAttribute('data-v2', '')
-      document.documentElement.setAttribute('data-theme', t)
-      document.documentElement.setAttribute('data-bg', b)
+      document.documentElement.setAttribute('data-theme', dataTheme)
+      document.documentElement.setAttribute('data-bg', dataBg)
       document.documentElement.setAttribute('data-accent', 'foliage')
     },
-    [theme, bg, JSON.stringify(ONBOARDING_DONE)],
+    [JSON.stringify(ONBOARDING_DONE), JSON.stringify(appearance), theme, bg],
   )
 }
 
@@ -227,10 +176,39 @@ async function dismissOverlays(page) {
   await page.waitForTimeout(200)
 }
 
-async function setScene(page, label) {
-  const btn = page.locator(`.ui-segmented__item`, { hasText: label }).first()
-  if (await btn.count()) await btn.click({ timeout: 5000 }).catch(() => {})
-  await page.waitForTimeout(350)
+async function setScene(page, labelPrefix) {
+  const options = String(labelPrefix).split('|')
+  for (const prefix of options) {
+    const btn = page
+      .locator('.v2-sheet-toolbar__scenes .ui-segmented__item')
+      .filter({ hasText: new RegExp(`^${prefix}`) })
+      .first()
+    if (await btn.count()) {
+      await btn.click({ timeout: 5000 }).catch(() => {})
+      await page.waitForTimeout(400)
+      return
+    }
+  }
+}
+
+async function ensureSpellsVisible(page) {
+  await setScene(page, 'Бой')
+  const width = page.viewportSize()?.width ?? 1440
+  const magia = page.locator('.v2-sheet-toolbar__tools button', { hasText: /^Магия$/ }).first()
+  if (width >= 768 && (await magia.count())) {
+    if ((await magia.getAttribute('aria-pressed')) !== 'true') {
+      await magia.click({ timeout: 5000 }).catch(() => {})
+      await page.waitForTimeout(400)
+    }
+  }
+  const tabSpells = page.locator('.v2-sheet-desk__stage .ui-segmented__item', { hasText: /^Заклинания$/ })
+  if (await tabSpells.count()) {
+    await tabSpells.click({ timeout: 8000 }).catch(() => {})
+  }
+  const spellLine = page.getByText(/Огненн|Мистическ|заряд|заклинани/i).first()
+  await spellLine.waitFor({ state: 'visible', timeout: 12_000 }).catch(() => {})
+  await spellLine.scrollIntoViewIfNeeded().catch(() => {})
+  await page.waitForTimeout(400)
 }
 
 async function shot(page, name) {
@@ -246,7 +224,7 @@ async function main() {
     for (const { theme, tag, bg } of THEMES) {
       for (const { w, label } of WIDTHS) {
         const page = await browser.newPage({ viewport: { width: w, height: w >= 768 ? 900 : 844 } })
-        const char = await installMocks(page, edition)
+        const char = await installMocks(page, edition, theme, bg)
         await preparePage(page, theme, bg)
         await page.goto(`${BASE}/characters/${char.id}?v2=1`, {
           waitUntil: 'domcontentloaded',
@@ -262,18 +240,11 @@ async function main() {
         await dismissOverlays(page)
         await page.waitForTimeout(400)
         await shot(page, `live-v2-${edition}-combat-${label}-${tag}`)
-        await setScene(page, 'Исследование')
+        await setScene(page, 'Исслед')
         await shot(page, `live-v2-${edition}-inventory-${label}-${tag}`)
-        await setScene(page, 'Способности')
+        await setScene(page, 'Черты|Способн')
         await shot(page, `live-v2-${edition}-features-${label}-${tag}`)
-        const spellsBtn = page.getByRole('tab', { name: /Заклинания/i }).or(
-          page.locator('.ui-segmented__item', { hasText: 'Бой' }),
-        )
-        await setScene(page, 'Бой')
-        if (edition === '2014' || edition === '2024') {
-          const magia = page.getByRole('button', { name: /^Магия$/ })
-          if (await magia.count()) await magia.click().catch(() => {})
-        }
+        await ensureSpellsVisible(page)
         await shot(page, `live-v2-${edition}-spells-${label}-${tag}`)
         await setScene(page, 'Общение')
         await shot(page, `live-v2-${edition}-personality-${label}-${tag}`)
@@ -281,7 +252,7 @@ async function main() {
       }
     }
     const modalPage = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-    const char = await installMocks(modalPage, edition)
+    const char = await installMocks(modalPage, edition, 'light-designer3', 'parchment')
     await preparePage(modalPage, 'light-designer3', 'parchment')
     await modalPage.goto(`${BASE}/characters/${char.id}?v2=1`, { waitUntil: 'domcontentloaded' })
     await modalPage.waitForSelector('[data-v2-sheet]', { timeout: 60_000 })
@@ -313,12 +284,12 @@ async function main() {
       localStorage.removeItem('dvarf.v2')
       document.documentElement.removeAttribute('data-v2')
     })
-    await installMocks(prodPage, edition)
+    await installMocks(prodPage, edition, 'light-designer3', 'parchment')
     await prodPage.addInitScript(([onboarding]) => {
       localStorage.setItem('creed20.onboarding.v1', onboarding)
       localStorage.setItem('creed20.onboarding.v1:user-stage3', onboarding)
     }, [JSON.stringify(ONBOARDING_DONE)])
-    await prodPage.goto(`${BASE}/characters/${quackFixture(edition).id}`, {
+    await prodPage.goto(`${BASE}/characters/${stage3CaptureCharacter(edition).id}`, {
       waitUntil: 'domcontentloaded',
     })
     await prodPage.waitForSelector('.play-desk, .sheet-play-stack', { timeout: 45_000 })

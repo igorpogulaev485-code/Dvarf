@@ -12,6 +12,7 @@ const root = join(here, '../..')
 
 const indexCss = readFileSync(join(root, 'index.css'), 'utf8')
 assert.match(indexCss, /37-v2-play-desk\.css/)
+assert.match(indexCss, /38-v2-sheet-compact\.css/)
 
 const deskCss = readFileSync(join(root, 'styles/37-v2-play-desk.css'), 'utf8')
 assert.match(deskCss, /v2-shell--desk/)
@@ -27,7 +28,7 @@ const editor = readFileSync(join(root, 'features/characters/MinimalSheetEditor.t
 assert.match(editor, /V2PlayDeskLayout/)
 
 const v2col = readFileSync(join(here, '../v2sheet/V2AbilitySkillsColumn.tsx'), 'utf8')
-assert.match(v2col, /ui-sheet-ability-rail/)
+assert.match(v2col, /v2-sheet-ability-rail/)
 
 const shell = readFileSync(join(here, 'V2SheetShell.tsx'), 'utf8')
 assert.match(shell, /showDice/)
