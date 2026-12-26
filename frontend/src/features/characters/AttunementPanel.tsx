@@ -92,6 +92,9 @@ export function AttunementEditor({
           type="button"
           variant="secondary"
           disabled={attunements.length >= limit}
+          title={
+            attunements.length >= limit ? `Лимит настройки: ${limit} слотов` : undefined
+          }
           onClick={addSlot}
         >
           + слот

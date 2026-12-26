@@ -15,8 +15,8 @@ import { Pack07FeatureExtras, pack07CustomSpendFeature } from './Pack07FeatureEx
 import type { RulesEdition } from '../../shared/api/characters'
 import type { ClassLevelEntry } from '../../shared/dnd/classLevels'
 import {
+  featureGlanceBookBadgeRu,
   kindLabelRu,
-  optionalFeatureBadgeRu,
   resolveChoiceMaxPicks,
   resolveClassFeatureSlug,
   choiceOptionsAtLevel,
@@ -60,6 +60,7 @@ import { isTceManeuver, maneuverById } from '../../shared/dnd/battleMasterManeuv
 import { elementalDisciplineById } from '../../shared/dnd/monkElementalDisciplines'
 import { kenseiPairError } from '../../shared/dnd/kenseiWeapons'
 import {
+  monk2014CardOutcomeRu,
   monkFeatureShowsKiSave2014,
   monkKiSaveDc2014,
   pickUnarmoredDefense2014,
@@ -234,7 +235,7 @@ import { RACE_ACTIVATABLE_TRAIT_IDS } from '../../shared/dnd/raceCombatActions'
 import { raceResourceId } from '../../shared/dnd/raceResources'
 import type { ConcentrationState } from '../../shared/dnd/concentration'
 import type { SheetResource } from '../../shared/dnd/rest'
-import { displayResourceLabel } from '../../shared/dnd/rest'
+import { displayResourceLabel, poolActiveLabelForFeature } from '../../shared/dnd/rest'
 import type { InventoryItem } from './inventory'
 import { Button, Field, Input, Panel, Stack, Text } from '../../ui'
 import { SlotPips } from '../../ui/SlotPips'
@@ -763,7 +764,9 @@ function FeatureResourceControls({
             Записано: <strong>{pool.dice.join(', ')}</strong>
           </Text>
         ) : null}
-        {pool.activeLabel ? <Text>Сейчас: {pool.activeLabel}</Text> : null}
+        {poolActiveLabelForFeature(pool, feature.id) ? (
+          <Text>Сейчас: {poolActiveLabelForFeature(pool, feature.id)}</Text>
+        ) : null}
         <div className="feature-resource__actions">
           {resource.pool_id === 'arcane_ward' ? (
             <Button
@@ -959,9 +962,9 @@ function FeatureResourceControls({
             : null}
         </Text>
       ) : null}
-      {pool.activeLabel ? (
+      {poolActiveLabelForFeature(pool, feature.id) ? (
         <Text>
-          Эффект: <strong>{pool.activeLabel}</strong>
+          Эффект: <strong>{poolActiveLabelForFeature(pool, feature.id)}</strong>
         </Text>
       ) : null}
       {blockedByHeavyArmor ? (
@@ -1866,6 +1869,7 @@ function FeatureChoiceControls({
         <label className="feature-resource__select">
           <span className="sr-only">{choice.label_ru}</span>
           <select
+            className="play-select"
             value={selected ?? ''}
             onChange={(event) => {
               const optionId = event.target.value || null
@@ -2731,12 +2735,15 @@ function FeatureRow({
 }) {
   const subclassBookBadge =
     feature.subclassSlug === 'lunar_sorcery' ? 'Тень Королевы Драконов' : null
+  const glanceBook = featureGlanceBookBadgeRu(feature)
   const sourceLabel =
     feature.source === 'subclass'
       ? `${feature.className} · ${feature.subclassName || feature.subclassSlug || 'архетип'}${
-          subclassBookBadge ? ` · ${subclassBookBadge}` : ''
+          subclassBookBadge ? ` · ${subclassBookBadge}` : glanceBook ? ` · ${glanceBook}` : ''
         }`
-      : feature.className
+      : glanceBook
+        ? `${feature.className} · ${glanceBook}`
+        : feature.className
   const role = feature.source === 'subclass' ? 'подкласс' : 'класс'
   const roleClass = feature.source === 'subclass' ? 'weapon' : 'armor'
 
@@ -2845,6 +2852,14 @@ function FeatureRow({
           proficiencyBonusForTotalLevel(characterLevel),
         )}`
       : ''
+  const monkOutcomeLine =
+    edition === '2014' && classSlug === 'monk'
+      ? monk2014CardOutcomeRu({
+          featureId: feature.id,
+          monkLevel: feature.classLevel,
+          wisScore: wisdomScore ?? 10,
+        })
+      : null
 
   const unarmoredDefenseInactive =
     edition === '2014' &&
@@ -2914,6 +2929,8 @@ function FeatureRow({
       : `${feature.resourceUses}×`
   } else if (feature.save_bonus_self) {
     metaExtra = feature.save_bonus_self.label_ru
+  } else if (monkOutcomeLine) {
+    metaExtra = monkOutcomeLine
   } else if (monkKiSaveLine) {
     metaExtra = monkKiSaveLine
   } else if (unarmoredDefenseInactive) {
@@ -2924,7 +2941,7 @@ function FeatureRow({
 
   const preview = gateWithSubclass ? '' : previewSummary(feature.summary_ru)
   const canExpand = featureCanExpand(feature)
-  const optionalBadge = optionalFeatureBadgeRu(feature)
+  const optionalBadge = featureGlanceBookBadgeRu(feature)
   const replacementStatus = replacementStatusForFeature(
     feature,
     unlockedFeatures,

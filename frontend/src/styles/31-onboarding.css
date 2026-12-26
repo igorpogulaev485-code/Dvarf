@@ -659,3 +659,11 @@ body.onboarding-tour-active .onboarding-hover-tip__card--fixed {
   display: inline-block;
   max-width: 100%;
 }
+
+@media (max-width: 960px) {
+  .play-desk__mode.has-onboarding-tip .onboarding-hover-tip__card--fixed {
+    max-width: min(92vw, 15rem);
+    font-size: 0.82rem;
+    line-height: 1.3;
+  }
+}

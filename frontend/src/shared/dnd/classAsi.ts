@@ -100,6 +100,14 @@ export function formatAppliedClassAsiLabel(
   return entry.resolution.modeId === 'plus2' ? '+2' : '+1/+1'
 }
 
+export function classAsiPicksValid(input: {
+  modeId: ClassAsiModeId
+  keys: AbilityKey[]
+  abilities: Record<AbilityKey, number>
+}): boolean {
+  return validateClassAsiPicks(input).ok
+}
+
 export function validateClassAsiPicks(input: {
   modeId: ClassAsiModeId
   keys: AbilityKey[]

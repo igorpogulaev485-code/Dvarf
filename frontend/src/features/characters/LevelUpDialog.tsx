@@ -6,7 +6,9 @@ import {
   averageHpGain,
   canTakeMulticlassLevel,
   hitDieForClass,
-  isClassEligibleForMulticlass,
+  multiclassAlreadyOnSheetReason,
+  multiclassNewClassEligible,
+  sheetAlreadyHasClassSlug,
   type AbilityScores,
 } from '../../shared/dnd/multiclassRules'
 import type { HitDie } from '../../shared/dnd/hitDice'
@@ -251,6 +253,13 @@ export function LevelUpDialog({
   const multiclassGate = useMemo(() => {
     if (mode !== 'multiclass') return null
     if (!newClassName.trim()) return null
+    if (sheetAlreadyHasClassSlug(newClassName, currentClassNames)) {
+      return {
+        ok: false as const,
+        reason: multiclassAlreadyOnSheetReason(newClassName),
+        slug: null,
+      }
+    }
     if (edition === '2024') {
       const check = checkMulticlassPrerequisites2024({
         currentClasses: currentClassNames,
@@ -285,18 +294,20 @@ export function LevelUpDialog({
   })()
 
   const filterEligibleClassStable = useCallback(
-    (entry: CatalogEntry) =>
-      edition === '2024'
+    (entry: CatalogEntry) => {
+      if (sheetAlreadyHasClassSlug(entry.name_ru, currentClassNames)) return false
+      return edition === '2024'
         ? checkMulticlassPrerequisites2024({
             currentClasses: currentClassNames,
             newClass: entry.slug || entry.name_ru,
             abilities,
           }).ok
-        : isClassEligibleForMulticlass({
+        : multiclassNewClassEligible({
             className: entry.name_ru,
             currentClassNames,
             abilities,
-          }),
+          })
+    },
     [edition, currentClassNames, abilities],
   )
 
@@ -323,6 +334,7 @@ export function LevelUpDialog({
         })
       }}
       onSecondary={onClose}
+      primaryDisabled={!canConfirm}
     >
       <Stack gap={12}>
         <Text tone="muted">

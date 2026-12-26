@@ -1,6 +1,7 @@
 /** Class/subclass feature unlock for the digital sheet (2014). */
 
 import type { ClassLevelEntry } from './classLevels'
+import { catalogSourceLabelRu } from './catalogSourceLabelRu'
 import {
   ARMORER_ARMOR_MODELS,
   ARTIFICER_INFUSIONS,
@@ -1667,4 +1668,15 @@ export function optionalFeatureBadgeRu(feature: {
   if (!feature.optional) return null
   if (feature.source_book === 'tcoe') return 'TCE · опционально'
   return 'опционально'
+}
+
+/** Book badge on feature / tradition cards (FTD, SCAG, …). */
+export function featureGlanceBookBadgeRu(feature: {
+  optional?: boolean
+  source_book?: string
+}): string | null {
+  const optional = optionalFeatureBadgeRu(feature)
+  if (optional) return optional
+  if (!feature.source_book?.trim()) return null
+  return catalogSourceLabelRu(feature.source_book) ?? feature.source_book.trim().toUpperCase()
 }

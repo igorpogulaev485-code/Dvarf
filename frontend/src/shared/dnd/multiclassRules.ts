@@ -312,9 +312,36 @@ export function isClassEligibleForMulticlass(input: {
   currentClassNames: string[]
   abilities: AbilityScores
 }): boolean {
+  return multiclassNewClassEligible(input)
+}
+
+/** True if the sheet already has this PHB class (by slug). */
+export function sheetAlreadyHasClassSlug(
+  className: string,
+  currentClassNames: string[],
+): boolean {
+  const slug = resolveClassSlug(className)
+  if (!slug) return false
+  return currentClassNames.some((name) => resolveClassSlug(name) === slug)
+}
+
+/**
+ * May appear as a *new* multiclass pick (create / level-up MC).
+ * Excludes classes already on the sheet — level those via «Этот класс».
+ */
+export function multiclassNewClassEligible(input: {
+  className: string
+  currentClassNames: string[]
+  abilities: AbilityScores
+}): boolean {
+  if (sheetAlreadyHasClassSlug(input.className, input.currentClassNames)) return false
   return canTakeMulticlassLevel({
     newClassName: input.className,
     currentClassNames: input.currentClassNames,
     abilities: input.abilities,
   }).ok
+}
+
+export function multiclassAlreadyOnSheetReason(className: string): string {
+  return `«${className.trim()}» уже на листе — повышай уровень в «Этот класс».`
 }
