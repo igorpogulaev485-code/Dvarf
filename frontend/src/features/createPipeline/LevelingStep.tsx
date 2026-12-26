@@ -20,6 +20,7 @@ import {
 } from '../../shared/dnd/classLevels'
 import { hitDieSides, type HitDie } from '../../shared/dnd/hitDice'
 import { pruneInvalidMulticlassRows } from '../../shared/dnd/multiclassPrune'
+import { resolvePipelinePrimaryClassEntryId } from './resolveClassEntryIdForSubclass'
 import type { RaceRacialSpell } from '../../shared/dnd/raceGrants'
 import type { HpLevelChoice } from './createPipelineTypes'
 import { compareRu } from '../../shared/localeSortRu'
@@ -101,14 +102,19 @@ function averageFace(die: HitDie): number {
 function ensureHpChoices(
   classes: ClassLevelEntry[],
   previous: HpLevelChoice[],
+  primaryClassEntryId?: string,
 ): HpLevelChoice[] {
   const prevMap = new Map(previous.map((row) => [row.key, row]))
+  const primaryId = resolvePipelinePrimaryClassEntryId({
+    classEntryId: primaryClassEntryId ?? classes[0]?.id ?? '',
+    classes,
+  })
   const next: HpLevelChoice[] = []
-  classes.forEach((cls, classIndex) => {
+  classes.forEach((cls) => {
     for (let lvl = 1; lvl <= cls.level; lvl += 1) {
       const key = `${cls.id}:${lvl}`
       const existing = prevMap.get(key)
-      const isOriginFirst = classIndex === 0 && lvl === 1
+      const isOriginFirst = cls.id === primaryId && lvl === 1
       next.push(
         existing ?? {
           key,
@@ -168,7 +174,7 @@ export function LevelingStep({
       return false
     }
     onClassesChange(next)
-    onHpChoicesChange(ensureHpChoices(next, hpChoices))
+    onHpChoicesChange(ensureHpChoices(next, hpChoices, primaryClassEntryId))
     return true
   }
 

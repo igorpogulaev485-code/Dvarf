@@ -186,6 +186,7 @@ import {
   type PipelineCatalogSnapshot,
 } from './createPipelineTypes'
 import { ensureHpChoices } from './LevelingStep'
+import { resolvePipelinePrimaryClassEntryId } from './resolveClassEntryIdForSubclass'
 
 export type PipelineApplyResult = {
   sheet: Record<string, unknown>
@@ -405,8 +406,7 @@ function computeHpFromChoices(input: {
     if (!classRow) continue
     const die = hitDieForClass({ className: classRow.name }) ?? 'd8'
     const isOriginFirst =
-      choice.classLevel === 1 &&
-      (choice.classEntryId === input.primaryClassEntryId || classIndex === 0)
+      choice.classLevel === 1 && choice.classEntryId === input.primaryClassEntryId
     const dragon =
       Boolean(input.draconicResilience) && isDraconicSorcererClass(classRow.name) ? 1 : 0
     const dwarf = input.dwarvenToughness ? 1 : 0
@@ -1056,8 +1056,12 @@ export async function applyPipelineToSheet(input: {
   featsAllowed?: boolean
 }): Promise<PipelineApplyResult> {
   const state = input.state
+  const primaryClassEntryId = resolvePipelinePrimaryClassEntryId({
+    classEntryId: state.classEntryId,
+    classes: state.classes,
+  })
   const classes = state.classes.map((row) =>
-    row.id === state.classEntryId && state.classRef
+    row.id === primaryClassEntryId && state.classRef
       ? {
           ...row,
           name: state.classRef.nameRu || row.name,
@@ -1218,11 +1222,12 @@ export async function applyPipelineToSheet(input: {
     const row = classes[index]!
     if (!row.name.trim() || row.level <= 0) continue
     const mode: 'start' | 'multiclass' =
-      row.id === state.classEntryId || index === 0 ? 'start' : 'multiclass'
+      row.id === primaryClassEntryId ? 'start' : 'multiclass'
     const catalog = await resolveCatalogEntry({
       kind: 'class',
       id: row.catalog_id,
-      slug: state.classRef && row.id === state.classEntryId ? state.classRef.slug : null,
+      slug:
+        state.classRef && row.id === primaryClassEntryId ? state.classRef.slug : null,
       cache: input.catalog?.classes,
     })
     const picks = classPicksByEntry[row.id] ?? emptyClassGrantPicks()
@@ -1232,7 +1237,8 @@ export async function applyPipelineToSheet(input: {
       className: row.name,
       mode,
       picks,
-      catalogSlug: catalog?.slug ?? (row.id === state.classEntryId ? state.classRef?.slug : null),
+      catalogSlug:
+        catalog?.slug ?? (row.id === primaryClassEntryId ? state.classRef?.slug : null),
       catalogData: catalog?.data ?? null,
     })
     if (applied) Object.assign(draft, mergeClass(draft, applied.draft))
@@ -1255,7 +1261,7 @@ export async function applyPipelineToSheet(input: {
       draft.identity = {
         ...draft.identity,
         subclassName:
-          row.id === state.classEntryId || row.id === classes[0]?.id
+          row.id === primaryClassEntryId
             ? entry.name_ru
             : draft.identity.subclassName,
       }
@@ -1500,7 +1506,7 @@ export async function applyPipelineToSheet(input: {
   const dwarvenToughness = hasDwarvenToughness(draft.raceGrant?.slug)
   const hp = computeHpFromChoices({
     classes,
-    primaryClassEntryId: state.classEntryId,
+    primaryClassEntryId,
     hpChoices: state.hpChoices,
     constitutionScore: draft.abilities.con,
     draconicResilience,
