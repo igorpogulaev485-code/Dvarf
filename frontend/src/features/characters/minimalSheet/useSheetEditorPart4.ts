@@ -1101,6 +1101,8 @@ export function useSheetEditorPart4(model: SheetModel) {
   model.magicSplitSeededRef = magicSplitSeededRef
   const reopenSplitWhenMagicArrivesRef = useRef(false)
   model.reopenSplitWhenMagicArrivesRef = reopenSplitWhenMagicArrivesRef
+  const featMagicSplitSeededRef = useRef<string | null>(null)
+  model.featMagicSplitSeededRef = featMagicSplitSeededRef
   useEffect(() => {
     const id = model.character.id
     if (magicSplitSeededRef.current !== id) {
@@ -1128,9 +1130,39 @@ export function useSheetEditorPart4(model: SheetModel) {
         model.patchSheetUi({ deskSplit: true })
       }
     }
+    // UF-23: feat-only magic on Бой — open spell column once (do not fight manual «скрыть»).
+    const featSplitKey = `${id}:feat-split`
+    if (
+      model.prominentFeatMagic &&
+      model.draft.sheetUi.deskMode === 'combat' &&
+      featMagicSplitSeededRef.current !== featSplitKey &&
+      !model.draft.sheetUi.deskSplit
+    ) {
+      featMagicSplitSeededRef.current = featSplitKey
+      model.patchSheetUi({ deskSplit: true })
+    }
     // Seed / late-hydrate only — not on every deskSplit toggle.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model.character.id, model.hasMagicSources])
+  }, [model.character.id, model.hasMagicSources, model.prominentFeatMagic, model.draft.sheetUi.deskMode])
+
+  const featMagicMobileSeededRef = useRef<string | null>(null)
+  model.featMagicMobileSeededRef = featMagicMobileSeededRef
+  useEffect(() => {
+    if (isPlayDesk) return
+    const id = model.character.id
+    if (featMagicMobileSeededRef.current === id) return
+    if (!model.prominentFeatMagic || model.draft.sheetUi.deskMode !== 'combat') return
+    featMagicMobileSeededRef.current = id
+    if (model.activePanel === 'attacks') model.setActivePanel('spells')
+    if (model.mobileSpellSurface !== 'combat') model.setMobileSpellSurface('combat')
+  }, [
+    isPlayDesk,
+    model.character.id,
+    model.prominentFeatMagic,
+    model.draft.sheetUi.deskMode,
+    model.activePanel,
+    model.mobileSpellSurface,
+  ])
 
   const pactChainFamiliarReady = model.draft.classes.some(
     (row) =>

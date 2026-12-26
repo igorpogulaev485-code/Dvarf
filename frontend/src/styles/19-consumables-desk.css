@@ -614,6 +614,11 @@
   color: #fff;
 }
 
+.play-desk__split-btn--feat-hint {
+  border-color: var(--desk-accent, var(--accent));
+  color: var(--desk-accent, var(--accent));
+}
+
 .play-desk__split-hint {
   margin: 0;
   font-size: 0.75rem;
