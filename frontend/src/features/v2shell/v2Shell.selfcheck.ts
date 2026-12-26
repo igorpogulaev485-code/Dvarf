@@ -62,7 +62,11 @@ assert.match(surveySrc, /v2-survey-preview__name/)
 assert.match(surveySrc, /v2-survey-preview__meta/)
 
 const shellCss = readFileSync(join(here, '../../styles/35-v2-shell.css'), 'utf8')
-assert.match(shellCss, /\.v2-shell--mobile \{[\s\S]*padding-bottom:\s*calc\(80px \+ 56px \+ 16px/)
+assert.match(shellCss, /\.v2-shell--mobile \{[\s\S]*padding-bottom:\s*0/)
+assert.match(
+  shellCss,
+  /\.v2-shell--mobile \.v2-shell__main \{[\s\S]*padding-bottom:\s*calc\(\s*64px/,
+)
 assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__main \{[\s\S]*overflow-y:\s*auto/)
 assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__content \{[\s\S]*flex:\s*0 0 auto/)
 

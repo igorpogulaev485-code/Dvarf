@@ -1,0 +1,104 @@
+/* I2 (leaf-classic + ink): remap Wave A desk surfaces to v2 tokens inside the sheet. */
+
+html[data-v2][data-theme="leaf-classic"] {
+  --v2-surface: #141414;
+  --v2-surface-2: #1c1c1c;
+  --v2-border: #3a3a3a;
+  --v2-text: #e0e0e0;
+  --v2-muted: #ffffffb0;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet],
+html[data-v2][data-theme="leaf-classic"] .v2-shell {
+  --desk-ink: var(--ink);
+  --desk-muted: var(--muted);
+  --desk-line: var(--line);
+  --desk-accent: var(--accent);
+  --desk-accent-soft: var(--accent-soft);
+  --desk-chip: color-mix(in srgb, var(--line) 55%, var(--card-solid));
+  color: var(--ink);
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-header__chip,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk__hot-item,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-mod,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .scene-turn-controls,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__chip,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-mode-tabs__btn {
+  background: var(--card-solid);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-header__chip.is-on {
+  background: color-mix(in srgb, var(--accent-soft) 70%, var(--card-solid));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  color: var(--heading);
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk__hot-item--btn.is-on,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk__hot-item--wide.is-on {
+  background: var(--accent-soft);
+  color: var(--heading);
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-mod--btn.is-on {
+  color: var(--on-accent);
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-mod--roll.is-proficient {
+  background: var(--abil-soft, var(--accent-soft));
+  color: var(--abil, var(--accent));
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-mod__tag {
+  color: var(--muted);
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk--wide .play-desk__stage-panel:not([hidden]),
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .feature-card,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__card,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .turn-economy-strip--combat-status {
+  background: var(--card-solid);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] [data-v2-scene-kit] .play-desk-compact__row,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .ui-sheet-row {
+  background: color-mix(in srgb, var(--card-solid) 92%, var(--accent-soft));
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--line) 80%, transparent);
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__tag,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__source {
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--card-solid));
+  color: var(--text-sub);
+  border-color: var(--line);
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__chip.is-on,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-mode-tabs__btn.is-active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .scene-turn-controls .ui-button,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .scene-turn-controls__begin {
+  color: var(--ink);
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block {
+  color: var(--ink);
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill.is-on {
+  background: var(--abil-soft, var(--accent-soft));
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__row-main b,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__spell-name {
+  color: var(--heading);
+}

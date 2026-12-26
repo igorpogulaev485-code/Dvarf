@@ -188,8 +188,8 @@ function V2SheetStage({
   onOpenAbilities: () => void
 }) {
   const shell = useShellMode()
-  const combatMobile =
-    (shell === 'phone' || shell === 'tablet') && model.draft.sheetUi.deskMode === 'combat'
+  /** Phone: one column + Атаки|Заклинания. Tablet 768+: two columns via deskSplit (brief). */
+  const combatMobile = shell === 'phone' && model.draft.sheetUi.deskMode === 'combat'
   return (
     <div
       className="v2-sheet-desk__stage"
@@ -255,9 +255,7 @@ function V2SheetStage({
         </Text>
       ) : null}
       <SheetIdentityDialog model={model} />
-      <div className="v2-sheet-desk__scenes" data-v2-scene-kit>
-        <PlayDeskScenes model={model} />
-      </div>
+      <V2InnerPlayDesk model={model} />
       {model.error ? (
         <div className="v2-sheet-desk__save-error" role="alert">
           <Text tone="danger">{model.error}</Text>
@@ -297,6 +295,25 @@ function V2SheetStage({
         <Text tone="muted">
           Редакция {model.baseCharacter.rules_edition} · v{model.sheetVersion}
         </Text>
+      </div>
+    </div>
+  )
+}
+
+function V2InnerPlayDesk({ model }: { model: SheetModel }) {
+  const shell = useShellMode()
+  const playDeskClass = [
+    'play-desk',
+    'v2-inner-play-desk',
+    shell === 'phone' ? 'play-desk--mobile' : 'play-desk--wide',
+    model.deskSplit && shell !== 'phone' ? 'play-desk--split' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  return (
+    <div className="v2-sheet-desk__scenes" data-v2-scene-kit>
+      <div className={playDeskClass}>
+        <PlayDeskScenes model={model} />
       </div>
     </div>
   )

@@ -199,6 +199,72 @@ html[data-v2] .v2-sheet-desk--tablet .play-desk-header__class {
   max-width: none;
 }
 
+/* 768+: two scene columns when Магия split is on (Wave A collapses split below 1100px). */
+@media (min-width: 768px) and (max-width: 1279px) {
+  html[data-v2] [data-v2-sheet] .play-desk--split .play-desk__scene-wrap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 12rem;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk--split .play-desk__stage-panel:not([hidden]) {
+    border: 1px solid color-mix(in srgb, var(--line, var(--accent)) 14%, transparent);
+    border-radius: var(--radius-item, 12px);
+    background: var(--card);
+    padding: 8px;
+    min-width: 0;
+    overflow: hidden;
+  }
+}
+
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__who {
+  order: 1;
+}
+
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__mid {
+  order: 2;
+  width: 100%;
+  max-width: 100%;
+}
+
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__right {
+  order: 3;
+  width: 100%;
+}
+
+html[data-v2] .v2-sheet-desk--tablet .play-desk-header__identity {
+  display: block;
+  margin-top: 4px;
+}
+
+/* 1024: vitals + infusion chips scroll instead of clipping */
+html[data-v2] .v2-sheet-desk__hero .play-desk-header__mid,
+html[data-v2] .v2-sheet-desk__hero .play-desk-header__vitals,
+html[data-v2] .v2-sheet-desk__stage .play-desk__hot-wrap {
+  max-width: 100%;
+  min-width: 0;
+}
+
+html[data-v2] .v2-sheet-desk__hero .play-desk-header__ribbon {
+  flex-wrap: wrap;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+html[data-v2] .v2-inner-play-desk {
+  min-width: 0;
+  min-height: 0;
+}
+
 html[data-v2] .v2-sheet-desk [data-v2-sheet] .mobile-scene-nav,
 html[data-v2] .v2-sheet-desk .mobile-scene-nav {
   display: none !important;
@@ -215,4 +281,22 @@ html[data-v2] .v2-sheet-desk__autosave {
   justify-content: space-between;
   padding-top: 4px;
   border-top: 1px solid color-mix(in srgb, var(--line, var(--accent)) 10%, transparent);
+}
+
+html[data-v2] .v2-shell--desk.v2-shell--mobile .v2-shell__main {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 12px);
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot--skills .ui-scroll-row,
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot--skills .play-desk__hot-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot--skills .play-desk__hot-item {
+  flex: 0 0 auto;
+  min-width: max(4.75rem, max-content);
+  white-space: nowrap;
 }

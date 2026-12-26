@@ -1,5 +1,6 @@
 export { AbilityStatTile } from './AbilityStatTile'
 export type { AbilityStatTileProps } from './AbilityStatTile'
 export { SheetListRow } from './SheetListRow'
+export { sheetCompactRowClass } from './compactRowClass'
 export { SheetSceneChip } from './SheetSceneChip'
 export { SheetVitalsGrid } from './SheetVitalsGrid'

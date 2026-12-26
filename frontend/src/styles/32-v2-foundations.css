@@ -72,6 +72,14 @@ html[data-v2] {
   --classic-paper-tint-soft: #f7f1e6;
 
   --v2-bg-image: url("/v2/bg/parchment.svg");
+  --v2-surface: var(--card-solid, var(--card));
+  --v2-surface-2: color-mix(in srgb, var(--card-solid, var(--card)) 92%, var(--accent-soft));
+  --v2-border: var(--line);
+  --v2-text: var(--ink);
+  --v2-muted: var(--muted);
+  --v2-accent: var(--accent);
+  --v2-accent-soft: var(--accent-soft);
+  --art-opacity: 0.28;
   color: var(--ink);
   font-family: var(--font-ui);
   background: var(--bg);
@@ -129,6 +137,14 @@ html[data-v2][data-theme="cha"] {
 }
 
 html[data-v2][data-theme="leaf-classic"] {
+  --art-opacity: 0.34;
+  --v2-surface: #141414;
+  --v2-surface-2: #1a1a1a;
+  --v2-border: #3a3a3a;
+  --v2-text: #e0e0e0;
+  --v2-muted: #ffffff99;
+  --v2-accent: #c4d19a;
+  --v2-accent-soft: #c4d19a26;
   --bg: #0a0a0a;
   --card: rgba(20, 20, 20, 0.9);
   --card-solid: #141414;

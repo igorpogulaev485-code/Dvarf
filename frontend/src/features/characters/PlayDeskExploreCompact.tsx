@@ -11,6 +11,7 @@ import {
   equippedArmorPieces,
   type InventoryState,
 } from './inventory'
+import { sheetCompactRowClass } from '../../ui/sheet'
 
 type PlayDeskExploreCompactProps = {
   inventory: InventoryState
@@ -26,6 +27,7 @@ type PlayDeskExploreCompactProps = {
   onOpenFull: () => void
   onOpenAttunement?: () => void
   onToast?: (message: string) => void
+  kitRows?: boolean
 }
 
 export function PlayDeskExploreCompact({
@@ -41,6 +43,7 @@ export function PlayDeskExploreCompact({
   onOpenFull,
   onOpenAttunement,
   onToast,
+  kitRows = false,
 }: PlayDeskExploreCompactProps) {
   const favoriteSet = new Set(favoriteConsumableIds)
   const favoriteCount = favoriteConsumableIds.length
@@ -129,7 +132,10 @@ export function PlayDeskExploreCompact({
           namedItems.map((item) => {
             const isFav = favoriteSet.has(item.id)
             return (
-              <div key={item.id} className="play-desk-compact__row is-dense">
+              <div
+                key={item.id}
+                className={sheetCompactRowClass(kitRows, 'play-desk-compact__row is-dense')}
+              >
                 <button
                   type="button"
                   className="play-desk-compact__hit is-action"

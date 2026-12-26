@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useOnboardingState } from '../onboarding'
 import { getMe, type User } from '../../shared/api/auth'
 import { getAccessToken } from '../../shared/api/client'
-import { Button } from '../../ui'
+import { Button, ClassArtDefs } from '../../ui'
 import type { TabBarNavId } from '../../ui/TabBar'
 import { AppShell } from './AppShell'
 import { V2AppearanceSurvey } from './V2AppearanceSurvey'
@@ -112,6 +112,7 @@ export function V2ShellLayout({
 
   return (
     <>
+      <ClassArtDefs />
       <AppShell
         title={title}
         subtitle={subtitle}

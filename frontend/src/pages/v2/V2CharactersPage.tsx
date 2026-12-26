@@ -9,6 +9,7 @@ import {
   tagsForCharacter,
   type CharacterListPrefs,
   type CharacterListTag,
+  type CharacterCardSize,
 } from '../../features/characters/characterListPrefs'
 import { WelcomeDialog, useOnboardingState } from '../../features/onboarding'
 import { readShellTourDone, readSurveyState } from '../../features/v2shell/v2Appearance'
@@ -32,10 +33,11 @@ import {
   Dialog,
   EmptyState,
   Input,
-  LobbyAvatar,
   Stack,
   Text,
   Toast,
+  CharacterTile,
+  type CharacterTileSize,
 } from '../../ui'
 
 export function V2CharactersPage() {
@@ -246,6 +248,7 @@ export function V2CharactersPage() {
               <V2CharacterCard
                 key={character.id}
                 character={character}
+                tileSize={prefs.cardSize}
                 tags={tagsForCharacter(prefs, character.id)}
                 onDeleted={(id) => {
                   setCharacters((prev) => prev.filter((item) => item.id !== id))
@@ -317,14 +320,22 @@ export function V2CharactersPage() {
   )
 }
 
+function mapTileSize(size: CharacterCardSize): CharacterTileSize {
+  if (size === 'compact') return 'compact'
+  if (size === 'medium') return 'medium'
+  return 'large'
+}
+
 function V2CharacterCard({
   character,
+  tileSize,
   tags,
   onDeleted,
   onDuplicated,
   onError,
 }: {
   character: CharacterSummary
+  tileSize: CharacterCardSize
   tags: CharacterListTag[]
   onDeleted: (id: string) => void
   onDuplicated: (copy: CharacterSummary) => void
@@ -396,35 +407,33 @@ function V2CharacterCard({
     }
   }
 
+  const hpLabel = hp.includes('хит') ? hp : `${hp} хитов`
+
   return (
-    <article className="v2-char-card">
-      <div className="v2-char-card__top">
-        {character.avatar_url ? (
-          <img className="v2-char-card__photo" src={character.avatar_url} alt="" />
-        ) : (
-          <LobbyAvatar
-            initial={character.name.slice(0, 1).toUpperCase() || '?'}
-            size={64}
-          />
-        )}
-        <div className="v2-char-card__copy">
-          <h3>
-            {character.name}
-            {isDraft ? <span className="v2-char-card__draft">Черновик</span> : null}
-          </h3>
-          <p>{subtitle || (isDraft ? 'Создание не завершено' : 'Без расы/класса')}</p>
-          <div className="v2-char-card__hp-row">
-            <span className="v2-char-card__hp">{hp}</span>
-            {hpRatio != null ? (
-              <span className="v2-char-card__hp-track" aria-hidden="true">
-                <span
-                  className="v2-char-card__hp-fill"
-                  style={{ width: `${Math.round(hpRatio * 100)}%` }}
-                />
-              </span>
-            ) : null}
-          </div>
-          {tags.length ? (
+    <>
+      <CharacterTile
+        size={mapTileSize(tileSize)}
+        name={character.name}
+        subtitle={subtitle || (isDraft ? 'Создание не завершено' : 'Без расы/класса')}
+        hpLine={hpLabel}
+        hpRatio={hpRatio}
+        avatarUrl={character.avatar_url}
+        draft={isDraft}
+        classNameForArt={character.class_name}
+        actionLabel={isDraft ? 'Продолжить' : 'Открыть'}
+        onAction={() => navigate(href)}
+        menu={
+          <Button
+            icon
+            variant="ghost"
+            aria-label="Действия с персонажем"
+            onClick={() => setMenuOpen(true)}
+          >
+            ⋯
+          </Button>
+        }
+        badge={
+          tags.length ? (
             <div className="v2-char-card__tags">
               {tags.map((tag) => (
                 <span
@@ -436,20 +445,9 @@ function V2CharacterCard({
                 </span>
               ))}
             </div>
-          ) : null}
-        </div>
-        <Button
-          icon
-          variant="ghost"
-          aria-label="Действия с персонажем"
-          onClick={() => setMenuOpen(true)}
-        >
-          ⋯
-        </Button>
-      </div>
-      <Button variant="secondary" onClick={() => navigate(href)}>
-        {isDraft ? 'Продолжить' : 'Открыть'}
-      </Button>
+          ) : null
+        }
+      />
       <Dialog
         open={menuOpen}
         title={character.name}
@@ -504,6 +502,6 @@ function V2CharacterCard({
           {deleteError ? <Text tone="danger">{deleteError}</Text> : null}
         </Stack>
       </Dialog>
-    </article>
+    </>
   )
 }

@@ -161,6 +161,7 @@ async function preparePage(page, theme, bg) {
       localStorage.setItem('creed20.onboarding.v1', onboarding)
       localStorage.setItem('creed20.onboarding.v1:user-stage3', onboarding)
       localStorage.setItem('dvarf.v2Appearance.v1', appearanceJson)
+      localStorage.setItem('dvarf.v2ShellTour.v1', '1')
       document.documentElement.setAttribute('data-v2', '')
       document.documentElement.setAttribute('data-theme', dataTheme)
       document.documentElement.setAttribute('data-bg', dataBg)
@@ -172,6 +173,7 @@ async function preparePage(page, theme, bg) {
 
 async function dismissOverlays(page) {
   await page.getByRole('button', { name: /Пропустить подсказки/i }).click({ timeout: 2000 }).catch(() => {})
+  await page.getByRole('button', { name: /^Пропустить$/i }).click({ timeout: 2000 }).catch(() => {})
   await page.keyboard.press('Escape').catch(() => {})
   await page.waitForTimeout(200)
 }
@@ -192,22 +194,31 @@ async function setScene(page, labelPrefix) {
 }
 
 async function ensureSpellsVisible(page) {
+  await page.locator('[data-testid="v2-desk-mode-combat"]').click({ timeout: 5000 }).catch(() => {})
   await setScene(page, 'Бой')
   const width = page.viewportSize()?.width ?? 1440
   const magia = page.locator('.v2-sheet-toolbar__tools button', { hasText: /^Магия$/ }).first()
   if (width >= 768 && (await magia.count())) {
     if ((await magia.getAttribute('aria-pressed')) !== 'true') {
       await magia.click({ timeout: 5000 }).catch(() => {})
+      await page.waitForTimeout(500)
+    }
+  } else {
+    const tabSpells = page
+      .locator('.v2-sheet-desk__stage .ui-segmented__item')
+      .filter({ hasText: /^Заклинания$/ })
+      .first()
+    if (await tabSpells.count()) {
+      await tabSpells.click({ timeout: 8000 }).catch(() => {})
       await page.waitForTimeout(400)
     }
   }
-  const tabSpells = page.locator('.v2-sheet-desk__stage .ui-segmented__item', { hasText: /^Заклинания$/ })
-  if (await tabSpells.count()) {
-    await tabSpells.click({ timeout: 8000 }).catch(() => {})
+  let spellRow = page.locator('.play-desk-compact__spell-name').first()
+  if (!(await spellRow.count())) {
+    spellRow = page.getByRole('button', { name: /Огненн|Свет|Мистическ|заклинан/i }).first()
   }
-  const spellLine = page.getByText(/Огненн|Мистическ|заряд|заклинани/i).first()
-  await spellLine.waitFor({ state: 'visible', timeout: 12_000 }).catch(() => {})
-  await spellLine.scrollIntoViewIfNeeded().catch(() => {})
+  await spellRow.waitFor({ state: 'visible', timeout: 25_000 })
+  await spellRow.scrollIntoViewIfNeeded().catch(() => {})
   await page.waitForTimeout(400)
 }
 
@@ -265,9 +276,10 @@ async function main() {
       await modalPage.keyboard.press('Escape')
       await modalPage.waitForTimeout(300)
     }
-    const shellDice = modalPage.locator('.ui-tab-bar__dice, [data-testid="shell-dice-fab"]').first()
-    await shellDice.click({ force: true, timeout: 8000 }).catch(() => {})
-    await modalPage.waitForTimeout(500)
+    const journalBtn = modalPage.getByRole('button', { name: /^броски/i }).first()
+    await journalBtn.click({ force: true, timeout: 8000 })
+    await modalPage.locator('.dice-roller-panel').first().waitFor({ state: 'visible', timeout: 12_000 })
+    await modalPage.waitForTimeout(400)
     await shot(modalPage, `live-v2-${edition}-modal-dice-1440-l3`)
     await modalPage.keyboard.press('Escape').catch(() => {})
     const identity = modalPage.locator('.play-desk-header__identity, [data-testid="sheet-identity"]').first()
@@ -295,6 +307,31 @@ async function main() {
     await prodPage.waitForSelector('.play-desk, .sheet-play-stack', { timeout: 45_000 })
     await shot(prodPage, `live-prod-${edition}-390-wave-a`)
     await prodPage.close()
+
+    for (const { theme, tag, bg } of THEMES) {
+      for (const { w, label } of [
+        { w: 1440, label: '1440' },
+        { w: 390, label: '390' },
+      ]) {
+        const listPage = await browser.newPage({
+          viewport: { width: w, height: w >= 768 ? 900 : 844 },
+        })
+        const char = stage3CaptureCharacter('2014')
+        await installMocks(listPage, '2014', theme, bg)
+        await preparePage(listPage, theme, bg)
+        await listPage.goto(`${BASE}/characters?v2=1`, {
+          waitUntil: 'domcontentloaded',
+          timeout: 90_000,
+        })
+        await listPage.waitForSelector('.ui-character-tile, .v2-char-card', {
+          timeout: 45_000,
+        })
+        await dismissOverlays(listPage)
+        await listPage.waitForTimeout(400)
+        await shot(listPage, `live-v2-characters-${label}-${tag}`)
+        await listPage.close()
+      }
+    }
   }
   await browser.close()
   console.log('done', OUT)
