@@ -5,8 +5,10 @@ export const CATALOG_SHEET_HEAL_ID = 'catalog_sheet_heal'
 export const CATALOG_SHEET_HEAL_VERSION = 2
 /** Feat name and rules text. Version 1 stamps refresh once more, then stay put. */
 export const CATALOG_SHEET_FEAT_HEAL_VERSION = 2
+/** Class feature names, descriptions, and pool formulas from JSON/catalog. */
+export const CATALOG_SHEET_CLASS_HEAL_VERSION = 1
 
-export type CatalogHealSide = 'race' | 'background' | 'feat'
+export type CatalogHealSide = 'race' | 'background' | 'feat' | 'class'
 
 function healRow(
   migrations: Array<Record<string, unknown>> | null | undefined,
@@ -23,6 +25,11 @@ function featHealVersion(row: Record<string, unknown>): number {
   return row.feat === true ? 1 : 0
 }
 
+function classHealVersion(row: Record<string, unknown>): number {
+  if (typeof row.classVersion === 'number') return row.classVersion
+  return row.class === true ? 1 : 0
+}
+
 export function catalogSheetHealDone(
   migrations: Array<Record<string, unknown>> | null | undefined,
   side: CatalogHealSide,
@@ -31,6 +38,9 @@ export function catalogSheetHealDone(
   if (!row) return false
   if (side === 'feat') {
     return row.feat === true && featHealVersion(row) === CATALOG_SHEET_FEAT_HEAL_VERSION
+  }
+  if (side === 'class') {
+    return row.class === true && classHealVersion(row) === CATALOG_SHEET_CLASS_HEAL_VERSION
   }
   if (row.version !== CATALOG_SHEET_HEAL_VERSION) return false
   return row[side] === true
@@ -54,17 +64,20 @@ export function stampCatalogSheetHeal(
   const prev = healRow(current)
   const prevVersion = typeof prev?.version === 'number' ? prev.version : 0
   const sameRaceVersion = prevVersion === CATALOG_SHEET_HEAL_VERSION
+  const preserveClass =
+    side === 'class' ? false : sameRaceVersion && prev?.class === true
   const nextRow: Record<string, unknown> = {
     id: CATALOG_SHEET_HEAL_ID,
-    // Feat text refresh must not raise a stale race/background version.
+    // Feat / class text passes must not raise a stale race/background version.
     version:
-      side === 'feat'
+      side === 'feat' || side === 'class'
         ? prevVersion || CATALOG_SHEET_HEAL_VERSION
         : CATALOG_SHEET_HEAL_VERSION,
     race: side === 'race' ? true : sameRaceVersion && prev?.race === true,
     background:
       side === 'background' ? true : sameRaceVersion && prev?.background === true,
     feat: side === 'feat' ? true : prev?.feat === true,
+    class: side === 'class' ? true : preserveClass,
     featVersion:
       side === 'feat'
         ? CATALOG_SHEET_FEAT_HEAL_VERSION
@@ -72,6 +85,14 @@ export function stampCatalogSheetHeal(
           ? prev.featVersion
           : prev?.feat === true
             ? 1
+            : 0,
+    classVersion:
+      side === 'class'
+        ? CATALOG_SHEET_CLASS_HEAL_VERSION
+        : typeof prev?.classVersion === 'number'
+          ? prev.classVersion
+          : preserveClass
+            ? CATALOG_SHEET_CLASS_HEAL_VERSION
             : 0,
   }
   return [...current.filter((row) => row.id !== CATALOG_SHEET_HEAL_ID), nextRow]
