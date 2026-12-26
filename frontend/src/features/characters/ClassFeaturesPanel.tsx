@@ -373,7 +373,10 @@ type ClassFeaturesPanelProps = {
     featureNameRu: string
     classEntryId: string
     classLevel: number
+    option?: string | null
   }) => void
+  /** Open Channel Divinity spend dialog (Harness Divine Power, domain channels, …). */
+  onOpenChannelDivinity?: (channelResourceId: string) => void
   onAberrantMarkRoll?: (kind: 'flaw' | 'hit_die') => void
   /** B20: external request to switch filter (e.g. «Нужно настроить»). */
   requestedFilter?: string | null
@@ -2440,6 +2443,7 @@ function FeatureRow({
   wisdomScore,
   edition = '2014',
   onFeatureBuffApply,
+  onOpenChannelDivinity,
   tceAllowed = null,
 }: {
   feature: UnlockedFeature
@@ -2508,6 +2512,7 @@ function FeatureRow({
   wisdomScore?: number
   edition?: RulesEdition
   onFeatureBuffApply?: ClassFeaturesPanelProps['onFeatureBuffApply']
+  onOpenChannelDivinity?: ClassFeaturesPanelProps['onOpenChannelDivinity']
   tceAllowed?: boolean | null
 }) {
   const sourceLabel =
@@ -3398,6 +3403,8 @@ function FeatureRow({
           classes={classes}
           featGrants={featGrants}
           unlocked={unlockedFeatures}
+          onOpenChannelDivinity={onOpenChannelDivinity}
+          onFeatureBuffApply={onFeatureBuffApply}
         />
       ) : null}
       {replacementStatus === 'active' &&
@@ -3529,6 +3536,7 @@ export function ClassFeaturesPanel({
   onConcentrationChange,
   edition = '2014',
   onFeatureBuffApply,
+  onOpenChannelDivinity,
   onAberrantMarkRoll,
   requestedFilter = null,
   onRequestedFilterConsumed,
@@ -4216,6 +4224,7 @@ export function ClassFeaturesPanel({
                             featGrants={featGrants}
                             characterLevel={characterLevel}
                             onFeatureBuffApply={onFeatureBuffApply}
+                            onOpenChannelDivinity={onOpenChannelDivinity}
                             tceAllowed={tceAllowed}
                             charismaScore={abilities?.cha}
                             wisdomScore={abilities?.wis}

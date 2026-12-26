@@ -75,6 +75,17 @@ import {
 } from '../featureCombatBonuses'
 import { jackOfAllTradesBonus2014 } from '../../../shared/dnd/bard2014JackOfAllTrades'
 import { raceDarkvisionFallbackFt } from '../../../shared/dnd/race'
+import {
+  CLERIC_ARCANE_MASTERY_SPELL_LABELS_RU_2014,
+  syncClericArcaneMasterySpells2014,
+} from '../../../shared/dnd/clericArcaneMastery2014'
+import { parseSpellCatalogData } from '../../../shared/dnd/spellCatalog'
+import {
+  isClericClassName,
+  resolveClericCantripFromCatalogRow,
+  syncClericCantripGains,
+} from '../clericCantripLevelUp'
+import { enrichAlwaysPreparedSheetSpell } from '../alwaysPreparedSpellEnrichment'
 import { createSheetSpell, sheetSpellFromCatalog } from '../spells'
 import {
   spellResistanceSaveNote2024,
@@ -1205,6 +1216,99 @@ export function useSheetEditorPart2(model: SheetModel) {
       return { ...prev, spells: { ...prev.spells, known } }
     })
   }, [model.draft.subclassGrants, model.draft.classes, model.draft.featurePicks])
+
+  // 2014 cleric: Arcana always-prepared wizard picks + level 4/10 cantrip grants.
+  useEffect(() => {
+    if (model.rulesEdition !== '2014') return
+    const hasCleric = model.draft.classes.some((row) => isClericClassName(row.name))
+    if (!hasCleric) return
+    let active = true
+    const apply = (bySlug: Map<string, { slug: string; name_ru: string; data: Record<string, unknown> }>) => {
+      const resolveRow = (slug: string) => {
+        const entry = bySlug.get(slug)
+        if (!entry) return null
+        const parsed = parseSpellCatalogData(entry.data)
+        return {
+          slug,
+          nameRu: entry.name_ru?.trim() || slug,
+          catalogId: slug,
+          school: parsed.school,
+          ritual: parsed.ritual,
+        }
+      }
+      model.setDraft((prev) => {
+        let known = prev.spells.known
+        let changed = false
+        for (const row of prev.classes) {
+          if (!isClericClassName(row.name)) continue
+          const arc = syncClericArcaneMasterySpells2014({
+            known,
+            featurePicks: prev.featurePicks,
+            classEntryId: row.id,
+            clericLevel: row.level,
+            resolveSpell: (slug, circle) => {
+              const resolved = resolveRow(slug)
+              if (!resolved) return null
+              return {
+                slug,
+                circle,
+                nameRu:
+                  CLERIC_ARCANE_MASTERY_SPELL_LABELS_RU_2014[slug] ?? resolved.nameRu,
+                catalogId: resolved.catalogId,
+                school: resolved.school,
+                ritual: resolved.ritual,
+              }
+            },
+            createBase: () => createSheetSpell(),
+            enrich: (spell, nameRu) => enrichAlwaysPreparedSheetSpell(spell, nameRu),
+          })
+          if (arc.changed) {
+            known = arc.known
+            changed = true
+          }
+        }
+        const cant = syncClericCantripGains({
+          spells: { ...prev.spells, known },
+          featurePicks: prev.featurePicks,
+          classes: prev.classes,
+          resolveSpell: (slug) => {
+            const row = resolveRow(slug)
+            if (!row) return null
+            return resolveClericCantripFromCatalogRow({
+              slug: row.slug,
+              name_ru: row.nameRu,
+              data: bySlug.get(slug)?.data ?? {},
+            })
+          },
+        })
+        if (cant.changed) {
+          known = cant.spells.known
+          changed = true
+        }
+        if (!changed) return prev
+        return { ...prev, spells: { ...prev.spells, known } }
+      })
+    }
+    listCatalogEntries({ kind: 'spell', edition: '2014' })
+      .then((entries) => {
+        if (!active) return
+        const bySlug = new Map(
+          (entries ?? []).map((entry) => [
+            entry.slug,
+            {
+              slug: entry.slug,
+              name_ru: entry.name_ru,
+              data: entry.data as Record<string, unknown>,
+            },
+          ]),
+        )
+        apply(bySlug)
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [model.rulesEdition, model.draft.classes, model.draft.featurePicks])
 
   useEffect(() => {
     if (model.rulesEdition !== '2024') return

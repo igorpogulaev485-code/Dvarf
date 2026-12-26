@@ -134,6 +134,7 @@ import {
   withWizardSpellbookPicksStep,
   type GuidedWizardStep,
 } from '../shared/dnd/pendingFeatureChoices'
+import { withClericCantripGainStep } from '../features/characters/clericCantripLevelUp'
 import {
   sanitizeFeaturePicksForPactBoons,
   syncPactTomeCantrips,
@@ -1133,6 +1134,12 @@ function CreateCharacterPage2014() {
       }
     }
     steps = withPactTomeCantripsStep(steps, {
+      classEntryId,
+      className: row.name,
+      classLevel: row.level,
+      featurePicks: picksState,
+    })
+    steps = withClericCantripGainStep(steps, {
       classEntryId,
       className: row.name,
       classLevel: row.level,
@@ -2942,14 +2949,22 @@ function CreateCharacterPage2014() {
             const step = prev.steps[prev.index]
             if (
               !step ||
-              (step.kind !== 'feature_choice' && step.kind !== 'pact_tome_cantrips')
+              (step.kind !== 'feature_choice' &&
+                step.kind !== 'pact_tome_cantrips' &&
+                step.kind !== 'cleric_cantrip_gain')
             ) {
               return prev
             }
             const classEntryId = step.classEntryId
             const classRow = state.classes.find((row) => row.id === classEntryId)
             if (!classRow) return prev
-            const nextSteps = withPactTomeCantripsStep(prev.steps, {
+            let nextSteps = withPactTomeCantripsStep(prev.steps, {
+              classEntryId,
+              className: classRow.name,
+              classLevel: classRow.level,
+              featurePicks: sanitized,
+            })
+            nextSteps = withClericCantripGainStep(nextSteps, {
               classEntryId,
               className: classRow.name,
               classLevel: classRow.level,

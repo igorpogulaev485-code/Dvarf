@@ -3,6 +3,7 @@
  * JSONB on catalog_entries — readers must accept legacy SRD shapes.
  */
 
+import { applyDiscipleOfLifeToEffect2014 } from './cleric2014Features'
 import { summonCastPreview } from './summonSpellPreview'
 
 export const SPELL_DATA_SCHEMA_VERSION = 1 as const
@@ -399,6 +400,8 @@ export type CastEffectOptions = {
   damageChoice?: DamageTypeChoice
   /** Draconic Elemental Affinity: +CHA to one roll of this damage type. */
   affinity?: { damageType: string; amount: number } | null
+  /** Life domain Disciple of Life (2014): flat bonus on leveled healing spells. */
+  discipleOfLifeBonus?: number
 }
 
 const SPLIT_DAMAGE_RE =
@@ -489,10 +492,15 @@ export function resolveCastEffect(
       options.spellModLabel,
     )
     const affinity = options.affinity
+    const withAffinity = affinity
+      ? applyElementalAffinityBonus(withMod, affinity.damageType, affinity.amount)
+      : withMod
+    const lifeBonus = options.discipleOfLifeBonus
     return {
-      effect: affinity
-        ? applyElementalAffinityBonus(withMod, affinity.damageType, affinity.amount)
-        : withMod,
+      effect:
+        lifeBonus && lifeBonus > 0
+          ? applyDiscipleOfLifeToEffect2014(withAffinity, lifeBonus)
+          : withAffinity,
       scaled,
     }
   }

@@ -40,6 +40,7 @@ import { clampCharacterLevel, xpToReachLevel } from '../../../shared/dnd/experie
 import { withSyncedHitDiceSummary } from '../play'
 import { proficiencyBonusForTotalLevel, unlockFeaturesForClasses } from '../../../shared/dnd/classFeatures'
 import { clearFeaturePicksForClass, type FeaturePicksState } from '../../../shared/dnd/featurePicks'
+import { withClericCantripGainStep } from '../clericCantripLevelUp'
 import { sanitizeFeaturePicksForPactBoons, withPactTomeCantripsStep } from '../pactTomeEffects'
 import { applyRaceGrantToDraft, reapplyRaceOverlays, type RaceGrantDraftSlice } from '../raceEffects'
 import { characterHasCasterClass } from '../../../shared/dnd/casterProgression'
@@ -178,7 +179,9 @@ export function installSheetActions2(model: SheetModel) {
       const step = prev.steps[prev.index]
       if (
         !step ||
-        (step.kind !== 'feature_choice' && step.kind !== 'pact_tome_cantrips')
+        (step.kind !== 'feature_choice' &&
+          step.kind !== 'pact_tome_cantrips' &&
+          step.kind !== 'cleric_cantrip_gain')
       ) {
         return prev
       }
@@ -190,7 +193,13 @@ export function installSheetActions2(model: SheetModel) {
         edition: model.rulesEdition,
         invocations2024: model.draft.classOptions2024?.eldritch_invocations,
       })
-      const nextSteps = withPactTomeCantripsStep(prev.steps, {
+      let nextSteps = withPactTomeCantripsStep(prev.steps, {
+        classEntryId: step.classEntryId,
+        className: classRow.name,
+        classLevel: classRow.level,
+        featurePicks: sanitized,
+      })
+      nextSteps = withClericCantripGainStep(nextSteps, {
         classEntryId: step.classEntryId,
         className: classRow.name,
         classLevel: classRow.level,
@@ -343,6 +352,12 @@ export function installSheetActions2(model: SheetModel) {
     }
     if (classRow) {
       steps = withPactTomeCantripsStep(steps, {
+        classEntryId: input.classEntryId,
+        className: classRow.name,
+        classLevel: Math.max(1, maxLevel),
+        featurePicks: input.featurePicks ?? model.draft.featurePicks,
+      })
+      steps = withClericCantripGainStep(steps, {
         classEntryId: input.classEntryId,
         className: classRow.name,
         classLevel: Math.max(1, maxLevel),

@@ -86,6 +86,11 @@ export function SheetDialogsRolls({ model }: { model: SheetModel }) {
       : blessedStrikesRider({
           features: model.playActiveFeatures ?? model.unlockedFeatures ?? [],
         })
+  const discipleOfLifeActive =
+    String(rulesEdition).trim() === '2014' &&
+    (model.playActiveFeatures ?? model.unlockedFeatures ?? []).some(
+      (row: { id: string }) => row.id === 'disciple_of_life',
+    )
   const sorcerer = model.draft.classes.find((row) => /чародей|sorcerer/i.test(row.name))
   const elementalAffinity = sorcerer
     ? elementalAffinityPreview({
@@ -239,6 +244,7 @@ export function SheetDialogsRolls({ model }: { model: SheetModel }) {
         potentSpellcastingClass={potentSheet.classSlug}
         potentSpellcastingRangeBonusFt={potentSheet.rangeBonusFt}
         blessedStrikesCantrip={blessedStrikesCantrip}
+        discipleOfLifeActive={discipleOfLifeActive}
         abilities={model.effectiveAbilities}
         proficiencyBonus={model.proficiencyBonus}
         castProfiles={model.spellcastingSync.castProfiles}

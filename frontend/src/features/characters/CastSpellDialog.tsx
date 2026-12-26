@@ -20,6 +20,10 @@ import {
   isPotentSpellcastingCantrip2024,
 } from '../../shared/dnd/cleric2024Features'
 import {
+  discipleOfLifeBonus2014,
+  isDiscipleOfLifeHealingSpell2014,
+} from '../../shared/dnd/cleric2014Features'
+import {
   applyBlessedStrikesToCantripDamage,
   canUseBlessedStrikes,
   isBlessedStrikesClericCantrip,
@@ -309,6 +313,8 @@ type CastSpellDialogProps = {
    * Pass the rider when the feature is active for play; dialog gates once/turn via turnEconomy.
    */
   blessedStrikesCantrip?: { dice: string; type: string; label: string } | null
+  /** Life domain Disciple of Life unlocked (2014 PHB). */
+  discipleOfLifeActive?: boolean
   /** Feature / ki pools, for cards that do not spend a spell slot. */
   resources?: SheetResource[]
   /** T-02: выбранные варианты метамагии чародея (id из sorcererMetamagic). */
@@ -373,6 +379,7 @@ export function CastSpellDialog({
   potentSpellcastingClass = 'cleric',
   potentSpellcastingRangeBonusFt = 0,
   blessedStrikesCantrip = null,
+  discipleOfLifeActive = false,
   resources,
   metamagicIds = [],
   initialMetamagicId = null,
@@ -775,15 +782,31 @@ export function CastSpellDialog({
       agonizing !== 0
         ? { damageType: 'силовое поле', amount: agonizing }
         : elementalAffinity
+    const slotForLife = castSlot || rulesSpell.level
+    const discipleBonus =
+      discipleOfLifeActive &&
+      rulesEdition === '2014' &&
+      isDiscipleOfLifeHealingSpell2014(
+        {
+          ...rulesSpell,
+          catalog_id: spell?.catalog_id,
+          slug: (rulesSpell as { slug?: string }).slug ?? spell?.catalog_id,
+          name: rulesSpell.name ?? spell?.name,
+        },
+        slotForLife,
+      )
+        ? discipleOfLifeBonus2014(slotForLife)
+        : 0
     const summary = resolveCastEffectSummary(rulesSpell, {
       characterLevel,
-      slotLevel: castSlot || rulesSpell.level,
+      slotLevel: slotForLife,
       spellMod: resolved?.ability ? abilityModifier(abilities![resolved.ability]) : null,
       spellModLabel: resolved?.ability
         ? racialSpellAbilityLabel(resolved.ability)
         : null,
       damageChoice,
       affinity,
+      discipleOfLifeBonus: discipleBonus,
     })
     const withBlessed = (base: typeof summary) => {
       if (
@@ -898,8 +921,10 @@ export function CastSpellDialog({
     potentSpellcastingBonus,
     potentSpellcastingClass,
     blessedStrikesCantrip,
+    discipleOfLifeActive,
     enhancedBondActive,
     turnEco,
+    rulesEdition,
     abilities,
     castProfiles,
     proficiencyBonus,
