@@ -532,6 +532,8 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
             }
             maxHpExtraBonuses={maxHpExtraBonuses}
             play={model.draft.play}
+            activeEffects={model.draft.play.effects}
+            unlockedFeatures={model.unlockedFeatures}
             autoAc={model.armorClass.ac}
             acHint={model.armorClass.summary}
             formVitalLabel={model.wildShapeFormLabel2024 ?? null}
