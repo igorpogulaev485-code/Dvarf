@@ -627,7 +627,13 @@ export function applyWizardFeatureUse(input: WizardFeatureUseInput): WizardFeatu
     }
   }
 
-  if (input.featureId === 'minor_conjuration' || input.featureId === 'command_undead') {
+  if (
+    input.featureId === 'minor_conjuration' ||
+    input.featureId === 'command_undead' ||
+    input.featureId === 'hypnotic_gaze' ||
+    input.featureId === 'instinctive_charm' ||
+    input.featureId === 'convergent_future'
+  ) {
     return resolveManual(input, base, null)
   }
 
@@ -793,8 +799,8 @@ function resolveManual(
       return {
         ...base,
         ok: true,
-        message: `${target || 'Бросок'} заменён на ${input.saveFailed === false ? 'провал' : 'успех'}. Уровень истощения +1.`,
-        resources: spent ?? input.resources,
+        message: `${target || 'Бросок'} заменён на ${input.saveFailed === false ? 'провал' : 'успех'}. Уровень истощения +1 (снимается продолжительным отдыхом).`,
+        resources: input.resources,
         exhaustionDelta: 1,
       }
     case 'violent_attraction':

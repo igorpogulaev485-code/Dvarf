@@ -37,7 +37,7 @@ export type SpellbookModifiers = {
   savantSchool?: string | null
   /**
    * Order of Scribes · Wizardly Quill:
-   * gold ink free; time = 2 minutes per spell level (not hours).
+   * time = 2 minutes per spell level (T-C33 A: gold unchanged).
    */
   wizardlyQuill?: boolean
 }
@@ -209,11 +209,8 @@ export function copySpellCost(input: {
   let minutes = 0
 
   if (quill) {
-    gp = 0
     hours = 0
     minutes = QUILL_MINUTES_PER_LEVEL * spellLevel
-    // Savant + Quill: PHB stacks poorly; Quill already sets free ink + fixed minutes.
-    // Keep minutes as Quill table (2 min/level) — Scribes feature replaces time.
   }
 
   return {
@@ -304,6 +301,42 @@ export function remainingFreeSpellbookSlots(
   wizardLevel: number,
 ): number {
   return Math.max(0, freeBookCap(wizardLevel) - countFreeSpellbookSlotsUsed(known))
+}
+
+const PAID_SPELLBOOK_ACQUISITIONS = new Set<SpellbookAcquisition>([
+  'copied',
+  'restored',
+  'backup_copy',
+])
+
+/** Paid book entries stay on the sheet when removed — they do not free research slots (UIZ-07). */
+export function isPaidSpellbookAcquisition(
+  acq: SpellbookAcquisition | null | undefined,
+): boolean {
+  return acq != null && PAID_SPELLBOOK_ACQUISITIONS.has(acq)
+}
+
+export function removeLeveledSpellFromWizardBook<
+  T extends {
+    id: string
+    level: number
+    spellbook_acquisition?: SpellbookAcquisition | null
+    prepared?: boolean
+    in_spellbook?: boolean
+  },
+>(known: T[], spellId: string): T[] {
+  const target = known.find((row) => row.id === spellId)
+  if (!target || target.level <= 0) {
+    return known.filter((row) => row.id !== spellId)
+  }
+  if (isPaidSpellbookAcquisition(target.spellbook_acquisition)) {
+    return known.map((row) =>
+      row.id === spellId
+        ? { ...row, in_spellbook: false, prepared: false }
+        : row,
+    )
+  }
+  return known.filter((row) => row.id !== spellId)
 }
 
 export type SpellbookAddPayment =

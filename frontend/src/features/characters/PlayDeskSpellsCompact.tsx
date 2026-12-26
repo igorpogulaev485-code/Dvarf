@@ -43,6 +43,7 @@ import {
   countLearnedCantrips,
   countLearnedCantripsBySlug,
   countLearnedLeveled,
+  countInSpellbookForSlug,
   countLearnedLeveledForSlug,
   countLockedFeatureCantrips,
   countPreparedLeveled,
@@ -332,7 +333,7 @@ export function PlayDeskSpellsCompact({
     const out: Record<string, number> = {}
     for (const row of learnBudgets ?? []) {
       if (row.mode === 'spellbook') {
-        out[row.slug] = countLearnedLeveledForSlug(spells.known, row.slug)
+        out[row.slug] = countInSpellbookForSlug(spells.known, row.slug)
       }
     }
     return out

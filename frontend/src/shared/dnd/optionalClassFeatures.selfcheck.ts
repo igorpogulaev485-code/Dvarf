@@ -40,7 +40,7 @@ const expected: Record<string, string[]> = {
   rogue: ['steady_aim'],
   sorcerer: ['additional_sorcerer_spells', 'sorcerous_versatility', 'magical_guidance'],
   warlock: ['eldritch_versatility', 'additional_warlock_spells'],
-  wizard: ['cantrip_formulas'],
+  wizard: ['additional_wizard_spells', 'cantrip_formulas'],
 }
 
 for (const [slug, ids] of Object.entries(expected)) {

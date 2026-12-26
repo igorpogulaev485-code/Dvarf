@@ -1263,6 +1263,9 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
             const nextInventory = items === inventory.items ? inventory : { ...inventory, items }
             const focusSpells = withSpellFocusFlags(prev.spells, items)
             const isWizard =
+              model.spellLearnBudgets?.some(
+                (row: { mode: string }) => row.mode === 'spellbook',
+              ) === true ||
               model.spellLearnBudget?.mode === 'spellbook' ||
               prev.classes.some((row) => /волшебник|wizard|маг/i.test(row.name))
             const synced = syncWizardSpellbookWithInventory({
@@ -2247,6 +2250,9 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
                 items === inventory.items ? inventory : { ...inventory, items }
               const focusSpells = withSpellFocusFlags(prev.spells, items)
               const isWizard =
+                model.spellLearnBudgets?.some(
+                (row: { mode: string }) => row.mode === 'spellbook',
+              ) === true ||
                 model.spellLearnBudget?.mode === 'spellbook' ||
                 prev.classes.some((row) => /волшебник|wizard|маг/i.test(row.name))
               const synced = syncWizardSpellbookWithInventory({

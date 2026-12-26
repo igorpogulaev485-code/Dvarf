@@ -14,6 +14,7 @@ import {
   registerBackupBook,
   rebindFoundSpellbook,
   remainingFreeSpellbookSlots,
+  removeLeveledSpellFromWizardBook,
   resolveSpellbookAddPayment,
   resolveWizardCopyMods,
   schoolMatchesSavant,
@@ -68,7 +69,7 @@ const quill = copySpellCost({
   kind: 'foreign',
   mods: { wizardlyQuill: true },
 })
-assert(quill.gp === 0, 'quill free ink')
+assert(quill.gp === 150, 'quill keeps gp (T-C33 A)')
 assert(quill.hours === 0, 'quill no hours')
 assert(quill.minutes === 6, 'quill 2 min × 3')
 assert(quill.freeInkByQuill, 'quill flag')
@@ -197,6 +198,26 @@ if (scrollPay.ok && !scrollPay.free) {
   assert(scrollPay.cost.gp === 50, 'scroll 1st = 50')
   assert(coinsToGp(scrollPay.coins) === 10, '60-50=10')
 }
+
+const paidRow = {
+  id: 'a',
+  level: 1,
+  spellbook_acquisition: 'copied' as const,
+  in_spellbook: true,
+  prepared: true,
+}
+const afterPaidRemove = removeLeveledSpellFromWizardBook([paidRow], 'a')
+assert(afterPaidRemove.length === 1 && afterPaidRemove[0]!.in_spellbook === false, 'paid remove stays')
+assert(remainingFreeSpellbookSlots(afterPaidRemove, 4) === 6 + 2 * 3, 'paid remove frees no research slot')
+
+const freeRow = {
+  id: 'b',
+  level: 1,
+  spellbook_acquisition: 'level_up' as const,
+  in_spellbook: true,
+}
+const afterFreeRemove = removeLeveledSpellFromWizardBook([freeRow], 'b')
+assert(afterFreeRemove.length === 0, 'free research row dropped')
 
 // --- archetype savant / scribes ---
 const evo = resolveWizardCopyMods({

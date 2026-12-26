@@ -18,6 +18,7 @@ import {
   markLongRestWeaponMasterySwap,
 } from '../../../shared/dnd/weaponMastery'
 import { normalizeCampaignRules } from '../../lobby/campaignRules'
+import { is2024Edition } from '../../../shared/dnd/spellBudgets2024'
 import { SorceryPointsSpendDialog } from '../SorceryPointsSpendDialog'
 import { ChannelDivinitySpendDialog } from '../ChannelDivinitySpendDialog'
 import { KiSpendDialog } from '../KiSpendDialog'
@@ -1447,6 +1448,18 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
           })
         }}
         onToast={model.onToast}
+        wizard2014ArcaneRecovery={
+          !is2024Edition(model.baseCharacter?.rules_edition ?? model.rulesEdition ?? '2014') &&
+          (model.featureDesiredResources ?? []).some((row: { id: string }) =>
+            /:arcane_recovery:/.test(row.id),
+          )
+        }
+        onOpenArcaneRecovery={() => {
+          const row = (model.featureDesiredResources ?? []).find((r: { id: string }) =>
+            /:arcane_recovery:/.test(r.id),
+          )
+          if (row) model.setArcaneRecoverySpendId(row.id)
+        }}
         onClose={() => {
           model.setRestOpen(false)
           model.setRestPreferKind?.(null)

@@ -133,6 +133,10 @@ import {
   sorcerer2014LevelUpStepReady,
 } from './Sorcerer2014LevelUpPickers'
 import {
+  Wizard2014LevelUpPickers,
+  wizard2014LevelUpStepReady,
+} from './Wizard2014LevelUpPickers'
+import {
   Druid2014LevelUpPickers,
   druidCantripVersatilityStepComplete,
 } from './Druid2014LevelUpPickers'
@@ -1113,6 +1117,11 @@ export function GuidedWizardDialog({
       ? warlock2014LevelUpStepReady(step, featurePicks)
       : false
 
+  const wizardLevelUpReady =
+    step?.kind === 'wizard_cantrip_gain'
+      ? wizard2014LevelUpStepReady(step, featurePicks)
+      : false
+
   const metamagicLimit =
     step?.kind === 'metamagic_picks'
       ? metamagicKnownLimit2024(step.classLevel)
@@ -1184,14 +1193,16 @@ export function GuidedWizardDialog({
                         ? !sorcererLevelUpReady
                         : step?.kind === 'druid_cantrip_versatility'
                           ? !druidCantripVersatilityReady
-                          : step?.kind === 'warlock_cantrip_gain' ||
+                        : step?.kind === 'warlock_cantrip_gain' ||
                               step?.kind === 'warlock_leveled_known' ||
                               step?.kind === 'warlock_invocation_gain' ||
                               step?.kind === 'warlock_spell_swap' ||
                               step?.kind === 'warlock_invocation_swap' ||
                               step?.kind === 'eldritch_versatility'
-                            ? !warlockLevelUpReady
-                    : step?.kind === 'metamagic_picks'
+                          ? !warlockLevelUpReady
+                          : step?.kind === 'wizard_cantrip_gain'
+                            ? !wizardLevelUpReady
+                            : step?.kind === 'metamagic_picks'
                     ? !metamagicReady
                     : step?.kind === 'invocation_picks'
                       ? !invocationReady
@@ -1390,6 +1401,16 @@ export function GuidedWizardDialog({
         return
       }
       onToast?.('Чародей: заклинания обновлены')
+      onAdvance(index + 1)
+      return
+    }
+
+    if (step.kind === 'wizard_cantrip_gain') {
+      if (!wizardLevelUpReady) {
+        onToast?.('Выбери заговор волшебника')
+        return
+      }
+      onToast?.('Волшебник: заговор записан')
       onAdvance(index + 1)
       return
     }
@@ -1930,6 +1951,15 @@ export function GuidedWizardDialog({
         step.kind === 'warlock_invocation_swap' ||
         step.kind === 'eldritch_versatility' ? (
           <Warlock2014LevelUpPickers
+            step={step}
+            edition={edition}
+            featurePicks={featurePicks}
+            onFeaturePicksChange={onFeaturePicksChange}
+            knownSpells={knownSpells}
+          />
+        ) : null}
+        {step.kind === 'wizard_cantrip_gain' ? (
+          <Wizard2014LevelUpPickers
             step={step}
             edition={edition}
             featurePicks={featurePicks}

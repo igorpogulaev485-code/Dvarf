@@ -25,6 +25,9 @@ export const SORCERER_PHB_WEAPONS = [
   'Лёгкий арбалет',
 ] as const
 
+/** PHB wizard weapons — not all simple weapons (C-111). */
+export const WIZARD_PHB_WEAPONS = [...SORCERER_PHB_WEAPONS] as const
+
 export const DRUID_PHB_WEAPONS = [
   'Дубинка',
   'Кинжал',
@@ -825,14 +828,18 @@ export const CLASS_EQUIPMENT_LINES: Record<string, ClassEquipmentLine[]> = {
     },
     {
       id: 'focus',
-      labelRu: 'Фокус компонентов',
+      labelRu: 'Магическая фокусировка',
       options: [
         {
           id: 'pouch',
-          labelRu: 'Сумка с компонентами',
-          items: [item('Сумка с компонентами')],
+          labelRu: 'Мешочек с компонентами',
+          items: [item('Мешочек с компонентами')],
         },
-        { id: 'arcane', labelRu: 'Магический фокус', items: [item('Магический фокус')] },
+        {
+          id: 'arcane',
+          labelRu: 'Магическая фокусировка',
+          items: [item('Магическая фокусировка')],
+        },
       ],
     },
     {
@@ -842,8 +849,8 @@ export const CLASS_EQUIPMENT_LINES: Record<string, ClassEquipmentLine[]> = {
         { id: 'scholar', labelRu: 'Набор учёного', items: [item('Набор учёного')] },
         {
           id: 'explorer',
-          labelRu: 'Набор исследователя',
-          items: [item('Набор исследователя')],
+          labelRu: 'Набор путешественника',
+          items: [item('Набор путешественника')],
         },
       ],
     },
@@ -1346,7 +1353,8 @@ export const CLASS_GRANT_DEFS: Record<string, ClassGrantDef> = {
     start: pkg({
       saves: ['int', 'wis'],
       armor: [],
-      weapons: ['simple'],
+      weapons: [],
+      weaponExtras: [...WIZARD_PHB_WEAPONS],
       skillChoices: {
         count: 2,
         from: [
