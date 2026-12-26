@@ -127,10 +127,12 @@ function ChipRow({
           data-own-more=""
           className="ownership-summary__more-wrap"
           style={overflow.length === 0 ? { display: 'none' } : undefined}
+          onPointerDown={(event) => event.stopPropagation()}
           onClick={(event: MouseEvent) => event.stopPropagation()}
           onKeyDown={(event: KeyboardEvent) => event.stopPropagation()}
         >
           <DetailsMenu
+            onClick={(event) => event.stopPropagation()}
             className="ownership-summary__more"
             summaryClassName="ownership-summary__more-btn"
             panelClassName="ownership-summary__more-panel"
@@ -172,7 +174,13 @@ export function OwnershipSummary({
     },
   ]
 
+  function openEditorUnlessMoreMenu(event: MouseEvent<HTMLElement>) {
+    if ((event.target as HTMLElement).closest('[data-own-more]')) return
+    onOpen()
+  }
+
   function onBodyKey(event: KeyboardEvent<HTMLDivElement>) {
+    if ((event.target as HTMLElement).closest('[data-own-more]')) return
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       onOpen()
@@ -198,7 +206,7 @@ export function OwnershipSummary({
         className="ownership-summary__body"
         role="button"
         tabIndex={0}
-        onClick={onOpen}
+        onClick={openEditorUnlessMoreMenu}
         onKeyDown={onBodyKey}
         aria-label="Открыть редактор владений"
       >
