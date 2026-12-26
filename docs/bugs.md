@@ -1,5 +1,13 @@
 # Creed20 / Dvarf — реестр багов
 
+## Deploy workflow: alembic `b14cler01` на VPS (2026-12-26)
+
+- Где: GitHub Actions Deploy, run #132, коммит `2db928ed` (`main` после #651); job «Выкладка на Timeweb», шаг «Доставка, миграции, перезапуск» (`alembic upgrade head` на сервере).
+- Симптом: после успешной миграции `b14barb01` падение на `b14cler01` с `RuntimeError: missing arcane_mastery_6`; verify (pytest, фронт, одна голова Alembic) прошёл.
+- Ожидание: валидация пака жреца 2014 перед SQL не ломает продовую миграцию; при ошибке миграции старые контейнеры остаются (так и было).
+- Причина: `_load_cleric_pack()` искал `arcane_mastery_6…9` в корневом `features`, а в `cleric_2014.json` они лежат в `subclasses.arcana_domain`.
+- Статус: правка валидации в `b14cler01` (читать домен Магии).
+
 ## Волна классов 2014 — закрыта в `main` (2026-12-26)
 
 Сверка с `origin/main` `1d6a54d8` (после #650). Журнал PR #627–#650: [`docs/changelog/classes2014-fixes.md`](changelog/classes2014-fixes.md). Повторная проверка после Deploy: [`docs/retest-after-deploy-classes2014-wave.md`](retest-after-deploy-classes2014-wave.md). На creed20.tech **ещё не выкладывалось**, пока Игорь не запустит workflow Deploy.
