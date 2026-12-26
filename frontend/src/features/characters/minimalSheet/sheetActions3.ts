@@ -648,6 +648,7 @@ export function installSheetActions3(model: SheetModel) {
         className: leveledRow.name,
         classLevel: leveledRow.level,
         featurePicks: model.draft.featurePicks,
+        subclassSlug: model.subclassSlugByEntryId[leveledRow.id] ?? null,
       })
       if (
         !hasSubclass[leveledRow.id] &&

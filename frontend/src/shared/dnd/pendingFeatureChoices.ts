@@ -116,6 +116,14 @@ export type GuidedWizardStep =
     }
   | {
       id: string
+      kind: 'sorcerer_origin_spell_swap'
+      classEntryId: string
+      className: string
+      classLevel: number
+      originPackSlug: 'aberrant_mind' | 'clockwork_soul'
+    }
+  | {
+      id: string
       kind: 'sorcerous_versatility'
       classEntryId: string
       className: string

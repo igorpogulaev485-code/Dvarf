@@ -19,11 +19,22 @@ import {
   type SorcererCantripGainLevel2014,
 } from './sorcererLevelUp2014'
 import { TCE_ADDITIONAL_SORCERER_SPELLS_FEATURE_ID } from '../../shared/dnd/tceAdditionalSorcererSpells'
+import { spellSchoolLabelRu } from '../../shared/dnd/spellCatalog'
 import { Field, Stack, Text } from '../../ui'
+import {
+  isOriginManagedSpellForPack,
+  isSorcererOriginSpellSwapComplete,
+  originPackLabelRu,
+  originSpellKeyFromSheetId,
+  originSpellOptionsForSwap,
+  originSwapSchoolsForPack,
+  sorcererOriginSpellSwapFeatureId,
+} from './sorcererOriginSpellSwap2014'
 
 type SorcererStep =
   | Extract<GuidedWizardStep, { kind: 'sorcerer_cantrip_gain' }>
   | Extract<GuidedWizardStep, { kind: 'sorcerer_leveled_known' }>
+  | Extract<GuidedWizardStep, { kind: 'sorcerer_origin_spell_swap' }>
   | Extract<GuidedWizardStep, { kind: 'sorcerer_spell_swap' }>
   | Extract<GuidedWizardStep, { kind: 'sorcerous_versatility' }>
 
@@ -47,6 +58,13 @@ export function sorcerer2014LevelUpStepReady(
   if (step.kind === 'sorcerer_leveled_known') {
     return Boolean(
       getFeaturePick(featurePicks, step.classEntryId, sorcererLeveledGainFeatureId(step.classLevel)),
+    )
+  }
+  if (step.kind === 'sorcerer_origin_spell_swap') {
+    return isSorcererOriginSpellSwapComplete(
+      featurePicks,
+      step.classEntryId,
+      step.classLevel,
     )
   }
   if (step.kind === 'sorcerer_spell_swap') {
@@ -199,6 +217,90 @@ export function Sorcerer2014LevelUpPickers({
             ))}
           </select>
         </Field>
+      </Stack>
+    )
+  }
+
+  if (step.kind === 'sorcerer_origin_spell_swap') {
+    const pack = step.originPackSlug
+    const fid = sorcererOriginSpellSwapFeatureId(step.classLevel)
+    const originSpells = knownSpells.filter(
+      (spell) =>
+        spell.class_entry_id === step.classEntryId &&
+        isOriginManagedSpellForPack(spell, pack),
+    )
+    const schools = originSwapSchoolsForPack(pack)
+    const schoolHint = schools.map((s) => spellSchoolLabelRu(s)).join(' / ')
+    const fromSpell = originSpells.find((spell) => spell.id === swapFrom) ?? null
+    const fromKey = fromSpell ? originSpellKeyFromSheetId(fromSpell, pack) : null
+    const fromLevel = fromSpell?.level ?? -1
+    const toOptions =
+      fromKey && fromLevel >= 0
+        ? originSpellOptionsForSwap({
+            catalog,
+            pack,
+            spellLevel: fromLevel,
+            knownSlugs,
+            replacingSlug: fromSpell?.catalog_id ? String(fromSpell.catalog_id) : null,
+            additionalSorcererSpellsOn: additionalOn,
+          })
+        : []
+    return (
+      <Stack gap={8}>
+        <Text>
+          {originPackLabelRu(pack)}: замена одного заклинания происхождения (тот же круг, список
+          чародея, школы: {schoolHint}).
+        </Text>
+        <Text tone="muted">Можно пропустить, если замена не нужна.</Text>
+        <Field label="Снять с листа происхождения">
+          <select
+            className="play-select"
+            value={swapFrom}
+            onChange={(e) => {
+              setSwapFrom(e.target.value)
+              setSwapTo('')
+            }}
+          >
+            <option value="">—</option>
+            {originSpells.map((spell) => (
+              <option key={spell.id} value={spell.id}>
+                {spell.name}
+                {spell.level > 0 ? ` · ${spell.level} ур.` : ' · заговор'}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Добавить вместо">
+          <select
+            className="play-select"
+            value={swapTo}
+            disabled={!fromKey}
+            onChange={(e) => setSwapTo(e.target.value)}
+          >
+            <option value="">—</option>
+            {toOptions.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <button
+          type="button"
+          className="sheet-chip"
+          onClick={() =>
+            onFeaturePicksChange(
+              setSorcererLevelUpPick(
+                featurePicks,
+                step.classEntryId,
+                fid,
+                fromKey && swapTo ? `${fromKey}>${swapTo}` : 'skip',
+              ),
+            )
+          }
+        >
+          {fromKey && swapTo ? 'Зафиксировать замену' : 'Пропустить замену'}
+        </button>
       </Stack>
     )
   }

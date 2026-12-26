@@ -25,7 +25,14 @@ import {
   type LunarPhase,
   type OriginSpellRow,
 } from '../../shared/dnd/pack04SorcererWarlock'
-import { enrichAlwaysPreparedSheetSpell } from './alwaysPreparedSpellEnrichment'
+import {
+  enrichAlwaysPreparedSheetSpell,
+  withBundledRules,
+} from './alwaysPreparedSpellEnrichment'
+import {
+  collectOriginSpellOverrides,
+  defaultOriginKeyFromRowName,
+} from './sorcererOriginSpellSwap2014'
 import {
   asAlwaysPreparedSpell,
   createSheetSpell,
@@ -106,6 +113,7 @@ function materialize(
   row: OriginSpellRow,
   existing: SheetSpell | undefined,
   grant: SheetSpell['grant_cast'] | null,
+  catalogSlugOverride?: string | null,
 ): SheetSpell {
   const key = spellKeyFromName(row.name)
   const id = subclassSpellId(classEntryId, slug, key || row.name)
@@ -119,7 +127,7 @@ function materialize(
       id,
       name: keepName,
       level: row.level,
-      catalog_id: existing?.catalog_id ?? null,
+      catalog_id: catalogSlugOverride ?? existing?.catalog_id ?? null,
       class_slug: 'sorcerer',
       class_entry_id: classEntryId,
     },
@@ -130,7 +138,13 @@ function materialize(
       class_entry_id: classEntryId,
     },
   )
-  const enriched = enrichAlwaysPreparedSheetSpell(base, row.name)
+  let enriched = enrichAlwaysPreparedSheetSpell(base, row.name)
+  if (catalogSlugOverride) {
+    enriched = withBundledRules({
+      ...enriched,
+      catalog_id: catalogSlugOverride,
+    })
+  }
   if (!grant) {
     if (!enriched.grant_cast) return enriched
     const { grant_cast: _drop, ...rest } = enriched
@@ -334,10 +348,19 @@ export function syncSorcererOriginSpells<T extends GrantRow>(input: {
       grantPicks: grant?.picks,
     })
     const classLevel = Math.min(20, Math.max(1, Math.floor(row.level)))
+    const originOverrides = collectOriginSpellOverrides({
+      featurePicks,
+      classEntryId: row.id,
+      throughLevel: classLevel,
+    })
     for (const item of rowsForOrigin({ slug, classLevel, affinity, phase })) {
       const key = spellKeyFromName(item.row.name)
       const id = subclassSpellId(row.id, item.packSlug, key || item.row.name)
       const existing = input.spells.known.find((spell) => spell.id === id)
+      const overrideSlug =
+        originOverrides[key] ??
+        originOverrides[defaultOriginKeyFromRowName(item.row.name)] ??
+        null
       const grantCast = item.grant
         ? lunarGrant(item.row, phase, classLevel, existing)
         : null
@@ -351,6 +374,7 @@ export function syncSorcererOriginSpells<T extends GrantRow>(input: {
         item.row,
         existing,
         item.grant && item.row.level === 1 ? grantCast : null,
+        overrideSlug,
       )
       known.push(created)
     }

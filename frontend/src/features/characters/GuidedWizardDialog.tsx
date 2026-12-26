@@ -1084,6 +1084,7 @@ export function GuidedWizardDialog({
   const sorcererLevelUpReady =
     step?.kind === 'sorcerer_cantrip_gain' ||
     step?.kind === 'sorcerer_leveled_known' ||
+    step?.kind === 'sorcerer_origin_spell_swap' ||
     step?.kind === 'sorcerer_spell_swap' ||
     step?.kind === 'sorcerous_versatility'
       ? sorcerer2014LevelUpStepReady(step, featurePicks)
@@ -1154,6 +1155,7 @@ export function GuidedWizardDialog({
                       ? !blessedWarriorReady
                       : step?.kind === 'sorcerer_cantrip_gain' ||
                           step?.kind === 'sorcerer_leveled_known' ||
+                          step?.kind === 'sorcerer_origin_spell_swap' ||
                           step?.kind === 'sorcerer_spell_swap' ||
                           step?.kind === 'sorcerous_versatility'
                         ? !sorcererLevelUpReady
@@ -1347,6 +1349,7 @@ export function GuidedWizardDialog({
     if (
       step.kind === 'sorcerer_cantrip_gain' ||
       step.kind === 'sorcerer_leveled_known' ||
+      step.kind === 'sorcerer_origin_spell_swap' ||
       step.kind === 'sorcerer_spell_swap' ||
       step.kind === 'sorcerous_versatility'
     ) {
@@ -1858,6 +1861,7 @@ export function GuidedWizardDialog({
         ) : null}
         {step.kind === 'sorcerer_cantrip_gain' ||
         step.kind === 'sorcerer_leveled_known' ||
+        step.kind === 'sorcerer_origin_spell_swap' ||
         step.kind === 'sorcerer_spell_swap' ||
         step.kind === 'sorcerous_versatility' ? (
           <Sorcerer2014LevelUpPickers

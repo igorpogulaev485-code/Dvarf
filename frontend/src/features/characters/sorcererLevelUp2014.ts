@@ -14,6 +14,11 @@ import type { FeatSpellCatalogRow } from '../../shared/dnd/featSpellListOptions'
 import { enrichAlwaysPreparedSheetSpell } from './alwaysPreparedSpellEnrichment'
 import { createSheetSpell, type SpellsState } from './spells'
 import { sorcerer2014SpellOnClassList } from '../../shared/dnd/tceAdditionalSorcererSpells'
+import {
+  isSorcererOriginSpellSwapComplete,
+  sorcererOriginPackFromSubclass,
+  type SorcererOriginPackSlug,
+} from './sorcererOriginSpellSwap2014'
 
 const SORCERER_CANTRIPS: number[] = [
   4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
@@ -105,6 +110,22 @@ function sorcererLeveledStep(input: {
   }
 }
 
+function sorcererOriginSwapStep(input: {
+  classEntryId: string
+  className: string
+  classLevel: number
+  originPackSlug: SorcererOriginPackSlug
+}): Extract<GuidedWizardStep, { kind: 'sorcerer_origin_spell_swap' }> {
+  return {
+    id: `sorcerer-origin-swap-${input.classLevel}:${input.classEntryId}`,
+    kind: 'sorcerer_origin_spell_swap',
+    classEntryId: input.classEntryId,
+    className: input.className.trim() || 'Чародей',
+    classLevel: input.classLevel,
+    originPackSlug: input.originPackSlug,
+  }
+}
+
 function sorcererSwapStep(input: {
   classEntryId: string
   className: string
@@ -140,6 +161,7 @@ export function withSorcererLevelUpSteps(
     className: string
     classLevel: number
     featurePicks: FeaturePicksState
+    subclassSlug?: string | null
   },
 ): GuidedWizardStep[] {
   if (!isSorcererClassName(input.className)) return steps
@@ -179,6 +201,29 @@ export function withSorcererLevelUpSteps(
       )
       if (!has) {
         next = [...next, sorcererCantripStep({ ...input, gainLevel })]
+      }
+    }
+  }
+
+  const originPack = sorcererOriginPackFromSubclass(input.subclassSlug)
+  if (level >= 2 && originPack) {
+    if (
+      !isSorcererOriginSpellSwapComplete(input.featurePicks, input.classEntryId, level)
+    ) {
+      const has = next.some(
+        (row) =>
+          row.kind === 'sorcerer_origin_spell_swap' &&
+          row.classEntryId === input.classEntryId &&
+          row.classLevel === level,
+      )
+      if (!has) {
+        next = [
+          ...next,
+          sorcererOriginSwapStep({
+            ...input,
+            originPackSlug: originPack,
+          }),
+        ]
       }
     }
   }
