@@ -274,6 +274,7 @@ export type ParsedSpellCatalog = {
   concentration: boolean
   ritual: boolean
   classes: string[]
+  tce_additional_classes: string[]
   subclasses: SpellSubclassRef[]
   attack_or_save: string
   damage: string
@@ -309,6 +310,7 @@ export function parseSpellCatalogData(data: Record<string, unknown> | null | und
     concentration: readBool(row.concentration),
     ritual: readBool(row.ritual),
     classes: readStringList(row.classes),
+    tce_additional_classes: readStringList(row.tce_additional_classes),
     subclasses: readSubclasses(row.subclasses) ?? [],
     attack_or_save: readString(row.attack_or_save) ?? readString(row.save) ?? '',
     damage: readString(row.damage) ?? '',

@@ -113,6 +113,16 @@
       "source_book": "tcoe"
     },
     {
+      "id": "additional_cleric_spells",
+      "level": 1,
+      "name_ru": "Дополнительные заклинания жреца",
+      "name_en": "Additional Cleric Spells",
+      "summary_ru": "TCE (опционально): расширяет список заклинаний жреца (Аура живучести, Аура жизни, Покров духа, Призыв духа небожителя, Солнечный луч, Солнечный ожог, Круг силы, Защита от смерти).",
+      "kind": "passive",
+      "optional": true,
+      "source_book": "tcoe"
+    },
+    {
       "id": "destroy_undead",
       "level": 5,
       "name_ru": "Уничтожение нежити",
@@ -335,6 +345,14 @@
     ],
     "life_domain": [
       {
+        "id": "bonus_proficiency",
+        "level": 1,
+        "name_ru": "Бонусное владение",
+        "name_en": "Bonus Proficiency",
+        "summary_ru": "С 1 уровня, когда ты выбираешь этот домен, ты получаешь владение указанными доспехами и/или оружием (см. грант домена).",
+        "kind": "passive"
+      },
+      {
         "id": "disciple_of_life",
         "level": 1,
         "name_ru": "Ученик жизни",
@@ -497,15 +515,8 @@
         "level": 17,
         "name_ru": "Корона света",
         "name_en": "Corona of Light",
-        "summary_ru": "Действием: аура яркого света 60 фт.; враги с помехой на спас от огненных/лучистых твоих заклинаний.",
+        "summary_ru": "Действием на 1 минуту: аура яркого света 60 фт.; враги с помехой на спас от огненных/лучистых твоих заклинаний. Без лимита использований.",
         "kind": "action",
-        "resource": {
-          "uses": 1,
-          "recharge": "long_rest",
-          "pool_id": "corona_of_light",
-          "pool_name_ru": "Корона света",
-          "track": "spend"
-        },
         "scale": {
           "label_ru": "Аура",
           "by_level": {
@@ -515,6 +526,14 @@
       }
     ],
     "nature_domain": [
+      {
+        "id": "bonus_proficiency",
+        "level": 1,
+        "name_ru": "Бонусное владение",
+        "name_en": "Bonus Proficiency",
+        "summary_ru": "С 1 уровня, когда ты выбираешь этот домен, ты получаешь владение указанными доспехами и/или оружием (см. грант домена).",
+        "kind": "passive"
+      },
       {
         "id": "acolyte_of_nature",
         "level": 1,
@@ -615,6 +634,14 @@
       }
     ],
     "tempest_domain": [
+      {
+        "id": "bonus_proficiency",
+        "level": 1,
+        "name_ru": "Бонусное владение",
+        "name_en": "Bonus Proficiency",
+        "summary_ru": "С 1 уровня, когда ты выбираешь этот домен, ты получаешь владение: тяжёлые доспехи и воинское оружие.",
+        "kind": "passive"
+      },
       {
         "id": "wrath_of_the_storm",
         "level": 1,
@@ -771,6 +798,14 @@
     ],
     "war_domain": [
       {
+        "id": "bonus_proficiency",
+        "level": 1,
+        "name_ru": "Бонусное владение",
+        "name_en": "Bonus Proficiency",
+        "summary_ru": "С 1 уровня, когда ты выбираешь этот домен, ты получаешь владение: тяжёлые доспехи и воинское оружие.",
+        "kind": "passive"
+      },
+      {
         "id": "war_priest",
         "level": 1,
         "name_ru": "Жрец войны",
@@ -852,6 +887,14 @@
       }
     ],
     "death_domain": [
+      {
+        "id": "bonus_proficiency",
+        "level": 1,
+        "name_ru": "Бонусное владение",
+        "name_en": "Bonus Proficiency",
+        "summary_ru": "С 1 уровня, когда ты выбираешь этот домен, ты получаешь владение: воинское оружие.",
+        "kind": "passive"
+      },
       {
         "id": "reaper",
         "level": 1,
@@ -950,7 +993,7 @@
         "level": 2,
         "name_ru": "Канал: Чародейское изгнание",
         "name_en": "Channel Divinity: Arcane Abjuration",
-        "summary_ru": "Действием (тратит канал): изгнать небожителя/элементаля/фею/исчадие (как Изгнание нежити). С 5 ур. — банш при провале по КР.",
+        "summary_ru": "Действием (тратит канал): изгнание небожителя, элементаля, феи или исчадия (как Изгнание нежити). С 5 ур.: при провале существо с КР не выше половины бонуса мастерства (5 ур. — ½, 8 — 1, 11 — 2, 14 — 3, 17 — 4) изгоняется на свой родной план.",
         "kind": "action",
         "resource": {
           "uses": 1,
@@ -994,31 +1037,71 @@
         }
       },
       {
-        "id": "arcane_mastery",
+        "id": "arcane_mastery_6",
         "level": 17,
-        "name_ru": "Мастерство тайной магии",
+        "name_ru": "Мастерство тайной магии (6 круг)",
         "name_en": "Arcane Mastery",
-        "summary_ru": "Выбери по одному заклинанию волшебника 6/7/8/9 круга — всегда подготовлены, считаются заклинаниями жреца.",
+        "summary_ru": "Выбери одно заклинание волшебника 6 круга — всегда подготовлено, считается заклинанием жреца.",
         "kind": "passive",
         "choice": {
-          "id": "arcane_mastery_picks",
-          "label_ru": "Заклинания волшебника (всегда подготовлены)",
-          "options": [
-            "wizard_6th",
-            "wizard_7th",
-            "wizard_8th",
-            "wizard_9th"
-          ]
-        },
-        "scale": {
-          "label_ru": "Круги",
-          "by_level": {
-            "17": "по одному 6/7/8/9"
-          }
+          "id": "arcane_mastery_6_pick",
+          "label_ru": "Заклинание волшебника 6 круга",
+          "max_picks": 1,
+          "options_from": "cleric_arcane_mastery_wizard_6"
+        }
+      },
+      {
+        "id": "arcane_mastery_7",
+        "level": 17,
+        "name_ru": "Мастерство тайной магии (7 круг)",
+        "name_en": "Arcane Mastery",
+        "summary_ru": "Выбери одно заклинание волшебника 7 круга — всегда подготовлено, считается заклинанием жреца.",
+        "kind": "passive",
+        "choice": {
+          "id": "arcane_mastery_7_pick",
+          "label_ru": "Заклинание волшебника 7 круга",
+          "max_picks": 1,
+          "options_from": "cleric_arcane_mastery_wizard_7"
+        }
+      },
+      {
+        "id": "arcane_mastery_8",
+        "level": 17,
+        "name_ru": "Мастерство тайной магии (8 круг)",
+        "name_en": "Arcane Mastery",
+        "summary_ru": "Выбери одно заклинание волшебника 8 круга — всегда подготовлено, считается заклинанием жреца.",
+        "kind": "passive",
+        "choice": {
+          "id": "arcane_mastery_8_pick",
+          "label_ru": "Заклинание волшебника 8 круга",
+          "max_picks": 1,
+          "options_from": "cleric_arcane_mastery_wizard_8"
+        }
+      },
+      {
+        "id": "arcane_mastery_9",
+        "level": 17,
+        "name_ru": "Мастерство тайной магии (9 круг)",
+        "name_en": "Arcane Mastery",
+        "summary_ru": "Выбери одно заклинание волшебника 9 круга — всегда подготовлено, считается заклинанием жреца.",
+        "kind": "passive",
+        "choice": {
+          "id": "arcane_mastery_9_pick",
+          "label_ru": "Заклинание волшебника 9 круга",
+          "max_picks": 1,
+          "options_from": "cleric_arcane_mastery_wizard_9"
         }
       }
     ],
     "forge_domain": [
+      {
+        "id": "bonus_proficiency",
+        "level": 1,
+        "name_ru": "Бонусное владение",
+        "name_en": "Bonus Proficiency",
+        "summary_ru": "С 1 уровня, когда ты выбираешь этот домен, ты получаешь владение указанными доспехами и/или оружием (см. грант домена).",
+        "kind": "passive"
+      },
       {
         "id": "blessing_of_the_forge",
         "level": 1,
@@ -1087,7 +1170,7 @@
         "scale": {
           "label_ru": "Пока в тяжёлом доспехе",
           "by_level": {
-            "17": "сопр. огню; иммун. к немаг. физ."
+            "17": "иммун. к огню; сопр. дроб./кол./руб. в тяж. доспехе"
           }
         }
       }
@@ -1129,7 +1212,7 @@
         "level": 2,
         "name_ru": "Канал: Путь в могилу",
         "name_en": "Channel Divinity: Path to the Grave",
-        "summary_ru": "Действием (тратит канал): проклятие — следующее попадание по цели до конца твоего хода критично уязвимо ко всему урону этой атаки.",
+        "summary_ru": "Действием (тратит канал): проклятие до конца твоего следующего хода; попадание твоей атаки или атаки союзника по цели делает её уязвимой к урону этой атаки.",
         "kind": "action",
         "resource": {
           "uses": 1,
@@ -1180,17 +1263,25 @@
         "level": 17,
         "name_ru": "Хранитель душ",
         "name_en": "Keeper of Souls",
-        "summary_ru": "Когда видимое существо в 60 фт. умирает: ты или союзник в 60 фт. получает хиты = ур. жреца (1×/ход).",
+        "summary_ru": "Когда видимое существо в 60 фт. умирает: ты или союзник в 60 фт. получаете хиты, равные числу костей хитов умершего существа (раз в ход).",
         "kind": "passive",
         "scale": {
           "label_ru": "При смерти в 60 фт.",
           "by_level": {
-            "17": "ты/союзник получают хиты = ур. жреца (1×/ход)"
+            "17": "хиты = кости хитов умершего (1×/ход)"
           }
         }
       }
     ],
     "order_domain": [
+      {
+        "id": "bonus_proficiency",
+        "level": 1,
+        "name_ru": "Бонусное владение",
+        "name_en": "Bonus Proficiency",
+        "summary_ru": "С 1 уровня, когда ты выбираешь этот домен, ты получаешь владение указанными доспехами и/или оружием (см. грант домена).",
+        "kind": "passive"
+      },
       {
         "id": "voice_of_authority",
         "level": 1,
@@ -1358,6 +1449,14 @@
       }
     ],
     "twilight_domain": [
+      {
+        "id": "bonus_proficiency",
+        "level": 1,
+        "name_ru": "Бонусное владение",
+        "name_en": "Bonus Proficiency",
+        "summary_ru": "С 1 уровня, когда ты выбираешь этот домен, ты получаешь владение: тяжёлые доспехи и воинское оружие.",
+        "kind": "passive"
+      },
       {
         "id": "eyes_of_night",
         "level": 1,

@@ -645,6 +645,109 @@ export function readAppliedClassGrants(raw: unknown): AppliedClassGrant[] {
  * the category «Простое» plus a scimitar are rewritten to the ten-weapon list.
  * Simple stays if another class or subclass still grants the category.
  */
+/**
+ * After subclass grants (heavy armor / martial weapon), auto-wear cleric starting
+ * armor and fix warhammer line when the item was materialized before proficiencies.
+ */
+export function reconcileClericStartingGearAfterSubclass(input: {
+  draft: ClassGrantDraftSlice
+  classPicksByEntry: Record<string, ClassGrantPicks>
+  primaryClassEntryId: string
+}): ClassGrantDraftSlice {
+  const grant = input.draft.classGrants.find(
+    (row) =>
+      row.classEntryId === input.primaryClassEntryId &&
+      row.slug === 'cleric' &&
+      row.mode === 'start',
+  )
+  if (!grant) return input.draft
+
+  let inventory = input.draft.inventory
+  let weapons = [...input.draft.weapons]
+  const armorProf = input.draft.identity.armor
+  let changed = false
+
+  for (const itemId of grant.equipmentItemIds) {
+    const item = inventory.items.find((row) => row.id === itemId)
+    if (!item || item.equipped) continue
+    if (
+      item.armor_kind === 'light' ||
+      item.armor_kind === 'medium' ||
+      item.armor_kind === 'heavy' ||
+      item.armor_kind === 'shield'
+    ) {
+      if (canWearArmor(item.armor_kind, armorProf)) {
+        inventory = {
+          ...inventory,
+          items: equipInventoryItem(inventory.items, itemId, true),
+        }
+        changed = true
+      }
+    }
+  }
+
+  const picks = input.classPicksByEntry[input.primaryClassEntryId]
+  const weaponLine = picks?.equipmentLinePicks?.weapon
+  if (weaponLine?.optionId === 'warhammer') {
+    const hammerPreset = findWeaponPreset('Боевой молот')
+    const maceRow = inventory.items.find(
+      (row) =>
+        grant.equipmentItemIds.includes(row.id) &&
+        /^булава$/i.test(row.name.trim()),
+    )
+    const hasHammer = inventory.items.some((row) =>
+      /боевой\s+молот/i.test(row.name),
+    )
+    if (hammerPreset && maceRow && !hasHammer) {
+      inventory = {
+        ...inventory,
+        items: inventory.items.map((row) =>
+          row.id === maceRow.id
+            ? {
+                ...row,
+                name: hammerPreset.labelRu,
+                weapon_grip: resolveWeaponGrip({ name: hammerPreset.labelRu }),
+              }
+            : row,
+        ),
+      }
+      weapons = weapons.filter(
+        (attack) =>
+          !(
+            attack.inventory_item_id === maceRow.id &&
+            /^булава$/i.test(attack.name.trim())
+          ),
+      )
+      const built = buildStartingWeaponAttacks({
+        name: hammerPreset.labelRu,
+        qty: maceRow.qty,
+        makeId: (index, cardCount) =>
+          classEquipmentAttackIdAt(
+            input.primaryClassEntryId,
+            maceRow.id,
+            index,
+            cardCount,
+          ),
+        inventoryItemId: maceRow.id,
+        held: false,
+      })
+      const withProf = built.attacks.map((attack) => ({
+        ...attack,
+        is_proficient: isWeaponProficient({
+          name: attack.name,
+          weapons: input.draft.identity.weapons,
+        }),
+      }))
+      weapons.push(...withProf)
+      weapons = mergeStartingWeaponAttacksByIdentity(weapons)
+      changed = true
+    }
+  }
+
+  if (!changed) return input.draft
+  return { ...input.draft, inventory, weapons }
+}
+
 export function reconcileDruidStartWeapons(input: {
   classGrants: AppliedClassGrant[]
   subclassWeaponKeys?: WeaponProfKey[]

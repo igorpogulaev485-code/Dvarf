@@ -22,6 +22,7 @@ import {
   characterSpellListSlugs,
   countThirdCasterAnySchoolSpells,
   highestSpellSlotLevel,
+  resolveClassCasterSlug,
   resolveSpellLearnBudget,
   suggestSpellcastingFromClasses,
   thirdCasterAnySchoolSlots,
@@ -40,6 +41,11 @@ import {
   magicalSecretsOffListHintRu2024,
 } from '../../shared/dnd/bard2024Features'
 import { ensureBardSpells2024, isOffBardList2024 } from './bardSpellCatalog2024'
+import {
+  TCE_ADDITIONAL_CLERIC_SPELLS_FEATURE_ID,
+  cleric2014SpellOnClassList,
+  isTceAdditionalClericSpellSlug2014,
+} from '../../shared/dnd/tceAdditionalClericSpells'
 import {
   catalogEntryClasses,
   catalogEntryLevel,
@@ -603,6 +609,26 @@ export function GrimoireDialog({
         ) {
           return false
         }
+        if (isTceAdditionalClericSpellSlug2014(entry.slug)) {
+          const clericEntry = (classes ?? []).find(
+            (row) => resolveClassCasterSlug(row.name) === 'cleric',
+          )
+          if (clericEntry) {
+            const picks = featurePicks ?? { values: {} }
+            const additionalOn =
+              getFeaturePick(picks, clericEntry.id, TCE_ADDITIONAL_CLERIC_SPELLS_FEATURE_ID) === 'on'
+            if (
+              !cleric2014SpellOnClassList({
+                spellSlug: entry.slug,
+                classes: parsed.classes,
+                tceAdditionalClasses: parsed.tce_additional_classes,
+                additionalClericSpellsOn: additionalOn,
+              })
+            ) {
+              return false
+            }
+          }
+        }
       } else {
         const onList = access.classSlugs.some((slug) => {
           const shelf = shelves.find((row) => row.slug === slug)
@@ -644,6 +670,8 @@ export function GrimoireDialog({
     wizardSubclassSlug,
     allowedSources,
     knownCatalogIds,
+    featurePicks,
+    classes,
   ])
 
   const filtered = useMemo(() => {

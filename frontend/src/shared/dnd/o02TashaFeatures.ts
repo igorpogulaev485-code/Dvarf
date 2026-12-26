@@ -143,9 +143,6 @@ export function blessedStrikesRider(input: {
   tceAllowed?: boolean | null | undefined
 }): { dice: string; type: string; label: string } | null {
   if (!input.features.some((f) => f.id === 'blessed_strikes')) return null
-  // Replaces Divine Strike / Potent Spellcasting — do not stack.
-  if (input.features.some((f) => f.id.startsWith('divine_strike_'))) return null
-  if (input.features.some((f) => f.id.includes('potent_spellcasting'))) return null
   return {
     dice: '1d8',
     type: 'излучением',

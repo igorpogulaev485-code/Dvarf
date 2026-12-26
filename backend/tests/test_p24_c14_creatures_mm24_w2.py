@@ -405,5 +405,5 @@ def test_alembic_single_head_includes_p24_c14():
         "p24c21au01",
         "p24c21rau01",
         "p24n01names01", "p24n01r01", "p24m03pr01", "p24int01merge", "p24fixenum01", "p24n01r02", "p24n01r03", "i10sunf9a2c", "j11sunfwep01", "k12tolldead01", "k13harenhop01", "k14diplbg01", "k15luckbow01", "k16bracers01", "k17braceammo01", "k18bardtce01", "k19lrcxbow01",
-        "r13racecat01", "r14racecnt01", "r14yuanuses01", "r14racechoice01", "b14bgcat01", "r14setrace01", "b14bgvar01", "b14bggold01", "b14featcat01", "b14bgnames01", "b14feattext01", "b14featch01", "r14raceimm01", "r14tiefscag01", "r14simic5lv", "b14fact01", "r15firblg01", "r16aarak01", "r18aasiv01", "b14barb01",
+        "r13racecat01", "r14racecnt01", "r14yuanuses01", "r14racechoice01", "b14bgcat01", "r14setrace01", "b14bgvar01", "b14bggold01", "b14featcat01", "b14bgnames01", "b14feattext01", "b14featch01", "r14raceimm01", "r14tiefscag01", "r14simic5lv", "b14fact01", "r15firblg01", "r16aarak01", "r18aasiv01", "b14cler01",
     } or "p24c14mmw201" in ancestor_ids

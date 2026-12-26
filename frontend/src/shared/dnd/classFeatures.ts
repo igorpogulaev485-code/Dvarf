@@ -9,6 +9,10 @@ import artificerPack from './data/artificer_2014.json'
 import barbarianPack from './data/barbarian_2014.json'
 import bardPack from './data/bard_2014.json'
 import clericPack from './data/cleric_2014.json'
+import {
+  CLERIC_ARCANE_MASTERY_SPELL_LABELS_RU_2014,
+  clericArcaneMasteryWizardOptions2014,
+} from './clericArcaneMastery2014'
 import druidPack from './data/druid_2014.json'
 import wizardPack from './data/wizard_2014.json'
 import fighterPack from './data/fighter_2014.json'
@@ -164,6 +168,10 @@ export type FeatureChoiceDef = {
     | 'cavalier_bonus_proficiency'
     /** XGE Samurai: one of four skills or one language. */
     | 'samurai_bonus_proficiency'
+    | 'cleric_arcane_mastery_wizard_6'
+    | 'cleric_arcane_mastery_wizard_7'
+    | 'cleric_arcane_mastery_wizard_8'
+    | 'cleric_arcane_mastery_wizard_9'
   options?: string[]
   /** Russian labels for explicit option ids (e.g. dragon ancestry colors). */
   option_labels_ru?: Record<string, string>
@@ -349,7 +357,11 @@ function asFeatureList(raw: unknown): ClassFeatureDef[] {
         choiceRaw.options_from === 'kensei_weapons' ||
         choiceRaw.options_from === 'expertise_skills_tools' ||
         choiceRaw.options_from === 'cavalier_bonus_proficiency' ||
-        choiceRaw.options_from === 'samurai_bonus_proficiency'
+        choiceRaw.options_from === 'samurai_bonus_proficiency' ||
+        choiceRaw.options_from === 'cleric_arcane_mastery_wizard_6' ||
+        choiceRaw.options_from === 'cleric_arcane_mastery_wizard_7' ||
+        choiceRaw.options_from === 'cleric_arcane_mastery_wizard_8' ||
+        choiceRaw.options_from === 'cleric_arcane_mastery_wizard_9'
           ? choiceRaw.options_from
           : undefined
       const options = Array.isArray(choiceRaw.options)
@@ -664,7 +676,33 @@ export function resolveFeatureChoiceOptions(
   if (choice.options_from === 'samurai_bonus_proficiency') {
     return samuraiBonusOptionIds()
   }
+  if (choice.options_from === 'cleric_arcane_mastery_wizard_6') {
+    return clericArcaneMasteryWizardOptions2014(6)
+  }
+  if (choice.options_from === 'cleric_arcane_mastery_wizard_7') {
+    return clericArcaneMasteryWizardOptions2014(7)
+  }
+  if (choice.options_from === 'cleric_arcane_mastery_wizard_8') {
+    return clericArcaneMasteryWizardOptions2014(8)
+  }
+  if (choice.options_from === 'cleric_arcane_mastery_wizard_9') {
+    return clericArcaneMasteryWizardOptions2014(9)
+  }
   return choice.options ? [...choice.options] : []
+}
+
+export function featureChoiceOptionLabelsRu(
+  choice: FeatureChoiceDef,
+): Record<string, string> | undefined {
+  if (
+    choice.options_from === 'cleric_arcane_mastery_wizard_6' ||
+    choice.options_from === 'cleric_arcane_mastery_wizard_7' ||
+    choice.options_from === 'cleric_arcane_mastery_wizard_8' ||
+    choice.options_from === 'cleric_arcane_mastery_wizard_9'
+  ) {
+    return { ...CLERIC_ARCANE_MASTERY_SPELL_LABELS_RU_2014 }
+  }
+  return choice.option_labels_ru
 }
 
 /** Drop options the class level has not opened yet (Hill/Storm runes before 7). */
