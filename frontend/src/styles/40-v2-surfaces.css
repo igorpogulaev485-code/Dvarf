@@ -125,6 +125,7 @@ html[data-v2][data-theme="leaf-classic"] .play-desk__stepper,
 html[data-v2][data-theme="leaf-classic"] .play-desk-header__hp,
 html[data-v2][data-theme="leaf-classic"] .play-desk-header__hp-wrap,
 html[data-v2][data-theme="leaf-classic"] .play-desk-header__edition,
+html[data-v2][data-theme="leaf-classic"] .play-desk__top .ui-button,
 html[data-v2][data-theme="leaf-classic"] .ui-button--secondary,
 html[data-v2][data-theme="leaf-classic"] .scene-turn-controls__begin {
   background: var(--v2-surface) !important;
