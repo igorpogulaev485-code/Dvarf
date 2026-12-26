@@ -21,6 +21,7 @@ import {
   mergeCastProfilesForDisplay,
   resolveSpellLearnBudgets,
 } from '../../shared/dnd/castProfiles'
+import { pickWizardSpellbookBudget } from '../../shared/dnd/wizardSpellbookUi'
 import type { ClassLevelEntry } from '../../shared/dnd/classLevels'
 import {
   SPELLCASTING_ABILITIES,
@@ -45,6 +46,8 @@ import {
 } from './modifiers'
 import { PrepareSpellsDialog } from './PrepareSpellsDialog'
 import { SpellbookManageDialog } from './SpellbookManageDialog'
+import { getFeaturePick } from '../../shared/dnd/featurePicks'
+import { TCE_ADDITIONAL_WIZARD_SPELLS_FEATURE_ID } from '../../shared/dnd/tceAdditionalWizardSpells'
 import { resolveSubclassFeatureSlug } from '../../shared/dnd/classFeatures'
 import { wizardSpellbookStatusLabel } from './wizardSpellbookInventory'
 import { SpellCastBreakdownDialog } from './SpellCastBreakdownDialog'
@@ -236,6 +239,11 @@ export function SpellsSettingsDialog({
   // Multiclass (incl. same-ability merge like paladin+warlock CHA) — show profile
   // lines, not the single editable casting_ability chips.
   const showMultiProfiles = classRows.length > 1 && displayProfiles.length > 0
+  const wizardBookBudget = useMemo(
+    () => pickWizardSpellbookBudget(learnBudgets),
+    [learnBudgets],
+  )
+  const showWizardSpellbook = Boolean(wizardBookBudget)
 
   function patch(next: Partial<SpellsState>) {
     onChange({ ...spells, ...next })
@@ -381,7 +389,7 @@ export function SpellsSettingsDialog({
               <IconSpellBook className="spells-btn-icon" />
               Выбрать заклинания
             </Button>
-            {learnBudget?.mode === 'spellbook' ? (
+            {showWizardSpellbook ? (
               <Button
                 type="button"
                 variant="secondary"
@@ -392,7 +400,7 @@ export function SpellsSettingsDialog({
                 Подготовить
               </Button>
             ) : null}
-            {learnBudget?.mode === 'spellbook' ? (
+            {showWizardSpellbook ? (
               <Button
                 type="button"
                 variant={
@@ -522,27 +530,34 @@ export function SpellsSettingsDialog({
                     </>
                   )}
                 </div>
-                <div className="spells-settings__prep">
-                  <Field
-                    label="Подготовка"
-                    hint={
-                      suggestion?.max_prepared != null
-                        ? `табл. ${suggestion.max_prepared}`
-                        : suggestion
-                          ? 'без лимита'
-                          : 'пусто = ∞'
-                    }
-                  >
-                    <NumberInput
-                      className="ui-input--prep"
-                      min={0}
-                      max={50}
-                      emptyValue={null}
-                      value={spells.max_prepared}
-                      onValueChange={(max_prepared) => patch({ max_prepared })}
-                    />
-                  </Field>
-                </div>
+                {!showWizardSpellbook && learnBudgets.length <= 1 ? (
+                  <div className="spells-settings__prep">
+                    <Field
+                      label="Подготовка"
+                      hint={
+                        suggestion?.max_prepared != null
+                          ? `табл. ${suggestion.max_prepared}`
+                          : suggestion
+                            ? 'без лимита'
+                            : 'пусто = ∞'
+                      }
+                    >
+                      <NumberInput
+                        className="ui-input--prep"
+                        min={0}
+                        max={50}
+                        emptyValue={null}
+                        value={spells.max_prepared}
+                        onValueChange={(max_prepared) => patch({ max_prepared })}
+                      />
+                    </Field>
+                  </div>
+                ) : showWizardSpellbook ? (
+                  <Text tone="muted" className="spells-settings__derived-hint">
+                    Лимит подготовки волшебника и смена списка — в «Подготовить» / гримуаре;
+                    таблица классов задаёт максимум. Ручное поле «Подготовка» отключено (UIZ-04).
+                  </Text>
+                ) : null}
               </div>
               <div>
                 <div className="play-resources-head">
@@ -899,14 +914,14 @@ export function SpellsSettingsDialog({
       </Dialog>
 
       <PrepareSpellsDialog
-        open={prepareOpen && learnBudget?.mode === 'spellbook'}
+        open={prepareOpen && showWizardSpellbook}
         spells={spells}
         learnMode="spellbook"
         learnBudgets={learnBudgets}
         onChange={onChange}
         onClose={() => setPrepareOpen(false)}
       />
-      {learnBudget?.mode === 'spellbook' && onCoinsChange ? (
+      {showWizardSpellbook && onCoinsChange ? (
         <SpellbookManageDialog
           open={bookManageOpen}
           spells={spells}
@@ -930,6 +945,15 @@ export function SpellsSettingsDialog({
           onChangeInventory={onChangeInventory}
           onClose={() => setBookManageOpen(false)}
           onToast={onToast}
+          intelligenceMod={abilityMod}
+          additionalWizardSpellsOn={(() => {
+            const row = classRows.find((item) => /волшебник|wizard|маг/i.test(item.name))
+            if (!row) return false
+            const picks = featurePicks ?? { values: {} }
+            return (
+              getFeaturePick(picks, row.id, TCE_ADDITIONAL_WIZARD_SPELLS_FEATURE_ID) === 'on'
+            )
+          })()}
         />
       ) : null}
       <GrimoireDialog

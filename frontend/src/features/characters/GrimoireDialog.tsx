@@ -67,6 +67,12 @@ import {
   warlock2014SpellOnClassList,
 } from '../../shared/dnd/tceAdditionalWarlockSpells'
 import {
+  isTceAdditionalWizardSpellSlug2014,
+  TCE_ADDITIONAL_WIZARD_SPELLS_FEATURE_ID,
+  wizard2014SpellOnClassList,
+} from '../../shared/dnd/tceAdditionalWizardSpells'
+import { grimoireWizardMaxSpellLevel } from '../../shared/dnd/wizardSpellbookUi'
+import {
   catalogEntryClasses,
   catalogEntryLevel,
 } from '../../shared/dnd/prepareAvailability'
@@ -88,6 +94,7 @@ import {
 import {
   previewSpellbookAddGp,
   remainingFreeSpellbookSlots,
+  removeLeveledSpellFromWizardBook,
   resolveSpellbookAddPayment,
   resolveWizardCopyMods,
 } from '../../shared/dnd/wizardSpellbook'
@@ -332,9 +339,12 @@ export function GrimoireDialog({
       ? overlayLearnBudgets2024(baseBudgets, activeClasses, extraCantripsBySlug)
       : baseBudgets
     // Access circle from character rules — sheet slots must not open higher circles.
-    const maxSpellLevel = suggestion
-      ? highestSpellSlotLevel(suggestion.slots, suggestion.pact_slots)
-      : 0
+    const maxSpellLevel = grimoireWizardMaxSpellLevel({
+      profiles,
+      fallbackFromSlots: suggestion
+        ? highestSpellSlotLevel(suggestion.slots, suggestion.pact_slots)
+        : 0,
+    })
     const schoolGate = thirdCasterSchoolGate(activeClasses, subclassCasters, edition)
     return {
       classSlugs,
@@ -740,6 +750,27 @@ export function GrimoireDialog({
                 classes: parsed.classes,
                 tceAdditionalClasses: parsed.tce_additional_classes,
                 additionalWarlockSpellsOn: additionalOn,
+              })
+            ) {
+              return false
+            }
+          }
+        }
+        if (isTceAdditionalWizardSpellSlug2014(entry.slug)) {
+          const wizardEntry = (classes ?? []).find(
+            (row) => resolveClassCasterSlug(row.name) === 'wizard',
+          )
+          if (wizardEntry) {
+            const picks = featurePicks ?? { values: {} }
+            const additionalOn =
+              getFeaturePick(picks, wizardEntry.id, TCE_ADDITIONAL_WIZARD_SPELLS_FEATURE_ID) ===
+              'on'
+            if (
+              !wizard2014SpellOnClassList({
+                spellSlug: entry.slug,
+                classes: parsed.classes,
+                tceAdditionalClasses: parsed.tce_additional_classes,
+                additionalWizardSpellsOn: additionalOn,
               })
             ) {
               return false
@@ -1345,9 +1376,13 @@ export function GrimoireDialog({
       onToast?.('Это заклинание нельзя снять с листа')
       return
     }
+    const nextKnown =
+      mode === 'spellbook' && onSheet.level > 0
+        ? removeLeveledSpellFromWizardBook(spells.known, onSheet.id)
+        : spells.known.filter((spell) => spell.id !== onSheet.id)
     onChange({
       ...spells,
-      known: spells.known.filter((spell) => spell.id !== onSheet.id),
+      known: nextKnown,
     })
     onToast?.(`Снято с листа: ${entry.name_ru}`)
   }
@@ -1357,18 +1392,32 @@ export function GrimoireDialog({
       onToast?.('Это заклинание нельзя снять с листа')
       return
     }
+    const nextKnown =
+      mode === 'spellbook' && spell.level > 0
+        ? removeLeveledSpellFromWizardBook(spells.known, spell.id)
+        : spells.known.filter((row) => row.id !== spell.id)
     onChange({
       ...spells,
-      known: spells.known.filter((row) => row.id !== spell.id),
+      known: nextKnown,
     })
     onToast?.(`Снято с листа: ${spell.name}`)
     setCustomOpen(false)
     setEditingCustomId(null)
   }
 
+  function wizardPrepChangeBlocked(spell: SheetSpell): boolean {
+    if (mode !== 'spellbook' || !spells.wizard_prep_locked) return false
+    const cap = prepareCapForSpell(spell, access.budgets, maxPrepared)
+    return cap.scopeSlug === 'wizard' || !cap.scopeSlug
+  }
+
   function togglePrepareCustom(spell: SheetSpell) {
     if (spell.level <= 0) return
     const nextPrepared = !spell.prepared
+    if (wizardPrepChangeBlocked(spell)) {
+      onToast?.('Подготовку волшебника можно менять только после продолжительного отдыха')
+      return
+    }
     const cap = prepareCapForSpell(spell, access.budgets, maxPrepared)
     if (nextPrepared && prepareCapReached(spell)) {
       const used = cap.scopeSlug
@@ -1383,6 +1432,7 @@ export function GrimoireDialog({
         scopeSlug: cap.scopeSlug,
       }),
       max_prepared: maxPrepared ?? spells.max_prepared,
+      ...(mode === 'spellbook' ? { wizard_prep_locked: true } : {}),
     })
   }
 

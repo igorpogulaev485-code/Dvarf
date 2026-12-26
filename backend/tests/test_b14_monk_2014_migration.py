@@ -27,14 +27,14 @@ def test_migration_revision_chain():
     assert mod.down_revision == "b14pald01"
 
 
-def test_alembic_single_head_is_b14wlck01():
+def test_alembic_single_head_is_b14wiz01():
     from alembic.config import Config
     from alembic.script import ScriptDirectory
 
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14wlck01"]
+    assert script.get_heads() == ["b14wiz01"]
 
 
 def test_frontend_backend_monk_pack_identical():

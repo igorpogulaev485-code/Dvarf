@@ -566,9 +566,16 @@ export function formatNamedClassQuotas(
     }
     if (row.mode === 'spellbook') {
       const book = options?.bookCountBySlug?.[row.slug]
+      const prepUsed = preparedBySlug[row.slug] ?? 0
+      const prepOver =
+        row.maxPrepared != null && row.maxPrepared > 0 && prepUsed > row.maxPrepared
+          ? prepUsed - row.maxPrepared
+          : 0
       const prep =
         row.maxPrepared != null && row.maxPrepared > 0
-          ? `${label} подг. ${preparedBySlug[row.slug] ?? 0}/${row.maxPrepared}`
+          ? `${label} подг. ${prepUsed}/${row.maxPrepared}${
+              prepOver > 0 ? ` (лишние ${prepOver})` : ''
+            }`
           : null
       if (prep && book != null) {
         parts.push(`${prep}, в книге ${book}`)

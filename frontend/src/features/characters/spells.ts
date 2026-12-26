@@ -216,6 +216,11 @@ export type SpellsState = {
    */
   wizard_spellbook?: WizardSpellbookState
   /**
+   * PHB 2014 wizard: prepared list may change only after a long rest (UIZ-04).
+   * Cleared on продолжительный отдых; set when the player toggles preparation.
+   */
+  wizard_prep_locked?: boolean
+  /**
    * Ritual Caster book and Book of Ancient Secrets (inside the Book of Shadows).
    * Inventory item ids only — no new database column.
    */
@@ -1290,6 +1295,7 @@ export function readSpells(sheet: Record<string, unknown>): SpellsState {
       const ritual_books = readRitualBooks(spells.ritual_books ?? spells.ritualBooks)
       return ritual_books ? { ritual_books } : {}
     })(),
+    ...(spells.wizard_prep_locked === true ? { wizard_prep_locked: true } : {}),
   }
 }
 
@@ -1327,6 +1333,7 @@ export function spellsToSheet(state: SpellsState): Record<string, unknown> {
           }
         : {}),
       ...(state.ritual_books ? { ritual_books: state.ritual_books } : {}),
+      ...(state.wizard_prep_locked ? { wizard_prep_locked: true } : {}),
       known: state.known.map((spell) => ({
         id: spell.id,
         name: spell.name,
@@ -1584,6 +1591,41 @@ export function countLearnedLeveledForSlug(
     }
     return false
   }).length
+}
+
+/** Leveled spells currently written in the wizard's active book (UIZ-07 counters). */
+export function countInSpellbookForSlug(
+  known: SheetSpell[],
+  classSlug: string,
+): number {
+  const slug = classSlug.trim().toLowerCase()
+  if (!slug) return 0
+  return known.filter((spell) => {
+    if (spell.level <= 0 || !canRemoveSheetSpell(spell)) return false
+    if (spell.in_spellbook === false) return false
+    const tagged = (spell.class_slug ?? '').trim().toLowerCase()
+    if (tagged) return tagged === slug
+    if (slug === 'wizard') {
+      const acquisition = (spell.spellbook_acquisition ?? '').trim()
+      if (acquisition) return true
+      return spell.in_spellbook == null || spell.in_spellbook === true
+    }
+    return false
+  }).length
+}
+
+export function wizardPrepareCapOverBySlug(
+  known: SheetSpell[],
+  budgets: Array<{ slug: string; maxPrepared: number | null }>,
+): Record<string, number> {
+  const prepared = countPreparedLeveledBySlug(known)
+  const out: Record<string, number> = {}
+  for (const row of budgets) {
+    if (row.maxPrepared == null || row.maxPrepared <= 0) continue
+    const used = prepared[row.slug] ?? 0
+    if (used > row.maxPrepared) out[row.slug] = used - row.maxPrepared
+  }
+  return out
 }
 
 /** Combat list: cantrips + prepared leveled spells. */

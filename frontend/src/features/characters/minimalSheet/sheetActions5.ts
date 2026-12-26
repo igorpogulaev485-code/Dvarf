@@ -149,6 +149,13 @@ export function installSheetActions5(model: SheetModel) {
       return true
     }
     if (model.isArcaneRecoveryResource(row)) {
+      const edition = model.baseCharacter?.rules_edition ?? model.rulesEdition ?? '2014'
+      if (edition !== '2024') {
+        model.setRestPreferKind?.('short')
+        model.setRestOpen(true)
+        model.onToast?.('Магическое восстановление — в окне короткого отдыха')
+        return true
+      }
       model.setArcaneRecoverySpendId(id)
       return true
     }

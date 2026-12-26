@@ -14,6 +14,7 @@ import {
   resolveSpellLearnBudgets,
   totalCantripsBudget,
 } from '../../shared/dnd/castProfiles'
+import { pickWizardSpellbookBudget } from '../../shared/dnd/wizardSpellbookUi'
 import {
   applySpellcastingSuggestion,
   resolveSpellLearnBudget,
@@ -307,6 +308,12 @@ export function SpellsPanel({
 
   const castProfiles = castProfilesEarly
 
+  const wizardBookBudget = useMemo(
+    () => pickWizardSpellbookBudget(learnBudgets),
+    [learnBudgets],
+  )
+  const showWizardSpellbook = Boolean(wizardBookBudget)
+
   const headerClass = castProfiles.length === 1 ? castProfiles[0]?.slug ?? null : null
   const castStats = withSpellCastBonuses({
     baseDc: abilityKey ? spellSaveDc(abilityMod, proficiencyBonus) : null,
@@ -322,7 +329,7 @@ export function SpellsPanel({
   const combatPool = useMemo(() => {
     if (showAllKnown) return spells.known
     const hasSpellbook =
-      learnBudget?.mode === 'spellbook' &&
+      showWizardSpellbook &&
       Boolean(
         spells.wizard_spellbook &&
           !spells.wizard_spellbook.bookLost &&
@@ -334,7 +341,7 @@ export function SpellsPanel({
         hasSpellbook,
       }),
     )
-  }, [showAllKnown, spells.known, spells.wizard_spellbook, learnBudget?.mode])
+  }, [showAllKnown, spells.known, spells.wizard_spellbook, showWizardSpellbook])
 
   const filterOptions = useMemo(() => {
     const levels = new Set<number>([0])
@@ -806,7 +813,7 @@ export function SpellsPanel({
     if (ritualCast) {
       const externalRitual =
         castSpell.ritual_book != null || castAccessAllowsRitual(castSpell.cast_access)
-      if (learnBudget?.mode === 'spellbook' && !externalRitual) {
+      if (showWizardSpellbook && !externalRitual) {
         const gate = canCastWizardRitualFromBook({
           spell: castSpell,
           book: spells.wizard_spellbook,
@@ -847,7 +854,7 @@ export function SpellsPanel({
       setCastSpell(null)
       return
     }
-    if (learnBudget?.mode === 'spellbook' && !choice.useGrant && !choice.useMastery) {
+    if (showWizardSpellbook && !choice.useGrant && !choice.useMastery) {
       const gate = wizardLeveledCastGate(castSpell)
       if (!gate.slot) {
         onToast?.(gate.message)
@@ -1043,7 +1050,7 @@ export function SpellsPanel({
             <IconPouch className="spells-btn-icon" />
             {spells.has_component_pouch ? 'Мешочек ✓' : 'Мешочек ✗'}
           </span>
-          {learnBudget?.mode === 'spellbook' ? (
+          {showWizardSpellbook ? (
             <button
               type="button"
               className={`sheet-chip spells-focus-chips__chip${
@@ -1066,7 +1073,7 @@ export function SpellsPanel({
           <Button variant="secondary" onClick={() => setSettingsOpen((open) => !open)}>
             {settingsOpen ? 'Скрыть настройки' : 'Настройки'}
           </Button>
-          {learnBudget?.mode === 'spellbook' ? (
+          {showWizardSpellbook ? (
             <Button
               variant="secondary"
               onClick={() => setPrepareOpen(true)}
@@ -1274,7 +1281,7 @@ export function SpellsPanel({
               ? 'Пока нет заклинаний — добавь ниже или подготовь из списка.'
               : knownCaster
                 ? 'В боевом виде пусто — открой гримуар или «Все известные».'
-                : learnBudget?.mode === 'spellbook'
+                : showWizardSpellbook
                   ? 'В боевом виде пусто — «Подготовить» из книги или гримуар.'
                   : 'В боевом виде пусто — открой гримуар и подготовь заклинания.'}
           </Text>
@@ -1539,14 +1546,14 @@ export function SpellsPanel({
       </Stack>
 
       <PrepareSpellsDialog
-        open={prepareOpen && learnBudget?.mode === 'spellbook'}
+        open={prepareOpen && showWizardSpellbook}
         spells={spells}
         learnMode="spellbook"
         learnBudgets={learnBudgets}
         onChange={onChange}
         onClose={() => setPrepareOpen(false)}
       />
-      {learnBudget?.mode === 'spellbook' && inventory && onInventoryChange ? (
+      {showWizardSpellbook && inventory && onInventoryChange ? (
         <SpellbookManageDialog
           open={bookManageOpen}
           spells={spells}
@@ -1574,6 +1581,7 @@ export function SpellsPanel({
           }
           onClose={() => setBookManageOpen(false)}
           onToast={onToast}
+          intelligenceMod={abilityModifier(abilities.int)}
         />
       ) : null}
       <GrimoireDialog
@@ -1618,7 +1626,7 @@ export function SpellsPanel({
         inventoryItems={inventoryItems}
         characterLevel={level}
         characterId={characterId}
-        wizardRitualFromBook={learnBudget?.mode === 'spellbook'}
+        wizardRitualFromBook={showWizardSpellbook}
         masterySpellIds={masterySpellIds}
         offerPowerSurge={offerPowerSurge}
         embodimentRemaining={

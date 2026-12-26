@@ -22,6 +22,8 @@ import {
   resolveWizardCopyMods2024,
   scrollCopyDc,
 } from '../../shared/dnd/wizardSpellbook2024'
+import { maxSpellLevelForClassAlone } from '../../shared/dnd/casterProgression'
+import { wizard2014SpellOnClassList } from '../../shared/dnd/tceAdditionalWizardSpells'
 import { formatGpTotal, spendGpFromPurse, type CoinPurse } from '../../shared/dnd/weight'
 import { Dialog, Stack, Text } from '../../ui'
 import type { InventoryItem } from './inventory'
@@ -58,6 +60,8 @@ type SpellbookManageDialogProps = {
   onChangeInventory?: (next: { coins: CoinPurse; items: InventoryItem[] }) => void
   onClose: () => void
   onToast?: (message: string) => void
+  intelligenceMod?: number
+  additionalWizardSpellsOn?: boolean
 }
 
 export function SpellbookManageDialog({
@@ -75,7 +79,10 @@ export function SpellbookManageDialog({
   onChangeInventory,
   onClose,
   onToast,
+  intelligenceMod = 0,
+  additionalWizardSpellsOn = false,
 }: SpellbookManageDialogProps) {
+  const maxWizardSpellLevel = maxSpellLevelForClassAlone('full', wizardLevel)
   const [confirmLost, setConfirmLost] = useState(false)
   const [replaceItemId, setReplaceItemId] = useState('')
   const [backupItemId, setBackupItemId] = useState('')
@@ -177,9 +184,47 @@ export function SpellbookManageDialog({
       onToast?.('Заговоры не копируют в книгу (они не в spellbook)')
       return
     }
+    if (binding.level > maxWizardSpellLevel) {
+      onToast?.(
+        `Круг ${binding.level} выше доступного волшебнику (${maxWizardSpellLevel})`,
+      )
+      return
+    }
+    const scrollClasses = binding.classes ?? []
+    const slug = (binding.slug ?? binding.catalog_id ?? '').trim().toLowerCase()
+    if (
+      slug &&
+      !wizard2014SpellOnClassList({
+        spellSlug: slug,
+        classes: scrollClasses.length > 0 ? scrollClasses : ['wizard'],
+        tceAdditionalClasses: scrollClasses.includes('wizard') ? ['wizard'] : [],
+        additionalWizardSpellsOn,
+      }) &&
+      !scrollClasses.includes('wizard')
+    ) {
+      onToast?.('Заклинания нет в списке волшебника')
+      return
+    }
     if (!onChangeInventory && !onChangeInventoryItems) {
       onToast?.('Нет связи с инвентарём — нельзя списать свиток')
       return
+    }
+    if (!is2024) {
+      const dc = scrollCopyDc(binding.level)
+      const roll = Math.floor(Math.random() * 20) + 1
+      const total = roll + intelligenceMod
+      if (total < dc) {
+        const nextItems = consumeScrollItem(inventoryItems, item.id)
+        if (onChangeInventory) {
+          onChangeInventory({ coins, items: nextItems })
+        } else {
+          onChangeInventoryItems?.(nextItems)
+        }
+        onToast?.(
+          `Инт (Магия): ${roll} + ${intelligenceMod} = ${total} против СЛ ${dc} — свиток израсходован, в книгу не внесено`,
+        )
+        return
+      }
     }
     const payment = resolveSpellbookAddPayment({
       spellLevel: binding.level,
@@ -384,8 +429,7 @@ export function SpellbookManageDialog({
       known: spells.known.map((spell) => {
         if (spell.level <= 0) return spell
         const fromSnapshot = spellMatchesLostBookContents(spell, lost)
-        const fromAcquisition = Boolean(spell.spellbook_acquisition)
-        if (!fromSnapshot && !fromAcquisition) {
+        if (!fromSnapshot) {
           return { ...spell, in_spellbook: false }
         }
         restored += 1
@@ -406,7 +450,7 @@ export function SpellbookManageDialog({
 
   const copyModsHint = (() => {
     const parts: string[] = []
-    if (mods.wizardlyQuill) parts.push('Перо писца: копии без золота, 2 мин/ур.')
+    if (mods.wizardlyQuill) parts.push('Перо писца: 2 мин/ур., золото по тарифу')
     if (is2024) {
       if (copyMods.savantLabelRu) {
         parts.push(
@@ -448,12 +492,10 @@ export function SpellbookManageDialog({
             {is2024 ? '' : ', скидки архетипа учтены'}). Свиток расходуется.
             Заклинание на свитке задаётся в инвентаре при добавлении.
           </Text>
-          {is2024 ? (
-            <Text tone="muted">
-              Проверка Интеллекта (Магия): СЛ = 10 + круг заклинания (круг 1 — СЛ 11, круг 3 —
-              СЛ 13).
-            </Text>
-          ) : null}
+          <Text tone="muted">
+            Проверка Интеллекта (Магия): СЛ = 10 + круг заклинания. При провале свиток тратится,
+            золото и время не списываются.
+          </Text>
           {!wizardHasUsableSpellbook(spells) ? (
             <Text tone="muted">Сначала нужна активная книга.</Text>
           ) : boundScrolls.length === 0 ? (
@@ -477,7 +519,7 @@ export function SpellbookManageDialog({
                     <span>
                       {spell.name} · {spell.level} ур.
                       {item.qty > 1 ? ` ×${item.qty}` : ''}
-                      {is2024 && spell.level > 0
+                      {spell.level > 0
                         ? ` · Инт (Магия) СЛ ${scrollCopyDc(spell.level)}`
                         : ''}
                       {cost
