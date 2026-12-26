@@ -1,6 +1,6 @@
 type LobbyAvatarProps = {
   initial: string
-  size?: 28 | 32 | 36
+  size?: 28 | 32 | 36 | 64
   tone?: 'default' | 'accent'
   className?: string
   title?: string

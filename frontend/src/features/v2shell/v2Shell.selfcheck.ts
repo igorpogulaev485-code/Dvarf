@@ -38,5 +38,37 @@ assert.match(tokens, /Marck Script/)
 const indexCss = readFileSync(join(here, '../../index.css'), 'utf8')
 assert.match(indexCss, /32-v2-foundations\.css/)
 assert.match(indexCss, /26-lobby-hub-lock\.css/)
+assert.match(indexCss, /36-v2-pages\.css/)
+
+const flag = readFileSync(join(here, 'v2Flag.ts'), 'utf8')
+assert.match(flag, /dvarf\.v2/)
+assert.match(flag, /v2.*1/)
+
+const appearance = readFileSync(join(here, 'v2Appearance.ts'), 'utf8')
+assert.match(appearance, /tablichnaya/)
+assert.match(appearance, /leaf-classic/)
+assert.match(appearance, /bgDark/)
+assert.match(appearance, /appearance_theme/)
+assert.match(appearance, /persistV2AppearanceToAccount/)
+
+const pagesCss = readFileSync(join(here, '../../styles/36-v2-pages.css'), 'utf8')
+assert.match(pagesCss, /data-font="tablichnaya"/)
+assert.match(pagesCss, /v2-char-card__hp-track/)
+assert.match(pagesCss, /v2-survey-preview__name/)
+assert.doesNotMatch(pagesCss, /\.ui-button[^{]*\{[^}]*width:\s*100%/)
+
+const surveySrc = readFileSync(join(here, 'V2AppearanceSurvey.tsx'), 'utf8')
+assert.match(surveySrc, /v2-survey-preview__name/)
+assert.match(surveySrc, /v2-survey-preview__meta/)
+
+const shellCss = readFileSync(join(here, '../../styles/35-v2-shell.css'), 'utf8')
+assert.match(shellCss, /\.v2-shell--mobile \{[\s\S]*padding-bottom:\s*calc\(80px \+ 56px \+ 16px/)
+assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__main \{[\s\S]*overflow-y:\s*auto/)
+assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__content \{[\s\S]*flex:\s*0 0 auto/)
+
+const app = readFileSync(join(here, '../../App.tsx'), 'utf8')
+assert.match(app, /path="\/register"/)
+assert.match(app, /V2CharactersPage/)
+assert.match(app, /isV2Enabled/)
 
 console.log('v2Shell.selfcheck: ok')

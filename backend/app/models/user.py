@@ -42,6 +42,32 @@ class User(Base):
         nullable=False,
         default="identity",
     )
+    # v2 appearance (design-system §3.4). NULL = use defaults; Wave A ignores these.
+    appearance_theme: Mapped[str | None] = mapped_column(
+        String(32),
+        nullable=True,
+        default="light-designer3",
+    )
+    appearance_bg_light: Mapped[str | None] = mapped_column(
+        String(16),
+        nullable=True,
+        default="parchment",
+    )
+    appearance_bg_dark: Mapped[str | None] = mapped_column(
+        String(16),
+        nullable=True,
+        default="ink",
+    )
+    appearance_font: Mapped[str | None] = mapped_column(
+        String(16),
+        nullable=True,
+        default="antiqua",
+    )
+    appearance_survey: Mapped[str | None] = mapped_column(
+        String(16),
+        nullable=True,
+        default="pending",
+    )
     # ONB-03 — durable tip progress (welcome/segment/tours); NULL = never synced.
     onboarding: Mapped[dict[str, Any] | None] = mapped_column(
         JSONB,

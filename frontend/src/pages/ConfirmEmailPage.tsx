@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { confirmEmailChange } from '../shared/api/auth'
 import { ApiRequestError } from '../shared/api/client'
+import { isV2Enabled } from '../features/v2shell/v2Flag'
+import { V2AuthStatusPage } from './v2/V2AuthStatusPage'
 import { Button, Panel, Stack, Text } from '../ui'
 
 export function ConfirmEmailPage() {
@@ -47,6 +49,36 @@ export function ConfirmEmailPage() {
     }
   }, [token])
 
+  const body = (
+    <Stack gap={12}>
+      {!token ? (
+        <Text tone="danger">В ссылке нет токена. Запросите новую ссылку в личном кабинете.</Text>
+      ) : null}
+      {pending ? <Text tone="muted">Подтверждаем…</Text> : null}
+      {error ? <Text tone="danger">{error}</Text> : null}
+      {message ? (
+        <Stack gap={8}>
+          <Text tone="success">{message}</Text>
+          {newEmail ? <Text>Новый email: {newEmail}</Text> : null}
+        </Stack>
+      ) : null}
+      <Button
+        variant={message ? 'primary' : 'ghost'}
+        onClick={() => navigate(message ? '/cabinet' : '/login')}
+      >
+        {message ? 'В личный кабинет' : 'На вход'}
+      </Button>
+    </Stack>
+  )
+
+  if (isV2Enabled()) {
+    return (
+      <V2AuthStatusPage title="Подтверждение email" subtitle="Вы перешли по ссылке из письма на текущую почту.">
+        {body}
+      </V2AuthStatusPage>
+    )
+  }
+
   return (
     <main className="page page--auth-debug">
       <Stack gap={20}>
@@ -55,27 +87,7 @@ export function ConfirmEmailPage() {
           <Text tone="muted">Вы перешли по ссылке из письма на текущую почту.</Text>
         </Stack>
 
-        <Panel title="Смена email">
-          <Stack gap={12}>
-            {!token ? (
-              <Text tone="danger">В ссылке нет токена. Запросите новую ссылку в личном кабинете.</Text>
-            ) : null}
-            {pending ? <Text tone="muted">Подтверждаем…</Text> : null}
-            {error ? <Text tone="danger">{error}</Text> : null}
-            {message ? (
-              <Stack gap={8}>
-                <Text tone="success">{message}</Text>
-                {newEmail ? <Text>Новый email: {newEmail}</Text> : null}
-              </Stack>
-            ) : null}
-            <Button
-              variant={message ? 'primary' : 'ghost'}
-              onClick={() => navigate(message ? '/cabinet' : '/login')}
-            >
-              {message ? 'В личный кабинет' : 'На вход'}
-            </Button>
-          </Stack>
-        </Panel>
+        <Panel title="Смена email">{body}</Panel>
       </Stack>
     </main>
   )

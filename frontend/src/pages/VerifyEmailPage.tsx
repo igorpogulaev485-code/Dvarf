@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { verifyEmail } from '../shared/api/auth'
 import { ApiRequestError } from '../shared/api/client'
+import { isV2Enabled } from '../features/v2shell/v2Flag'
+import { V2AuthStatusPage } from './v2/V2AuthStatusPage'
 import { Button, Panel, Stack, Text } from '../ui'
 
 export function VerifyEmailPage() {
@@ -45,6 +47,33 @@ export function VerifyEmailPage() {
     }
   }, [token])
 
+  const body = (
+    <Stack gap={12}>
+      {!token ? (
+        <Text tone="danger">
+          В ссылке нет токена. Запросите новое письмо на экране входа.
+        </Text>
+      ) : null}
+      {pending ? <Text tone="muted">Подтверждаем…</Text> : null}
+      {error ? <Text tone="danger">{error}</Text> : null}
+      {message ? <Text tone="success">{message}</Text> : null}
+      <Button
+        variant={message ? 'primary' : 'ghost'}
+        onClick={() => navigate(message ? '/characters' : '/login')}
+      >
+        {message ? 'К персонажам' : 'На вход'}
+      </Button>
+    </Stack>
+  )
+
+  if (isV2Enabled()) {
+    return (
+      <V2AuthStatusPage title="Подтверждение регистрации" subtitle="Вы перешли по ссылке из письма.">
+        {body}
+      </V2AuthStatusPage>
+    )
+  }
+
   return (
     <main className="page page--auth-debug">
       <Stack gap={20}>
@@ -53,24 +82,7 @@ export function VerifyEmailPage() {
           <Text tone="muted">Вы перешли по ссылке из письма.</Text>
         </Stack>
 
-        <Panel title="Активация аккаунта">
-          <Stack gap={12}>
-            {!token ? (
-              <Text tone="danger">
-                В ссылке нет токена. Запросите новое письмо на экране входа.
-              </Text>
-            ) : null}
-            {pending ? <Text tone="muted">Подтверждаем…</Text> : null}
-            {error ? <Text tone="danger">{error}</Text> : null}
-            {message ? <Text tone="success">{message}</Text> : null}
-            <Button
-              variant={message ? 'primary' : 'ghost'}
-              onClick={() => navigate(message ? '/characters' : '/login')}
-            >
-              {message ? 'К персонажам' : 'На вход'}
-            </Button>
-          </Stack>
-        </Panel>
+        <Panel title="Активация аккаунта">{body}</Panel>
       </Stack>
     </main>
   )

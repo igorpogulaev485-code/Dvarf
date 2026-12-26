@@ -34,7 +34,7 @@ def test_alembic_single_head_is_b14text01():
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14text01"]
+    assert script.get_heads() == ["v2appear01"]
 
 
 def test_wizard_school_features_use_master_prefix():

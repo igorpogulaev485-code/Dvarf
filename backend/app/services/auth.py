@@ -42,6 +42,18 @@ from app.services.oauth.base import OAuthProfile
 
 logger = logging.getLogger(__name__)
 
+_APPEARANCE_THEME = {"light-designer3", "leaf-classic"}
+_APPEARANCE_BG_LIGHT = {"parchment", "ivory", "linen", "stone", "moss", "azure"}
+_APPEARANCE_BG_DARK = {"ink", "graphite", "night", "oak", "tar", "slate"}
+_APPEARANCE_FONT = {"antiqua", "grotesk", "ustav", "pischaya", "rukopis", "tablichnaya"}
+_APPEARANCE_SURVEY = {"pending", "later", "done"}
+
+
+def _pick_allowed(value: object, allowed: set[str], default: str) -> str:
+    if isinstance(value, str) and value in allowed:
+        return value
+    return default
+
 
 def normalize_onboarding_payload(raw: object | None) -> OnboardingStatePayload | None:
     """Parse stored JSONB / PATCH body into a stable payload; None if empty/unset."""
@@ -72,6 +84,31 @@ def serialize_user(
         theme_id = "wis"
     if ability_colors not in {"identity", "theme"}:
         ability_colors = "identity"
+    appearance_theme = _pick_allowed(
+        getattr(user, "appearance_theme", None),
+        _APPEARANCE_THEME,
+        "light-designer3",
+    )
+    appearance_bg_light = _pick_allowed(
+        getattr(user, "appearance_bg_light", None),
+        _APPEARANCE_BG_LIGHT,
+        "parchment",
+    )
+    appearance_bg_dark = _pick_allowed(
+        getattr(user, "appearance_bg_dark", None),
+        _APPEARANCE_BG_DARK,
+        "ink",
+    )
+    appearance_font = _pick_allowed(
+        getattr(user, "appearance_font", None),
+        _APPEARANCE_FONT,
+        "antiqua",
+    )
+    appearance_survey = _pick_allowed(
+        getattr(user, "appearance_survey", None),
+        _APPEARANCE_SURVEY,
+        "pending",
+    )
     onboarding = normalize_onboarding_payload(getattr(user, "onboarding", None))
     admin_flag = bool(is_admin) if is_admin is not None else False
     if is_admin is None and db is not None:
@@ -88,6 +125,11 @@ def serialize_user(
         avatar_url=user.avatar_url,
         theme_id=theme_id,  # type: ignore[arg-type]
         ability_colors=ability_colors,  # type: ignore[arg-type]
+        appearance_theme=appearance_theme,  # type: ignore[arg-type]
+        appearance_bg_light=appearance_bg_light,  # type: ignore[arg-type]
+        appearance_bg_dark=appearance_bg_dark,  # type: ignore[arg-type]
+        appearance_font=appearance_font,  # type: ignore[arg-type]
+        appearance_survey=appearance_survey,  # type: ignore[arg-type]
         onboarding=onboarding,
         email_verified_at=user.email_verified_at,
         created_at=user.created_at,
@@ -492,6 +534,16 @@ class AuthService:
         if "ability_colors" in data and data["ability_colors"] is not None:
             user.ability_colors = data["ability_colors"]
             self.db.add(user)
+        for field in (
+            "appearance_theme",
+            "appearance_bg_light",
+            "appearance_bg_dark",
+            "appearance_font",
+            "appearance_survey",
+        ):
+            if field in data and data[field] is not None:
+                setattr(user, field, data[field])
+                self.db.add(user)
         if "onboarding" in data:
             # Explicit null clears server progress (e.g. «Показать подсказки снова»).
             raw = data["onboarding"]
