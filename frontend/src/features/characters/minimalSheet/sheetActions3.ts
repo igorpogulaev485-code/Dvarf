@@ -38,6 +38,7 @@ import { unlockFeaturesForClasses } from '../../../shared/dnd/classFeatures'
 import { withClericCantripGainStep } from '../clericCantripLevelUp'
 import { withSorcererLevelUpSteps } from '../sorcererLevelUp2014'
 import { withDruidLevelUpSteps } from '../druidLevelUp2014'
+import { withWarlockLevelUpSteps } from '../warlockLevelUp2014'
 import { withBlessedWarriorCantripStep } from '../blessedWarriorWizard'
 import { withPactTomeCantripsStep } from '../pactTomeEffects'
 import { type IdentityExtras } from '../identity'
@@ -656,6 +657,13 @@ export function installSheetActions3(model: SheetModel) {
         className: leveledRow.name,
         classLevel: leveledRow.level,
         featurePicks: model.draft.featurePicks,
+      })
+      steps = withWarlockLevelUpSteps(steps, {
+        classEntryId: leveledRow.id,
+        className: leveledRow.name,
+        classLevel: leveledRow.level,
+        featurePicks: model.draft.featurePicks,
+        subclassSlug: model.subclassSlugByEntryId[leveledRow.id] ?? null,
       })
       if (
         !hasSubclass[leveledRow.id] &&

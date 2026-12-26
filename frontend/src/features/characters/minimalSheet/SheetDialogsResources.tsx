@@ -93,6 +93,8 @@ import {
   warlock2024UseFeatureId,
   type WarlockFeatureUseResult,
 } from '../../../shared/dnd/warlock2024Features'
+import { warlock2014UseFeatureId } from '../../../shared/dnd/warlock2014Features'
+import { Warlock2014UseDialog } from '../Warlock2014UseDialog'
 import { restoreVestigeDivinePowerOnCompanions } from '../vestigeCompanion2024'
 import {
   cleric2024UseFeatureId,
@@ -123,6 +125,7 @@ import {
   applyLongRestFeaturePicks2024,
   applyShortRestFeaturePicks2024,
 } from '../../../shared/dnd/rest2024'
+import { applyLongRestFeaturePicks2014 } from '../../../shared/dnd/warlock2014Features'
 import { chooseTempHpPool } from '../../../shared/dnd/activeEffects'
 import { resolveClassCasterSlug, warlockLevels } from '../../../shared/dnd/casterProgression'
 import type { Wizard2024RestProps } from '../Wizard2024RestSwaps'
@@ -1010,6 +1013,25 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
     }
   })()
 
+  const warlock2014HexRest = (() => {
+    if (model.rulesEdition === '2024') return null
+    const row = model.draft.classes.find(
+      (c) => resolveClassCasterSlug(c.name) === 'warlock' && c.level >= 1,
+    )
+    if (!row) return null
+    const slug = (model.subclassSlugByEntryId?.[row.id] ?? row.subclass_catalog_id ?? '')
+      .toLowerCase()
+    if (!slug.includes('hexblade') && !slug.includes('hex') && !slug.includes('клинок')) {
+      return null
+    }
+    return {
+      classEntryId: row.id,
+      featurePicks: model.draft.featurePicks,
+      onFeaturePicksChange: (featurePicks: import('../../../shared/dnd/featurePicks').FeaturePicksState) =>
+        model.setDraft((prev) => ({ ...prev, featurePicks })),
+    }
+  })()
+
   const wizard2024Use =
     model.rulesEdition === '2024' &&
     model.wizardFeatureUse != null &&
@@ -1039,6 +1061,11 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
     model.rulesEdition === '2024' &&
     model.warlockFeatureUse != null &&
     warlock2024UseFeatureId(model.warlockFeatureUse.featureId)
+
+  const warlock2014Use =
+    model.rulesEdition !== '2024' &&
+    model.warlockFeatureUse != null &&
+    Boolean(warlock2014UseFeatureId(model.warlockFeatureUse.featureId))
 
   const clericRequest = model.clericFeatureUse as ClericFeatureRequest | null
   const cleric2024Use =
@@ -1303,6 +1330,7 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
         preferKind={model.restPreferKind ?? null}
         wizard2024Rest={wizard2024Rest}
         warlock2024Rest={warlock2024Rest}
+        warlock2014HexRest={warlock2014HexRest}
         druid2024Rest={druid2024Rest}
         cantripFormulas={(() => {
           const tceOn =
@@ -1397,10 +1425,17 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
         onLongRestComplete={() => {
           const edition =
             model.baseCharacter?.rules_edition ?? model.rulesEdition ?? '2014'
-          if (edition !== '2024') return
           model.setDraft((prev) => {
-            const featurePicks = applyLongRestFeaturePicks2024(prev.featurePicks)
+            let featurePicks = prev.featurePicks
+            if (edition === '2024') {
+              featurePicks = applyLongRestFeaturePicks2024(featurePicks)
+            } else {
+              featurePicks = applyLongRestFeaturePicks2014(featurePicks)
+            }
             const picksChanged = featurePicks !== prev.featurePicks
+            if (edition !== '2024') {
+              return picksChanged ? { ...prev, featurePicks } : prev
+            }
             if (!characterHasWeaponMastery(edition, prev.classes)) {
               return picksChanged ? { ...prev, featurePicks } : prev
             }
@@ -1780,6 +1815,18 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
           pactSlots={model.draft.spells.pact_slots ?? null}
           warlockLevel={warlockLevel}
           chaMod={abilityModifier(model.draft.abilities.cha)}
+          onClose={() => model.setWarlockFeatureUse(null)}
+          onConfirm={onWarlockUseConfirm}
+        />
+      ) : null}
+
+      {warlock2014Use ? (
+        <Warlock2014UseDialog
+          key={`${model.warlockFeatureUse?.featureId}:${model.warlockFeatureUse?.classEntryId}`}
+          open
+          request={model.warlockFeatureUse}
+          resources={model.draft.play.resources}
+          featurePicks={model.draft.featurePicks}
           onClose={() => model.setWarlockFeatureUse(null)}
           onConfirm={onWarlockUseConfirm}
         />

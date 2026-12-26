@@ -137,6 +137,10 @@ import {
   druidCantripVersatilityStepComplete,
 } from './Druid2014LevelUpPickers'
 import {
+  Warlock2014LevelUpPickers,
+  warlock2014LevelUpStepReady,
+} from './Warlock2014LevelUpPickers'
+import {
   isPactTomeCantripsComplete,
   PACT_TOME_CANTRIPS_LIMIT,
 } from './pactTomeEffects'
@@ -1099,6 +1103,16 @@ export function GuidedWizardDialog({
       ? druidCantripVersatilityStepComplete(step, featurePicks)
       : false
 
+  const warlockLevelUpReady =
+    step?.kind === 'warlock_cantrip_gain' ||
+    step?.kind === 'warlock_leveled_known' ||
+    step?.kind === 'warlock_invocation_gain' ||
+    step?.kind === 'warlock_spell_swap' ||
+    step?.kind === 'warlock_invocation_swap' ||
+    step?.kind === 'eldritch_versatility'
+      ? warlock2014LevelUpStepReady(step, featurePicks)
+      : false
+
   const metamagicLimit =
     step?.kind === 'metamagic_picks'
       ? metamagicKnownLimit2024(step.classLevel)
@@ -1170,6 +1184,13 @@ export function GuidedWizardDialog({
                         ? !sorcererLevelUpReady
                         : step?.kind === 'druid_cantrip_versatility'
                           ? !druidCantripVersatilityReady
+                          : step?.kind === 'warlock_cantrip_gain' ||
+                              step?.kind === 'warlock_leveled_known' ||
+                              step?.kind === 'warlock_invocation_gain' ||
+                              step?.kind === 'warlock_spell_swap' ||
+                              step?.kind === 'warlock_invocation_swap' ||
+                              step?.kind === 'eldritch_versatility'
+                            ? !warlockLevelUpReady
                     : step?.kind === 'metamagic_picks'
                     ? !metamagicReady
                     : step?.kind === 'invocation_picks'
@@ -1895,6 +1916,20 @@ export function GuidedWizardDialog({
         ) : null}
         {step.kind === 'druid_cantrip_versatility' ? (
           <Druid2014LevelUpPickers
+            step={step}
+            edition={edition}
+            featurePicks={featurePicks}
+            onFeaturePicksChange={onFeaturePicksChange}
+            knownSpells={knownSpells}
+          />
+        ) : null}
+        {step.kind === 'warlock_cantrip_gain' ||
+        step.kind === 'warlock_leveled_known' ||
+        step.kind === 'warlock_invocation_gain' ||
+        step.kind === 'warlock_spell_swap' ||
+        step.kind === 'warlock_invocation_swap' ||
+        step.kind === 'eldritch_versatility' ? (
+          <Warlock2014LevelUpPickers
             step={step}
             edition={edition}
             featurePicks={featurePicks}

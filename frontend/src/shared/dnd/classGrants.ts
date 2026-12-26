@@ -769,14 +769,14 @@ export const CLASS_EQUIPMENT_LINES: Record<string, ClassEquipmentLine[]> = {
     },
     {
       id: 'focus',
-      labelRu: 'Фокус компонентов',
+      labelRu: 'Мешочек с компонентами или фокусировка',
       options: [
         {
           id: 'pouch',
-          labelRu: 'Сумка с компонентами',
-          items: [item('Сумка с компонентами')],
+          labelRu: 'Мешочек с компонентами',
+          items: [item('Мешочек с компонентами')],
         },
-        { id: 'arcane', labelRu: 'Магический фокус', items: [item('Магический фокус')] },
+        { id: 'arcane', labelRu: 'Магическая фокусировка', items: [item('Магическая фокусировка')] },
       ],
     },
     {

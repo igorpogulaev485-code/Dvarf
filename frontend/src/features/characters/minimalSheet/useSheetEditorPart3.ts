@@ -440,11 +440,18 @@ export function useSheetEditorPart3(model: SheetModel) {
         featurePicks: prev.featurePicks,
         classes: prev.classes,
         subclassSlugByEntryId: model.subclassSlugByEntryId,
+        inventoryItems: prev.inventory?.items ?? [],
       })
       if (!synced.changed) return prev
       return { ...prev, weapons: synced.weapons }
     })
-  }, [model.draft.classes, model.draft.featurePicks, model.draft.weapons, model.subclassSlugByEntryId])
+  }, [
+    model.draft.classes,
+    model.draft.featurePicks,
+    model.draft.weapons,
+    model.draft.inventory?.items,
+    model.subclassSlugByEntryId,
+  ])
 
   // Gloom Stalker (etc.) bonus spells: keep always-prepared list in sync with level.
   useEffect(() => {

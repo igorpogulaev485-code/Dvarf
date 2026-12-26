@@ -81,4 +81,5 @@ export const TCE_OPTIONAL_SPELL_LIST_FEATURE_IDS = new Set<string>([
   'additional_bard_spells',
   'additional_druid_spells',
   TCE_ADDITIONAL_SORCERER_SPELLS_FEATURE_ID,
+  'additional_warlock_spells',
 ])

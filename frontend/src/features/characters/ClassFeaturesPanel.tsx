@@ -95,6 +95,12 @@ import {
   warlock2024UseFeatureId,
 } from '../../shared/dnd/warlock2024Features'
 import {
+  readLongRestLock,
+  LIMITED_WISH_LOCK_PICK,
+  SPIRIT_PROJECTION_LOCK_PICK,
+  warlock2014UseFeatureId,
+} from '../../shared/dnd/warlock2014Features'
+import {
   CLERIC_2024_CARD_BUTTONS,
   cleric2024UseFeatureId,
 } from '../../shared/dnd/cleric2024Features'
@@ -502,6 +508,7 @@ function FeatureResourceControls({
   classSlug,
   resources,
   onResourcesChange,
+  featurePicks,
   companions,
   onCompanionsChange,
   onToast,
@@ -532,6 +539,7 @@ function FeatureResourceControls({
   feature: UnlockedFeature
   classSlug: string
   resources: SheetResource[]
+  featurePicks: FeaturePicksState
   onResourcesChange: (resources: SheetResource[]) => void
   companions?: CompanionEntry[]
   onCompanionsChange?: (companions: CompanionEntry[]) => void
@@ -900,6 +908,20 @@ function FeatureResourceControls({
       {(scaleText ?? feature.scaleValue) ? (
         <Text tone="muted">
           Сейчас: <strong>{scaleText ?? feature.scaleValue}</strong>
+        </Text>
+      ) : null}
+      {edition === '2014' && feature.id === 'limited_wish' ? (
+        <Text tone="muted">
+          {readLongRestLock(featurePicks, feature.classEntryId, LIMITED_WISH_LOCK_PICK) > 0
+            ? `Восстановление через ${readLongRestLock(featurePicks, feature.classEntryId, LIMITED_WISH_LOCK_PICK)} продолжительных отдыхов`
+            : null}
+        </Text>
+      ) : null}
+      {edition === '2014' && feature.id === 'spirit_projection' ? (
+        <Text tone="muted">
+          {readLongRestLock(featurePicks, feature.classEntryId, SPIRIT_PROJECTION_LOCK_PICK) > 0
+            ? `Восстановление через ${readLongRestLock(featurePicks, feature.classEntryId, SPIRIT_PROJECTION_LOCK_PICK)} продолжительных отдыхов`
+            : null}
         </Text>
       ) : null}
       {pool.activeLabel ? (
@@ -1506,6 +1528,7 @@ function FeatureChoiceControls({
   expertiseKeys,
   onToast,
   tceAllowed = null,
+  allowedSources = null,
   edition = '2014',
 }: {
   feature: UnlockedFeature
@@ -1517,6 +1540,7 @@ function FeatureChoiceControls({
   onToast?: (message: string) => void
   /** null = вне лобби (показывать TCE с бейджем); true/false = книга Таши в лобби. */
   tceAllowed?: boolean | null
+  allowedSources?: string[] | null
   edition?: RulesEdition
 }) {
   const choice = feature.choice
@@ -1579,6 +1603,7 @@ function FeatureChoiceControls({
     // 2024 Battle Master picker already drops Tasha-only maneuvers; keep TCE badge off those.
     tceAllowed: edition === '2024' && choice.options_from === 'battle_master_maneuvers' ? true : tceAllowed ?? null,
     selectedIds: selectedIdsForTce,
+    allowedSources,
   })
   const pactBoonId = getFeaturePick(featurePicks, feature.classEntryId, 'pact_boon')
   const visibleOptions =
@@ -2573,6 +2598,7 @@ function FeatureRow({
   onFeatureBuffApply,
   onOpenChannelDivinity,
   tceAllowed = null,
+  allowedSources = null,
   alignmentSlug = null,
   alignmentText = null,
 }: {
@@ -2646,6 +2672,7 @@ function FeatureRow({
   onFeatureBuffApply?: ClassFeaturesPanelProps['onFeatureBuffApply']
   onOpenChannelDivinity?: ClassFeaturesPanelProps['onOpenChannelDivinity']
   tceAllowed?: boolean | null
+  allowedSources?: string[] | null
   alignmentSlug?: string | null
   alignmentText?: string | null
 }) {
@@ -3014,6 +3041,7 @@ function FeatureRow({
           expertiseKeys={expertiseKeys}
           onToast={onToast}
           tceAllowed={tceAllowed}
+          allowedSources={allowedSources}
           edition={edition}
         />
       ) : null}
@@ -3134,6 +3162,27 @@ function FeatureRow({
             }
           >
             {WARLOCK_2024_CARD_BUTTONS[feature.id] ?? 'Применить…'}
+          </Button>
+        </div>
+      ) : null}
+      {replacementStatus === 'active' &&
+      edition !== '2024' &&
+      onWarlockFeatureUse &&
+      warlock2014UseFeatureId(feature.id) ? (
+        <div className="feature-resource__actions">
+          <Button
+            type="button"
+            onClick={() =>
+              onWarlockFeatureUse({
+                featureId: feature.id,
+                resourceId: pool?.id ?? null,
+                classSlug,
+                classEntryId: feature.classEntryId,
+                name: feature.name_ru,
+              })
+            }
+          >
+            {feature.id === 'limited_wish' ? 'Сотворить заклинание…' : 'Потратить…'}
           </Button>
         </div>
       ) : null}
@@ -3467,6 +3516,7 @@ function FeatureRow({
           classSlug={classSlug}
           resources={resources}
           onResourcesChange={onResourcesChange}
+          featurePicks={featurePicks}
           companions={companions}
           onCompanionsChange={onCompanionsChange}
           onToast={onToast}
@@ -3557,6 +3607,7 @@ function FeatureRow({
               name,
             })
           }
+          inventoryItems={inventoryItems}
         />
       ) : null}
       {replacementStatus === 'active' ? (
@@ -4474,6 +4525,7 @@ export function ClassFeaturesPanel({
                             onFeatureBuffApply={onFeatureBuffApply}
                             onOpenChannelDivinity={onOpenChannelDivinity}
                             tceAllowed={tceAllowed}
+                            allowedSources={allowedSources}
                             alignmentSlug={alignmentSlug}
                             alignmentText={alignmentText}
                             charismaScore={abilities?.cha}

@@ -62,6 +62,11 @@ import {
   TCE_ADDITIONAL_DRUID_SPELLS_FEATURE_ID,
 } from '../../shared/dnd/tceAdditionalDruidSpells'
 import {
+  isTceAdditionalWarlockSpellSlug2014,
+  TCE_ADDITIONAL_WARLOCK_SPELLS_FEATURE_ID,
+  warlock2014SpellOnClassList,
+} from '../../shared/dnd/tceAdditionalWarlockSpells'
+import {
   catalogEntryClasses,
   catalogEntryLevel,
 } from '../../shared/dnd/prepareAvailability'
@@ -714,6 +719,27 @@ export function GrimoireDialog({
                 classes: parsed.classes,
                 tceAdditionalClasses: parsed.tce_additional_classes,
                 additionalDruidSpellsOn: additionalOn,
+              })
+            ) {
+              return false
+            }
+          }
+        }
+        if (isTceAdditionalWarlockSpellSlug2014(entry.slug)) {
+          const warlockEntry = (classes ?? []).find(
+            (row) => resolveClassCasterSlug(row.name) === 'warlock',
+          )
+          if (warlockEntry) {
+            const picks = featurePicks ?? { values: {} }
+            const additionalOn =
+              getFeaturePick(picks, warlockEntry.id, TCE_ADDITIONAL_WARLOCK_SPELLS_FEATURE_ID) ===
+              'on'
+            if (
+              !warlock2014SpellOnClassList({
+                spellSlug: entry.slug,
+                classes: parsed.classes,
+                tceAdditionalClasses: parsed.tce_additional_classes,
+                additionalWarlockSpellsOn: additionalOn,
               })
             ) {
               return false

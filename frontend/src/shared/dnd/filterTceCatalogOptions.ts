@@ -6,7 +6,13 @@
 import { isTceFightingStyle } from './fightingStyles'
 import { isTceManeuver } from './battleMasterManeuvers'
 import { isTceMetamagic } from './sorcererMetamagic'
-import { isTceInvocation, isTcePactBoon } from './warlockInvocations'
+import {
+  isTceInvocation,
+  isTcePactBoon,
+  isXgteInvocation,
+  warlockInvocationBookVisible,
+} from './warlockInvocations'
+import { campaignBookVisible } from '../../features/lobby/catalogStartRulesFilter'
 import { tceOptionVisible } from './tceOptions'
 
 export type TceCatalogKind =
@@ -58,12 +64,37 @@ export function filterTceCatalogOptions(input: {
   optionsFrom: string | undefined
   tceAllowed: boolean | null
   selectedIds: string[]
+  /** UIW-08: lobby allowed_sources (null = no gate). */
+  allowedSources?: string[] | null
 }): string[] {
   const kind = catalogKindForOptionsFrom(input.optionsFrom)
   if (!kind) return input.options
   const selected = new Set(input.selectedIds)
   return input.options.filter((id) => {
-    if (!isTceCatalogOption(kind, id)) return true
+    if (input.optionsFrom === 'warlock_invocations') {
+      return warlockInvocationBookVisible({
+        invocationId: id,
+        allowedSources: input.allowedSources ?? null,
+        alreadySelected: selected.has(id),
+      })
+    }
+    if (input.optionsFrom === 'warlock_pact_boons' && id === 'talisman') {
+      if (selected.has(id)) return true
+      if (input.allowedSources === null) return true
+      return campaignBookVisible({
+        allowedSources: input.allowedSources ?? null,
+        source: 'tcoe',
+      })
+    }
+    if (!isTceCatalogOption(kind, id) && !isXgteInvocation(id)) return true
+    if (isXgteInvocation(id)) {
+      if (selected.has(id)) return true
+      if (input.allowedSources === null) return true
+      return campaignBookVisible({
+        allowedSources: input.allowedSources ?? null,
+        source: 'xgte',
+      })
+    }
     return tceOptionVisible({
       tceAllowed: input.tceAllowed,
       alreadySelected: selected.has(id),

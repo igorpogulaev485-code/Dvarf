@@ -289,6 +289,10 @@ export const PACT_BLADE_FORMS: PactBladeForm[] = [
   { id: 'war_pick', nameRu: 'Боевая кирка', damage: '1d8', damageType: 'колющий', finesse: false },
   { id: 'warhammer', nameRu: 'Боевой молот', damage: '1d8', damageType: 'дробящий', finesse: false },
   { id: 'whip', nameRu: 'Кнут', damage: '1d4', damageType: 'рубящий', finesse: true },
+  { id: 'shortbow', nameRu: 'Короткий лук', damage: '1d6', damageType: 'колющий', finesse: false },
+  { id: 'longbow', nameRu: 'Длинный лук', damage: '1d8', damageType: 'колющий', finesse: false },
+  { id: 'light_crossbow', nameRu: 'Лёгкий арбалет', damage: '1d8', damageType: 'колющий', finesse: false },
+  { id: 'heavy_crossbow', nameRu: 'Тяжёлый арбалет', damage: '1d10', damageType: 'колющий', finesse: false },
 ]
 
 export function pactBladeFormById(id: string | null | undefined): PactBladeForm | null {
@@ -498,6 +502,10 @@ export function invocationPrerequisiteError(
   invocationId: string,
   warlockLevel: number,
   pact: string | null | undefined,
+  context?: {
+    hasEldritchBlast?: boolean
+    hasCurseOrHex?: boolean
+  },
 ): string | null {
   const def = invocationById(invocationId)
   if (!def) return null
@@ -520,15 +528,43 @@ export function invocationPrerequisiteError(
             : 'Талисман'
     return `${def.nameRu}: нужен договор «${pactName}»`
   }
+  if (def.requiresCantrip === 'eldritch_blast' && context?.hasEldritchBlast === false) {
+    return `${def.nameRu}: нужен заговор «Мистический заряд»`
+  }
+  if (def.requiresCurseOrHex && context?.hasCurseOrHex === false) {
+    return `${def.nameRu}: нужны «Сглаз» или умение колдуна, накладывающее проклятие`
+  }
   return null
+}
+
+export function warlockInvocationPrerequisiteContext(input: {
+  knownSpellSlugs: string[]
+  subclassSlug?: string | null
+  featurePicks?: import('./featurePicks').FeaturePicksState
+  classEntryId?: string
+}): { hasEldritchBlast: boolean; hasCurseOrHex: boolean } {
+  const slugs = new Set(input.knownSpellSlugs.map((s) => s.trim().toLowerCase()))
+  const hasEldritchBlast = slugs.has('eldritch_blast')
+  const subclass = (input.subclassSlug ?? '').toLowerCase()
+  const hasCurseOrHex =
+    slugs.has('hex') ||
+    subclass.includes('hexblade') ||
+    subclass.includes('hex') ||
+    subclass.includes('ведьмовской') ||
+    subclass.includes('клинок')
+  return { hasEldritchBlast, hasCurseOrHex }
 }
 
 export function invocationIsSelectable(
   invocationId: string,
   warlockLevel: number,
   pact: string | null | undefined,
+  context?: {
+    hasEldritchBlast?: boolean
+    hasCurseOrHex?: boolean
+  },
 ): boolean {
-  return invocationPrerequisiteError(invocationId, warlockLevel, pact) == null
+  return invocationPrerequisiteError(invocationId, warlockLevel, pact, context) == null
 }
 
 export const MYSTIC_ARCANUM_FEATURES = [

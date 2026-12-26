@@ -39,7 +39,7 @@ const expected: Record<string, string[]> = {
   ],
   rogue: ['steady_aim'],
   sorcerer: ['additional_sorcerer_spells', 'sorcerous_versatility', 'magical_guidance'],
-  warlock: ['eldritch_versatility'],
+  warlock: ['eldritch_versatility', 'additional_warlock_spells'],
   wizard: ['cantrip_formulas'],
 }
 
