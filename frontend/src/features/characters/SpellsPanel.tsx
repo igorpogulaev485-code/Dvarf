@@ -1636,6 +1636,9 @@ export function SpellsPanel({
         metamagicIds={metamagicIds}
         abilities={abilities}
         proficiencyBonus={proficiencyBonus}
+        bardLevel={
+          classes?.find((row) => /бард|bard/i.test(row.name))?.level ?? 0
+        }
         castProfiles={castProfiles}
         modifiers={modifiers}
         formulaVars={formulaVars}

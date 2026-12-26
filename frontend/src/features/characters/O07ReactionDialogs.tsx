@@ -10,6 +10,7 @@ import {
   WAR_CASTER_OA_SPELL_HINT,
   counterspellAutoSucceeds,
   counterspellCheckDc,
+  counterspellDispelAbilityCheckBonus,
 } from '../../shared/dnd/o07Reactions'
 
 type BaseProps = {
@@ -198,6 +199,8 @@ export function OpportunityAttackDialog({
 export type CounterspellDialogProps = BaseProps & {
   spellcastingMod: number
   proficiencyBonus: number
+  /** Total bard class levels for Jack of All Trades (T-C41). */
+  bardLevel?: number
   onConfirm: (opts: {
     targetLevel: number
     slotLevel: number
@@ -213,6 +216,7 @@ export function CounterspellDialog({
   onClose,
   spellcastingMod,
   proficiencyBonus,
+  bardLevel = 0,
   onConfirm,
 }: CounterspellDialogProps) {
   const [targetLevel, setTargetLevel] = useState(1)
@@ -242,7 +246,11 @@ export function CounterspellDialog({
 
   const auto = counterspellAutoSucceeds(slotLevel, targetLevel)
   const dc = counterspellCheckDc(targetLevel)
-  const checkBonus = Math.floor(spellcastingMod) + Math.floor(proficiencyBonus)
+  const checkBonus = counterspellDispelAbilityCheckBonus({
+    spellcastingMod,
+    proficiencyBonus,
+    bardLevel,
+  })
 
   return createPortal(
     <div
