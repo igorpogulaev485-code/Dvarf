@@ -11,7 +11,7 @@ import {
 
 type SkillState = { is_proficient: boolean; is_expertise: boolean }
 
-type AbilitySkillsColumnProps = {
+export type AbilitySkillsColumnProps = {
   abilityOrder: AbilityKey[]
   collapsedAbilities: AbilityKey[]
   /** Base scores shown in inputs. */

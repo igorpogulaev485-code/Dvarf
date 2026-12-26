@@ -18,11 +18,20 @@ export type V2SheetShellProps = {
   title: string
   subtitle?: string
   forceMode?: ShellMode
+  diceOpen?: boolean
+  onDice?: () => void
   children: ReactNode
 }
 
 /** Оболочка v2 на экране листа: сайдбар/TabBar, без «+» и без дублирующего к20 (журнал на листе). */
-export function V2SheetShell({ title, subtitle, forceMode, children }: V2SheetShellProps) {
+export function V2SheetShell({
+  title,
+  subtitle,
+  forceMode,
+  diceOpen = false,
+  onDice,
+  children,
+}: V2SheetShellProps) {
   const navigate = useNavigate()
   const [user, setUser] = useState<User | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
@@ -74,11 +83,13 @@ export function V2SheetShell({ title, subtitle, forceMode, children }: V2SheetSh
         userName={userName}
         activeNav={activeNav}
         showCreate={false}
-        showDice={false}
+        showDice
+        diceOpen={diceOpen}
         hideLegal
         desk
         forceMode={forceMode}
         onNavigate={go}
+        onDice={onDice}
         onHelp={() => setHelpOpen(true)}
         onUser={() => navigate('/cabinet')}
       >

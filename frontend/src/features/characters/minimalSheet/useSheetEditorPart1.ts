@@ -35,8 +35,10 @@ import { adoptServerSheetVersion } from './sheetVersionSync'
 import { applyEffectStacking } from '../../../shared/dnd/activeEffects'
 import { appendSuperiorTechniqueResources } from '../superiorTechnique'
 import { appendDragonbornBreathResources } from '../../../shared/dnd/o06StylesBreathInvocations'
+import { isV2Enabled } from '../../v2shell/v2Flag'
 
 export function useSheetEditorPart1(model: SheetModel, props: MinimalSheetEditorProps) {
+  model.isV2Sheet = isV2Enabled()
   model.character = props.character
   model.createGuide = props.createGuide ?? null
   model.startingLevelProp = props.startingLevel ?? 1

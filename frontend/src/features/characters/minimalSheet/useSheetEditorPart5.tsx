@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { isSelfForm } from '../companions'
 import { DEFAULT_ABILITY_SCORE_MAX, clampAbilityScore } from '../../../shared/dnd/abilityScoreCaps'
 import { AbilitySkillsColumn } from '../AbilitySkillsColumn'
+import { V2AbilitySkillsColumn } from '../../v2sheet/V2AbilitySkillsColumn'
 import { DarkvisionSense } from '../DarkvisionSense'
 import { PassiveSenseTile } from '../PassiveSenseTile'
 import { formatSaveAdvantageNote, listGearNamedSenses } from '../gearEffects'
@@ -28,81 +29,81 @@ export function useSheetEditorPart5(model: SheetModel) {
   }, [model.gearEffects.saveBonuses, model.abilitySaveExtras, model.infusionBonuses.saveBonus])
   model.mergedSaveExtras = mergedSaveExtras
 
-  const abilityColumn = (
-    <AbilitySkillsColumn
-      abilityOrder={model.draft.sheetUi.abilityOrder}
-      collapsedAbilities={model.draft.sheetUi.collapsedAbilities}
-      abilities={model.draft.abilities}
-      displayAbilities={model.effectiveAbilities}
-      saves={model.draft.saves}
-      skills={model.draft.skills}
-      proficiencyBonus={model.proficiencyBonus}
-      auraSaveBonus={model.auraSaveBonus}
-      saveBonusExtra={mergedSaveExtras}
-      saveAdvantageNote={formatSaveAdvantageNote(
-        model.gearEffects.saveAdvantages,
-        model.raceSaveAdvantageNotes ?? [],
-      )}
-      checkBonusExtra={model.abilityCheckExtras}
-      skillBonusExtra={(() => {
-        const acc: Record<string, number> = { ...model.gearEffects.skillBonuses }
-        for (const [key, value] of Object.entries(model.featureSkillBonuses ?? {})) {
-          acc[key] = (acc[key] ?? 0) + (value as number)
-        }
-        // Luckstone-style ability_check_bonus applies to skills (5e ability checks).
-        // Do not reuse checkBonusExtra here — it also carries Remarkable Athlete.
-        const gearChecks = model.gearEffects.abilityCheckBonuses ?? {}
-        const gearAll = gearChecks.all ?? 0
-        for (const skill of SKILL_DEFS) {
-          const bonus = gearAll + (gearChecks[skill.base] ?? 0)
-          if (!bonus) continue
-          acc[skill.key] = (acc[skill.key] ?? 0) + bonus
-        }
-        return acc
-      })()}
-      onOpenAbility={(key) => model.setAbilityBreakdownKey(key)}
-      onRollCheck={model.rollAbilityCheck}
-      onRollSave={model.rollAbilitySave}
-      onRollSkill={model.rollModeSkill}
-      abilityMaxes={Object.fromEntries(
-        ABILITY_KEYS.map((key) => [
-          key,
-          model.abilityCeilings[key]?.max ?? DEFAULT_ABILITY_SCORE_MAX,
-        ]),
-      ) as Record<AbilityKey, number>}
-      onAbilityScoreChange={(key, score) =>
-        model.setDraft((prev) => {
-          const max = model.abilityCeilings[key]?.max ?? DEFAULT_ABILITY_SCORE_MAX
-          return {
-            ...prev,
-            abilities: {
-              ...prev.abilities,
-              [key]: clampAbilityScore(score, max),
-            },
-          }
-        })
-      }
-      onSaveToggle={(key) =>
-        model.setDraft((prev) => ({
+  const skillBonusExtra = (() => {
+    const acc: Record<string, number> = { ...model.gearEffects.skillBonuses }
+    for (const [key, value] of Object.entries(model.featureSkillBonuses ?? {})) {
+      acc[key] = (acc[key] ?? 0) + (value as number)
+    }
+    const gearChecks = model.gearEffects.abilityCheckBonuses ?? {}
+    const gearAll = gearChecks.all ?? 0
+    for (const skill of SKILL_DEFS) {
+      const bonus = gearAll + (gearChecks[skill.base] ?? 0)
+      if (!bonus) continue
+      acc[skill.key] = (acc[skill.key] ?? 0) + bonus
+    }
+    return acc
+  })()
+
+  const abilityProps = {
+    abilityOrder: model.draft.sheetUi.abilityOrder,
+    collapsedAbilities: model.draft.sheetUi.collapsedAbilities,
+    abilities: model.draft.abilities,
+    displayAbilities: model.effectiveAbilities,
+    saves: model.draft.saves,
+    skills: model.draft.skills,
+    proficiencyBonus: model.proficiencyBonus,
+    auraSaveBonus: model.auraSaveBonus,
+    saveBonusExtra: mergedSaveExtras,
+    saveAdvantageNote: formatSaveAdvantageNote(
+      model.gearEffects.saveAdvantages,
+      model.raceSaveAdvantageNotes ?? [],
+    ),
+    checkBonusExtra: model.abilityCheckExtras,
+    skillBonusExtra,
+    onOpenAbility: (key: AbilityKey) => model.setAbilityBreakdownKey(key),
+    onRollCheck: model.rollAbilityCheck,
+    onRollSave: model.rollAbilitySave,
+    onRollSkill: model.rollModeSkill,
+    abilityMaxes: Object.fromEntries(
+      ABILITY_KEYS.map((key) => [
+        key,
+        model.abilityCeilings[key]?.max ?? DEFAULT_ABILITY_SCORE_MAX,
+      ]),
+    ) as Record<AbilityKey, number>,
+    onAbilityScoreChange: (key: AbilityKey, score: number) =>
+      model.setDraft((prev) => {
+        const max = model.abilityCeilings[key]?.max ?? DEFAULT_ABILITY_SCORE_MAX
+        return {
           ...prev,
-          saves: { ...prev.saves, [key]: !prev.saves[key] },
-        }))
-      }
-      onSkillCycle={(skillKey) =>
-        model.setDraft((prev) => ({
-          ...prev,
-          skills: {
-            ...prev.skills,
-            [skillKey]: cycleSkill(prev.skills[skillKey]),
+          abilities: {
+            ...prev.abilities,
+            [key]: clampAbilityScore(score, max),
           },
-        }))
-      }
-      onReorder={(abilityOrder) => model.patchSheetUi({ abilityOrder })}
-      onCollapsedChange={(collapsedAbilities) => model.patchSheetUi({ collapsedAbilities })}
-      showValueTips={model.showValueTips}
-    />
+        }
+      }),
+    onSaveToggle: (key: AbilityKey) =>
+      model.setDraft((prev) => ({
+        ...prev,
+        saves: { ...prev.saves, [key]: !prev.saves[key] },
+      })),
+    onSkillCycle: (skillKey: string) =>
+      model.setDraft((prev) => ({
+        ...prev,
+        skills: {
+          ...prev.skills,
+          [skillKey]: cycleSkill(prev.skills[skillKey]),
+        },
+      })),
+    onReorder: (abilityOrder: AbilityKey[]) => model.patchSheetUi({ abilityOrder }),
+    onCollapsedChange: (collapsedAbilities: AbilityKey[]) =>
+      model.patchSheetUi({ collapsedAbilities }),
+    showValueTips: model.showValueTips,
+  }
+  model.abilityColumn = model.isV2Sheet ? (
+    <V2AbilitySkillsColumn {...abilityProps} />
+  ) : (
+    <AbilitySkillsColumn {...abilityProps} />
   )
-  model.abilityColumn = abilityColumn
 
   const namedSenses = listGearNamedSenses(model.gearEffects)
   const passivesCompact = (

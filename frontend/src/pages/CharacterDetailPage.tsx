@@ -292,6 +292,7 @@ export function CharacterDetailPage() {
     character?.rules_edition === '2024' ? 'Классический лист 2024' : 'Классический лист 2014'
 
   const v2 = isV2Enabled()
+  const [sheetDiceOpen, setSheetDiceOpen] = useState(false)
   const editionSubtitle = character
     ? `Редакция ${character.rules_edition === '2024' ? '2024' : '2014'}`
     : undefined
@@ -441,7 +442,12 @@ export function CharacterDetailPage() {
   return (
     <>
       {v2 ? (
-        <V2SheetShell title={sheetTitle} subtitle={editionSubtitle}>
+        <V2SheetShell
+          title={sheetTitle}
+          subtitle={editionSubtitle}
+          diceOpen={sheetDiceOpen}
+          onDice={() => setSheetDiceOpen((value) => !value)}
+        >
           {sheetBody}
         </V2SheetShell>
       ) : (
@@ -452,6 +458,9 @@ export function CharacterDetailPage() {
         <DiceRollerHost
           characterId={character.id}
           openSessionId={character.open_session_id}
+          open={v2 ? sheetDiceOpen : undefined}
+          onOpenChange={v2 ? setSheetDiceOpen : undefined}
+          hideMobileFab={v2}
         />
       ) : null}
 

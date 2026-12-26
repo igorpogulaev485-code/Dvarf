@@ -13,6 +13,11 @@ type Props = {
   initialLog?: DiceLogEntry[]
   /** Start open (e2e / screenshots). */
   defaultOpen?: boolean
+  /** Controlled open (v2 TabBar к20). */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** На v2 телефоне к20 только в TabBar оболочки. */
+  hideMobileFab?: boolean
   /** Open session → show «Только себе» and post free rolls. */
   openSessionId?: string | null
   /** Sheet history for one-time journal merge. */
@@ -28,10 +33,22 @@ export function DiceRollerHost({
   characterId,
   initialLog,
   defaultOpen = false,
+  open: controlledOpen,
+  onOpenChange,
+  hideMobileFab = false,
   openSessionId = null,
   sheetRollHistory = null,
 }: Props) {
-  const [open, setOpen] = useState(defaultOpen)
+  const [internalOpen, setInternalOpen] = useState(defaultOpen)
+  const open = controlledOpen ?? internalOpen
+  const setOpen = useCallback(
+    (next: boolean | ((v: boolean) => boolean)) => {
+      const value = typeof next === 'function' ? next(open) : next
+      onOpenChange?.(value)
+      if (controlledOpen === undefined) setInternalOpen(value)
+    },
+    [controlledOpen, onOpenChange, open],
+  )
   const [focusJournal, setFocusJournal] = useState(false)
   const [journalTab, setJournalTab] = useState<'mine' | 'table'>('mine')
   const [desktop, setDesktop] = useState(() =>
@@ -98,8 +115,12 @@ export function DiceRollerHost({
     setFocusJournal(false)
   }, [])
   const liftForMobileNav =
+    !hideMobileFab &&
     typeof document !== 'undefined' &&
     Boolean(document.querySelector('.mobile-scene-nav'))
+  const showFab =
+    !hideMobileFab ||
+    (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches)
 
   const panel = (
     <DiceRollerPanel
@@ -115,18 +136,20 @@ export function DiceRollerHost({
 
   return (
     <>
-      <div className="ui-dice-fab-slot no-print">
-        <DiceFab
-          ref={fabRef}
-          active={open}
-          liftForMobileNav={liftForMobileNav}
-          onClick={() => {
-            setFocusJournal(false)
-            setOpen((v) => !v)
-          }}
-          data-testid="dice-fab"
-        />
-      </div>
+      {showFab ? (
+        <div className="ui-dice-fab-slot no-print">
+          <DiceFab
+            ref={fabRef}
+            active={open}
+            liftForMobileNav={liftForMobileNav}
+            onClick={() => {
+              setFocusJournal(false)
+              setOpen(!open)
+            }}
+            data-testid="dice-fab"
+          />
+        </div>
+      ) : null}
 
       {desktop ? (
         <FloatingPanel

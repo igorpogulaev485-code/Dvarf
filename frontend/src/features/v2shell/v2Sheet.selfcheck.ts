@@ -21,9 +21,16 @@ assert.match(deskCss, /ui-dice-fab/)
 const detail = readFileSync(join(root, 'pages/CharacterDetailPage.tsx'), 'utf8')
 assert.match(detail, /V2SheetShell/)
 assert.match(detail, /isV2Enabled/)
+assert.match(detail, /sheetDiceOpen/)
+
+const editor = readFileSync(join(root, 'features/characters/MinimalSheetEditor.tsx'), 'utf8')
+assert.match(editor, /V2PlayDeskLayout/)
+
+const v2col = readFileSync(join(here, '../v2sheet/V2AbilitySkillsColumn.tsx'), 'utf8')
+assert.match(v2col, /ui-sheet-ability-rail/)
 
 const shell = readFileSync(join(here, 'V2SheetShell.tsx'), 'utf8')
-assert.match(shell, /showDice=\{false\}/)
+assert.match(shell, /showDice/)
 assert.match(shell, /desk/)
 
 const appShell = readFileSync(join(here, 'AppShell.tsx'), 'utf8')

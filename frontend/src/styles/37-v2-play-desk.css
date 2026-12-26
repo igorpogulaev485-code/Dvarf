@@ -1,165 +1,192 @@
-/* Этап 3: Play Desk под html[data-v2] + оболочка v2-shell--desk. Wave A без data-v2 не трогаем. */
-
-html[data-v2] .v2-shell--desk {
-  min-height: 100dvh;
-}
+/* Этап 3: лист v2 — kit layout, без Wave A play-desk / BottomSceneNav. */
 
 html[data-v2] .v2-shell--desk .v2-shell__main {
-  padding: 16px 20px 12px;
+  padding: 12px 16px 8px;
   min-height: 0;
 }
 
-html[data-v2] .v2-shell--desk.v2-shell--mobile .v2-shell__main {
-  padding: 12px 12px 8px;
-  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
-}
-
 html[data-v2] .v2-shell--desk .v2-shell__content {
-  margin-top: 12px;
+  margin-top: 8px;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
-html[data-v2] .v2-shell--desk .sheet-play-stack--v2 {
+html[data-v2] .sheet-play-stack--v2 {
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
 }
 
 html[data-v2] .v2-sheet-chrome {
+  margin-bottom: 8px;
+}
+
+/* Корень листа */
+html[data-v2] .v2-sheet-desk {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 4px;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  flex: 1 1 auto;
 }
 
-html[data-v2] .v2-sheet-chrome__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-}
-
-html[data-v2] .v2-sheet-chrome__link {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 0.875rem;
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-  padding: 4px 0;
-}
-
-html[data-v2] .v2-sheet-chrome__link:hover {
-  color: var(--accent-light, var(--accent));
-}
-
-/* Play Desk: карточки и панели на токенах L3/I2 */
-html[data-v2] .play-desk {
-  color: var(--ink);
-}
-
-html[data-v2] .play-desk__stage-panel,
-html[data-v2] .play-desk-compact,
-html[data-v2] .play-desk-header,
-html[data-v2] .mobile-vitals,
-html[data-v2] .abil-column,
-html[data-v2] .inventory-panel,
-html[data-v2] .spells-panel,
-html[data-v2] .features-panel,
-html[data-v2] .text-panel,
-html[data-v2] .companions-panel {
-  background: var(--card);
-  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+html[data-v2] .v2-sheet-desk__hero .play-desk__top {
   border-radius: var(--radius-card, 18px);
-  box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 6%, transparent);
-}
-
-html[data-v2] .play-desk__mode-tabs button,
-html[data-v2] .play-desk__modes .play-desk__mode {
-  border-radius: var(--radius-item, 12px);
-}
-
-html[data-v2] .play-desk__mode-tabs button.is-active,
-html[data-v2] .play-desk__modes .play-desk__mode.is-active {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-html[data-v2] .mobile-scene-nav .mobile-scene-nav__btn.is-active {
-  background: var(--accent-soft);
-  color: var(--ink);
-}
-
-html[data-v2] .tab-fab--placeholder {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-/* К20 на листе: круглый эталон (журнал DiceRollerHost) */
-html[data-v2] .ui-dice-fab-slot .ui-dice-fab {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: 2px solid var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
   background: var(--card);
-  color: var(--accent);
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 5%, transparent);
 }
 
-html[data-v2] .ui-dice-fab-slot .ui-dice-fab:hover {
-  background: var(--accent-soft);
-}
-
-html[data-v2] .ui-dice-fab-slot .ui-dice-fab.is-on {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-}
-
-html[data-v2] .ui-dice-fab-slot .ui-dice-fab .ui-dice-fab__icon {
-  width: 22px;
-  height: 22px;
-}
-
-html[data-v2] .v2-shell--desk .ui-dice-fab-slot {
-  z-index: 48;
-}
-
-@media (max-width: 1023px) {
-  html[data-v2] .v2-shell--desk .ui-dice-fab-slot {
-    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-  }
-  html[data-v2] .v2-shell--desk .ui-dice-fab--mobile-nav {
-    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-  }
-}
-
-/* Плитки кита на листе */
-html[data-v2] .ui-sheet-ability {
-  border-radius: var(--radius-item, 12px);
-  border: 1px solid color-mix(in srgb, var(--ability-color, var(--accent)) 35%, transparent);
-  background: color-mix(in srgb, var(--ability-color, var(--accent)) 12%, var(--card));
-}
-
-html[data-v2] .ui-sheet-row {
-  border-radius: var(--radius-item, 12px);
-  background: color-mix(in srgb, var(--card) 92%, var(--accent-soft));
-  border: 1px solid color-mix(in srgb, var(--line, var(--accent)) 12%, transparent);
-}
-
-html[data-v2] .ui-sheet-vitals {
+html[data-v2] .v2-sheet-desk__body {
   display: grid;
+  gap: 12px;
+  min-height: 0;
+  flex: 1 1 auto;
+  align-items: start;
+}
+
+html[data-v2] .v2-sheet-desk--wide .v2-sheet-desk__body,
+html[data-v2] .v2-sheet-desk--rail .v2-sheet-desk__body {
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+}
+
+html[data-v2] .v2-sheet-desk--tablet .v2-sheet-desk__body {
+  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+}
+
+html[data-v2] .v2-sheet-desk--phone .v2-sheet-desk__body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-v2] .v2-sheet-desk__rail {
+  min-height: 0;
+  max-height: min(72vh, calc(100dvh - 220px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-card, 18px);
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
+  overflow: hidden;
+}
+
+html[data-v2] .v2-sheet-desk__rail-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--line, var(--accent)) 12%, transparent);
+}
+
+html[data-v2] .v2-sheet-desk__stage {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-card, 18px);
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+html[data-v2] .v2-sheet-desk__scenes {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+html[data-v2] .v2-sheet-toolbar {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 
-html[data-v2] .ui-sheet-scene-chip.is-active {
-  background: var(--accent);
-  color: var(--on-accent);
+html[data-v2] .v2-sheet-toolbar__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+html[data-v2] .ui-sheet-ability-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+html[data-v2] .ui-sheet-ability-rail__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+html[data-v2] .ui-sheet-ability-rail__list {
+  overflow: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html[data-v2] .ui-sheet-ability-block {
+  border-radius: var(--radius-item, 12px);
+  padding: 8px;
+  background: color-mix(in srgb, var(--card) 90%, var(--accent-soft));
+  border: 1px solid color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+html[data-v2] .ui-sheet-ability-block[data-ability='str'] {
+  --ability-color: var(--swatch-accent-copper, #9a4a32);
+}
+html[data-v2] .ui-sheet-ability-block[data-ability='dex'] {
+  --ability-color: var(--swatch-accent-foliage, #3d6b5a);
+}
+html[data-v2] .ui-sheet-ability-block[data-ability='con'] {
+  --ability-color: var(--swatch-accent-ochre, #8a6a2f);
+}
+html[data-v2] .ui-sheet-ability-block[data-ability='int'] {
+  --ability-color: var(--swatch-accent-ink, #3f5f8a);
+}
+html[data-v2] .ui-sheet-ability-block[data-ability='wis'] {
+  --ability-color: var(--swatch-accent-foliage, #5a6b3d);
+}
+html[data-v2] .ui-sheet-ability-block[data-ability='cha'] {
+  --ability-color: var(--swatch-accent-bordeaux, #7a4a6e);
+}
+
+html[data-v2] .ui-sheet-ability-block__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 6px;
+  align-items: center;
+}
+
+html[data-v2] .ui-sheet-skill-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 6px;
+}
+
+html[data-v2] .v2-sheet-desk [data-v2-sheet] .mobile-scene-nav,
+html[data-v2] .v2-sheet-desk .mobile-scene-nav {
+  display: none !important;
+}
+
+html[data-v2] .v2-shell--desk.v2-shell--mobile .ui-dice-fab-slot {
+  display: none;
+}
+
+html[data-v2] .v2-sheet-desk__autosave {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  padding-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--line, var(--accent)) 10%, transparent);
 }
