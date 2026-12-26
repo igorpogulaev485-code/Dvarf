@@ -460,3 +460,31 @@ html[data-v2] .v2-sheet-desk--phone .play-desk__hot-item,
 html[data-v2] .v2-sheet-desk--phone .play-desk__hot-item--btn {
   overflow: visible !important;
 }
+
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot-wrap .play-desk__hot,
+html[data-v2] .v2-sheet-desk--phone .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot {
+  scroll-padding-inline: 12px 52px;
+  padding-inline-end: 52px;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-item {
+  min-width: max-content !important;
+  max-width: none !important;
+  width: max-content !important;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-wrap .play-desk__hot--skills .play-desk__hot-item span {
+  display: inline !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  max-width: none !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+}
+
+html[data-v2] .v2-sheet-desk--phone.play-desk--mobile .play-desk__hot-wrap .play-desk__hot--skills .play-desk__hot-item--btn {
+  min-width: max-content !important;
+  width: max-content !important;
+  max-width: none !important;
+}

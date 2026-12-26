@@ -560,7 +560,7 @@ export function useSheetEditorPart1(model: SheetModel, props: MinimalSheetEditor
     )
   }, [draft.classes, wildShapeFork])
   model.druidClassRow = druidClassRow
-  const druidLevel = druidClassRow?.level ?? characterLevel
+  const druidLevel = druidClassRow?.level ?? 0
   model.druidLevel = druidLevel
   const druidSubclassSlug =
     (druidClassRow && subclassSlugByEntryId[druidClassRow.id]) || null

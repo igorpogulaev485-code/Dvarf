@@ -409,6 +409,24 @@ html[data-v2][data-theme="leaf-classic"] .play-desk__hot-res-name {
   color: var(--v2-text) !important;
 }
 
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk__pip::after,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .ui-resource-pip.play-desk__pip::after {
+  background: var(--v2-surface-2) !important;
+  border-color: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk__pip.is-on::after,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .ui-resource-pip.play-desk__pip.is-on::after {
+  background: color-mix(in srgb, var(--v2-accent) 82%, var(--v2-surface)) !important;
+  border-color: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk__step {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-accent) !important;
+}
+
 /* Personality / social text blocks */
 html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-physique,
 html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-physique--view,

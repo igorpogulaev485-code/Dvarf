@@ -87,16 +87,16 @@ export function stage3CaptureCharacter(edition: '2014' | '2024'): CharacterDetai
     resources: [{ id: 'infusion', label: 'Инфузии', current: 4, max: 4 }],
     effects: [],
   }
-  sheet.sheetUi = {
-    abilityOrder: ['int', 'cha', 'con', 'dex', 'wis', 'str'],
-    collapsedAbilities: ['cha', 'wis'],
-    deskMode: 'combat',
-    deskSplit: true,
-    combatConsumableFavoriteIds: [],
-    forgeBlessingPinnedItemId: null,
-    xpHistory: [],
-    rollHistory: [],
-    diceOnTablePref: false,
+  sheet.ui = {
+    ability_order: ['int', 'cha', 'con', 'dex', 'wis', 'str'],
+    collapsed_abilities: ['cha', 'wis'],
+    desk_mode: 'combat',
+    desk_split: true,
+    combat_consumable_favorites: [],
+    forge_blessing_pinned_item_id: null,
+    xp_history: [],
+    roll_history: [],
+    dice_on_table_pref: false,
   }
 
   const combat = (sheet.combat as Record<string, unknown>) ?? {}

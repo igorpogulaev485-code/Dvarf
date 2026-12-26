@@ -195,23 +195,28 @@ async function setScene(page, labelPrefix) {
 
 /** Spells frame: combat + magic split (desk) or spells panel (phone), КАСТ on screen. */
 async function ensureSpellsVisible(page) {
-  await page.locator('[data-testid="v2-desk-mode-combat"]').click({ timeout: 8000 })
+  await setScene(page, 'Бой')
+  await page.locator('[data-testid="v2-desk-mode-combat"]').click({ timeout: 8000 }).catch(() => {})
   await page.waitForTimeout(350)
   const width = page.viewportSize()?.width ?? 1440
-  const magia = page.locator('.v2-sheet-toolbar__tools button', { hasText: /^Магия$/ }).first()
-  if (width >= 768 && (await magia.count())) {
-    if ((await magia.getAttribute('aria-pressed')) !== 'true') {
-      await magia.click({ timeout: 5000 }).catch(() => {})
-      await page.waitForTimeout(500)
-    }
+  if (width >= 768) {
+    await ensureDeskMagicOpen(page)
   } else {
     const tabSpells = page
-      .locator('.v2-sheet-desk__stage .ui-segmented__item')
+      .locator('.v2-sheet-desk__stage .ui-segmented__item, .ui-segmented__item')
       .filter({ hasText: /^Заклинания$/ })
       .first()
     if (await tabSpells.count()) {
-      await tabSpells.click({ timeout: 8000 }).catch(() => {})
-      await page.waitForTimeout(400)
+      await tabSpells.click({ timeout: 8000 })
+      await page.waitForTimeout(450)
+    }
+  }
+  const spellsRoot = page.locator('.play-desk-compact--spells').first()
+  if (await spellsRoot.count()) {
+    const expandAll = spellsRoot.getByRole('button', { name: /Развернуть все/i })
+    if (await expandAll.count()) {
+      await expandAll.first().click({ timeout: 5000 }).catch(() => {})
+      await page.waitForTimeout(350)
     }
   }
   let spellAnchor = page.locator('.play-desk-compact__spell-cast').first()
@@ -239,7 +244,27 @@ async function ensureSpellsVisible(page) {
       stage.scrollTop = Math.max(0, top - 12)
     }
   })
-  if (width >= 1024) {
+  await page.evaluate(() => {
+    const panel = [...document.querySelectorAll('.play-desk__stage-panel')].find(
+      (p) => !(p instanceof HTMLElement && p.hidden) && p.querySelector('.play-desk-compact__spell-cast, .play-desk-compact__spell-name'),
+    )
+    if (!(panel instanceof HTMLElement)) return
+    const cast = panel.querySelector('.play-desk-compact__spell-cast')
+    const scrollers = [
+      panel.querySelector('.play-desk-compact__list'),
+      panel.querySelector('.play-desk-compact__body'),
+      panel,
+    ].filter((el) => el instanceof HTMLElement)
+    for (const scroller of scrollers) {
+      if (cast instanceof HTMLElement && scroller.scrollHeight > scroller.clientHeight + 8) {
+        const top = cast.offsetTop - scroller.offsetTop
+        scroller.scrollTop = Math.max(0, top - 24)
+        break
+      }
+    }
+    cast?.scrollIntoView({ block: 'center', inline: 'nearest' })
+  })
+  if (width === 1024) {
     await scrollDeskHotRowsToEnd(page)
   }
   await page.waitForTimeout(400)
@@ -262,16 +287,45 @@ async function scrollDeskHotRowsToEnd(page) {
   await page.waitForTimeout(250)
 }
 
-async function scrollPhoneSkillRowToEnd(page, label) {
+async function scrollPhoneSkillRowsToStart(page, label) {
   if (label !== '390') return
   await page.evaluate(() => {
     document
-      .querySelectorAll('[data-v2-sheet] .play-desk__hot-wrap .play-desk__hot--skills, [data-v2-sheet] .play-desk__hot--skills')
+      .querySelectorAll(
+        '[data-v2-sheet] .play-desk__hot-wrap .play-desk__hot, [data-v2-sheet] .play-desk__hot--skills',
+      )
       .forEach((el) => {
-        el.scrollLeft = el.scrollWidth
+        el.scrollLeft = 0
       })
   })
-  await page.waitForTimeout(250)
+  await page.waitForTimeout(200)
+}
+
+/** 390: skill chips must not sit under ScrollRow chevron; «Скрытность» fully readable. */
+async function ensurePhoneSkillChipsVisible(page, label) {
+  if (label !== '390') return
+  await scrollPhoneSkillRowsToStart(page, label)
+  await page.evaluate(() => {
+    const row =
+      document.querySelector('[data-v2-sheet] .play-desk__hot-wrap .play-desk__hot--skills') ??
+      document.querySelector('[data-v2-sheet] .play-desk__hot--skills')
+    if (!(row instanceof HTMLElement)) return
+    const chip = [...row.querySelectorAll('.play-desk__hot-item')].find((el) =>
+      /Скрытность/.test(el.textContent ?? ''),
+    )
+    if (!(chip instanceof HTMLElement)) return
+    const edgeReserve = 50
+    const leadPad = 8
+    for (let step = 0; step < 96; step++) {
+      const rowR = row.getBoundingClientRect()
+      const chipR = chip.getBoundingClientRect()
+      if (chipR.right <= rowR.right - edgeReserve && chipR.left >= rowR.left + leadPad) break
+      if (chipR.right > rowR.right - edgeReserve) row.scrollLeft += 4
+      else if (chipR.left < rowR.left + leadPad) row.scrollLeft -= 4
+      else break
+    }
+  })
+  await page.waitForTimeout(200)
 }
 
 async function ensureDeskMagicOpen(page) {
@@ -313,13 +367,19 @@ async function main() {
           await ensureDeskMagicOpen(page)
           await scrollDeskHotRowsToEnd(page)
         }
+        if (label === '390') {
+          await ensurePhoneSkillChipsVisible(page, label)
+        }
         await shot(page, `live-v2-${edition}-combat-${label}-${tag}`)
         await setScene(page, 'Исслед')
-        await scrollPhoneSkillRowToEnd(page, label)
+        await scrollPhoneSkillRowsToStart(page, label)
         await shot(page, `live-v2-${edition}-inventory-${label}-${tag}`)
         await setScene(page, 'Черты|Способн')
         await shot(page, `live-v2-${edition}-features-${label}-${tag}`)
         await ensureSpellsVisible(page)
+        if (label === '390') {
+          await ensurePhoneSkillChipsVisible(page, label)
+        }
         await shot(page, `live-v2-${edition}-spells-${label}-${tag}`)
         await setScene(page, 'Общение')
         await shot(page, `live-v2-${edition}-personality-${label}-${tag}`)
