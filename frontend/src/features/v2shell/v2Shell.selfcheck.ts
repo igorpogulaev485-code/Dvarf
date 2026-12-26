@@ -38,5 +38,25 @@ assert.match(tokens, /Marck Script/)
 const indexCss = readFileSync(join(here, '../../index.css'), 'utf8')
 assert.match(indexCss, /32-v2-foundations\.css/)
 assert.match(indexCss, /26-lobby-hub-lock\.css/)
+assert.match(indexCss, /36-v2-pages\.css/)
+
+const flag = readFileSync(join(here, 'v2Flag.ts'), 'utf8')
+assert.match(flag, /dvarf\.v2/)
+assert.match(flag, /v2.*1/)
+
+const appearance = readFileSync(join(here, 'v2Appearance.ts'), 'utf8')
+assert.match(appearance, /tablichnaya/)
+assert.match(appearance, /leaf-classic/)
+assert.match(appearance, /bgDark/)
+
+const pagesCss = readFileSync(join(here, '../../styles/36-v2-pages.css'), 'utf8')
+assert.match(pagesCss, /data-font="tablichnaya"/)
+assert.match(pagesCss, /v2-char-card__hp-track/)
+assert.doesNotMatch(pagesCss, /\.ui-button[^{]*\{[^}]*width:\s*100%/)
+
+const app = readFileSync(join(here, '../../App.tsx'), 'utf8')
+assert.match(app, /path="\/register"/)
+assert.match(app, /V2CharactersPage/)
+assert.match(app, /isV2Enabled/)
 
 console.log('v2Shell.selfcheck: ok')

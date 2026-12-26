@@ -8,6 +8,8 @@ export { AppearanceBgSwatch, LIGHT_BG_SWATCHES, DARK_BG_SWATCHES } from './Appea
 export type { AppearanceBgId } from './AppearanceBgSwatch'
 export { AppearanceAccentSwatch, ACCENT_SWATCHES } from './AppearanceAccentSwatch'
 export type { AppearanceAccentId } from './AppearanceAccentSwatch'
+export { AppearanceFontSwatch } from './AppearanceFontSwatch'
+export type { AppearanceFontId } from './AppearanceFontSwatch'
 export { Sidebar } from './Sidebar'
 export type { SidebarMode, ShellNavId } from './Sidebar'
 export { TabBar } from './TabBar'

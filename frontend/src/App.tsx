@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
 import { AuthDebugPage } from './pages/AuthDebugPage'
 import { CharactersPage } from './pages/CharactersPage'
 import { ConsumablesTapGuardPreviewPage } from './pages/ConsumablesTapGuardPreviewPage'
@@ -17,6 +17,13 @@ import { Sc05GmToolbarPreviewPage } from './pages/Sc05GmToolbarPreviewPage'
 import { UiKit03HeaderPreviewPage } from './pages/UiKit03HeaderPreviewPage'
 import { UiKitEtalonPreviewPage } from './pages/UiKitEtalonPreviewPage'
 import { V2KitPreviewPage } from './pages/V2KitPreviewPage'
+import { V2AuthPage } from './pages/v2/V2AuthPage'
+import { V2CabinetPage } from './pages/v2/V2CabinetPage'
+import { V2CharactersPage } from './pages/v2/V2CharactersPage'
+import { V2GuestLobbiesPage } from './pages/v2/V2GuestLobbiesPage'
+import { V2LegalPage } from './pages/v2/V2LegalPage'
+import { V2SitePage } from './pages/v2/V2SitePage'
+import { isV2Enabled } from './features/v2shell/v2Flag'
 import { Wapi11PreviewPage } from './pages/Wapi11PreviewPage'
 import { Wapi13PreviewPage } from './pages/Wapi13PreviewPage'
 import { P24EditionPreviewPage } from './pages/P24EditionPreviewPage'
@@ -50,7 +57,15 @@ import {
 import { AccountAppearanceSync } from './shared/theme/AccountAppearanceSync'
 import { SessionTableSkeleton } from './features/lobby/SessionTableSkeleton'
 
+function V2Switch({ v2, prod }: { v2: ReactNode; prod: ReactNode }) {
+  useLocation()
+  return isV2Enabled() ? v2 : prod
+}
+
 function HomeRedirect() {
+  if (isV2Enabled()) {
+    return <Navigate to="/characters" replace />
+  }
   return <Navigate to={getAccessToken() ? '/characters' : '/login'} replace />
 }
 
@@ -59,6 +74,21 @@ function LoginRoute() {
   const next = safeNextPath(params.get('next'))
   if (getAccessToken()) {
     return <Navigate to={next ?? '/characters'} replace />
+  }
+  if (isV2Enabled()) {
+    return <V2AuthPage initialView="login" />
+  }
+  return <AuthDebugPage nextPath={next} />
+}
+
+function RegisterRoute() {
+  const [params] = useSearchParams()
+  const next = safeNextPath(params.get('next'))
+  if (getAccessToken()) {
+    return <Navigate to={next ?? '/characters'} replace />
+  }
+  if (isV2Enabled()) {
+    return <V2AuthPage initialView="register" />
   }
   return <AuthDebugPage nextPath={next} />
 }
@@ -101,9 +131,14 @@ export default function App() {
       <AccountAppearanceSync />
       <Routes>
         <Route path="/" element={<HomeRedirect />} />
-        <Route path="/legal" element={<LegalPage />} />
+        <Route path="/legal" element={<V2Switch v2={<V2LegalPage />} prod={<LegalPage />} />} />
+        <Route
+          path="/site"
+          element={<V2Switch v2={<V2SitePage />} prod={<Navigate to="/legal" replace />} />}
+        />
         <Route path="/classic/blank" element={<ClassicBlankSheetPage />} />
         <Route path="/login" element={<LoginRoute />} />
+        <Route path="/register" element={<RegisterRoute />} />
         {import.meta.env.DEV ? (
           <>
             <Route path="/dev/onboarding-preview" element={<OnboardingPreviewPage />} />
@@ -187,9 +222,14 @@ export default function App() {
         <Route
           path="/characters"
           element={
-            <RequireAuth>
-              <CharactersPage />
-            </RequireAuth>
+            <V2Switch
+              v2={<V2CharactersPage />}
+              prod={
+                <RequireAuth>
+                  <CharactersPage />
+                </RequireAuth>
+              }
+            />
           }
         />
         <Route
@@ -234,9 +274,22 @@ export default function App() {
         <Route
           path="/lobbies"
           element={
-            <AuthLazy>
-              <LazyLobbiesPage />
-            </AuthLazy>
+            <V2Switch
+              v2={
+                getAccessToken() ? (
+                  <AuthLazy>
+                    <LazyLobbiesPage />
+                  </AuthLazy>
+                ) : (
+                  <V2GuestLobbiesPage />
+                )
+              }
+              prod={
+                <AuthLazy>
+                  <LazyLobbiesPage />
+                </AuthLazy>
+              }
+            />
           }
         />
         <Route
@@ -268,9 +321,14 @@ export default function App() {
         <Route
           path="/cabinet"
           element={
-            <AuthLazy>
-              <LazyCabinetPage />
-            </AuthLazy>
+            <V2Switch
+              v2={<V2CabinetPage />}
+              prod={
+                <AuthLazy>
+                  <LazyCabinetPage />
+                </AuthLazy>
+              }
+            />
           }
         />
         <Route
