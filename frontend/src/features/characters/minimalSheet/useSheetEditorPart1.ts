@@ -31,6 +31,7 @@ import { characterHasMagicSources, characterProminentFeatMagic } from '../magicS
 import { blockPlainText, withBlockPlainText } from '../textBlocks'
 import { buildDraft, type MinimalSheetEditorProps } from './draft'
 import { useSheetEffectsRealtime } from '../useSheetEffectsRealtime'
+import { adoptServerSheetVersion } from './sheetVersionSync'
 import { applyEffectStacking } from '../../../shared/dnd/activeEffects'
 import { appendSuperiorTechniqueResources } from '../superiorTechnique'
 import { appendDragonbornBreathResources } from '../../../shared/dnd/o06StylesBreathInvocations'
@@ -616,6 +617,7 @@ export function useSheetEditorPart1(model: SheetModel, props: MinimalSheetEditor
     enabled: Boolean(baseCharacter.id),
     onEffects: (patch) => {
       if (patch.sheetVersion <= sheetVersion) return
+      adoptServerSheetVersion(model, patch.sheetVersion)
       setSheetVersion(patch.sheetVersion)
       setDraft((prev) => ({
         ...prev,

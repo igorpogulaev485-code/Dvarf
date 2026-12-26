@@ -170,6 +170,16 @@ export function resetTurnEconomy(_prev?: TurnEconomyState | null): TurnEconomySt
   return emptyTurnEconomy()
 }
 
+/** Короткий/длинный отдых: сбросить метки хода, сохранить сюрприз и блокировки мастера. */
+export function resetTurnEconomyOnRest(prev?: TurnEconomyState | null): TurnEconomyState {
+  const row = prev ?? emptyTurnEconomy()
+  return {
+    ...emptyTurnEconomy(),
+    gmLocks: Array.isArray(row.gmLocks) ? [...row.gmLocks] : [],
+    surprised: Boolean(row.surprised),
+  }
+}
+
 export function readTurnEconomy(raw: unknown): TurnEconomyState {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return emptyTurnEconomy()

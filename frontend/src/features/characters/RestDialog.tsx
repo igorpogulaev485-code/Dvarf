@@ -27,6 +27,7 @@ import {
 } from './physicalDiceDeferred'
 import { useTurnEconomy } from './TurnEconomyContext'
 import { finishWizardResourcesOnRest } from '../../shared/dnd/wizardTradition'
+import { resetTurnEconomyOnRest } from '../../shared/dnd/turnEconomy'
 import {
   grantStockOnLongRestIfEmpty,
   type DesiredFeatureResource,
@@ -437,6 +438,7 @@ export function RestDialog({
     const removed = result.removed_effects?.length ?? 0
     patchPlay({
       resources: finishWizardResourcesOnRest(result.resources, 'short'),
+      turnEconomy: resetTurnEconomyOnRest(play.turnEconomy),
       ...(result.effects ? { effects: result.effects } : {}),
       ...(play.wizard2024RestSwaps
         ? { wizard2024RestSwaps: clearWizard2024RestSwaps(play.wizard2024RestSwaps, 'short') }
@@ -513,6 +515,7 @@ export function RestDialog({
       withSyncedHitDiceSummary({
         ...play,
         resources,
+        turnEconomy: resetTurnEconomyOnRest(play.turnEconomy),
         exhaustion: result.exhaustion ?? play.exhaustion,
         hpTemp: result.hp_temp ?? 0,
         hitDiceCurrent: result.hit_dice_current ?? hitDiceCurrent,

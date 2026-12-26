@@ -156,7 +156,9 @@ export function resetResourcesOnRest(
     if (resource.reset === 'dawn' || resource.reset === 'midnight') return resource
     if (kind === 'short') {
       if (resource.reset === 'short') {
-        return clearExpiredPack07Label({ ...resource, used: 0 })
+        const next = clearExpiredPack07Label({ ...resource, used: 0 })
+        delete next.activeLabel
+        return next
       }
       // P24-M02a Second Wind: long-reset pool that regains N on short rest.
       const regain = resource.shortRestRegain
@@ -169,7 +171,9 @@ export function resetResourcesOnRest(
       return resource
     }
     // long rest clears short- and long-reset resources
-    return clearExpiredPack07Label({ ...resource, used: 0 })
+    const next = clearExpiredPack07Label({ ...resource, used: 0 })
+    delete next.activeLabel
+    return next
   })
 }
 
