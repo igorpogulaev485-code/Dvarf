@@ -19,6 +19,14 @@ import {
   resolveForgeBlessingPinnedTarget,
 } from '../forgeBlessing'
 import type { SpellsState } from '../spells'
+import { spendFeatureUse } from '../../../shared/dnd/featureResources'
+import { resolveB04FeatureSpend } from '../b04FeatureSpend'
+import {
+  isRagingFromEffects,
+  parseBarbarianRageResourceId,
+  rageActiveLabelOnPool,
+  resetFanaticalFocusOnRageEnter,
+} from '../../../shared/dnd/rageEngine'
 
 export function installSheetActions5(model: SheetModel) {
   /** Every sheet edit of the spell list: 2024 bard replaces one prepared spell per level. */
@@ -320,7 +328,82 @@ export function installSheetActions5(model: SheetModel) {
       })
       return true
     }
+    if (model.rulesEdition !== '2024' && parsed?.poolId === 'rage' && parsed.classSlug === 'barbarian') {
+      model.enterRageFromResource(row.id)
+      return true
+    }
     return false
+  }
+
+  model.enterRageFromResource = function enterRageFromResource(resourceId: string) {
+    const parsed = parseBarbarianRageResourceId(resourceId)
+    if (!parsed) return
+    if (isRagingFromEffects(model.draft.play.effects)) {
+      model.onToast?.('Ярость уже активна')
+      return
+    }
+    const feature = (model.unlockedFeatures ?? []).find(
+      (row: { id: string; classEntryId: string }) =>
+        row.id === 'rage' && row.classEntryId === parsed.classEntryId,
+    )
+    if (!feature) {
+      model.onToast?.('Ярость: умение не найдено на листе')
+      return
+    }
+    const classSlug =
+      resolveClassFeatureSlug((feature as { className?: string }).className ?? 'варвар') ??
+      'barbarian'
+    const teApi = model.turnEconomyApi as
+      | { canFeature: (t: 'bonus') => { ok: boolean; reason?: string }; spendFeature: (t: 'bonus') => void }
+      | undefined
+    if (teApi) {
+      const gate = teApi.canFeature('bonus')
+      if (!gate.ok) {
+        model.onToast?.(gate.reason ?? 'Бонусное действие уже потрачено')
+        return
+      }
+    }
+    const spent = spendFeatureUse({
+      resources: model.draft.play.resources,
+      feature,
+      classSlug,
+    })
+    if (!spent.ok) {
+      model.onToast?.(spent.message)
+      return
+    }
+    const resourcesAfterFocus = resetFanaticalFocusOnRageEnter(
+      spent.resources,
+      parsed.classEntryId,
+    )
+    const resourcesWithLabel = rageActiveLabelOnPool(
+      resourcesAfterFocus,
+      resourceId,
+      true,
+    )
+    model.setDraft((prev) => ({
+      ...prev,
+      play: { ...prev.play, resources: resourcesWithLabel },
+    }))
+    teApi?.spendFeature('bonus')
+    model.clearConcentrationDismissingCompanions?.(null)
+    const b04 = resolveB04FeatureSpend({
+      featureId: 'rage',
+      featureNameRu: 'Ярость',
+      classEntryId: parsed.classEntryId,
+      classLevel: feature.classLevel,
+      featurePicks: model.draft.featurePicks,
+    })
+    if (b04.kind === 'buff' && typeof model.applyFeatureBuff === 'function') {
+      void model.applyFeatureBuff({
+        slug: b04.slug,
+        name: b04.name,
+        classLevel: b04.classLevel,
+        option: b04.option,
+      }).then(() => model.onToast?.('В ярости'))
+    } else {
+      model.onToast?.('В ярости')
+    }
   }
 
   model.spendResourceOrOpenSorcery = function spendResourceOrOpenSorcery(id: string) {

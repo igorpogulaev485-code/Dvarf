@@ -68,6 +68,7 @@ import {
 } from '../../shared/dnd/jumpDistance'
 import { formatModifier } from './sheetTypes'
 import type { NeedsSetupItem } from './needsSetup'
+import { suppressesUnconsciousAtZeroHp } from '../../shared/dnd/rageEngine'
 
 type SpeedMode = {
   key: 'walk' | 'climb' | 'swim' | 'fly'
@@ -108,6 +109,10 @@ type PlayDeskHeaderProps = {
   /** 2024 flat species/edition bonuses for Max HP dialog (e.g. Dwarven Toughness). */
   maxHpExtraBonuses?: Array<{ label: string; amount: number }>
   play: PlayState
+  /** Active effects (rage beyond death at 0 HP). */
+  activeEffects?: unknown
+  /** Unlocked class features for zealot 14+. */
+  unlockedFeatures?: Array<{ id: string; classEntryId: string; classLevel: number }>
   autoAc: number
   acHint: string
   /** Open AC breakdown / buffs dialog. */
@@ -236,6 +241,8 @@ export function PlayDeskHeader({
   dwarvenToughness = false,
   maxHpExtraBonuses = [],
   play,
+  activeEffects = null,
+  unlockedFeatures = [],
   autoAc,
   acHint,
   onOpenAc,
@@ -342,8 +349,13 @@ export function PlayDeskHeader({
   const nextLevel = xp.level >= 20 ? null : xp.level + 1
   const hpTemp = play.hpTemp
   const atZeroHp = hpCurrent != null && hpCurrent <= 0
-  const showDeath = play.isDying || atZeroHp
-  const deathTracksActive = play.isDying || atZeroHp
+  const rageBeyondDeath = suppressesUnconsciousAtZeroHp({
+    effects: activeEffects,
+    features: unlockedFeatures,
+    hpCurrent,
+  })
+  const showDeath = !rageBeyondDeath && (play.isDying || atZeroHp)
+  const deathTracksActive = !rageBeyondDeath && (play.isDying || atZeroHp)
   const exhaustionStage = exhaustionStageLabelForEdition(
     play.exhaustion,
     editionLabel,
@@ -433,7 +445,15 @@ export function PlayDeskHeader({
         deathFails: death.deathFails,
       }
       if (death.note) onToast(death.note)
-    } else if (nextHp <= 0 && !play.isDying) {
+    } else if (
+      nextHp <= 0 &&
+      !play.isDying &&
+      !suppressesUnconsciousAtZeroHp({
+        effects: activeEffects,
+        features: unlockedFeatures,
+        hpCurrent: nextHp,
+      })
+    ) {
       nextPlay = { ...nextPlay, isDying: true }
       onToast('Хиты ≤ 0 — спасброски смерти в шапке или в окне хитов')
     }
