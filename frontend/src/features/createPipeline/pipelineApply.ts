@@ -90,6 +90,7 @@ import {
   fighterSkillAndLanguageGrants,
 } from '../../shared/dnd/fighterArchetypeGrants'
 import { bridgeOriginPicks } from '../../shared/dnd/pack04SorcererWarlock'
+import { bridgeSubclassCatalogPicksToFeaturePicks } from '../../shared/dnd/bridgeSubclassCatalogPicks'
 import { listUnlockedExpertiseKeys } from '../../shared/dnd/pendingFeatureChoices'
 import {
   applyBackgroundGrantToDraft,
@@ -1461,6 +1462,20 @@ export async function applyPipelineToSheet(input: {
     subclassSlugByEntryId,
     subclassTransitionByEntryId,
   })
+  for (const row of classes) {
+    const setup = state.subclassSetups?.[row.id]
+    const grant = draft.subclassGrants.find((item) => item.classEntryId === row.id)
+    if (!setup && !grant) continue
+    const grantPicks = setup
+      ? normalizeSubclassPicks(setup.picks)
+      : { values: grant?.picks ?? {} }
+    featurePicks = bridgeSubclassCatalogPicksToFeaturePicks({
+      featurePicks,
+      classEntryId: row.id,
+      grantPicks,
+      unlocked,
+    })
+  }
   const persuasionFromOtherSources = [
     ...draft.classGrants.map((row) => row.skills),
     draft.backgroundGrant?.skills,

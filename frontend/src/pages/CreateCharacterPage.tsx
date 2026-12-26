@@ -124,6 +124,7 @@ import {
   featureLockedExpertiseSkillIds,
 } from '../shared/dnd/fighterArchetypeGrants'
 import { bridgeOriginPicks } from '../shared/dnd/pack04SorcererWarlock'
+import { bridgeSubclassCatalogPicksToFeaturePicks } from '../shared/dnd/bridgeSubclassCatalogPicks'
 import type { AbilityScores } from '../shared/dnd/multiclassRules'
 import {
   buildPendingWizardSteps,
@@ -1376,10 +1377,15 @@ function CreateCharacterPage2014() {
         classEntryId: resolvedId,
         values: picks.values,
       })
-      const nextFeaturePicks = bridgeOriginPicks({
+      const afterOrigin = bridgeOriginPicks({
         featurePicks: afterTotem,
         classEntryId: resolvedId,
         subclassSlug: selected.slug,
+        grantPicks: picks,
+      })
+      const nextFeaturePicks = bridgeSubclassCatalogPicksToFeaturePicks({
+        featurePicks: afterOrigin,
+        classEntryId: resolvedId,
         grantPicks: picks,
       })
       const nextClassEntryId = prev.classes.some((row) => row.id === prev.classEntryId)
