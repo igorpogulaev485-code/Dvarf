@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { characterHasMagicSources } from './magicSources'
+import { characterHasMagicSources, characterProminentFeatMagic } from './magicSources'
 import type { SheetSpell } from './spells'
 
 function spell(partial: Partial<SheetSpell> & Pick<SheetSpell, 'id' | 'name'>): SheetSpell {
@@ -96,6 +96,23 @@ assert.equal(
   }),
   true,
   'feat grant on barbarian',
+)
+
+assert.equal(
+  characterProminentFeatMagic({
+    classes: [fighter],
+    known: [
+      spell({
+        id: 'feat-spell:magic-missile',
+        name: 'Волшебная стрела',
+        source_kind: 'feat',
+        feat_grant: 'innate',
+        level: 1,
+      }),
+    ],
+  }),
+  true,
+  'UF-23: fighter with feat spells only',
 )
 
 assert.equal(

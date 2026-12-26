@@ -218,20 +218,26 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
                 {modeUsesSpellSplit(model.draft.sheetUi.deskMode) ? (
                   <button
                     type="button"
-                    className={`play-desk__split-btn${model.deskSplit ? ' is-on' : ''}`}
+                    className={`play-desk__split-btn${model.deskSplit ? ' is-on' : ''}${
+                      model.prominentFeatMagic && !model.deskSplit
+                        ? ' play-desk__split-btn--feat-hint'
+                        : ''
+                    }`}
                     aria-pressed={model.deskSplit}
                     title={
                       model.deskSplit
                         ? `${MODE_HINT[model.draft.sheetUi.deskMode]} · Скрыть магию — основная панель на всю ширину`
-                        : model.hasMagicSources
-                          ? `${MODE_HINT[model.draft.sheetUi.deskMode]} · Показать магию справа рядом с панелью`
-                          : `${MODE_HINT[model.draft.sheetUi.deskMode]} · Показать панель магии (у персонажа нет источников магии)`
+                        : model.prominentFeatMagic
+                          ? `${MODE_HINT[model.draft.sheetUi.deskMode]} · Заклинания черты справа — нажмите «Магия»`
+                          : model.hasMagicSources
+                            ? `${MODE_HINT[model.draft.sheetUi.deskMode]} · Показать магию справа рядом с панелью`
+                            : `${MODE_HINT[model.draft.sheetUi.deskMode]} · Показать панель магии (у персонажа нет источников магии)`
                     }
                     onClick={() =>
                       model.patchSheetUi({ deskSplit: !model.draft.sheetUi.deskSplit })
                     }
                   >
-                    магия
+                    Магия
                   </button>
                 ) : null}
               </div>

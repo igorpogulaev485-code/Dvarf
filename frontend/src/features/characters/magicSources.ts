@@ -55,14 +55,32 @@ function subclassHasBonusCantrips(
  * the grant sync has written them into `known` — otherwise the spells split
  * stays hidden on a freshly created monk of shadow.
  */
-export function characterHasMagicSources(input: {
+export type MagicSourcesInput = {
   classes: ClassLevelEntry[]
   known: SheetSpell[]
   slots?: Record<string, SpellSlotState>
   pactSlots?: PactSlotState | null
   /** Active archetype slugs (from subclassGrants / subclassSlugByEntryId). */
   subclassSlugs?: ReadonlyArray<string | null | undefined>
-}): boolean {
+}
+
+export function characterHasFeatSheetSpells(known: SheetSpell[]): boolean {
+  return known.some(isFeatSheetSpell)
+}
+
+/**
+ * UF-23: non-caster whose combat magic is mainly feat grants (Magic Initiate, Fey Touched, …).
+ * Spell panel should open by default — not hide behind a collapsed «Магия» split.
+ */
+export function characterProminentFeatMagic(input: MagicSourcesInput): boolean {
+  if (!characterHasFeatSheetSpells(input.known)) return false
+  if (characterHasCasterClass(input.classes)) return false
+  if (input.pactSlots && input.pactSlots.max > 0) return false
+  if (hasPositiveSlots(input.slots)) return false
+  return characterHasMagicSources(input)
+}
+
+export function characterHasMagicSources(input: MagicSourcesInput): boolean {
   if (characterHasCasterClass(input.classes)) return true
   if (input.pactSlots && input.pactSlots.max > 0) return true
   if (hasPositiveSlots(input.slots)) return true

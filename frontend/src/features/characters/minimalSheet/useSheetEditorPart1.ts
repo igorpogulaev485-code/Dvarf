@@ -27,7 +27,7 @@ import { type FeatureSelfFormRequest, type WildShapeForkRequest } from '../Class
 import { activeBeastWildShape } from '../wildShape'
 import { landChoiceByEntryId2024, WILD_SHAPE_TEMP_HP_PICK_ID_2024 } from '../../../shared/dnd/druid2024Features'
 import { mergeVestigeDomainIntoLandChoiceMap2024 } from '../../../shared/dnd/warlockBook2024Features'
-import { characterHasMagicSources } from '../magicSources'
+import { characterHasMagicSources, characterProminentFeatMagic } from '../magicSources'
 import { blockPlainText, withBlockPlainText } from '../textBlocks'
 import { buildDraft, type MinimalSheetEditorProps } from './draft'
 import { useSheetEffectsRealtime } from '../useSheetEffectsRealtime'
@@ -460,6 +460,31 @@ export function useSheetEditorPart1(model: SheetModel, props: MinimalSheetEditor
     ],
   )
   model.hasMagicSources = hasMagicSources
+  const magicSourcesInput = useMemo(
+    () => ({
+      classes: draft.classes,
+      known: draft.spells.known,
+      slots: draft.spells.slots,
+      pactSlots: draft.spells.pact_slots,
+      subclassSlugs: [
+        ...Object.values(subclassSlugByEntryId),
+        ...draft.subclassGrants.map((row) => row.slug),
+      ],
+    }),
+    [
+      draft.classes,
+      draft.spells.known,
+      draft.spells.slots,
+      draft.spells.pact_slots,
+      draft.subclassGrants,
+      subclassSlugByEntryId,
+    ],
+  )
+  const prominentFeatMagic = useMemo(
+    () => characterProminentFeatMagic(magicSourcesInput),
+    [magicSourcesInput],
+  )
+  model.prominentFeatMagic = prominentFeatMagic
   /** Grant first; else catalog by slug/name (older sheets without background_grant). */
   const resolvedBackgroundFeature = useMemo(() => {
     const fromGrant = backgroundFeatureCardFromGrant(draft.backgroundGrant ?? {})
