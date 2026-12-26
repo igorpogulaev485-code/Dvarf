@@ -29,6 +29,12 @@ export {
 export type { PaginationProps, PaginationPageSize } from './Pagination'
 export { MetricGrid } from './MetricGrid'
 export { StatTile } from './StatTile'
+export {
+  AbilityStatTile,
+  SheetListRow,
+  SheetSceneChip,
+  SheetVitalsGrid,
+} from './sheet'
 export { CodeBlock } from './CodeBlock'
 export type { CodeBlockOverflow } from './CodeBlock'
 export { Chip } from './Chip'

@@ -17,6 +17,7 @@ import { Sc05GmToolbarPreviewPage } from './pages/Sc05GmToolbarPreviewPage'
 import { UiKit03HeaderPreviewPage } from './pages/UiKit03HeaderPreviewPage'
 import { UiKitEtalonPreviewPage } from './pages/UiKitEtalonPreviewPage'
 import { V2KitPreviewPage } from './pages/V2KitPreviewPage'
+import { V2SheetPreviewPage } from './pages/V2SheetPreviewPage'
 import { V2AuthPage } from './pages/v2/V2AuthPage'
 import { V2CabinetPage } from './pages/v2/V2CabinetPage'
 import { V2CharactersPage } from './pages/v2/V2CharactersPage'
@@ -158,6 +159,7 @@ export default function App() {
             <Route path="/dev/sc05-gm-toolbar-preview" element={<Sc05GmToolbarPreviewPage />} />
             <Route path="/dev/ui-kit-etalon" element={<UiKitEtalonPreviewPage />} />
             <Route path="/dev/v2-kit" element={<V2KitPreviewPage />} />
+            <Route path="/dev/v2-sheet-preview" element={<V2SheetPreviewPage />} />
             <Route path="/dev/uikit03-header-preview" element={<UiKit03HeaderPreviewPage />} />
             <Route path="/dev/wapi11-preview" element={<Wapi11PreviewPage />} />
             <Route path="/dev/wapi13-preview" element={<Wapi13PreviewPage />} />

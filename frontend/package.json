@@ -83,6 +83,7 @@
     "selfcheck:ux-sc07-polish": "tsx --tsconfig tsconfig.app.json src/features/characters/uxSc07Polish.selfcheck.ts",
     "selfcheck:uikit-no-overrides": "tsx --tsconfig tsconfig.app.json src/features/characters/uikitNoPageOverrides.selfcheck.ts",
     "selfcheck:v2-shell": "tsx --tsconfig tsconfig.app.json src/features/v2shell/v2Shell.selfcheck.ts",
+    "selfcheck:v2-sheet": "tsx --tsconfig tsconfig.app.json src/features/v2shell/v2Sheet.selfcheck.ts",
     "selfcheck:lp01-left-panel": "tsx --tsconfig tsconfig.app.json src/features/characters/lp01LeftPanel.selfcheck.ts",
     "selfcheck:ownership-phone": "tsx --tsconfig tsconfig.app.json src/features/characters/ownershipPhonePanel.selfcheck.ts",
     "selfcheck:uikit02-polish": "tsx --tsconfig tsconfig.app.json src/features/lobby/uikit02Polish.selfcheck.ts",
