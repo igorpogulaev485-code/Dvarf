@@ -147,6 +147,8 @@ html[data-v2][data-font="tablichnaya"] {
   align-items: flex-start;
   justify-content: flex-end;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 55%);
 }
 
 .ui-character-tile--compact .ui-character-tile__art.plaque-art {

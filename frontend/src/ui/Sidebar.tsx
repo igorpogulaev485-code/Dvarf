@@ -9,6 +9,9 @@ type SidebarProps = {
   mode: SidebarMode
   active: ShellNavId
   onNavigate: (id: ShellNavId) => void
+  /** Лист: свернуть/развернуть rail ↔ wide. */
+  onToggleWidth?: () => void
+  sidebarExpanded?: boolean
 }
 
 const ITEMS: { id: ShellNavId; wide: string; rail: string; icon: typeof IconNavCharacters }[] = [
@@ -18,7 +21,13 @@ const ITEMS: { id: ShellNavId; wide: string; rail: string; icon: typeof IconNavC
 ]
 
 /** Боковое меню: Wide 260 / Rail 72. */
-export function Sidebar({ mode, active, onNavigate }: SidebarProps) {
+export function Sidebar({
+  mode,
+  active,
+  onNavigate,
+  onToggleWidth,
+  sidebarExpanded,
+}: SidebarProps) {
   return (
     <aside className={`ui-sidebar ui-sidebar--${mode}`} aria-label="Разделы">
       <div className="ui-sidebar__brand">
@@ -39,6 +48,18 @@ export function Sidebar({ mode, active, onNavigate }: SidebarProps) {
           )
         })}
       </nav>
+      {onToggleWidth ? (
+        <button
+          type="button"
+          className="ui-sidebar__width-toggle"
+          aria-label={sidebarExpanded ? 'Свернуть меню' : 'Развернуть меню'}
+          aria-pressed={sidebarExpanded}
+          title={sidebarExpanded ? 'Свернуть меню' : 'Развернуть меню'}
+          onClick={onToggleWidth}
+        >
+          {sidebarExpanded ? '‹' : '›'}
+        </button>
+      ) : null}
     </aside>
   )
 }

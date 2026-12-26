@@ -23,6 +23,26 @@ html[data-v2] .v2-sheet-chrome {
   margin-bottom: 8px;
 }
 
+html[data-v2] .v2-sheet-chrome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+html[data-v2] .v2-sheet-chrome__link {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--v2-border, var(--line)) 100%, transparent);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--v2-surface, var(--card-solid));
+  color: var(--v2-text, var(--ink));
+}
+
 /* Корень листа */
 html[data-v2] .v2-sheet-desk {
   display: flex;
@@ -213,7 +233,52 @@ html[data-v2] .v2-sheet-desk--tablet .play-desk-header__class {
     background: var(--card);
     padding: 8px;
     min-width: 0;
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+}
+
+html[data-v2] .play-desk-compact__row.is-spell.is-spell-line.has-cast {
+  overflow: visible;
+  grid-template-columns: minmax(0, 1fr) minmax(3.5rem, max-content);
+}
+
+html[data-v2] .play-desk-compact__spell-cast-wrap {
+  flex-shrink: 0;
+  min-width: max-content;
+}
+
+html[data-v2] .play-desk-compact__spell-cast {
+  min-width: 3.5rem;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+html[data-v2] .play-desk-compact__row.is-spell.is-spell-line,
+html[data-v2] .play-desk-compact__row.is-spell {
+  overflow: visible;
+}
+
+html[data-v2] .play-desk-compact--spells .play-desk-compact__list--scroll {
+  overflow-x: visible;
+  padding-inline-end: 2px;
+}
+
+html[data-v2] [data-v2-sheet] .play-desk--split .play-desk__stage-panel:not([hidden]) {
+  overflow: visible;
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  html[data-v2] .v2-sheet-desk__stage .play-desk__hot--skills .play-desk__hot-wrap,
+  html[data-v2] .v2-sheet-desk__stage .play-desk__hot--skills .ui-scroll-row {
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  html[data-v2] .v2-sheet-desk__stage .play-desk__hot--skills .play-desk__hot-item {
+    flex: 0 0 auto;
   }
 }
 

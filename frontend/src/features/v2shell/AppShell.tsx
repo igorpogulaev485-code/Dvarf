@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { FabCreate } from '../../ui/FabCreate'
 import { LegalLine } from '../../ui/LegalLine'
 import { PageHeader } from '../../ui/PageHeader'
@@ -53,9 +53,18 @@ export function AppShell({
   onHelp,
   onUser,
 }: AppShellProps) {
-  const mode = useShellMode(forceMode)
+  const mode = useShellMode(forceMode, { desk })
+  const [sidebarExpanded, setSidebarExpanded] = useState(false)
   const mobile = mode === 'phone' || mode === 'tablet'
   const tabActive: TabBarNavId = activeNav
+  const sidebarMode =
+    mobile || !desk
+      ? mode === 'rail'
+        ? 'rail'
+        : 'wide'
+      : sidebarExpanded
+        ? 'wide'
+        : 'rail'
 
   useEffect(() => {
     const root = document.documentElement
@@ -87,14 +96,20 @@ export function AppShell({
     <div
       className={`v2-shell v2-shell--${mode}${mobile ? ' v2-shell--mobile' : ''}${
         mode === 'tablet' ? ' v2-shell--tablet' : ''
-      }${desk ? ' v2-shell--desk' : ''}`}
+      }${desk ? ' v2-shell--desk' : ''}${
+        desk && sidebarExpanded && !mobile ? ' v2-shell--sidebar-expanded' : ''
+      }`}
     >
       {!mobile ? (
-        <Sidebar
-          mode={mode === 'rail' ? 'rail' : 'wide'}
-          active={activeNav}
-          onNavigate={(id) => onNavigate?.(id)}
-        />
+        <>
+          <Sidebar
+            mode={sidebarMode}
+            active={activeNav}
+            onNavigate={(id) => onNavigate?.(id)}
+            onToggleWidth={desk ? () => setSidebarExpanded((open) => !open) : undefined}
+            sidebarExpanded={desk ? sidebarExpanded : undefined}
+          />
+        </>
       ) : null}
       <div className="v2-shell__main">
         <PageHeader

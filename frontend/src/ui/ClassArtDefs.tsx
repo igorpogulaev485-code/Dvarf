@@ -1,36 +1,15 @@
-import { useEffect, useState } from 'react'
+import spriteRaw from '../assets/classes-sprite.svg?raw'
 
-const SPRITE_URL = '/assets/classes-sprite.svg'
+const SYMBOLS = spriteRaw.replace(/<\/?svg[^>]*>/g, '').trim()
 
-/** Один раз встраивает symbols из sprite в DOM для `<use href="#cls-…">`. */
+/** Hidden sprite registry (legacy `<use href="#cls-…">`); tiles render inline paths via ClassArt. */
 export function ClassArtDefs() {
-  const [symbols, setSymbols] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    void fetch(SPRITE_URL)
-      .then((res) => res.text())
-      .then((text) => {
-        if (cancelled) return
-        const inner = text.replace(/<\/?svg[^>]*>/g, '').trim()
-        setSymbols(inner)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  if (!symbols) return null
-
   return (
     <svg
       aria-hidden="true"
-      width="0"
-      height="0"
+      xmlns="http://www.w3.org/2000/svg"
       style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }}
-    >
-      <defs dangerouslySetInnerHTML={{ __html: symbols }} />
-    </svg>
+      dangerouslySetInnerHTML={{ __html: SYMBOLS }}
+    />
   )
 }

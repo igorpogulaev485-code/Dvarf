@@ -250,6 +250,9 @@ async function main() {
         }
         await dismissOverlays(page)
         await page.waitForTimeout(400)
+        if (label === '1440' || label === '1024') {
+          await page.waitForSelector('.v2-shell--desk .ui-sidebar--rail', { timeout: 8000 })
+        }
         await shot(page, `live-v2-${edition}-combat-${label}-${tag}`)
         await setScene(page, 'Исслед')
         await shot(page, `live-v2-${edition}-inventory-${label}-${tag}`)

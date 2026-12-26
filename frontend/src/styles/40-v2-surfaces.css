@@ -161,3 +161,130 @@ html[data-v2][data-theme="leaf-classic"] .scene-turn-controls__dice-mark.is-on {
   background: var(--v2-accent-soft) !important;
   border-color: var(--v2-accent) !important;
 }
+
+html[data-v2][data-theme="leaf-classic"] .v2-sheet-chrome__link,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__link,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__link--prepare,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__link--settings {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__meta,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__meta span {
+  color: var(--v2-muted) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__slot,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__slot-pip,
+html[data-v2][data-theme="leaf-classic"] .grimoire-shelf__header {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-filter,
+html[data-v2][data-theme="leaf-classic"] .inventory-card,
+html[data-v2][data-theme="leaf-classic"] .inventory-card--expand,
+html[data-v2][data-theme="leaf-classic"] .inventory-card--compact,
+html[data-v2][data-theme="leaf-classic"] .inventory-card--nested-glance {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-filter.is-on {
+  background: color-mix(in srgb, var(--v2-accent-soft) 70%, var(--v2-surface)) !important;
+  color: var(--v2-text) !important;
+  border-color: color-mix(in srgb, var(--v2-accent) 35%, var(--v2-border)) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ui-input,
+html[data-v2][data-theme="leaf-classic"] textarea.ui-input,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__spell-search input,
+html[data-v2][data-theme="leaf-classic"] .inventory-card__name .ui-input {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .v2-sheet-desk__hero .play-desk__top,
+html[data-v2][data-theme="leaf-classic"] .play-desk--mobile .play-desk__top,
+html[data-v2][data-theme="leaf-classic"] .play-desk:not(.play-desk--wide) .play-desk__top {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk--wide .play-desk__stage-panel:not([hidden]) {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .sheet-chip,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__combat-stat,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cast-profile.is-int,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cast-profile.is-cha,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cast-profile.is-wis,
+html[data-v2][data-theme="leaf-classic"] .cast-stats-banner,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__mod--roll,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__dmg--roll {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__chip,
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__chip--wallet,
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__chip--action {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__slot-pip::after {
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__slot-pip.is-on::after {
+  background: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__row.is-spell {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-panel__toolbar {
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-summary {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .spells-summary__stat,
+html[data-v2][data-theme="leaf-classic"] .spells-summary__stat--key {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+  box-shadow: none !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .spells-summary__label,
+html[data-v2][data-theme="leaf-classic"] .spells-summary__stat strong {
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .combat-sticky,
+html[data-v2][data-theme="leaf-classic"] .combat-sticky__name,
+html[data-v2][data-theme="leaf-classic"] .play-desk-header__who h2 {
+  color: var(--v2-text) !important;
+}

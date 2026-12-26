@@ -148,7 +148,7 @@ export function V2CharactersPage() {
         else setCreateOpen(true)
       }}
     >
-      <Stack gap={16}>
+      <Stack gap={16} className="v2-chars-stack">
         <div className="v2-chars-toolbar">
           <div className="v2-chars-sizes" role="group" aria-label="Размер карточек">
             {CARD_SIZE_OPTIONS.map((option) => (

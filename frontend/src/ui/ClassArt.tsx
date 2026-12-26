@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { getClassSymbolInner } from './classSpriteSymbols'
 
 /** Маппинг RU/EN названий класса → symbol id в classes-sprite.svg */
 const CLASS_SYMBOL: Array<{ test: RegExp; id: string }> = [
@@ -31,11 +31,13 @@ type ClassArtProps = {
   classNameWrap?: string
 }
 
-/** Гравюра класса: stroke currentColor, цвет accent, маска plaque-art. */
+/** Гравюра класса: stroke currentColor, цвет accent; маска на .plaque-art в CSS. */
 export function ClassArt({ className, size = 'large', classNameWrap = '' }: ClassArtProps) {
   const symbolId = resolveClassSymbolId(className)
-  const maskId = useId()
   if (!symbolId) return null
+
+  const inner = getClassSymbolInner(symbolId)
+  if (!inner) return null
 
   const dim = size === 'compact' ? 28 : 64
 
@@ -50,19 +52,14 @@ export function ClassArt({ className, size = 'large', classNameWrap = '' }: Clas
         height={dim}
         viewBox="0 0 96 96"
         role="presentation"
-      >
-        <defs>
-          <linearGradient id={maskId} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#000" stopOpacity="0" />
-            <stop offset="42%" stopColor="#000" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#000" stopOpacity="1" />
-          </linearGradient>
-          <mask id={`${maskId}-m`}>
-            <rect width="96" height="96" fill={`url(#${maskId})`} />
-          </mask>
-        </defs>
-        <use href={`#${symbolId}`} mask={`url(#${maskId}-m)`} stroke="currentColor" fill="none" />
-      </svg>
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        dangerouslySetInnerHTML={{ __html: inner }}
+      />
     </span>
   )
 }
