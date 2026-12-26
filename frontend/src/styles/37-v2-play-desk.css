@@ -269,16 +269,65 @@ html[data-v2] [data-v2-sheet] .play-desk--split .play-desk__stage-panel:not([hid
 }
 
 @media (min-width: 768px) and (max-width: 1279px) {
+  html[data-v2] .v2-sheet-desk__stage .play-desk__hot-wrap,
   html[data-v2] .v2-sheet-desk__stage .play-desk__hot--skills .play-desk__hot-wrap,
-  html[data-v2] .v2-sheet-desk__stage .play-desk__hot--skills .ui-scroll-row {
+  html[data-v2] .v2-sheet-desk__stage .play-desk__hot--skills .ui-scroll-row,
+  html[data-v2] .v2-sheet-desk__stage .play-desk__hot {
     overflow-x: auto;
     overflow-y: hidden;
     flex-wrap: nowrap;
     -webkit-overflow-scrolling: touch;
+    max-width: 100%;
   }
 
+  html[data-v2] .v2-sheet-desk__stage .play-desk__hot-item,
+  html[data-v2] .v2-sheet-desk__stage .play-desk__hot-item--wide,
+  html[data-v2] .v2-sheet-desk__stage .play-desk__hot-item--res,
+  html[data-v2] .v2-sheet-desk__stage .play-desk__hot-item--states,
   html[data-v2] .v2-sheet-desk__stage .play-desk__hot--skills .play-desk__hot-item {
     flex: 0 0 auto;
+    white-space: nowrap;
+    max-width: none;
+  }
+
+  html[data-v2] .v2-sheet-desk__stage .play-desk-compact__list {
+    min-width: 0;
+  }
+
+  html[data-v2] .v2-sheet-desk__stage .play-desk-compact__row {
+    min-width: 0;
+  }
+}
+
+html[data-v2] [data-v2-sheet] .play-desk__hot-res-name {
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap;
+}
+
+html[data-v2] [data-v2-sheet] .play-desk__hot-item--res,
+html[data-v2] [data-v2-sheet] .play-desk__hot-item--res-compact {
+  overflow: visible !important;
+  width: max-content !important;
+  max-width: none !important;
+}
+
+html[data-v2] [data-v2-sheet] .play-desk__hot-wrap .play-desk__hot {
+  scroll-padding-inline-end: 44px;
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  html[data-v2] [data-v2-sheet] .play-desk__hot--skills .play-desk__hot-item {
+    min-width: max-content;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk__hot-item--wide {
+    min-width: max-content !important;
+    width: max-content !important;
+    max-width: none !important;
   }
 }
 

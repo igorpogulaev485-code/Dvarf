@@ -11,7 +11,7 @@ import { stage3CaptureCharacter } from './stage3LiveFixtures.ts'
 const OUT =
   process.argv[2] ||
   '/cursor/stores/bc-5518b5bc-aeac-5297-b73f-246f7738ae4b/media/stage-3'
-const BASE = process.env.VITE_DEV_URL || 'http://127.0.0.1:5173'
+const BASE = process.env.VITE_DEV_URL || 'http://127.0.0.1:5174'
 const API = process.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
 const WIDTHS = [
@@ -228,6 +228,27 @@ async function shot(page, name) {
   console.log('wrote', path)
 }
 
+/** 1024 desk: end of skill/resource strips must show full labels (Медицина, Проблеск…). */
+async function scrollDeskHotRowsToEnd(page) {
+  await page.evaluate(() => {
+    const roots = document.querySelectorAll('[data-v2-sheet] .play-desk__hot-wrap .play-desk__hot')
+    roots.forEach((el) => {
+      el.scrollLeft = el.scrollWidth
+    })
+  })
+  await page.waitForTimeout(250)
+}
+
+async function ensureDeskMagicOpen(page) {
+  const width = page.viewportSize()?.width ?? 1440
+  if (width < 768) return
+  const magia = page.locator('.v2-sheet-toolbar__tools button', { hasText: /^Магия$/ }).first()
+  if ((await magia.count()) && (await magia.getAttribute('aria-pressed')) !== 'true') {
+    await magia.click({ timeout: 5000 }).catch(() => {})
+    await page.waitForTimeout(500)
+  }
+}
+
 async function main() {
   if (!existsSync(OUT)) mkdirSync(OUT, { recursive: true })
   const browser = await chromium.launch()
@@ -252,6 +273,10 @@ async function main() {
         await page.waitForTimeout(400)
         if (label === '1440' || label === '1024') {
           await page.waitForSelector('.v2-shell--desk .ui-sidebar--rail', { timeout: 8000 })
+        }
+        if (label === '1024') {
+          await ensureDeskMagicOpen(page)
+          await scrollDeskHotRowsToEnd(page)
         }
         await shot(page, `live-v2-${edition}-combat-${label}-${tag}`)
         await setScene(page, 'Исслед')

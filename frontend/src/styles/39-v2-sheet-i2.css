@@ -102,3 +102,25 @@ html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__row
 html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__spell-name {
   color: var(--heading);
 }
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .ownership-summary,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .ownership-summary:hover {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__pact {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .inventory-toolbar-btn--ghost,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .inventory-panel .inventory-role,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .inventory-panel .attack-held-tag,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .inventory-panel .inventory-fav {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}

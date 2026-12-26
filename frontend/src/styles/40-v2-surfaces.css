@@ -288,3 +288,123 @@ html[data-v2][data-theme="leaf-classic"] .combat-sticky__name,
 html[data-v2][data-theme="leaf-classic"] .play-desk-header__who h2 {
   color: var(--v2-text) !important;
 }
+
+html[data-v2][data-theme="leaf-classic"] .ownership-summary,
+html[data-v2][data-theme="leaf-classic"] .ownership-summary:hover {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ownership-summary__title,
+html[data-v2][data-theme="leaf-classic"] .ownership-summary__label,
+html[data-v2][data-theme="leaf-classic"] .ownership-summary__empty,
+html[data-v2][data-theme="leaf-classic"] .ownership-summary__cta {
+  color: var(--v2-muted) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-toolbar-btn,
+html[data-v2][data-theme="leaf-classic"] .inventory-toolbar-btn--ghost,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .ui-button--secondary,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .ui-button--ghost {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ui-stepper {
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-border) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ui-stepper__btn {
+  background: transparent !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ui-stepper__btn:hover:not(:disabled) {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ui-stepper__value {
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-role,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-role--weapon,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-role--armor,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-role--pack,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-role--other,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .attack-held-tag,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-card__glance-tags .inventory-role,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-card__glance-tags .attack-held-tag {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-fav,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-card__chevron-btn,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .ui-stepper,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .ui-stepper__btn {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-fav:hover,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-fav.is-on {
+  background: color-mix(in srgb, var(--v2-accent) 22%, var(--v2-surface-2)) !important;
+  color: var(--v2-accent) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ownership-summary__chip,
+html[data-v2][data-theme="leaf-classic"] .ownership-summary__more-btn {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__pact .play-desk-compact__slot-pip {
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__pact,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__pact strong {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__bar {
+  background: color-mix(in srgb, var(--v2-border) 40%, var(--v2-surface)) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__weights,
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__label,
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__weights strong {
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__fill {
+  background: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .v2-sheet-desk__rail {
+  background: var(--v2-surface) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-item--res,
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-cond-chip,
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-cond-more {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-res-name {
+  color: var(--v2-text) !important;
+}
