@@ -317,6 +317,14 @@ export const B06_BUFF_SPEC_BUILDERS: Record<string, SpecBuilder> = {
       { target: 'label', op: 'set', condition: 'infiltrator_dampening' },
     ],
   }),
+  steel_defender_deflect: () => ({
+    name: 'Стальной защитник: отражение атаки',
+    slug: 'steel_defender_deflect',
+    kind: 'feature',
+    concentration: false,
+    duration: manual(),
+    mods: [{ target: 'label', op: 'set', condition: 'steel_defender_deflect' }],
+  }),
 
   // —— Duration potions (B25) ——
   potion_of_giant_strength: (ctx) => {

@@ -22,6 +22,8 @@ export type Artificer2014UseResult = {
   message?: string
   /** Auto-heal after spend (arcane jolt heal, elixir). */
   healAmount?: number
+  /** Restorative reagents on drinking elixir (2d6 + Int temp). */
+  tempHp?: number
   /** Feed resolveB06FeatureSpend after pool spend. */
   b06FeatureId?: string
   b06Option?: string
@@ -30,6 +32,8 @@ export type Artificer2014UseResult = {
 export const ARTIFICER_2014_CARD_BUTTONS: Record<string, string> = {
   spell_storing_item: 'Хранитель заклинания…',
   experimental_elixir: 'Эликсир…',
+  restorative_reagents: 'Реагенты…',
+  steel_defender: 'Защитник…',
   arcane_jolt: 'Импульс…',
   eldritch_cannon: 'Пушка…',
   perfected_armor: 'Совершенный доспех…',
@@ -49,6 +53,8 @@ const USE_IDS = new Set([
   'magic_item_savant',
   'magic_item_master',
   'magic_item_adept',
+  'restorative_reagents',
+  'steel_defender',
 ])
 
 export function artificer2014UseFeatureId(featureId: string | null | undefined): string | null {
@@ -94,7 +100,11 @@ export function applyArtificer2014FeatureUse(input: {
           ? 'eldritch_cannon'
           : fid === 'defensive_field' || fid === 'perfected_armor'
             ? 'defensive_field'
-            : null)
+            : fid === 'restorative_reagents'
+              ? 'restorative_reagents'
+              : fid === 'steel_defender'
+                ? 'steel_defender'
+                : null)
   if (!poolId) {
     return {
       ok: false,

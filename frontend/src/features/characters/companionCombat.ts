@@ -20,6 +20,7 @@ import {
   resolveCombatModesOnRead,
 } from './companions'
 import { isPermanentCompanionSlot, isWildfireSpiritCompanion } from './companionBackfill'
+import { applySteelDefenderLongRestFresh } from '../../shared/dnd/artificer2014SteelDefender'
 import {
   applyDamageToCompanionPack,
   companionPackHpTotal,
@@ -364,6 +365,9 @@ export function applyCompanionLongRestHeal(row: CompanionEntry): CompanionEntry 
   }
   if (row.kind === 'beast_companion' || row.kind === 'primal_companion' || row.kind === 'drake') {
     return { ...healed, active: true }
+  }
+  if (row.kind === 'steel_defender') {
+    return applySteelDefenderLongRestFresh(healed)
   }
   // Constructs / spirit slots: HP full, active unchanged (need re-summon).
   return healed

@@ -148,6 +148,17 @@ export function resolveB06FeatureSpend(input: {
     }
   }
 
+  if (id === 'steel_defender_deflect' || id === 'steel_defender') {
+    if (String(input.spendOption ?? '') === 'deflect') {
+      return {
+        kind: 'buff',
+        slug: 'steel_defender_deflect',
+        name: 'Отражение атаки',
+        targetsSelf: false,
+      }
+    }
+  }
+
   if (id === 'restorative_reagents') {
     // EFA 2024: free Lesser Restoration only — no 2014 temp HP from elixirs.
     if (input.rulesEdition === '2024') {

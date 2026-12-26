@@ -56,6 +56,7 @@ import {
   artificer2014UseFeatureId,
   type Artificer2014UseResult,
 } from '../../../shared/dnd/artificer2014UseFeatures'
+import { clearSteelDefenderDown } from '../../../shared/dnd/artificer2014SteelDefender'
 import { resolveB06FeatureSpend } from '../b06FeatureSpend'
 import { Bard2024UseDialog, type BardFeatureRequest } from '../Bard2024UseDialog'
 import {
@@ -690,6 +691,17 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
           casterMod: b06.casterMod ?? null,
         })
       }
+    }
+    const incomingTemp =
+      typeof artificer2014.tempHp === 'number' ? Math.max(0, Math.floor(artificer2014.tempHp)) : 0
+    if (incomingTemp > 0) {
+      model.setDraft((prev) => ({
+        ...prev,
+        play: {
+          ...prev.play,
+          hpTemp: Math.max(prev.play.hpTemp || 0, incomingTemp),
+        },
+      }))
     }
     if (result.feedLineRu) model.onToast(result.feedLineRu)
     model.setArtificerFeatureUse(null)
@@ -1453,10 +1465,16 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
             dismissed = result.dismissedNames
             // C-02 Н9: heal companions after resource reset / form dismiss (Р26 effects untouched).
             const companions = healCompanionsOnRest(result.companions, kind)
-            const featurePicks =
+            let featurePicks =
               edition === '2024' && kind === 'short'
                 ? applyShortRestFeaturePicks2024(prev.featurePicks)
                 : prev.featurePicks
+            if (kind === 'long' && edition === '2014') {
+              for (const row of prev.classes) {
+                if (!/изобретат|artificer/i.test(row.name)) continue
+                featurePicks = clearSteelDefenderDown(featurePicks, row.id)
+              }
+            }
             return {
               ...prev,
               companions,
@@ -2008,6 +2026,13 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
             id: row.id,
             name: row.name,
           }))}
+          spells={model.draft.spells}
+          onSpellsChange={(spells) => model.setDraft((prev) => ({ ...prev, spells }))}
+          hasRestorativeReagents={model.unlockedFeatures.some(
+            (f: { id: string; classEntryId?: string }) =>
+              f.id === 'restorative_reagents' &&
+              f.classEntryId === artificerRequest?.classEntryId,
+          )}
           onClose={() => model.setArtificerFeatureUse(null)}
           onConfirm={onArtificerUseConfirm}
           onToast={model.onToast}

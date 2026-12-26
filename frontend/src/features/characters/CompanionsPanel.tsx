@@ -45,6 +45,7 @@ import {
   companionUsesDeathSaves,
   dismissCompanion,
   issueCompanionCommand,
+  readCompanionTurnMarks,
   COMMAND_COST_LABELS,
   INITIATIVE_MODE_LABELS,
 } from './companionCombat'
@@ -63,6 +64,13 @@ import { resolveAttackRoll } from './deskRolls'
 import { useTurnEconomy } from './TurnEconomyContext'
 import type { SpellsState } from './spells'
 import { healSelfForm, moonHealDiceCount, rollDice } from './wildShape'
+import { SteelDefender2014ReviveDialog } from './SteelDefender2014ReviveDialog'
+import {
+  markCompanionSteelDefenderDown,
+  markSteelDefenderDown,
+  rollSteelDefenderRepair,
+} from '../../shared/dnd/artificer2014SteelDefender'
+import { emptyFeaturePicks, type FeaturePicksState } from '../../shared/dnd/featurePicks'
 
 /** COMP-01 empty-state hint from host class / subclass. */
 export type CompanionsEmptyHint = {
@@ -113,6 +121,11 @@ type CompanionsPanelProps = {
   }) => void
   /** Sheet rules edition; the mobile edit-dialog «Сбросить облик» is 2024-only. */
   rulesEdition?: '2014' | '2024' | string | null
+  featurePicks?: FeaturePicksState
+  onFeaturePicksChange?: (picks: FeaturePicksState) => void
+  toolNames?: string[]
+  proficiencyBonus?: number
+  onSteelDefenderDeflect?: (row: CompanionEntry) => void
 }
 
 function useIsPhone(): boolean {
@@ -253,6 +266,11 @@ export function CompanionsPanel({
   onHostProneFromMountFall,
   onMountFallDexSave,
   rulesEdition = '2014',
+  featurePicks,
+  onFeaturePicksChange,
+  toolNames = [],
+  proficiencyBonus = 2,
+  onSteelDefenderDeflect,
 }: CompanionsPanelProps) {
   const turnEco = useTurnEconomy()
   const isPhone = useIsPhone()
@@ -273,6 +291,7 @@ export function CompanionsPanel({
   const [editingIds, setEditingIds] = useState<Set<string>>(() => new Set())
   /** Phone editor dialog — keeps the form from scrolling off-screen. */
   const [dialogEditId, setDialogEditId] = useState<string | null>(null)
+  const [reviveDefender, setReviveDefender] = useState<CompanionEntry | null>(null)
 
   function beginEdit(id: string) {
     if (isPhone) {
@@ -297,7 +316,30 @@ export function CompanionsPanel({
     setDialogEditId(null)
   }
 
+  function steelClassEntryId(row: CompanionEntry): string | null {
+    return row.source?.classEntryId ?? null
+  }
+
+  function noteSteelDefenderDown(row: CompanionEntry, hp: number | null) {
+    if (
+      rulesEdition !== '2014' ||
+      row.kind !== 'steel_defender' ||
+      (hp ?? 1) > 0 ||
+      !onFeaturePicksChange ||
+      !featurePicks
+    ) {
+      return
+    }
+    const entryId = steelClassEntryId(row)
+    if (!entryId) return
+    onFeaturePicksChange(markSteelDefenderDown(featurePicks, entryId))
+  }
+
   function resummonCompanion(row: CompanionEntry) {
+    if (row.kind === 'steel_defender' && rulesEdition === '2014') {
+      setReviveDefender(row)
+      return
+    }
     if (needsSpellResummon(row) && onResummonSpellCompanion) {
       onResummonSpellCompanion(row)
       return
@@ -306,6 +348,62 @@ export function CompanionsPanel({
       companions.map((c) => (c.id === row.id ? restoreCompanion(c) : c)),
     )
     onToast?.(`${row.name}: призван снова`)
+  }
+
+  function repairSteelDefender(row: CompanionEntry) {
+    const res = row.resources?.find((r) => r.id === 'repair')
+    if (!res || res.used >= res.max) {
+      onToast?.('Ремонт на сегодня исчерпан (3/день)')
+      return
+    }
+    const gate = turnEco?.canFeature('bonus')
+    if (gate && !gate.ok) {
+      onToast?.(gate.reason)
+      return
+    }
+    turnEco?.spendFeature('bonus')
+    const amount = rollSteelDefenderRepair(proficiencyBonus)
+    const cur = row.stats.hp ?? 0
+    const max = row.stats.hp_max ?? cur
+    const nextHp = Math.min(max, cur + amount)
+    commit(
+      companions.map((c) =>
+        c.id === row.id
+          ? {
+              ...c,
+              stats: { ...c.stats, hp: nextHp },
+              resources: (c.resources ?? []).map((r) =>
+                r.id === 'repair' ? { ...r, used: r.used + 1 } : r,
+              ),
+            }
+          : c,
+      ),
+    )
+    onToast?.(`${row.name}: ремонт +${amount} хитов (${res.used + 1}/${res.max})`)
+  }
+
+  function deflectSteelDefender(row: CompanionEntry) {
+    const gate = turnEco?.canFeature('reaction')
+    if (gate && !gate.ok) {
+      onToast?.(gate.reason)
+      return
+    }
+    turnEco?.spendFeature('reaction')
+    commit(
+      companions.map((c) =>
+        c.id === row.id
+          ? {
+              ...c,
+              turnMarks: {
+                ...readCompanionTurnMarks(c.turnMarks),
+                reaction: true,
+              },
+            }
+          : c,
+      ),
+    )
+    onSteelDefenderDeflect?.(row)
+    onToast?.('Отражение атаки: помеха на атаку по существу в 5 фт. (не по защитнику)')
   }
 
   function applyMountHpAndMaybeFall(row: CompanionEntry, hp: number | null) {
@@ -318,6 +416,16 @@ export function CompanionsPanel({
       (prevHp == null || prevHp > 0) &&
       (next.stats.hp ?? 0) <= 0
     if (!droppedToZero) {
+      if (
+        rulesEdition === '2014' &&
+        row.kind === 'steel_defender' &&
+        (next.stats.hp ?? 1) <= 0
+      ) {
+        noteSteelDefenderDown(row, next.stats.hp)
+        const down = markCompanionSteelDefenderDown(next)
+        commit(companions.map((c) => (c.id === row.id ? down : c)))
+        return
+      }
       commit(
         companions.map((c) => (c.id === row.id ? next : c)),
       )
@@ -1140,6 +1248,26 @@ export function CompanionsPanel({
                     </div>
                     {row.active ? (
                       <div className="sheet-actions">
+                        {row.kind === 'steel_defender' &&
+                        rulesEdition === '2014' &&
+                        row.active ? (
+                          <>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              onClick={() => repairSteelDefender(row)}
+                            >
+                              Ремонт
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              onClick={() => deflectSteelDefender(row)}
+                            >
+                              Отражение атаки
+                            </Button>
+                          </>
+                        ) : null}
                         {companionNeedsCommand(row) || row.commandCost === 'none' ? (
                           <Button
                             type="button"
@@ -1655,6 +1783,28 @@ export function CompanionsPanel({
           )
         })()}
       </Stack>
+      <SteelDefender2014ReviveDialog
+        open={reviveDefender != null}
+        companion={reviveDefender}
+        classEntryId={reviveDefender?.source?.classEntryId ?? ''}
+        featurePicks={featurePicks ?? emptyFeaturePicks()}
+        toolNames={toolNames}
+        spells={spells!}
+        hpMax={reviveDefender?.stats.hp_max ?? reviveDefender?.stats.hp ?? 1}
+        onClose={() => setReviveDefender(null)}
+        onConfirm={({ companion, featurePicks: picks, spells: nextSpells, feedLineRu }) => {
+          if (!reviveDefender || !spells || !onSpellsChange) return
+          commit(companions.map((c) => (c.id === reviveDefender.id ? companion : c)))
+          if (onFeaturePicksChange) onFeaturePicksChange(picks)
+          onSpellsChange(nextSpells)
+          const gate = turnEco?.canFeature('action')
+          if (gate && !gate.ok) onToast?.(gate.reason)
+          else turnEco?.spendFeature('action')
+          onToast?.(feedLineRu)
+          setReviveDefender(null)
+        }}
+        onToast={onToast}
+      />
     </Panel>
   )
 }

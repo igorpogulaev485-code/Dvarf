@@ -5,6 +5,9 @@
 import { useState } from 'react'
 import { Button, Dialog, Field, SegmentedControl, Stack, Text } from '../../ui'
 import type { SheetResource } from '../../shared/dnd/rest'
+import type { SpellsState } from './spells'
+import { spendSpellSlot } from '../../shared/dnd/spells'
+import { restorativeReagentsTempHp } from '../../shared/dnd/b06BuffSpecs'
 import type { FeaturePicksState } from '../../shared/dnd/featurePicks'
 import { rollDiceNotation } from '../../shared/dnd/activeEffects'
 import { eldritchCannonStats2014, readCannonTypePick } from '../../shared/dnd/artificer2014Features'
@@ -50,6 +53,9 @@ type Props = {
   featurePicks: FeaturePicksState
   onFeaturePicksChange: (picks: FeaturePicksState) => void
   inventoryItems: InventoryPick[]
+  spells?: SpellsState
+  onSpellsChange?: (spells: SpellsState) => void
+  hasRestorativeReagents?: boolean
   onConfirm: (result: Artificer2014UseResult) => void
   onClose: () => void
   onToast?: (message: string) => void
@@ -69,6 +75,9 @@ export function Artificer2014UseDialog({
   featurePicks,
   onFeaturePicksChange,
   inventoryItems,
+  spells,
+  onSpellsChange,
+  hasRestorativeReagents = false,
   onConfirm,
   onClose,
   onToast,
@@ -197,40 +206,85 @@ export function Artificer2014UseDialog({
           <Button
             type="button"
             variant="primary"
+            disabled={mode === 'refund' ? !pool || pool.used <= 0 : false}
             onClick={() => {
               if (!pool) {
                 onToast?.('Пул эликсира не найден')
                 return
               }
-              const spent = applyArtificer2014FeatureUse({
-                featureId: fid,
-                resourceId: request.resourceId,
-                resources,
-                classEntryId: request.classEntryId,
-                refund: mode === 'refund',
-                poolId: 'experimental_elixir',
-              })
-              if (!spent.ok) {
-                onToast?.(spent.message ?? 'Не удалось')
+              const leftFree = Math.max(0, pool.max - pool.used)
+              let nextResources = resources
+              let nextSpells = spells
+              let viaSlot = false
+              if (mode === 'refund') {
+                const spent = applyArtificer2014FeatureUse({
+                  featureId: fid,
+                  resourceId: request.resourceId,
+                  resources,
+                  classEntryId: request.classEntryId,
+                  refund: true,
+                  poolId: 'experimental_elixir',
+                })
+                if (!spent.ok) {
+                  onToast?.(spent.message ?? 'Не удалось')
+                  return
+                }
+                onConfirm(spent)
                 return
+              }
+              if (leftFree > 0) {
+                const spent = applyArtificer2014FeatureUse({
+                  featureId: fid,
+                  resourceId: request.resourceId,
+                  resources,
+                  classEntryId: request.classEntryId,
+                  poolId: 'experimental_elixir',
+                })
+                if (!spent.ok) {
+                  onToast?.(spent.message ?? 'Не удалось')
+                  return
+                }
+                nextResources = spent.resources
+              } else {
+                if (!spells || !onSpellsChange) {
+                  onToast?.('Свободные эликсиры кончились — нужна ячейка 1 круга')
+                  return
+                }
+                const slotSpend = spendSpellSlot(spells.slots, 1)
+                if (!slotSpend.ok) {
+                  onToast?.('Нет ячейки 1 круга для доп. эликсира')
+                  return
+                }
+                nextSpells = { ...spells, slots: slotSpend.slots }
+                viaSlot = true
               }
               const row = ELIXIR_EFFECTS_2014.find((r) => r.id === elixirEffect)!
               let healAmount: number | undefined
               if (row.id === 'healing') {
                 healAmount = rollDiceNotation('2d4') + Math.max(1, im)
               }
+              const tempHp = hasRestorativeReagents
+                ? restorativeReagentsTempHp(im, Math.random)
+                : undefined
               onConfirm({
-                ...spent,
+                ok: true,
+                resources: nextResources,
                 healAmount,
+                tempHp,
                 b06FeatureId: 'experimental_elixir',
                 b06Option: row.b06,
                 feedLineRu: `Эликсир: ${row.nameRu}${
                   healAmount ? ` · лечение ${healAmount}` : ''
+                }${tempHp ? ` · вр. хиты ${tempHp}` : ''}${
+                  viaSlot ? ' · за ячейку 1 круга' : ''
                 }`,
               })
+              if (viaSlot && nextSpells && onSpellsChange) onSpellsChange(nextSpells)
             }}
           >
-            Применить выбранный эликсир
+            {left === 0 && mode === 'spend'
+              ? 'Применить (ячейка 1 круга)'
+              : 'Применить выбранный эликсир'}
           </Button>
         </Stack>
       </Dialog>
@@ -400,6 +454,78 @@ export function Artificer2014UseDialog({
           карточке). При 0 хитов — реакция: прекратить одну инфузию и остаться на 1 хите (см. активные
           эффекты).
         </Text>
+      </Dialog>
+    )
+  }
+
+  if (fid === 'restorative_reagents') {
+    const pool = findArtificerPool2014(resources, 'restorative_reagents', request.classEntryId)
+    const left = pool ? Math.max(0, pool.max - pool.used) : 0
+  return (
+      <Dialog
+        open={open}
+        title="Восстанавливающие реагенты"
+        primaryLabel="Закрыть"
+        onPrimary={onClose}
+      >
+        <Stack gap={12}>
+          {pool ? (
+            <Text tone="muted">
+              Малое восстановление: {left}/{pool.max} за прод. отдых
+            </Text>
+          ) : null}
+          <Text>
+            Когда кто-то пьёт эликсир — он получает 2к6+Инт временных хитов (это в диалоге эликсира).
+            Бесплатное «Малое восстановление» без ячейки, фокус — инструменты алхимика.
+          </Text>
+          <Button
+            type="button"
+            variant="primary"
+            disabled={!pool || pool.used >= pool.max}
+            onClick={() => {
+              const spent = applyArtificer2014FeatureUse({
+                featureId: fid,
+                resourceId: request.resourceId,
+                resources,
+                classEntryId: request.classEntryId,
+                poolId: 'restorative_reagents',
+              })
+              if (!spent.ok) {
+                onToast?.(spent.message ?? 'Нет использований')
+                return
+              }
+              onConfirm({
+                ...spent,
+                feedLineRu: 'Малое восстановление (реагенты) · −1 заряд',
+              })
+            }}
+          >
+            Потратить заряд (малое восстановление)
+          </Button>
+        </Stack>
+      </Dialog>
+    )
+  }
+
+  if (fid === 'steel_defender') {
+    return (
+      <Dialog
+        open={open}
+        title="Стальной защитник"
+        primaryLabel="Готово"
+        onPrimary={onClose}
+        onSecondary={onClose}
+      >
+        <Stack gap={12}>
+          <Text>
+            На карточке напарника: «Ремонт» (бонусное, 3/день), «Отражение атаки» (реакция), «Вернуть»
+            после 0 хитов (действие, инструменты кузнеца + ячейка 1+ круга, через 1 мин. полные хиты).
+          </Text>
+          <Text tone="muted">
+            После долгого отдыха — новый защитник с полными хитами. Пул на карточке умения не заменяет
+            возврат.
+          </Text>
+        </Stack>
       </Dialog>
     )
   }
