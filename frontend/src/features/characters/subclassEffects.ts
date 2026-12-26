@@ -19,6 +19,10 @@ import {
   type SubclassTransition,
 } from '../../shared/dnd/subclassGrants'
 import { alwaysPreparedSpellNameRu } from '../../shared/dnd/alwaysPreparedSpellNamesRu'
+import {
+  barbarianSubclassRaceError,
+  GIANT_LANGUAGE_RU,
+} from '../../shared/dnd/barbarianSubclassRules'
 import { bonusCantripGrants, type BonusCantripGrant } from '../../shared/dnd/bonusCantrips'
 import { getFeaturePick, type FeaturePicksState } from '../../shared/dnd/featurePicks'
 import {
@@ -646,6 +650,12 @@ export function applySubclassGrantToDraft(input: {
   const picks = input.picks ?? emptySubclassPicks()
   const changeMode = input.changeMode ?? 'initial'
 
+  const battleragerRaceError = barbarianSubclassRaceError(input.def.slug, [
+    input.draft.raceGrant?.slug,
+    input.draft.raceGrant?.parentSlug,
+  ])
+  if (battleragerRaceError) return null
+
   if (changeMode === 'future_only') {
     const watermark = Math.min(
       20,
@@ -718,6 +728,7 @@ export function applySubclassGrantToDraft(input: {
   const languagesApplied = uniqueStrings([
     ...input.def.sheetGrants.languagesFixed,
     ...resolveLanguagesFromPicks(input.def, picks),
+    ...(input.def.slug === 'path_of_the_giant' ? [GIANT_LANGUAGE_RU] : []),
   ])
   const toolsApplied = uniqueStrings([
     ...input.def.sheetGrants.toolsFixed,

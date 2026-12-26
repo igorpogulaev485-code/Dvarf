@@ -34,6 +34,8 @@ export const FEATURE_OPTION_LABELS_RU: Record<string, string> = {
   bear: 'Медведь',
   eagle: 'Орёл',
   wolf: 'Волк',
+  elk: 'Лось (SCAG)',
+  tiger: 'Тигр (SCAG)',
   rune_cloud: 'Облако',
   rune_fire: 'Огонь',
   rune_frost: 'Холод',

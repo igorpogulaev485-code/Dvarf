@@ -235,13 +235,13 @@ export const B04_BUFF_SPEC_BUILDERS: Record<string, SpecBuilder> = {
       {
         target: 'attack',
         op: 'roll_die',
-        dice: '1d4',
+        dice: '1d3',
         once: true,
       },
       {
         target: 'check',
         op: 'roll_die',
-        dice: '1d4',
+        dice: '1d3',
         once: true,
       },
     ],

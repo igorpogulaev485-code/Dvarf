@@ -59,4 +59,4 @@ def test_revision_follows_race_immunities() -> None:
     assert mod.down_revision == "r14raceimm01"
     cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["r18aasiv01"]
+    assert script.get_heads() == ["b14barb01"]
