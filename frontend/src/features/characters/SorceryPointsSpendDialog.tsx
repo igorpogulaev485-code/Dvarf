@@ -13,7 +13,16 @@ import {
   FONT_OF_MAGIC_NAME_RU,
 } from '../../shared/dnd/sorcerer2024Features'
 import { metamagicById2024 } from '../../shared/dnd/edition2024ClassOptions'
-import { addFlexibleSpellSlot, clampSlot, type SpellSlotState } from '../../shared/dnd/spells'
+import {
+  clampPactSlots,
+  clampSlot,
+  type PactSlotState,
+  type SpellSlotState,
+} from '../../shared/dnd/spells'
+import {
+  convertSlotToPoints2014,
+  createSlotFromPoints2014,
+} from '../../shared/dnd/sorcerer2014Features'
 import type { SheetResource } from '../../shared/dnd/rest'
 import { Button, Dialog, Field, Stack, Text } from '../../ui'
 
@@ -24,8 +33,10 @@ type SorceryPointsSpendDialogProps = {
   slots: Record<string, SpellSlotState>
   rulesEdition?: string
   sorcererLevel?: number
+  pactSlots?: PactSlotState | null
   onSetUsed: (used: number) => void
   onSlotsChange: (slots: Record<string, SpellSlotState>) => void
+  onPactSlotsChange?: (pact: PactSlotState | null) => void
   onToast: (message: string) => void
   onClose: () => void
 }
@@ -45,8 +56,10 @@ export function SorceryPointsSpendDialog({
   slots,
   rulesEdition,
   sorcererLevel = 1,
+  pactSlots = null,
   onSetUsed,
   onSlotsChange,
+  onPactSlotsChange,
   onToast,
   onClose,
 }: SorceryPointsSpendDialogProps) {
@@ -113,17 +126,19 @@ export function SorceryPointsSpendDialog({
       onClose()
       return
     }
-    const cost = FLEXIBLE_CASTING_SLOT_COST[level]
-    if (cost == null) return
-    if (cost > remaining) {
-      onToast(`Не хватает очков (нужно ${cost}, есть ${remaining})`)
+    const created = createSlotFromPoints2014({
+      slots,
+      slotLevel: level,
+      sorceryMax: resource.max,
+      sorceryUsed: resource.used,
+    })
+    if (!created.ok) {
+      onToast(created.reasonRu)
       return
     }
-    const next = addFlexibleSpellSlot(slots, level)
-    if (!next) return
-    onSetUsed(Math.min(resource.max, resource.used + cost))
-    onSlotsChange(next)
-    onToast(`Гибкое колдовство: новая ячейка ${level} ур. (−${cost} очк.)`)
+    onSetUsed(created.sorceryUsed)
+    onSlotsChange(created.slots)
+    onToast(created.feedLineRu)
     onClose()
   }
 
@@ -146,23 +161,25 @@ export function SorceryPointsSpendDialog({
       onClose()
       return
     }
-    const key = String(level)
-    const current = clampSlot(slots[key] ?? { max: 0, used: 0 })
-    const available = Math.max(0, current.max - current.used)
-    if (available <= 0) {
-      onToast(`Нет свободной ячейки ${level} ур.`)
+    const converted = convertSlotToPoints2014({
+      slots,
+      pact: pactSlots,
+      slotLevel: level,
+      sorceryMax: resource.max,
+      sorceryUsed: resource.used,
+    })
+    if (!converted.ok) {
+      onToast(converted.reasonRu)
       return
     }
-    onSlotsChange({
-      ...slots,
-      [key]: clampSlot({ ...current, used: current.used + 1 }),
-    })
-    onSetUsed(Math.max(0, resource.used - level))
-    onToast(`Гибкое колдовство: ячейка ${level} → +${level} очк.`)
+    onSlotsChange(converted.slots)
+    if (converted.pact && onPactSlotsChange) onPactSlotsChange(converted.pact)
+    onSetUsed(converted.sorceryUsed)
+    onToast(converted.feedLineRu)
     onClose()
   }
 
-  const flexTitle = is2024 ? FONT_OF_MAGIC_NAME_RU : 'Гибкое колдовство'
+  const flexTitle = is2024 ? FONT_OF_MAGIC_NAME_RU : 'Свободное заклинательство'
   const metaHint = is2024
     ? 'Нет выбранных вариантов — возьми метамагию в способностях (с 2 ур. чародея).'
     : 'Нет выбранных вариантов — возьми метамагию в способностях (с 3 ур. чародея).'
@@ -170,7 +187,7 @@ export function SorceryPointsSpendDialog({
   return (
     <Dialog
       open={open}
-      title={resource?.name?.trim() || 'Очки чародейства'}
+      title={resource?.name?.trim() || 'Единицы чародейства'}
       size="wide"
       primaryLabel="Закрыть"
       onPrimary={onClose}
@@ -269,21 +286,51 @@ export function SorceryPointsSpendDialog({
             })}
           </div>
           <div className="sorcery-spend-flex" style={{ marginTop: 8 }}>
-            {[1, 2, 3, 4, 5].map((level) => {
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((level) => {
               const slot = clampSlot(slots[String(level)] ?? { max: 0, used: 0 })
               const free = Math.max(0, slot.max - slot.used)
+              const fullPool = remaining <= 0
               return (
                 <Button
                   key={`burn-${level}`}
                   type="button"
                   variant="secondary"
-                  disabled={free <= 0}
+                  disabled={free <= 0 || fullPool}
                   onClick={() => slotToPoints(level)}
                 >
-                  {level} ур. → +{level} очк.
+                  {level} ур. → +{level} ед.
                 </Button>
               )
             })}
+            {pactSlots && clampPactSlots(pactSlots).max > clampPactSlots(pactSlots).used ? (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={remaining <= 0}
+                onClick={() => {
+                  if (!resource) return
+                  const result = convertSlotToPoints2014({
+                    slots,
+                    pact: pactSlots,
+                    slotLevel: pactSlots.level,
+                    usePact: true,
+                    sorceryMax: resource.max,
+                    sorceryUsed: resource.used,
+                  })
+                  if (!result.ok) {
+                    onToast(result.reasonRu)
+                    return
+                  }
+                  onSlotsChange(result.slots)
+                  if (result.pact && onPactSlotsChange) onPactSlotsChange(result.pact)
+                  onSetUsed(result.sorceryUsed)
+                  onToast(result.feedLineRu)
+                  onClose()
+                }}
+              >
+                Договор {pactSlots.level} кр.
+              </Button>
+            ) : null}
           </div>
         </div>
 

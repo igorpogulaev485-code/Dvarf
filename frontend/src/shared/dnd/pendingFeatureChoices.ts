@@ -93,6 +93,44 @@ export type GuidedWizardStep =
     }
   | {
       id: string
+      kind: 'sorcerer_cantrip_gain'
+      classEntryId: string
+      className: string
+      classLevel: number
+      gainLevel: 4 | 10
+    }
+  | {
+      id: string
+      kind: 'sorcerer_leveled_known'
+      classEntryId: string
+      className: string
+      classLevel: number
+      picksNeeded: number
+    }
+  | {
+      id: string
+      kind: 'sorcerer_spell_swap'
+      classEntryId: string
+      className: string
+      classLevel: number
+    }
+  | {
+      id: string
+      kind: 'sorcerer_origin_spell_swap'
+      classEntryId: string
+      className: string
+      classLevel: number
+      originPackSlug: 'aberrant_mind' | 'clockwork_soul'
+    }
+  | {
+      id: string
+      kind: 'sorcerous_versatility'
+      classEntryId: string
+      className: string
+      classLevel: number
+    }
+  | {
+      id: string
       kind: 'blessed_warrior_cantrips'
       classEntryId: string
       className: string

@@ -102,6 +102,7 @@ import { fightingStyleAcBonusFromIds } from '../../../shared/dnd/fightingStyles'
 import { forgeDomainAcBonus } from '../forgeDomainEffects'
 import { simicCarapaceAcBonus } from '../../../shared/dnd/simicEnhancement'
 import {
+  dragonAncestorChaCheckBonus,
   elegantCourtierPersuasionBonus,
   hasDraconicResilienceFeature,
   remarkableAthleteCheckBonus,
@@ -991,6 +992,13 @@ export function useSheetEditorPart3(model: SheetModel) {
         wisdomScore: effectiveAbilities.wis,
         skillKey: skill.key,
       })
+      const dragonAncestor = dragonAncestorChaCheckBonus({
+        features: model.unlockedFeatures,
+        skillAbility: skill.base,
+        proficient: Boolean(state?.is_proficient),
+        proficiencyBonus: model.proficiencyBonus,
+        rulesEdition: model.rulesEdition,
+      })
       let thaum = 0
       if (thaumaturgeBonus) {
         if (skill.key === 'arcana') thaum = thaumaturgeBonus.arcana
@@ -1016,7 +1024,7 @@ export function useSheetEditorPart3(model: SheetModel) {
           })
         }
       }
-      const total = athlete + courtier + thaum + jack + orator
+      const total = athlete + courtier + dragonAncestor + thaum + jack + orator
       if (total) out[skill.key] = total
     }
     return out
@@ -1775,7 +1783,7 @@ export function useSheetEditorPart3(model: SheetModel) {
     if (appliedDelta !== 0 && !passiveHpToastRef.current) {
       passiveHpToastRef.current = true
       const parts: string[] = []
-      if (draconicResilience) parts.push('Драконья стойкость')
+      if (draconicResilience) parts.push('Драконья устойчивость')
       if (hasDwarvenToughness(raceSlug)) parts.push('Дварфийская стойкость')
       const label = parts.join(' + ') || 'пассивные бонусы'
       model.onToast(

@@ -113,6 +113,8 @@ import {
   parseSpellCatalogData,
   spellAvailableOnClassList,
 } from '../../shared/dnd/spellCatalog'
+import { pack04ExtraClassList } from '../../shared/dnd/pack04SorcererWarlock'
+import { subclassCatalogOptionLabel } from '../../shared/dnd/subclassCatalogLabel'
 import { levelLabel } from '../../shared/dnd/spells'
 import { schoolMatchesSavant } from '../../shared/dnd/wizardSpellbook'
 import { CatalogCombobox } from '../catalog'
@@ -126,6 +128,10 @@ import { PactTomeCantripsPicker } from './PactTomeCantripsPicker'
 import {
   isClericCantripGainComplete,
 } from './clericCantripLevelUp'
+import {
+  Sorcerer2014LevelUpPickers,
+  sorcerer2014LevelUpStepReady,
+} from './Sorcerer2014LevelUpPickers'
 import {
   isPactTomeCantripsComplete,
   PACT_TOME_CANTRIPS_LIMIT,
@@ -759,6 +765,12 @@ function SpellbookPicksStepBody({
               subclasses: parsed.subclasses,
               classSlug: slug,
               subclassSlug,
+            }) ||
+            pack04ExtraClassList({
+              catalogClasses: parsed.classes,
+              spellSlug: entry.slug,
+              shelfSlug: slug,
+              subclassSlug,
             }),
           )
         ) {
@@ -1069,6 +1081,15 @@ export function GuidedWizardDialog({
     step?.kind === 'blessed_warrior_cantrips' &&
     blessedWarriorCantripsComplete(featurePicks, step.classEntryId)
 
+  const sorcererLevelUpReady =
+    step?.kind === 'sorcerer_cantrip_gain' ||
+    step?.kind === 'sorcerer_leveled_known' ||
+    step?.kind === 'sorcerer_origin_spell_swap' ||
+    step?.kind === 'sorcerer_spell_swap' ||
+    step?.kind === 'sorcerous_versatility'
+      ? sorcerer2014LevelUpStepReady(step, featurePicks)
+      : false
+
   const metamagicLimit =
     step?.kind === 'metamagic_picks'
       ? metamagicKnownLimit2024(step.classLevel)
@@ -1132,6 +1153,12 @@ export function GuidedWizardDialog({
                     ? !clericCantripReady
                     : step?.kind === 'blessed_warrior_cantrips'
                       ? !blessedWarriorReady
+                      : step?.kind === 'sorcerer_cantrip_gain' ||
+                          step?.kind === 'sorcerer_leveled_known' ||
+                          step?.kind === 'sorcerer_origin_spell_swap' ||
+                          step?.kind === 'sorcerer_spell_swap' ||
+                          step?.kind === 'sorcerous_versatility'
+                        ? !sorcererLevelUpReady
                     : step?.kind === 'metamagic_picks'
                     ? !metamagicReady
                     : step?.kind === 'invocation_picks'
@@ -1315,6 +1342,22 @@ export function GuidedWizardDialog({
         return
       }
       onToast?.('Заговоры Благословенного воина: готово')
+      onAdvance(index + 1)
+      return
+    }
+
+    if (
+      step.kind === 'sorcerer_cantrip_gain' ||
+      step.kind === 'sorcerer_leveled_known' ||
+      step.kind === 'sorcerer_origin_spell_swap' ||
+      step.kind === 'sorcerer_spell_swap' ||
+      step.kind === 'sorcerous_versatility'
+    ) {
+      if (!sorcererLevelUpReady) {
+        onToast?.('Заверши выбор для чародея')
+        return
+      }
+      onToast?.('Чародей: заклинания обновлены')
       onAdvance(index + 1)
       return
     }
@@ -1515,6 +1558,7 @@ export function GuidedWizardDialog({
                 value={subclassSelectedName}
                 placeholder="Начни вводить: Клятва мести, Школа воплощения…"
                 commitOnSelect
+                optionLabel={subclassCatalogOptionLabel}
                 filterEntry={subclassCatalogFilter}
                 onChange={(_value, selected) => {
                   if (!selected) return
@@ -1813,6 +1857,19 @@ export function GuidedWizardDialog({
             classEntryId={step.classEntryId}
             featurePicks={featurePicks}
             onFeaturePicksChange={onFeaturePicksChange}
+          />
+        ) : null}
+        {step.kind === 'sorcerer_cantrip_gain' ||
+        step.kind === 'sorcerer_leveled_known' ||
+        step.kind === 'sorcerer_origin_spell_swap' ||
+        step.kind === 'sorcerer_spell_swap' ||
+        step.kind === 'sorcerous_versatility' ? (
+          <Sorcerer2014LevelUpPickers
+            step={step}
+            edition={edition}
+            featurePicks={featurePicks}
+            onFeaturePicksChange={onFeaturePicksChange}
+            knownSpells={knownSpells}
           />
         ) : null}
       </Stack>

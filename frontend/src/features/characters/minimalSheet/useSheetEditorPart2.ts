@@ -85,6 +85,10 @@ import {
   resolveClericCantripFromCatalogRow,
   syncClericCantripGains,
 } from '../clericCantripLevelUp'
+import {
+  resolveSorcererSpellFromCatalogRow,
+  syncSorcererLevelUpSpells,
+} from '../sorcererLevelUp2014'
 import { enrichAlwaysPreparedSheetSpell } from '../alwaysPreparedSpellEnrichment'
 import { createSheetSpell, sheetSpellFromCatalog } from '../spells'
 import {
@@ -1283,6 +1287,24 @@ export function useSheetEditorPart2(model: SheetModel) {
         })
         if (cant.changed) {
           known = cant.spells.known
+          changed = true
+        }
+        const sorc = syncSorcererLevelUpSpells({
+          spells: { ...prev.spells, known },
+          featurePicks: prev.featurePicks,
+          classes: prev.classes,
+          resolveSpell: (slug) => {
+            const row = resolveRow(slug)
+            if (!row) return null
+            return resolveSorcererSpellFromCatalogRow({
+              slug: row.slug,
+              name_ru: row.nameRu,
+              data: bySlug.get(slug)?.data ?? {},
+            })
+          },
+        })
+        if (sorc.changed) {
+          known = sorc.spells.known
           changed = true
         }
         if (!changed) return prev

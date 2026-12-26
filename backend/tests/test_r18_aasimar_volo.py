@@ -141,4 +141,4 @@ def test_revision_is_single_head() -> None:
     assert mod.down_revision == "r17giff01"
     cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14monk01"]
+    assert script.get_heads() == ["b14sorc01"]

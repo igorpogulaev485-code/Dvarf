@@ -213,6 +213,8 @@ import {
   spellsToSheet,
   type SpellsState,
 } from '../features/characters/spells'
+import { syncSorcererOriginSpells } from '../features/characters/sorcererOriginSpells'
+import { subclassCatalogSourceBadge } from '../shared/dnd/subclassCatalogLabel'
 import {
   pruneSubclassSetupsForClasses,
   resetSpellsForClassChange,
@@ -1396,7 +1398,7 @@ function CreateCharacterPage2014() {
       const nextClassEntryId = prev.classes.some((row) => row.id === prev.classEntryId)
         ? prev.classEntryId
         : resolvedId
-      return {
+      const next = {
         ...prev,
         classEntryId: nextClassEntryId,
         classes: nextClasses,
@@ -1409,6 +1411,22 @@ function CreateCharacterPage2014() {
         },
         stepDirty: { ...prev.stepDirty, leveling: true },
       }
+      setSpells((prevSpells) => {
+        const synced = syncSorcererOriginSpells({
+          spells: prevSpells,
+          classes: nextClasses.map((row) => ({
+            id: row.id,
+            name: row.name,
+            level: row.level,
+            subclass_name: row.subclass_name ?? '',
+          })),
+          subclassSlugByEntryId: { [resolvedId]: selected.slug },
+          featurePicks: nextFeaturePicks,
+          subclassGrants: [],
+        })
+        return synced.changed ? synced.spells : prevSpells
+      })
+      return next
     })
     setSubclassSetup(null)
     setSubclassPicker(null)
@@ -3189,7 +3207,7 @@ function CreateCharacterPage2014() {
                     >
                       <span className="create-pipeline__card-title">{entry.name_ru}</span>
                       <span className="create-pipeline__card-sub">
-                        {entry.name_en ?? entry.source ?? entry.slug}
+                        {entry.name_en ?? subclassCatalogSourceBadge(entry) ?? entry.slug}
                       </span>
                       {oathWarn ? (
                         <span className="create-pipeline__card-sub">{oathWarn}</span>

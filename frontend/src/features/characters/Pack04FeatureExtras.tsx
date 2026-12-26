@@ -11,8 +11,10 @@ import {
   type FeaturePicksState,
 } from '../../shared/dnd/featurePicks'
 import {
+  EMPOWERED_HEALING_COST,
   EYES_OF_THE_DARK_COST,
   EYES_OF_THE_DARK_MIN_LEVEL,
+  HOUND_OF_ILL_OMEN_COST,
   LUNAR_PHENOMENON_REPEAT_COST,
   LUNAR_PHENOMENON_TEXT,
   LUNAR_PHASE_LABEL,
@@ -69,6 +71,8 @@ export function Pack04FeatureExtras(props: ExtraProps) {
   if (id === 'eyes_of_the_dark') return <EyesOfTheDark {...props} />
   if (id === 'lunar_boons') return <LunarBoons {...props} />
   if (id === 'lunar_phenomenon') return <LunarPhenomenon {...props} />
+  if (id === 'empowered_healing') return <EmpoweredHealing {...props} />
+  if (id === 'hound_of_ill_omen') return <HoundOfIllOmen {...props} />
   if (id === 'eldritch_master') return <EldritchMaster {...props} />
   if (mysticArcanumLevel(id) != null) return <MysticArcanum {...props} />
   if (id === 'pact_boon') return <PactBladeWeapon {...props} />
@@ -157,6 +161,94 @@ function PsionicSorcery({
           }}
         >
           {picked ? `Каст за ${cost} очк.` : 'Каст'}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function EmpoweredHealing({
+  feature,
+  classSlug,
+  resources,
+  onResourcesChange,
+  onToast,
+}: ExtraProps) {
+  if (feature.classLevel < 6) return null
+  const pool = sorceryLeft(resources, classSlug, feature.classEntryId)
+  const cost = EMPOWERED_HEALING_COST
+  return (
+    <div className="feature-resource">
+      <Text tone="muted">
+        1× в ход: переброс костей лечения заклинанием для тебя или союзника в 5 фт. (−{cost}{' '}
+        ед.). Очков: {pool.left}/{pool.max}.
+      </Text>
+      <div className="feature-resource__actions">
+        <Button
+          type="button"
+          disabled={pool.left < cost}
+          onClick={() => {
+            const spent = spendPoolUses({
+              resources,
+              classSlug,
+              poolId: 'sorcery_points',
+              classEntryId: feature.classEntryId,
+              amount: cost,
+              label: 'Усиленное лечение',
+            })
+            if (!spent.ok) {
+              onToast?.(spent.message)
+              return
+            }
+            onResourcesChange(spent.resources)
+            onToast?.(`Усиленное лечение: −${cost} ед. — перебрось кости лечения (1×/ход)`)
+          }}
+        >
+          Переброс лечения (−{cost} ед.)
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function HoundOfIllOmen({
+  feature,
+  classSlug,
+  resources,
+  onResourcesChange,
+  onToast,
+}: ExtraProps) {
+  if (feature.classLevel < 6) return null
+  const pool = sorceryLeft(resources, classSlug, feature.classEntryId)
+  const cost = HOUND_OF_ILL_OMEN_COST
+  return (
+    <div className="feature-resource">
+      <Text tone="muted">
+        Бонусным: призови гончую дурного знамения (лютый волк) к существу в 120 фт. — {cost} ед.
+        чародейства. Очков: {pool.left}/{pool.max}.
+      </Text>
+      <div className="feature-resource__actions">
+        <Button
+          type="button"
+          disabled={pool.left < cost}
+          onClick={() => {
+            const spent = spendPoolUses({
+              resources,
+              classSlug,
+              poolId: 'sorcery_points',
+              classEntryId: feature.classEntryId,
+              amount: cost,
+              label: 'Гончая дурного знамения',
+            })
+            if (!spent.ok) {
+              onToast?.(spent.message)
+              return
+            }
+            onResourcesChange(spent.resources)
+            onToast?.(`Гончая дурного знамения: −${cost} ед. (лютый волк, цель в 120 фт.)`)
+          }}
+        >
+          Призвать гончую (−{cost} ед.)
         </Button>
       </div>
     </div>
