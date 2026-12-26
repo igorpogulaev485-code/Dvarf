@@ -25,6 +25,8 @@ export type TempHpPrompt = {
 export type ApplySpellBuffHooks = {
   /** Local apply when source is also a target (no round-trip needed for self). */
   onApplyLocal?: (effect: ActiveEffect) => void
+  /** Server committed effects (sheet_version++) — sync version before the next autosave. */
+  onServerSheetVersionBump?: () => void | Promise<void>
   /** B11: bump max + current HP when effect grants hp_max. */
   onHpMaxGrant?: (bonus: number) => void
   /**
@@ -125,6 +127,7 @@ export async function applyActiveEffectToTargets(input: {
   sourceCharacterId: string
   sourceName: string
   onApplyLocal?: (effect: ActiveEffect) => void
+  onServerSheetVersionBump?: () => void | Promise<void>
   onHpMaxGrant?: (bonus: number) => void
   onTempHpGrant?: (incoming: number, meta: TempHpPrompt) => boolean | Promise<boolean>
 }): Promise<{ applied: number; error?: string }> {
@@ -160,6 +163,9 @@ export async function applyActiveEffectToTargets(input: {
   }
   try {
     const res = await applyCharacterEffects(input.sourceCharacterId, payload)
+    if (res.applied > 0) {
+      await input.onServerSheetVersionBump?.()
+    }
     return { applied: res.applied }
   } catch (err) {
     const message =

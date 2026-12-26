@@ -99,6 +99,7 @@ import {
   type ActiveEffect,
 } from '../../../shared/dnd/activeEffects'
 import { buildPotionBuffEffect } from '../../../shared/dnd/b06PotionBuffs'
+import { emptyTurnEconomy } from '../../../shared/dnd/turnEconomy'
 
 export function useSheetEditorPart4(model: SheetModel) {
 
@@ -360,6 +361,11 @@ export function useSheetEditorPart4(model: SheetModel) {
       let hpMax = prev.hpMax ?? 1
       let hpCurrent = prev.hpCurrent ?? 0
       let hpTemp = prev.play.hpTemp
+      const rageRemoved = removed.some((row) => row.slug === 'rage')
+      let turnEconomy = prev.play.turnEconomy ?? emptyTurnEconomy()
+      if (rageRemoved) {
+        turnEconomy = { ...turnEconomy, bonus: false }
+      }
       for (const row of removed) {
         const lost = hpMaxBonusFromSingleEffect({ ...row, inactive: false })
         if (lost > 0) {
@@ -382,7 +388,7 @@ export function useSheetEditorPart4(model: SheetModel) {
         ...prev,
         hpMax,
         hpCurrent,
-        play: { ...prev.play, effects: nextEffects, hpTemp },
+        play: { ...prev.play, effects: nextEffects, hpTemp, turnEconomy },
       }
     })
   }

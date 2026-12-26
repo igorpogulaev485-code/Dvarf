@@ -452,6 +452,8 @@ function CreateCharacterPage2014() {
   const [userId, setUserId] = useState<string | null>(null)
   const onboarding = useOnboardingState(userId)
   const [state, setState] = useState<CreatePipelineState>(() => loadOrCreatePipelineState())
+  const stateRef = useRef(state)
+  stateRef.current = state
   const [lobbyStart, setLobbyStart] = useState<StartRules | null>(null)
   const [lobbyCampaign, setLobbyCampaign] = useState<CampaignRules | null>(null)
   const [lobbyJoinCode, setLobbyJoinCode] = useState<string | null>(inviteCodeParam)
@@ -1324,19 +1326,20 @@ function CreateCharacterPage2014() {
       advanceWizardAfter?: boolean
     },
   ) {
-    let saved = false
+    const pipeline = stateRef.current
+    const resolvedId = resolveClassEntryIdForSubclassCommit({
+      classEntryId,
+      classes: pipeline.classes,
+      preferredClassEntryId: pipeline.classEntryId,
+      subclassParentCatalogId: selected.parent_id,
+    })
+    if (!resolvedId || !pipeline.classes.some((row) => row.id === resolvedId)) {
+      setToast('Архетип не записан: класс в прокачке не найден')
+      setAdvanceWizardAfterSubclass(false)
+      return
+    }
     setState((prev) => {
-      // MAG-01: resolve stale classEntryId (warlock patron / druid circle / paladin oath).
-      const resolvedId = resolveClassEntryIdForSubclassCommit({
-        classEntryId,
-        classes: prev.classes,
-        preferredClassEntryId: prev.classEntryId,
-        subclassParentCatalogId: selected.parent_id,
-      })
-      if (!resolvedId || !prev.classes.some((row) => row.id === resolvedId)) {
-        return prev
-      }
-      saved = true
+      if (!prev.classes.some((row) => row.id === resolvedId)) return prev
       const nextClasses = prev.classes.map((row) =>
         row.id === resolvedId
           ? {
@@ -1405,11 +1408,6 @@ function CreateCharacterPage2014() {
         stepDirty: { ...prev.stepDirty, leveling: true },
       }
     })
-    if (!saved) {
-      setToast('Архетип не записан: класс в прокачке не найден')
-      setAdvanceWizardAfterSubclass(false)
-      return
-    }
     setSubclassSetup(null)
     setSubclassPicker(null)
     setSubclassChange(null)

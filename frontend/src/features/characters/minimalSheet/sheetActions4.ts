@@ -785,6 +785,7 @@ export function installSheetActions4(model: SheetModel) {
           sourceName: model.draft.name || model.baseCharacter.name || 'Заклинатель',
           casterMod,
           buffOption: choice.buffOption ?? null,
+          ...model.featureBuffHooks(),
           onHpMaxGrant: (bonus) => {
             model.setDraft((prev) => ({
               ...prev,
@@ -825,15 +826,6 @@ export function installSheetActions4(model: SheetModel) {
               play: { ...prev.play, hpTemp: next },
             }))
             return next === incoming
-          },
-          onApplyLocal: (effect: ActiveEffect) => {
-            model.setDraft((prev) => ({
-              ...prev,
-              play: {
-                ...prev.play,
-                effects: [...(prev.play.effects ?? []), effect],
-              },
-            }))
           },
         })
         if (res.error) model.onToast(res.error)
@@ -2390,6 +2382,10 @@ export function installSheetActions4(model: SheetModel) {
   /** B-04: shared hooks for feature → ActiveEffect apply. */
   model.featureBuffHooks = function featureBuffHooks() {
     return {
+      onServerSheetVersionBump: () =>
+        import('./sheetVersionSync').then(({ refreshSheetVersionFromServer }) =>
+          refreshSheetVersionFromServer(model),
+        ),
       onApplyLocal: (effect: ActiveEffect) => {
         model.setDraft((prev: Draft) => ({
           ...prev,

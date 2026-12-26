@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getCharacter, updateCharacter } from '../../../shared/api/characters'
 import { ApiRequestError } from '../../../shared/api/client'
 import { publishSheetSync } from '../../../shared/sync/characterSheetChannel'
+import { adoptServerSheetVersion } from './sheetVersionSync'
 import { formatClassSummary, totalCharacterLevel } from '../../../shared/dnd/classLevels'
 import { armorKindLabel, computeArmorClass, mageArmorCompetingFormula, wornArmorBeatsNatural } from '../../../shared/dnd/armor'
 import {
@@ -1633,7 +1634,7 @@ export function useSheetEditorPart3(model: SheetModel) {
           try {
             const fresh = await getCharacter(baseSnap.id)
             model.baseCharacterRef.current = fresh
-            model.sheetVersionRef.current = fresh.sheet_version
+            adoptServerSheetVersion(model, fresh.sheet_version)
             model.setBaseCharacter(fresh)
             model.setSheetVersion(fresh.sheet_version)
             const liveDraft = model.draftRef.current
