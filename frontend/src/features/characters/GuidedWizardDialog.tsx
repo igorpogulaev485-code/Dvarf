@@ -85,7 +85,8 @@ import {
   type FeaturePicksState,
 } from '../../shared/dnd/featurePicks'
 import { featureChoiceOptionLabel } from '../../shared/dnd/featureChoiceOptionLabel'
-import { fightingStyleById } from '../../shared/dnd/fightingStyles'
+import { fightingStyleById, isTceFightingStyle } from '../../shared/dnd/fightingStyles'
+import { TCE_OPTIONAL_BADGE_RU } from '../../shared/dnd/tceOptions'
 import {
   infusionOptionIdsAtLevel,
   REPLICATE_MAGIC_ITEM_ID,
@@ -118,7 +119,9 @@ import { CatalogCombobox } from '../catalog'
 import { AsiChoiceBody } from './AsiChoiceBody'
 import { SKILL_DEFS } from './sheetTypes'
 import { FeatSetupDialog, type FeatSetupResult } from './FeatSetupDialog'
+import { BlessedWarriorCantripPicker } from './BlessedWarriorCantripPicker'
 import { ClericCantripGainPicker } from './ClericCantripGainPicker'
+import { blessedWarriorCantripsComplete } from './blessedWarriorWizard'
 import { PactTomeCantripsPicker } from './PactTomeCantripsPicker'
 import {
   isClericCantripGainComplete,
@@ -507,10 +510,13 @@ function FeatureChoiceStepBody({
       tceAllowed: edition === '2024' && choice.options_from === 'battle_master_maneuvers' ? true : null,
       selectedIds,
     })
-    return ids.map((id) => ({
-      id,
-      label: choiceOptionLabel(id, choice),
-    }))
+    const tceStyles = Boolean(choice.options_from?.includes('fighting_styles'))
+    return ids.map((id) => {
+      const base = choiceOptionLabel(id, choice)
+      const label =
+        tceStyles && isTceFightingStyle(id) ? `${base} · ${TCE_OPTIONAL_BADGE_RU}` : base
+      return { id, label }
+    })
   }, [
     choice,
     skills,
@@ -1059,6 +1065,10 @@ export function GuidedWizardDialog({
     step?.kind === 'cleric_cantrip_gain' &&
     isClericCantripGainComplete(featurePicks, step.classEntryId, step.gainLevel)
 
+  const blessedWarriorReady =
+    step?.kind === 'blessed_warrior_cantrips' &&
+    blessedWarriorCantripsComplete(featurePicks, step.classEntryId)
+
   const metamagicLimit =
     step?.kind === 'metamagic_picks'
       ? metamagicKnownLimit2024(step.classLevel)
@@ -1120,6 +1130,8 @@ export function GuidedWizardDialog({
                   ? !pactTomeReady
                   : step?.kind === 'cleric_cantrip_gain'
                     ? !clericCantripReady
+                    : step?.kind === 'blessed_warrior_cantrips'
+                      ? !blessedWarriorReady
                     : step?.kind === 'metamagic_picks'
                     ? !metamagicReady
                     : step?.kind === 'invocation_picks'
@@ -1293,6 +1305,16 @@ export function GuidedWizardDialog({
         return
       }
       onToast?.('Заговор записан на лист')
+      onAdvance(index + 1)
+      return
+    }
+
+    if (step.kind === 'blessed_warrior_cantrips') {
+      if (!blessedWarriorReady) {
+        onToast?.('Выбери два заговора жреца для Благословенного воина')
+        return
+      }
+      onToast?.('Заговоры Благословенного воина: готово')
       onAdvance(index + 1)
       return
     }
@@ -1784,6 +1806,13 @@ export function GuidedWizardDialog({
             onFeaturePicksChange={onFeaturePicksChange}
             knownSpells={knownSpells}
             onToast={onToast}
+          />
+        ) : null}
+        {step.kind === 'blessed_warrior_cantrips' ? (
+          <BlessedWarriorCantripPicker
+            classEntryId={step.classEntryId}
+            featurePicks={featurePicks}
+            onFeaturePicksChange={onFeaturePicksChange}
           />
         ) : null}
       </Stack>

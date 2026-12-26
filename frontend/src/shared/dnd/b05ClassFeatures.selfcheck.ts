@@ -155,15 +155,16 @@ assert(
   initiativeBonusFromFeatures({
     features: [{ id: 'aura_of_the_sentinel' }],
     abilities: { cha: 8 },
-  }) === 1,
-  'sentinel min +1',
+    proficiencyBonus: 3,
+  }) === 3,
+  'sentinel +PB',
 )
 
 {
   const sent = buildBuffEffect({
     name: 'Аура стража',
     slug: 'aura_of_the_sentinel',
-    casterMod: 3,
+    proficiencyBonus: 3,
   })!
   assert(initiativeBonusFromActiveEffects([sent]) === 3, 'sentinel effect +3')
 }

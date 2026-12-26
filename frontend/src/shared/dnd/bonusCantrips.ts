@@ -51,6 +51,8 @@ export const CLERIC_CANTRIP_NAMES = [
   'Sacred Flame',
   'Spare the Dying',
   'Thaumaturgy',
+  'Toll the Dead',
+  'Word of Radiance',
 ] as const
 
 /** Necromancy cantrips in the bundled catalog (Death domain). */
@@ -90,6 +92,8 @@ const CANTRIP_LABEL_RU: Record<string, string> = {
   'Spare the Dying': 'Уход за умирающим',
   'Sacred Flame': 'Священное пламя',
   'Starry Wisp': 'Звёздный светлячок',
+  'Toll the Dead': 'Погребальный звон',
+  'Word of Radiance': 'Слова сияния',
 }
 
 export function bonusCantripLabelRu(nameEn: string): string | null {

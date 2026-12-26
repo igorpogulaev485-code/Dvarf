@@ -41,6 +41,7 @@ import { withSyncedHitDiceSummary } from '../play'
 import { proficiencyBonusForTotalLevel, unlockFeaturesForClasses } from '../../../shared/dnd/classFeatures'
 import { clearFeaturePicksForClass, type FeaturePicksState } from '../../../shared/dnd/featurePicks'
 import { withClericCantripGainStep } from '../clericCantripLevelUp'
+import { withBlessedWarriorCantripStep } from '../blessedWarriorWizard'
 import { sanitizeFeaturePicksForPactBoons, withPactTomeCantripsStep } from '../pactTomeEffects'
 import { applyRaceGrantToDraft, reapplyRaceOverlays, type RaceGrantDraftSlice } from '../raceEffects'
 import { characterHasCasterClass } from '../../../shared/dnd/casterProgression'
@@ -205,6 +206,12 @@ export function installSheetActions2(model: SheetModel) {
         classLevel: classRow.level,
         featurePicks: sanitized,
       })
+      nextSteps = withBlessedWarriorCantripStep(nextSteps, {
+        classEntryId: step.classEntryId,
+        className: classRow.name,
+        classLevel: classRow.level,
+        featurePicks: sanitized,
+      })
       if (nextSteps === prev.steps) return prev
       return { ...prev, steps: nextSteps }
     })
@@ -358,6 +365,12 @@ export function installSheetActions2(model: SheetModel) {
         featurePicks: input.featurePicks ?? model.draft.featurePicks,
       })
       steps = withClericCantripGainStep(steps, {
+        classEntryId: input.classEntryId,
+        className: classRow.name,
+        classLevel: Math.max(1, maxLevel),
+        featurePicks: input.featurePicks ?? model.draft.featurePicks,
+      })
+      steps = withBlessedWarriorCantripStep(steps, {
         classEntryId: input.classEntryId,
         className: classRow.name,
         classLevel: Math.max(1, maxLevel),

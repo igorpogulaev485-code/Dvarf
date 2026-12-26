@@ -1460,6 +1460,8 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
         classes={model.draft.classes}
         characterLevel={model.characterLevel}
         abilities={model.draft.abilities}
+        alignmentSlug={model.draft.identity.alignment}
+        alignmentText={model.draft.identity.alignmentText}
         subclassSlugByEntryId={model.subclassSlugByEntryId}
         subclassTransitionByEntryId={model.subclassTransitionByEntryId}
         unlockedFeatures={

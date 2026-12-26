@@ -49,4 +49,4 @@ def test_simic_level5_revision_is_single_head() -> None:
     assert mod.down_revision == "r14tiefscag01"
     cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14cler01"]
+    assert script.get_heads() == ["b14pald01"]

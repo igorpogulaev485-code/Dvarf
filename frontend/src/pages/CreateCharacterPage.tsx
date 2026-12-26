@@ -125,6 +125,7 @@ import {
 } from '../shared/dnd/fighterArchetypeGrants'
 import { bridgeOriginPicks } from '../shared/dnd/pack04SorcererWarlock'
 import { bridgeSubclassCatalogPicksToFeaturePicks } from '../shared/dnd/bridgeSubclassCatalogPicks'
+import { oathbreakerAlignmentWarning } from '../shared/dnd/paladin2014Features'
 import type { AbilityScores } from '../shared/dnd/multiclassRules'
 import {
   buildPendingWizardSteps,
@@ -135,6 +136,7 @@ import {
   type GuidedWizardStep,
 } from '../shared/dnd/pendingFeatureChoices'
 import { withClericCantripGainStep } from '../features/characters/clericCantripLevelUp'
+import { withBlessedWarriorCantripStep } from '../features/characters/blessedWarriorWizard'
 import {
   sanitizeFeaturePicksForPactBoons,
   syncPactTomeCantrips,
@@ -1140,6 +1142,12 @@ function CreateCharacterPage2014() {
       featurePicks: picksState,
     })
     steps = withClericCantripGainStep(steps, {
+      classEntryId,
+      className: row.name,
+      classLevel: row.level,
+      featurePicks: picksState,
+    })
+    steps = withBlessedWarriorCantripStep(steps, {
       classEntryId,
       className: row.name,
       classLevel: row.level,
@@ -2951,7 +2959,8 @@ function CreateCharacterPage2014() {
               !step ||
               (step.kind !== 'feature_choice' &&
                 step.kind !== 'pact_tome_cantrips' &&
-                step.kind !== 'cleric_cantrip_gain')
+                step.kind !== 'cleric_cantrip_gain' &&
+                step.kind !== 'blessed_warrior_cantrips')
             ) {
               return prev
             }
@@ -2965,6 +2974,12 @@ function CreateCharacterPage2014() {
               featurePicks: sanitized,
             })
             nextSteps = withClericCantripGainStep(nextSteps, {
+              classEntryId,
+              className: classRow.name,
+              classLevel: classRow.level,
+              featurePicks: sanitized,
+            })
+            nextSteps = withBlessedWarriorCantripStep(nextSteps, {
               classEntryId,
               className: classRow.name,
               classLevel: classRow.level,
@@ -3153,22 +3168,36 @@ function CreateCharacterPage2014() {
             <Text as="h3">Сменить архетип · {subclassPicker.className}</Text>
             <Text tone="muted">Выберите новый подкласс из справочника.</Text>
             <ul className="create-pipeline__card-list">
-              {subclassPicker.options.map((entry) => (
-                <li key={entry.id}>
-                  <button
-                    type="button"
-                    className="create-pipeline__card"
-                    onClick={() => {
-                      requestSubclassChangeFromPicker(subclassPicker.classEntryId, entry)
-                    }}
-                  >
-                    <span className="create-pipeline__card-title">{entry.name_ru}</span>
-                    <span className="create-pipeline__card-sub">
-                      {entry.name_en ?? entry.source ?? entry.slug}
-                    </span>
-                  </button>
-                </li>
-              ))}
+              {subclassPicker.options.map((entry) => {
+                const identity =
+                  (state.sheetDraft.identity as { alignment?: string; alignment_text?: string }) ??
+                  {}
+                const oathWarn = oathbreakerAlignmentWarning({
+                  subclassSlug: resolveSubclassFeatureSlug(entry.slug) ?? entry.slug,
+                  alignmentSlug: identity.alignment,
+                  alignmentText: identity.alignment_text,
+                })
+                return (
+                  <li key={entry.id}>
+                    <button
+                      type="button"
+                      className="create-pipeline__card"
+                      onClick={() => {
+                        if (oathWarn) setToast(oathWarn)
+                        requestSubclassChangeFromPicker(subclassPicker.classEntryId, entry)
+                      }}
+                    >
+                      <span className="create-pipeline__card-title">{entry.name_ru}</span>
+                      <span className="create-pipeline__card-sub">
+                        {entry.name_en ?? entry.source ?? entry.slug}
+                      </span>
+                      {oathWarn ? (
+                        <span className="create-pipeline__card-sub">{oathWarn}</span>
+                      ) : null}
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
             <Button variant="secondary" onClick={() => setSubclassPicker(null)}>
               Отмена

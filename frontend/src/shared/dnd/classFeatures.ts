@@ -18,6 +18,7 @@ import wizardPack from './data/wizard_2014.json'
 import fighterPack from './data/fighter_2014.json'
 import monkPack from './data/monk_2014.json'
 import paladinPack from './data/paladin_2014.json'
+import { shouldShowPaladin2014Feature } from './paladin2014Features'
 import roguePack from './data/rogue_2014.json'
 import {
   BARD_SWORDS_FIGHTING_STYLES,
@@ -1518,6 +1519,7 @@ export function unlockFeaturesForClasses(input: {
 
     for (const feature of classFeatures) {
       if (feature.level > classLevel) continue
+      if (classSlug === 'paladin' && !shouldShowPaladin2014Feature(feature.id)) continue
       unlocked.push({
         ...feature,
         classEntryId: row.id,

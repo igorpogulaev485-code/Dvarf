@@ -36,6 +36,7 @@ import { syncHitDicePools } from '../../../shared/dnd/classHitDice'
 import { withSyncedHitDiceSummary } from '../play'
 import { unlockFeaturesForClasses } from '../../../shared/dnd/classFeatures'
 import { withClericCantripGainStep } from '../clericCantripLevelUp'
+import { withBlessedWarriorCantripStep } from '../blessedWarriorWizard'
 import { withPactTomeCantripsStep } from '../pactTomeEffects'
 import { type IdentityExtras } from '../identity'
 import { refreshSimicGrantForLevel, revokeRaceGrant, syncRaceSpellsForSheetState } from '../raceEffects'
@@ -630,6 +631,12 @@ export function installSheetActions3(model: SheetModel) {
         featurePicks: model.draft.featurePicks,
       })
       steps = withClericCantripGainStep(steps, {
+        classEntryId: leveledRow.id,
+        className: leveledRow.name,
+        classLevel: leveledRow.level,
+        featurePicks: model.draft.featurePicks,
+      })
+      steps = withBlessedWarriorCantripStep(steps, {
         classEntryId: leveledRow.id,
         className: leveledRow.name,
         classLevel: leveledRow.level,

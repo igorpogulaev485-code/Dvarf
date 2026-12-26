@@ -92,8 +92,14 @@ export function ChannelDivinitySpendDialog({
   const [pickedByFeature, setPickedByFeature] = useState<Record<string, number>>({})
 
   const options = useMemo(() => {
-    // Class pool → that entry. Gear free-charge (amulet) → all CD options.
-    return listChannelDivinityOptions(features, parsed?.classEntryId ?? null)
+    const divineTrackers = features.filter(
+      (f) => f.id === 'channel_divinity' || f.id === 'channel_divinity_paladin',
+    )
+    const divineEntries = new Set(divineTrackers.map((f) => f.classEntryId))
+  // Multiclass paladin/cleric: one pool, all CD options. Gear free-charge → all options.
+    const classEntryFilter =
+      divineEntries.size > 1 ? null : (parsed?.classEntryId ?? null)
+    return listChannelDivinityOptions(features, classEntryFilter)
   }, [features, parsed])
 
   function spend(label: string) {
