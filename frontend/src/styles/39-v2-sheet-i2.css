@@ -124,3 +124,20 @@ html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .inventory-panel .inven
   color: var(--v2-text) !important;
   border-color: var(--v2-border) !important;
 }
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__cons-row,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__cons-row.is-fav,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__cons-spend,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__cons-qty,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__cons-fav {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-physique,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block--empty-line {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}

@@ -246,7 +246,7 @@ function V2SheetStage({
           ariaLabel="Навыки сцены"
           skills={model.modeSkillChips(skillMode)}
           onSkillClick={model.rollModeSkill}
-          mobileOverflow={shell === 'phone'}
+          mobileOverflow={false}
         />
       ) : null}
       {model.deskSplit && model.splitSecondary === 'spells' && model.activePanel !== 'spells' ? (

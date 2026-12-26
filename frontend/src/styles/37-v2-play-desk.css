@@ -414,3 +414,44 @@ html[data-v2] .v2-sheet-desk--phone .play-desk__hot--skills .play-desk__hot-item
   min-width: max(4.75rem, max-content);
   white-space: nowrap;
 }
+
+/* v2 phone: scroll row, not legacy 2-col grid (inventory/personality scenes). */
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot-wrap .play-desk__hot--skills-mobile,
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot.play-desk__hot--skills-mobile {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot--skills-mobile .play-desk__hot-item {
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: max-content;
+  max-width: none;
+  white-space: nowrap;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot--skills-mobile .play-desk__hot-item span {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot-wrap .play-desk__hot-item,
+html[data-v2] .v2-sheet-desk--phone.play-desk--mobile .play-desk__hot-item,
+html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-item {
+  flex: 0 0 auto !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  width: max-content !important;
+  white-space: nowrap;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot-wrap .play-desk__hot--skills .play-desk__hot-item span,
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot--skills .play-desk__hot-item span {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+}
