@@ -62,6 +62,22 @@ const FIXED_PACKS: Record<string, OriginPack> = {
   },
 }
 
+const SORCERER_ORIGIN_PACK_SLUGS = [
+  ...Object.keys(FIXED_PACKS),
+  'divine_soul',
+  'shadow_magic',
+  'lunar_sorcery',
+] as const
+
+/** Origin bonus rows managed by syncSorcererOriginSpells — not orphan-stripped in subclass sync. */
+export function isSorcererOriginManagedSheetSpell(spell: {
+  id: string
+  prepared_locked?: boolean
+}): boolean {
+  if (!spell.prepared_locked) return false
+  return SORCERER_ORIGIN_PACK_SLUGS.some((slug) => spell.id.includes(`:${slug}:`))
+}
+
 function isSorcerer(name: string): boolean {
   return SORCERER_RE.test(name.trim())
 }
@@ -203,7 +219,7 @@ function alignStores<T extends GrantRow>(input: {
 }): { featurePicks: FeaturePicksState; grants: T[]; changed: boolean } {
   let featurePicks = input.featurePicks
   let changed = false
-  const grants = input.grants.map((grant) => ({ ...grant, picks: { ...grant.picks } }))
+  let grants = input.grants
   const grant = grants.find(
     (row) => row.classEntryId === input.classEntryId && row.slug === input.slug,
   )
@@ -222,7 +238,11 @@ function alignStores<T extends GrantRow>(input: {
       if (grant) {
         const catalog = lunarPhaseCatalogValue(phase)
         if (grant.picks.lunar_phase !== catalog) {
-          grant.picks.lunar_phase = catalog
+          grants = grants.map((row) =>
+            row.classEntryId === input.classEntryId && row.slug === input.slug
+              ? { ...row, picks: { ...row.picks, lunar_phase: catalog } }
+              : row,
+          )
           changed = true
         }
       }
@@ -249,13 +269,20 @@ function alignStores<T extends GrantRow>(input: {
       if (grant) {
         const catalog = divineAffinityCatalogValue(affinity)
         if (grant.picks.divine_affinity !== catalog) {
-          grant.picks.divine_affinity = catalog
+          grants = grants.map((row) =>
+            row.classEntryId === input.classEntryId && row.slug === input.slug
+              ? { ...row, picks: { ...row.picks, divine_affinity: catalog } }
+              : row,
+          )
           changed = true
         }
       }
     }
   }
-  return { featurePicks, grants, changed }
+  if (!changed) {
+    return { featurePicks: input.featurePicks, grants: input.grants, changed: false }
+  }
+  return { featurePicks, grants, changed: true }
 }
 
 export function syncSorcererOriginSpells<T extends GrantRow>(input: {
@@ -291,9 +318,10 @@ export function syncSorcererOriginSpells<T extends GrantRow>(input: {
     grants = aligned.grants
     if (aligned.changed) changed = true
 
+    if (!slug) continue
+
     const managed = managedIds(row.id)
     known = known.filter((spell) => !managed.has(spell.id))
-    if (!slug) continue
 
     const grant = grants.find((item) => item.classEntryId === row.id && item.slug === slug)
     const phase = lunarPhaseFromStores({
@@ -335,7 +363,9 @@ export function syncSorcererOriginSpells<T extends GrantRow>(input: {
         (spell) =>
           `${spell.id}|${spell.name}|${spell.level}|${spell.damage ?? ''}|${spell.range ?? ''}|${spell.attack_or_save ?? ''}|${spell.grant_cast?.label ?? ''}|${spell.grant_cast?.max ?? ''}|${spell.grant_cast?.used ?? ''}`,
       )
+      .sort()
       .join('\n')
+  const grantsChanged = grants !== input.subclassGrants
   if (signature(known) !== signature(input.spells.known)) changed = true
 
   if (!changed) {
@@ -346,10 +376,11 @@ export function syncSorcererOriginSpells<T extends GrantRow>(input: {
       changed: false,
     }
   }
+  const picksChanged = featurePicks !== input.featurePicks
   return {
     spells: { ...input.spells, known },
-    featurePicks,
-    subclassGrants: grants,
+    featurePicks: picksChanged ? featurePicks : input.featurePicks,
+    subclassGrants: grantsChanged ? grants : input.subclassGrants,
     changed: true,
   }
 }
