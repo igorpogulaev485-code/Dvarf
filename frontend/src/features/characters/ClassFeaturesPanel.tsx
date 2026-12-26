@@ -195,6 +195,7 @@ import {
 } from '../../shared/dnd/pendingFeatureChoices'
 import { fightingStyleById, isTceFightingStyle } from '../../shared/dnd/fightingStyles'
 import { filterTceCatalogOptions } from '../../shared/dnd/filterTceCatalogOptions'
+import { campaignBookVisible } from '../lobby/catalogStartRulesFilter'
 import { TCE_OPTIONAL_BADGE_RU } from '../../shared/dnd/tceOptions'
 import {
   featChoiceSummaryRu,
@@ -382,6 +383,8 @@ type ClassFeaturesPanelProps = {
    * null = sheet outside lobby (show with badge); true/false = lobby books.
    */
   tceAllowed?: boolean | null
+  /** Lobby start books — hide optional rows tagged with another source_book. */
+  allowedSources?: string[] | null
 }
 
 /** ABL-01: five filters only. Legacy ids map in requestedFilter effect. */
@@ -3530,6 +3533,7 @@ export function ClassFeaturesPanel({
   requestedFilter = null,
   onRequestedFilterConsumed,
   tceAllowed = null,
+  allowedSources = null,
 }: ClassFeaturesPanelProps) {
   const [filter, setFilter] = useState<FeatureFilter>('all')
   const [search, setSearch] = useState('')
@@ -3585,8 +3589,8 @@ export function ClassFeaturesPanel({
     onRequestedFilterConsumed?.()
   }, [requestedFilter, onRequestedFilterConsumed])
 
-  const features = useMemo(
-    () =>
+  const features = useMemo(() => {
+    const base =
       unlockedFeaturesProp ??
       unlockFeaturesForClasses({
         classes,
@@ -3594,16 +3598,29 @@ export function ClassFeaturesPanel({
         abilities,
         subclassSlugByEntryId,
         subclassTransitionByEntryId,
-      }),
-    [
-      unlockedFeaturesProp,
-      classes,
-      characterLevel,
-      abilities,
-      subclassSlugByEntryId,
-      subclassTransitionByEntryId,
-    ],
-  )
+      })
+    if (allowedSources == null) return base
+    return base.filter((feature) => {
+      if (!feature.source_book) return true
+      const keep =
+        feature.optional &&
+        isReplacementTaken(featurePicks, feature.classEntryId, feature.id)
+      return campaignBookVisible({
+        allowedSources,
+        source: feature.source_book,
+        keepIfAlreadySelected: keep,
+      })
+    })
+  }, [
+    unlockedFeaturesProp,
+    classes,
+    characterLevel,
+    abilities,
+    subclassSlugByEntryId,
+    subclassTransitionByEntryId,
+    allowedSources,
+    featurePicks,
+  ])
   const expertiseKeys = useMemo(() => listUnlockedExpertiseKeys(features), [features])
   const namedFeats = useMemo(
     () => featGrants.filter((row) => row.nameRu.trim()),

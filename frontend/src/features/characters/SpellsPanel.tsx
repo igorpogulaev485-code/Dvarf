@@ -168,6 +168,8 @@ type SpellsPanelProps = {
   extraCantripsBySlug?: Record<string, number>
   /** Feature picks (bard replacement token, genie kind) forwarded to the grimoire. */
   featurePicks?: FeaturePicksState | null
+  /** Lobby start books for spell catalog gating. */
+  allowedSources?: string[] | null
   /** 2024 Circle of the Moon L3+: always-prepared circle spells may be cast in Wild Shape. */
   moonFormSpells?: boolean
   /**
@@ -215,6 +217,7 @@ export function SpellsPanel({
   onOpenRitualBook,
   extraCantripsBySlug,
   featurePicks = null,
+  allowedSources = null,
   moonFormSpells,
   onCastSpell,
 }: SpellsPanelProps) {
@@ -1592,6 +1595,7 @@ export function SpellsPanel({
             : undefined
         }
         inventoryItems={inventoryItems}
+        allowedSources={allowedSources}
         onChange={onChange}
         onClose={() => setGrimoireOpen(false)}
         onToast={onToast}

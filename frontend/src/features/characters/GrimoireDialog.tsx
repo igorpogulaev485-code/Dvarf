@@ -77,6 +77,7 @@ import {
   wizardHasUsableSpellbook,
   wizardSpellbookStatusLabel,
 } from './wizardSpellbookInventory'
+import { spellCatalogEntryAllowed } from '../lobby/catalogStartRulesFilter'
 import { CustomSpellDialog } from './CustomSpellDialog'
 import { SpellCatalogDetails } from './SpellCatalogDetails'
 import type { InventoryItem } from './inventory'
@@ -143,6 +144,8 @@ type GrimoireDialogProps = {
   accessContext?: SpellAccessContext
   /** Genie kind and other feature picks that widen a class list. */
   featurePicks?: FeaturePicksState | null
+  /** Lobby start books — hides catalog spells outside allowed_sources (known rows stay). */
+  allowedSources?: string[] | null
   onChange: (spells: SpellsState) => void
   onClose: () => void
   onToast?: (message: string) => void
@@ -209,6 +212,7 @@ export function GrimoireDialog({
   initialClassFilter = null,
   accessContext = 'sheet',
   featurePicks = null,
+  allowedSources = null,
   onChange,
   onClose,
   onToast,
@@ -232,6 +236,14 @@ export function GrimoireDialog({
     () => spells.known.filter((spell) => isCustomSheetSpell(spell)),
     [spells.known],
   )
+
+  const knownCatalogIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const spell of spells.known) {
+      if (spell.catalog_id) ids.add(spell.catalog_id)
+    }
+    return ids
+  }, [spells.known])
   const editingCustom =
     editingCustomId == null
       ? null
@@ -601,9 +613,21 @@ export function GrimoireDialog({
         if (parsed.level > 0 && parsed.level > access.maxSpellLevel) return false
       }
 
+      if (!spellCatalogEntryAllowed(entry, allowedSources, knownCatalogIds)) return false
+
       return true
     })
-  }, [entries, access, shelves, baseShelves, bardSecrets, spells.known, wizardSubclassSlug])
+  }, [
+    entries,
+    access,
+    shelves,
+    baseShelves,
+    bardSecrets,
+    spells.known,
+    wizardSubclassSlug,
+    allowedSources,
+    knownCatalogIds,
+  ])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
