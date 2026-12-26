@@ -749,12 +749,13 @@ export function MobileVitalsBar({
         </button>
         <button
           type="button"
-          className="mobile-vitals__tool"
+          className="mobile-vitals__tool mobile-vitals__tool--rest"
           aria-label="Отдых"
           title="Отдых"
           onClick={onOpenRest}
         >
           <IconRest />
+          <span className="mobile-vitals__tool-label">Отдых</span>
         </button>
       </div>
 

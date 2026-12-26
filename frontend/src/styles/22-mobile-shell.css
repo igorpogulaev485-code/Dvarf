@@ -112,9 +112,25 @@
   align-items: center;
 }
 .play-desk--mobile .play-desk__step {
-  width: 18px;
-  height: 18px;
-  min-width: 18px;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.play-desk--mobile .play-desk__stepper {
+  min-height: 36px;
+  height: auto;
+}
+
+.play-desk--mobile .play-desk__step::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--tap-min, 44px);
+  height: var(--tap-min, 44px);
+  transform: translate(-50%, -50%);
 }
 .play-desk--mobile .play-desk__hot-label {
   font-size: 0.78rem;
@@ -859,7 +875,34 @@
 .play-desk--mobile .features-panel,
 .play-desk--mobile .companions-panel,
 .play-desk--mobile .piety-panel {
-  padding-bottom: 16px;
+  padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 600px) and (max-width: 959px) {
+  .mobile-combat-roll .scene-turn-controls__begin {
+    flex: 0 0 auto;
+    min-width: max-content;
+    padding-inline: 12px;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .mobile-combat-roll .play-desk__roll-mode-btn {
+    padding-inline: 10px;
+    font-size: 0.74rem;
+  }
+
+  .mobile-vitals__tool-label {
+    display: none;
+  }
+
+  .mobile-vitals__tool--rest .mobile-vitals__tool-label {
+    display: inline;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-left: 2px;
+  }
 }
 
 @media (min-width: 960px) {

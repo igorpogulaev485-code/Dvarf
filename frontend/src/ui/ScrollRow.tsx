@@ -33,7 +33,7 @@ export function scrollPadStartPx(el: HTMLElement): number {
 export const SCROLL_ROW_FADE_CLEARANCE_PX = 8
 
 /** Hard cap: trailing empty at end ≈ fade + gap, never a half-row void. */
-export const SCROLL_ROW_END_SPACER_CAP_PX = 60
+export const SCROLL_ROW_END_SPACER_CAP_PX = 76
 
 type SnapItem = { left: number; width: number }
 

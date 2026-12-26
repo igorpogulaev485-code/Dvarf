@@ -3,11 +3,20 @@ import { Coachmark } from './Coachmark'
 import { SCENE_INTRO } from './copy.ru'
 import type { SceneIntroId } from './types'
 
-const SCENE_ANCHOR: Record<SceneIntroId, string> = {
+const SCENE_PANEL_ANCHOR: Record<SceneIntroId, string> = {
   explore: '.inventory-panel',
   social: '.text-panel',
   features: '.features-panel',
   companions: '.companions-panel',
+}
+
+/** Smaller spotlight on the active scene tab when possible — avoids covering hot bar / turn row. */
+function sceneIntroAnchor(id: SceneIntroId): string {
+  const tab = `[data-desk-mode="${id}"]`
+  if (typeof window !== 'undefined' && window.matchMedia('(max-width: 959px)').matches) {
+    return `.mobile-scene-nav__tab${tab}`
+  }
+  return `${SCENE_PANEL_ANCHOR[id]}, .play-desk__mode${tab}`
 }
 
 type SceneIntroCardProps = {
@@ -59,7 +68,7 @@ export function SceneIntroCard({
   return (
     <Coachmark
       open
-      anchorSelector={SCENE_ANCHOR[armed]}
+      anchorSelector={sceneIntroAnchor(armed)}
       title={copy.title}
       body={copy.body}
       stepLabel="Что здесь"

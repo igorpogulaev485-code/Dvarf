@@ -22,7 +22,7 @@ assert.match(src, /export function computeEndSpacerPx/)
 assert.match(src, /SCROLL_ROW_END_SPACER_CAP_PX/)
 assert.match(src, /naturalScrollWidth|scrollWidth with end-spacer forced/)
 assert.match(src, /ui-scroll-row__end-spacer/)
-assert.equal(SCROLL_ROW_END_SPACER_CAP_PX, 60)
+assert.equal(SCROLL_ROW_END_SPACER_CAP_PX, 76)
 
 assert.equal(computeEndSpacerPx(800, 858, 40), 0)
 assert.equal(computeEndSpacerPx(1200, 858, 40), 48)

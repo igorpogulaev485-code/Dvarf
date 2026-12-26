@@ -40,6 +40,7 @@ const sceneIntro = read('SceneIntroCard.tsx')
 match(sceneIntro, /Понятно/, 'scene card primary')
 match(sceneIntro, /SCENE_INTRO/, 'uses SCENE_INTRO copy')
 match(sceneIntro, /below-start/, 'scene card sits under panel, left-aligned')
+match(sceneIntro, /sceneIntroAnchor/, 'scene intro tab-first anchor')
 match(
   sheetTour,
   /Сверху имя и хиты\. Нажми хиты, чтобы изменить, а стрелку — чтобы увидеть КД, скорость и отдых\./,

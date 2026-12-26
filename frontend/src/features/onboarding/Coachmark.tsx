@@ -38,6 +38,17 @@ function scrollAnchorIntoView(selector: string): void {
   }
 }
 
+function bottomSafeBand(): number {
+  if (typeof window === 'undefined') return 16
+  if (window.matchMedia('(max-width: 959px)').matches) {
+    return 88 + 8
+  }
+  if (window.matchMedia('(max-width: 1180px)').matches) {
+    return 28
+  }
+  return 16
+}
+
 function placeCard(
   hole: Rect | null,
   cardHeight: number,
@@ -45,9 +56,9 @@ function placeCard(
 ): CardPos {
   const narrow =
     typeof window !== 'undefined' && window.matchMedia('(max-width: 959px)').matches
-  const bottomSafe = narrow ? 80 : 16
+  const bottomSafe = bottomSafeBand()
   const gap = 12
-  const cardWidth = Math.min(300, window.innerWidth - 24)
+  const cardWidth = Math.min(narrow ? 340 : 300, window.innerWidth - 24)
   const height = Math.max(cardHeight, narrow ? 220 : 180)
 
   if (!hole) {
@@ -58,6 +69,9 @@ function placeCard(
     }
   }
 
+  const maxLeft = Math.max(12, window.innerWidth - cardWidth - 12)
+  const clampLeft = (left: number) => Math.min(Math.max(12, left), maxLeft)
+
   if (placement === 'below-start') {
     // Prefer under the block, left-aligned — never float over empty footer / save status.
     // If the viewport has no room below (mobile full-height panels), sit above the block instead.
@@ -67,16 +81,19 @@ function placeCard(
       spaceBelow >= height
         ? preferredBelow
         : Math.max(12, hole.top - height - gap)
+    top = Math.min(top, window.innerHeight - bottomSafe - height)
+    top = Math.max(12, top)
     return {
       top,
-      left: Math.min(Math.max(12, hole.left), window.innerWidth - cardWidth - 12),
+      left: clampLeft(hole.left),
       width: cardWidth,
     }
   }
 
   const spaceBelow = window.innerHeight - (hole.top + hole.height) - bottomSafe
   const holeNearBottom = hole.top + hole.height > window.innerHeight - bottomSafe - 24
-  const placeAbove = holeNearBottom || spaceBelow < height + gap
+  const holeLowOnScreen = hole.top + hole.height > window.innerHeight * 0.55
+  const placeAbove = holeNearBottom || holeLowOnScreen || spaceBelow < height + gap
 
   let top = placeAbove ? hole.top - height - gap : hole.top + hole.height + gap
   if (placeAbove) {
@@ -90,7 +107,7 @@ function placeCard(
 
   return {
     top,
-    left: Math.min(Math.max(12, hole.left), window.innerWidth - cardWidth - 12),
+    left: clampLeft(hole.left),
     width: cardWidth,
   }
 }
