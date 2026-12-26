@@ -89,8 +89,11 @@ function markActive(
   resources: SheetResource[],
   poolId: string,
   label: string,
+  featureId: string,
 ): SheetResource[] {
-  return resources.map((row) => (row.id === poolId ? { ...row, activeLabel: label } : row))
+  return resources.map((row) =>
+    row.id === poolId ? { ...row, activeLabel: label, activeFeatureId: featureId } : row,
+  )
 }
 
 export function isPack03CustomSpend(featureId: string): boolean {
@@ -369,7 +372,9 @@ function ForgeControls({
             }
             if (remember) onForgeBlessingPinnedItemIdChange?.(picked)
             onInventoryChange(applied.items)
-            onResourcesChange(markActive(spent.resources, pool.id, applied.message))
+            onResourcesChange(
+              markActive(spent.resources, pool.id, applied.message, feature.id),
+            )
             onToast?.(applied.message)
           }}
         >
@@ -415,7 +420,9 @@ function ChannelControls({
       onToast?.(spent.message)
       return
     }
-    onResourcesChange(markActive(spent.resources, pool.id, `${effectSpec.title}: ${detail}`))
+    onResourcesChange(
+      markActive(spent.resources, pool.id, `${effectSpec.title}: ${detail}`, feature.id),
+    )
     if (effectSpec.concentration) {
       onConcentrationChange?.(
         setConcentration({ spellId: `feature:${feature.id}`, name: effectSpec.title }),
@@ -425,9 +432,12 @@ function ChannelControls({
     onToast?.(`${effectTitle}: ${detail}`)
   }
 
+  const summary = String(feature.summary_ru ?? '').trim()
+  const showDetail = detail.trim() !== summary
+
   return (
     <div className="feature-resource">
-      <Text tone="muted">{detail}</Text>
+      {showDetail ? <Text tone="muted">{detail}</Text> : null}
       {pool?.activeLabel ? (
         <Text>
           Сейчас: <strong>{pool.activeLabel}</strong>

@@ -9,6 +9,7 @@ import type { ConcentrationState } from './play'
 import { PrepareSpellsDialog } from './PrepareSpellsDialog'
 import { SpellDetailDialog } from './SpellDetailDialog'
 import type { SpellLearnBudget } from '../../shared/dnd/casterProgression'
+import { characterHasCasterClass } from '../../shared/dnd/casterProgression'
 import {
   buildCastProfiles,
   classSlugChipLabel,
@@ -597,7 +598,7 @@ export function PlayDeskSpellsCompact({
               </div>
             ))}
           </div>
-        ) : dc != null || attack != null ? (
+        ) : characterHasCasterClass(classes) && (dc != null || attack != null) ? (
           <div className="play-desk-compact__combat-stats play-desk-compact__combat-stats--dense" aria-label="Сл. спас. и атака заклинаний">
             <div className="play-desk-compact__cast-profile play-desk-compact__cast-profile--line">
               <span className="play-desk-compact__cast-profile-line">

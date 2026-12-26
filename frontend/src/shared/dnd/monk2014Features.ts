@@ -17,6 +17,31 @@ export function monkKiSaveDc2014(wisScore: number, proficiencyBonus: number): nu
   )
 }
 
+/** Numeric outcomes on monk feature cards (UIM-22). */
+export function monk2014CardOutcomeRu(input: {
+  featureId: string
+  monkLevel: number
+  wisScore: number
+}): string | null {
+  const lv = Math.max(1, Math.floor(input.monkLevel) || 1)
+  const wisMod = Math.floor((Math.max(1, Math.floor(input.wisScore) || 10) - 10) / 2)
+  switch (input.featureId) {
+    case 'slow_fall':
+      return `Снижение падения: ${lv * 5} фт.`
+    case 'touch_of_death':
+      return `Урон: ${wisMod}d10 (при комбо в ходу)`
+    case 'healing_hand':
+      return `Исцеление: ${lv}d10 + (ур.×5) ХП`
+    case 'quivering_palm':
+      return `Макс. урон: ${lv * 10} (Муд)`
+    case 'hand_of_healing':
+    case 'hand_of_harm':
+      return `Дальность 30 фт.; чары = ${wisMod}`
+    default:
+      return null
+  }
+}
+
 export function monkFeatureShowsKiSave2014(feature: {
   id: string
   summary_ru?: string

@@ -17,6 +17,7 @@ import {
 import { EquipmentLinesField } from './EquipmentLinesField'
 import {
   CLASS_ASI_MODE_OPTIONS,
+  classAsiPicksValid,
   validateClassAsiPicks,
   type AbilityKey,
   type AppliedClassAsi,
@@ -1070,11 +1071,13 @@ export function GuidedWizardDialog({
     return Boolean(getFeaturePick(featurePicks, step.classEntryId, step.featureId))
   }, [step, featurePicks])
 
+  const asiPickCount =
+    CLASS_ASI_MODE_OPTIONS.find((row) => row.id === asiModeId)?.amounts.length ?? 1
   const asiReady =
     step?.kind === 'asi' &&
     (asiUiMode === 'feat' ||
-      asiKeys.length ===
-        (CLASS_ASI_MODE_OPTIONS.find((row) => row.id === asiModeId)?.amounts.length ?? 1))
+      (asiKeys.length === asiPickCount &&
+        classAsiPicksValid({ modeId: asiModeId, keys: asiKeys, abilities })))
 
   const backgroundReady = Boolean(backgroundName.trim())
   const subclassSelectedName =

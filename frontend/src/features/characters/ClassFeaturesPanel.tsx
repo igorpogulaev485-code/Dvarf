@@ -15,8 +15,8 @@ import { Pack07FeatureExtras, pack07CustomSpendFeature } from './Pack07FeatureEx
 import type { RulesEdition } from '../../shared/api/characters'
 import type { ClassLevelEntry } from '../../shared/dnd/classLevels'
 import {
+  featureGlanceBookBadgeRu,
   kindLabelRu,
-  optionalFeatureBadgeRu,
   resolveChoiceMaxPicks,
   resolveClassFeatureSlug,
   choiceOptionsAtLevel,
@@ -60,12 +60,15 @@ import { isTceManeuver, maneuverById } from '../../shared/dnd/battleMasterManeuv
 import { elementalDisciplineById } from '../../shared/dnd/monkElementalDisciplines'
 import { kenseiPairError } from '../../shared/dnd/kenseiWeapons'
 import {
+  monk2014CardOutcomeRu,
   monkFeatureShowsKiSave2014,
   monkKiSaveDc2014,
   pickUnarmoredDefense2014,
   resolveUnarmoredDefenseCandidates2014,
   unarmoredDefenseInactiveNote,
 } from '../../shared/dnd/monk2014Features'
+import { cleric2014CardOutcomeRu } from '../../shared/dnd/cleric2014Features'
+import { barbarian2014CardOutcomeRu } from '../../shared/dnd/barbarian2014Features'
 import { monk2014UseFeatureId } from '../../shared/dnd/monk2014UseFeatures'
 import { equippedArmorPieces } from './inventory'
 import { featureChoiceOptionLabel } from '../../shared/dnd/featureChoiceOptionLabel'
@@ -234,7 +237,7 @@ import { RACE_ACTIVATABLE_TRAIT_IDS } from '../../shared/dnd/raceCombatActions'
 import { raceResourceId } from '../../shared/dnd/raceResources'
 import type { ConcentrationState } from '../../shared/dnd/concentration'
 import type { SheetResource } from '../../shared/dnd/rest'
-import { displayResourceLabel } from '../../shared/dnd/rest'
+import { displayResourceLabel, poolActiveLabelForFeature } from '../../shared/dnd/rest'
 import type { InventoryItem } from './inventory'
 import { Button, Field, Input, Panel, Stack, Text } from '../../ui'
 import { SlotPips } from '../../ui/SlotPips'
@@ -763,7 +766,9 @@ function FeatureResourceControls({
             Записано: <strong>{pool.dice.join(', ')}</strong>
           </Text>
         ) : null}
-        {pool.activeLabel ? <Text>Сейчас: {pool.activeLabel}</Text> : null}
+        {poolActiveLabelForFeature(pool, feature.id) ? (
+          <Text>Сейчас: {poolActiveLabelForFeature(pool, feature.id)}</Text>
+        ) : null}
         <div className="feature-resource__actions">
           {resource.pool_id === 'arcane_ward' ? (
             <Button
@@ -926,6 +931,7 @@ function FeatureResourceControls({
         <SlotPips
           max={shownPool.max}
           used={shownPool.used}
+          fillMode="available"
           label={
             mirrorLinked && linkedPool
               ? `${linkedPool.name}: ${shownLeft}/${linkedPool.max}`
@@ -959,9 +965,9 @@ function FeatureResourceControls({
             : null}
         </Text>
       ) : null}
-      {pool.activeLabel ? (
+      {poolActiveLabelForFeature(pool, feature.id) ? (
         <Text>
-          Эффект: <strong>{pool.activeLabel}</strong>
+          Эффект: <strong>{poolActiveLabelForFeature(pool, feature.id)}</strong>
         </Text>
       ) : null}
       {blockedByHeavyArmor ? (
@@ -1736,6 +1742,22 @@ function FeatureChoiceControls({
           </Text>
         ) : null,
       )}
+      {choice.options_from === 'sorcerer_metamagic'
+        ? visibleOptions
+            .filter((id) => !selectedList.includes(id))
+            .map((id) => {
+              const row = metamagicById(id)
+              if (!row) return null
+              const tce =
+                showTceBadge && isTceMetamagic(id) ? ` · ${TCE_OPTIONAL_BADGE_RU}` : ''
+              return (
+                <Text key={id} tone="muted">
+                  {row.nameRu}
+                  {tce}: {row.costRu} очк. — {row.summaryRu}
+                </Text>
+              )
+            })
+        : null}
       {choice?.options_from === 'warlock_invocations'
         ? selectedList.map((id) => {
             const inv = invocationById(id)
@@ -1866,6 +1888,7 @@ function FeatureChoiceControls({
         <label className="feature-resource__select">
           <span className="sr-only">{choice.label_ru}</span>
           <select
+            className="play-select"
             value={selected ?? ''}
             onChange={(event) => {
               const optionId = event.target.value || null
@@ -2731,12 +2754,15 @@ function FeatureRow({
 }) {
   const subclassBookBadge =
     feature.subclassSlug === 'lunar_sorcery' ? 'Тень Королевы Драконов' : null
+  const glanceBook = featureGlanceBookBadgeRu(feature)
   const sourceLabel =
     feature.source === 'subclass'
       ? `${feature.className} · ${feature.subclassName || feature.subclassSlug || 'архетип'}${
-          subclassBookBadge ? ` · ${subclassBookBadge}` : ''
+          subclassBookBadge ? ` · ${subclassBookBadge}` : glanceBook ? ` · ${glanceBook}` : ''
         }`
-      : feature.className
+      : glanceBook
+        ? `${feature.className} · ${glanceBook}`
+        : feature.className
   const role = feature.source === 'subclass' ? 'подкласс' : 'класс'
   const roleClass = feature.source === 'subclass' ? 'weapon' : 'armor'
 
@@ -2845,6 +2871,30 @@ function FeatureRow({
           proficiencyBonusForTotalLevel(characterLevel),
         )}`
       : ''
+  const monkOutcomeLine =
+    edition === '2014' && classSlug === 'monk'
+      ? monk2014CardOutcomeRu({
+          featureId: feature.id,
+          monkLevel: feature.classLevel,
+          wisScore: wisdomScore ?? 10,
+        })
+      : null
+  const clericOutcomeLine =
+    edition === '2014' && classSlug === 'cleric'
+      ? cleric2014CardOutcomeRu({
+          featureId: feature.id,
+          clericLevel: feature.classLevel,
+          wisScore: wisdomScore ?? 10,
+          proficiencyBonus: proficiencyBonusForTotalLevel(characterLevel),
+        })
+      : null
+  const barbarianOutcomeLine =
+    edition === '2014' && classSlug === 'barbarian'
+      ? barbarian2014CardOutcomeRu({
+          featureId: feature.id,
+          barbarianLevel: feature.classLevel,
+        })
+      : null
 
   const unarmoredDefenseInactive =
     edition === '2014' &&
@@ -2908,12 +2958,31 @@ function FeatureRow({
     metaExtra = 'не выбрано'
   } else if (feature.resource?.track === 'stock' && pool) {
     metaExtra = `${stockCurrent(pool)}/${pool.max}`
-  } else if (feature.resourceUses != null) {
-    metaExtra = pool
-      ? `${spendRemaining(pool)}/${pool.max}`
-      : `${feature.resourceUses}×`
+  } else if (feature.resourceUses != null || feature.resource?.linked_spend) {
+    const linkedId = feature.resource?.linked_spend?.pool_id
+    const linkedPool =
+      linkedId && feature.resource
+        ? findFeatureResource(resources, classSlug, linkedId, feature.classEntryId)
+        : null
+    const displayPool =
+      pool && pool.max > 0
+        ? pool
+        : linkedPool && linkedPool.max > 0
+          ? linkedPool
+          : pool ?? linkedPool
+    metaExtra = displayPool
+      ? `${spendRemaining(displayPool)}/${displayPool.max}`
+      : feature.resourceUses != null
+        ? `${feature.resourceUses}×`
+        : ''
   } else if (feature.save_bonus_self) {
     metaExtra = feature.save_bonus_self.label_ru
+  } else if (clericOutcomeLine) {
+    metaExtra = clericOutcomeLine
+  } else if (barbarianOutcomeLine) {
+    metaExtra = barbarianOutcomeLine
+  } else if (monkOutcomeLine) {
+    metaExtra = monkOutcomeLine
   } else if (monkKiSaveLine) {
     metaExtra = monkKiSaveLine
   } else if (unarmoredDefenseInactive) {
@@ -2924,7 +2993,7 @@ function FeatureRow({
 
   const preview = gateWithSubclass ? '' : previewSummary(feature.summary_ru)
   const canExpand = featureCanExpand(feature)
-  const optionalBadge = optionalFeatureBadgeRu(feature)
+  const optionalBadge = featureGlanceBookBadgeRu(feature)
   const replacementStatus = replacementStatusForFeature(
     feature,
     unlockedFeatures,
@@ -4021,6 +4090,8 @@ export function ClassFeaturesPanel({
     return map
   }, [byClass])
 
+  const searchActive = Boolean(search.trim())
+
   const visibleFeatures = useMemo(() => {
     const q = search.trim().toLowerCase()
     return features.filter((feature) => {
@@ -4075,6 +4146,7 @@ export function ClassFeaturesPanel({
   }, [raceTraitCards, raceTraitsText, darkvision, raceSlug, namedFeats])
 
   const showRace =
+    !searchActive &&
     (darkvision > 0 ||
       resolvedRaceTraits.length > 0 ||
       Boolean(defenseSummary) ||
@@ -4083,8 +4155,10 @@ export function ClassFeaturesPanel({
       Boolean(raceChoicePrompt)) &&
     (filter === 'all' || filter === 'passive')
   const showBackground =
-    Boolean(backgroundFeature) && (filter === 'all' || filter === 'passive')
-  const showFeats = filter === 'all'
+    !searchActive &&
+    Boolean(backgroundFeature) &&
+    (filter === 'all' || filter === 'passive')
+  const showFeats = filter === 'all' && !searchActive
   const showCustom = filter === 'all' || filter === 'custom'
 
   const filterCounts = useMemo(() => {
@@ -4520,10 +4594,20 @@ export function ClassFeaturesPanel({
                         >
                           <b className="feature-card__name">История повышений характеристик</b>
                           <span className="inventory-role inventory-role--armor">Увел. характеристик</span>
+                          {asiPending > 0 ? (
+                            <span
+                              className="ui-chip feature-card__need-choice-chip"
+                              aria-label="отложенное увеличение характеристик"
+                            >
+                              <span className="ui-chip__label">
+                                отложено: {asiPending}
+                              </span>
+                            </span>
+                          ) : null}
                           <span className="inventory-card__glance-spacer" aria-hidden />
                           <span className="feature-card__preview">
                             {asiRows.length} запис.
-                            {asiPending > 0 ? ` · нужно настроить: ${asiPending}` : ''}
+                            {asiPending > 0 ? ` · нажмите «показать»` : ''}
                             {asiOpenByClass.has(group.classEntryId)
                               ? ' · свернуть'
                               : ' · показать'}

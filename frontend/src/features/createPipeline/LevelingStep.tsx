@@ -4,6 +4,8 @@ import type { CatalogEntry } from '../../shared/api/catalog'
 import type { PactSlotState, SpellSlotState } from '../../shared/dnd/spells'
 import {
   canTakeMulticlassLevel,
+  multiclassAlreadyOnSheetReason,
+  sheetAlreadyHasClassSlug,
   formatPrerequisite,
   hitDieForClass,
   unmetPrerequisiteDetail,
@@ -183,16 +185,20 @@ export function LevelingStep({
       .filter((entry) => !entry.parent_id)
       .map((entry) => {
         const slug = entry.slug
+        const alreadyOnSheet = sheetAlreadyHasClassSlug(entry.name_ru, classes.map((row) => row.name))
         const check = canTakeMulticlassLevel({
           newClassName: entry.name_ru,
           currentClassNames: classes.map((row) => row.name),
           abilities,
         })
         const prereq = MULTICLASS_PREREQUISITES[slug]
-        const detail = check.ok
-          ? null
-          : unmetPrerequisiteDetail(prereq, abilities) ?? check.reason
-        return { entry, ok: check.ok, detail, prereq }
+        const detail = alreadyOnSheet
+          ? multiclassAlreadyOnSheetReason(entry.name_ru)
+          : check.ok
+            ? null
+            : unmetPrerequisiteDetail(prereq, abilities) ?? check.reason
+        const ok = !alreadyOnSheet && check.ok
+        return { entry, ok, detail, prereq }
       })
       .sort((a, b) => compareRu(a.entry.name_ru, b.entry.name_ru))
   }, [abilities, classCatalog, classes])

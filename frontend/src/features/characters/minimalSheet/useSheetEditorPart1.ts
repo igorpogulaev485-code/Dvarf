@@ -41,7 +41,10 @@ export function useSheetEditorPart1(model: SheetModel, props: MinimalSheetEditor
   model.createGuide = props.createGuide ?? null
   model.startingLevelProp = props.startingLevel ?? 1
   model.showOnboardingChecklist = props.showOnboardingChecklist ?? false
-  model.showValueTips = props.showValueTips ?? false
+  const showValueTipsProp = props.showValueTips ?? false
+  const [valueTipsDismissed, setValueTipsDismissed] = useState(false)
+  model.showValueTips = showValueTipsProp && !valueTipsDismissed
+  model.dismissValueTips = () => setValueTipsDismissed(true)
   model.sceneIntroEnabled = props.sceneIntroEnabled ?? false
   model.sceneIntroBlocked = props.sceneIntroBlocked ?? false
   model.sceneIntroSeen = props.sceneIntroSeen ?? []

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { RulesEdition } from '../../shared/api/characters'
 import {
   CLASS_ASI_MODE_OPTIONS,
+  classAsiPicksValid,
   validateClassAsiPicks,
   type AbilityKey,
   type AppliedClassAsi,
@@ -183,7 +184,9 @@ export function ClassAsiDialog({
         }}
         onSecondary={onSkip}
         primaryDisabled={
-          uiMode === 'scores' && keys.length !== (mode?.amounts.length ?? 1)
+          uiMode === 'scores' &&
+          (keys.length !== (mode?.amounts.length ?? 1) ||
+            !classAsiPicksValid({ modeId, keys, abilities }))
         }
       >
         <AsiChoiceBody

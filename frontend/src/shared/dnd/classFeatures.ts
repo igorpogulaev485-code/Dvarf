@@ -1,6 +1,7 @@
 /** Class/subclass feature unlock for the digital sheet (2014). */
 
 import type { ClassLevelEntry } from './classLevels'
+import { catalogSourceLabelRu } from './catalogSourceLabelRu'
 import {
   ARMORER_ARMOR_MODELS,
   ARTIFICER_INFUSIONS,
@@ -98,6 +99,8 @@ export type FeatureResource = {
    * expend per activation. Default 1. Monk Empty Body = 4, etc.
    */
   spend_cost?: number
+  /** Combat hot-bar chip when the pool has no own uses (ki spend features). */
+  show_on_hot?: boolean
   /** If spend pool is empty, pay via linked pool (stock burn or spend die). */
   linked_spend?: {
     pool_id: string
@@ -887,6 +890,7 @@ function parseFeatureResource(resourceRaw: Record<string, unknown> | null): Feat
       typeof resourceRaw.spend_cost === 'number'
         ? Math.max(1, Math.floor(resourceRaw.spend_cost))
         : undefined,
+    show_on_hot: resourceRaw.show_on_hot === true,
     linked_spend:
       linkedRaw && typeof linkedRaw.pool_id === 'string'
         ? {
@@ -1667,4 +1671,15 @@ export function optionalFeatureBadgeRu(feature: {
   if (!feature.optional) return null
   if (feature.source_book === 'tcoe') return 'TCE · опционально'
   return 'опционально'
+}
+
+/** Book badge on feature / tradition cards (FTD, SCAG, …). */
+export function featureGlanceBookBadgeRu(feature: {
+  optional?: boolean
+  source_book?: string
+}): string | null {
+  const optional = optionalFeatureBadgeRu(feature)
+  if (optional) return optional
+  if (!feature.source_book?.trim()) return null
+  return catalogSourceLabelRu(feature.source_book) ?? feature.source_book.trim().toUpperCase()
 }

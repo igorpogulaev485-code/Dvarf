@@ -33,6 +33,8 @@ export type SheetResource = {
   dice?: number[]
   /** Active feature state shown on the card (Bladesong, Third Eye). */
   activeLabel?: string
+  /** When several features share a pool (Channel Divinity), only that card shows `activeLabel`. */
+  activeFeatureId?: string
   /** Arcane Ward has been created since the last long rest. */
   wardCreated?: boolean
   /** Times used since the last long rest (2024 Overchannel: later uses hurt). */
@@ -53,6 +55,18 @@ export type SheetResource = {
 
 export function clampExhaustion(value: number): number {
   return Math.min(6, Math.max(0, Math.floor(value)))
+}
+
+/** Shared pools (Channel Divinity): show active effect only on the card that set it. */
+export function poolActiveLabelForFeature(
+  pool: Pick<SheetResource, 'activeLabel' | 'activeFeatureId'> | null | undefined,
+  featureId: string,
+): string | null {
+  const label = pool?.activeLabel?.trim()
+  if (!label) return null
+  const owner = pool?.activeFeatureId?.trim()
+  if (owner && owner !== featureId) return null
+  return label
 }
 
 export function clampResource(resource: SheetResource): SheetResource {
@@ -89,6 +103,9 @@ export function clampResource(resource: SheetResource): SheetResource {
     ...(resource.activeLabel?.trim()
       ? { activeLabel: resource.activeLabel.trim() }
       : { activeLabel: undefined }),
+    ...(resource.activeFeatureId?.trim()
+      ? { activeFeatureId: resource.activeFeatureId.trim() }
+      : { activeFeatureId: undefined }),
     ...(resource.wardCreated ? { wardCreated: true } : { wardCreated: undefined }),
     ...(typeof resource.useCount === 'number' && resource.useCount > 0
       ? { useCount: Math.floor(resource.useCount) }

@@ -205,6 +205,7 @@ export function installSheetActions4(model: SheetModel) {
   }
 
   model.setDeskMode = function setDeskMode(mode: PlayDeskMode) {
+    model.dismissValueTips?.()
     const nextPanel = MODE_DEFAULT_PANEL[mode]
     // Combat: pin spells when magic exists. Explore/social: full width (A3).
     const nextSplit =
