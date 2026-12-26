@@ -69,8 +69,15 @@ import {
   pickWizardSavantSlug,
   resolveWizardCopyMods2024,
 } from '../../shared/dnd/wizardSpellbook2024'
-import { resolveClassFeatureSlug, resolveSubclassFeatureSlug } from '../../shared/dnd/classFeatures'
-import { pack04ExtraClassList } from '../../shared/dnd/pack04SorcererWarlock'
+import {
+  resolveClassFeatureSlug,
+  resolveSubclassSlugFromClassRow,
+  resolveSubclassFeatureSlug,
+} from '../../shared/dnd/classFeatures'
+import {
+  pack04ExtraClassList,
+  spellOnWarlockExpandedList,
+} from '../../shared/dnd/pack04SorcererWarlock'
 import { Dialog, Field, Input, Stack, Text } from '../../ui'
 import {
   syncWizardSpellbookWithInventory,
@@ -325,13 +332,23 @@ export function GrimoireDialog({
   /** M5: one shelf per caster profile (alone-max, not shared slots). */
   const baseShelves: GrimoireShelfSource[] = useMemo(() => {
     const built = buildGrimoireShelfSources(access.profiles)
-    if (!featurePicks) return built
     return built.map((shelf) => {
       if (shelf.slug !== 'warlock' && shelf.listSlug !== 'warlock') return shelf
       const warlock = classes.find((row) => /колдун|warlock/i.test(row.name))
       if (!warlock) return shelf
-      const kind = featurePicks.values[`${warlock.id}:genies_vessel`] ?? null
-      return kind ? { ...shelf, genieKind: kind } : shelf
+      const subclassSlug =
+        shelf.subclassSlug || resolveSubclassSlugFromClassRow(warlock) || null
+      const pickKey = `${warlock.id}:genies_vessel`
+      const kind =
+        shelf.genieKind ??
+        (featurePicks && typeof featurePicks.values[pickKey] === 'string'
+          ? (featurePicks.values[pickKey] as string)
+          : null)
+      return {
+        ...shelf,
+        ...(subclassSlug ? { subclassSlug } : {}),
+        ...(kind ? { genieKind: kind } : {}),
+      }
     })
   }, [access.profiles, classes, featurePicks])
   const [bardSpellsTick, setBardSpellsTick] = useState(0)
@@ -1729,6 +1746,17 @@ export function GrimoireDialog({
                     section.shelf?.mode ??
                     mode
                   const parsed = parseSpellCatalogData(entry.data)
+                  const warlockShelf =
+                    section.shelf?.slug === 'warlock' ||
+                    section.shelf?.listSlug === 'warlock'
+                  const onPatronList =
+                    warlockShelf &&
+                    spellOnWarlockExpandedList({
+                      spellSlug: entry.slug,
+                      subclassSlug: section.shelf?.subclassSlug,
+                      genieKind: section.shelf?.genieKind,
+                    }) &&
+                    !parsed.classes.map((row) => row.toLowerCase()).includes('warlock')
                   const expanded = expandedId === entry.id
                   return (
                     <li
@@ -1746,6 +1774,11 @@ export function GrimoireDialog({
                           ) : null}
                           {parsed.ritual ? (
                             <span className="prepare-row__badge">Ритуал</span>
+                          ) : null}
+                          {onPatronList ? (
+                            <span className="prepare-row__badge" title="Расширенный список покровителя">
+                              Покровитель
+                            </span>
                           ) : null}
                           {parsed.source_book ? (
                             <span className="prepare-row__meta"> · {parsed.source_book}</span>

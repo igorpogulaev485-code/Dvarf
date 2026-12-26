@@ -5,7 +5,7 @@
  */
 
 import type { ClassLevelEntry } from './classLevels'
-import { resolveSubclassFeatureSlug } from './classFeatures'
+import { resolveSubclassSlugFromClassRow } from './classFeatures'
 import {
   classCasterDef,
   maxSpellLevelForClassAlone,
@@ -34,12 +34,7 @@ import {
 } from './spellCatalog'
 
 function subclassSlugFromClassRow(row: ClassLevelEntry): string | null {
-  const raw = row.subclass_name?.trim() || ''
-  if (!raw) return null
-  return (
-    resolveSubclassFeatureSlug(raw) ??
-    raw.toLowerCase().replace(/\s+/g, '_')
-  )
+  return resolveSubclassSlugFromClassRow(row)
 }
 
 export type SpellCastProfileKind = 'class' | 'third'

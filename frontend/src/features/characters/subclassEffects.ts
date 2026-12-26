@@ -162,6 +162,8 @@ function cantripLabelForSlug(slug: string, fallback: string): string {
   if (slug === 'way_of_shadow') return 'Путь тени · вне лимита заговоров'
   if (slug === 'arcane_archer') return 'Мистический лучник · вне лимита заклинаний'
   if (slug === 'college_of_spirits') return 'Направляющие шёпоты · Харизма, 60 фт., вне лимита'
+  if (slug === 'the_celestial') return 'Небожитель · вне лимита заговоров'
+  if (slug === 'the_undying') return 'Бессмертный · вне лимита заговоров'
   return fallback
 }
 

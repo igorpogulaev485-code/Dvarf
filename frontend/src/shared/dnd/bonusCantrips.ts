@@ -168,6 +168,8 @@ const FIXED_BONUS_CANTRIPS: Record<string, BonusCantripGrant[]> = {
   way_of_shadow: [{ nameEn: 'Minor Illusion' }],
   // VRGtR Guiding Whispers: Guidance outside the cantrip budget, range 60 ft.
   college_of_spirits: [{ nameEn: 'Guidance', range: '60 фт.' }],
+  the_celestial: [{ nameEn: 'Light' }, { nameEn: 'Sacred Flame' }],
+  the_undying: [{ nameEn: 'Spare the Dying' }],
 }
 
 /** PHB Improved Minor Illusion: a different wizard cantrip only if Minor Illusion is already known. */
