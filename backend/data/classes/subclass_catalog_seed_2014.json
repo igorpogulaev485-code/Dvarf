@@ -587,7 +587,9 @@
           "name_en": "Path of the Giant",
           "source": "bigby",
           "source_books": "BGG",
-          "sheet_grants": {},
+          "sheet_grants": {
+            "languages_fixed": ["Великаний"]
+          },
           "choices": [
             {
               "id": "giant_cantrip",

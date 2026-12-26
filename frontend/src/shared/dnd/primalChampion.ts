@@ -68,11 +68,12 @@ export function syncPrimalChampion<T extends ChampionDraft>(
     }
   }
 
-  if (grant?.classEntryId === barb.id) return draft
-
   let str = draft.abilities.str
   let con = draft.abilities.con
-  if (grant && (grant.str !== 0 || grant.con !== 0)) {
+  if (grant?.classEntryId === barb.id) {
+    str = clampScore(str - grant.str, 30)
+    con = clampScore(con - grant.con, 30)
+  } else if (grant && (grant.str !== 0 || grant.con !== 0)) {
     str = clampScore(str - grant.str, 30)
     con = clampScore(con - grant.con, 30)
   }
@@ -80,13 +81,24 @@ export function syncPrimalChampion<T extends ChampionDraft>(
   const conAdd = con <= 20 ? 4 : 0
   const nextStr = clampScore(str + strAdd, maxes.str)
   const nextCon = clampScore(con + conAdd, maxes.con)
+  const grantStr = nextStr - str
+  const grantCon = nextCon - con
+  if (
+    grant?.classEntryId === barb.id &&
+    draft.abilities.str === nextStr &&
+    draft.abilities.con === nextCon &&
+    grant.str === grantStr &&
+    grant.con === grantCon
+  ) {
+    return draft
+  }
   return {
     ...draft,
     abilities: { ...draft.abilities, str: nextStr, con: nextCon },
     primalChampion: {
       classEntryId: barb.id,
-      str: nextStr - str,
-      con: nextCon - con,
+      str: grantStr,
+      con: grantCon,
     },
   }
 }

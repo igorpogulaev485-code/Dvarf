@@ -102,7 +102,7 @@ export function runeChargesAtLevel(classLevel: number): number {
   return Math.floor(classLevel) >= 15 ? 2 : 1
 }
 
-const TOTEM_VALUES = new Set(['bear', 'eagle', 'wolf'])
+const TOTEM_VALUES = new Set(['bear', 'eagle', 'wolf', 'elk', 'tiger'])
 
 export function bridgeTotemSpiritPick(input: {
   featurePicks: FeaturePicksState
