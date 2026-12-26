@@ -12,6 +12,7 @@ import {
   CREATE_PIPELINE_VERSION,
   type CreatePipelineState,
 } from './createPipelineTypes'
+import { resolvePipelinePrimaryClassEntryId } from './resolveClassEntryIdForSubclass'
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -35,8 +36,12 @@ export function buildSheetFromPipeline(
   }
   sheet.abilities = abilities
 
+  const primaryClassEntryId = resolvePipelinePrimaryClassEntryId({
+    classEntryId: state.classEntryId,
+    classes: state.classes,
+  })
   const classes = state.classes.map((row) =>
-    row.id === state.classEntryId && state.classRef
+    row.id === primaryClassEntryId && state.classRef
       ? {
           ...row,
           name: state.classRef.nameRu,

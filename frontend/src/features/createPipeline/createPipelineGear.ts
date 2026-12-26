@@ -20,6 +20,7 @@ import {
   type BackgroundGrantPicks,
 } from '../../shared/dnd/backgroundGrants'
 import { totalCharacterLevel, type ClassLevelEntry } from '../../shared/dnd/classLevels'
+import { resolvePipelinePrimaryClassEntryId } from './resolveClassEntryIdForSubclass'
 import { isWizardClassName } from '../../shared/dnd/pendingFeatureChoices'
 import { EMPTY_ARMOR, EMPTY_PHYSIQUE, EMPTY_WEAPONS } from '../characters/identity'
 import { ABILITY_KEYS, SKILL_DEFS, type AbilityKey } from '../characters/sheetTypes'
@@ -212,12 +213,16 @@ export function materializeCreatePipelineGear(
   }
 
   const classes = state.classes
+  const primaryClassEntryId = resolvePipelinePrimaryClassEntryId({
+    classEntryId: state.classEntryId,
+    classes,
+  })
   const con = state.baseAbilities.con ?? 10
   for (let index = 0; index < classes.length; index += 1) {
     const row = classes[index]!
     if (!row.name.trim() || row.level <= 0) continue
     const mode: 'start' | 'multiclass' =
-      row.id === state.classEntryId || index === 0 ? 'start' : 'multiclass'
+      row.id === primaryClassEntryId ? 'start' : 'multiclass'
     const catalog = input.classCatalogByEntryId[row.id] ?? null
     const picks: ClassGrantPicks =
       state.classGrantPicks[row.id] ?? emptyClassGrantPicks()

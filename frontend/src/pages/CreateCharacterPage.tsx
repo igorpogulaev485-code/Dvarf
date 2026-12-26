@@ -1382,9 +1382,12 @@ function CreateCharacterPage2014() {
         subclassSlug: selected.slug,
         grantPicks: picks,
       })
+      const nextClassEntryId = prev.classes.some((row) => row.id === prev.classEntryId)
+        ? prev.classEntryId
+        : resolvedId
       return {
         ...prev,
-        classEntryId: resolvedId,
+        classEntryId: nextClassEntryId,
         classes: nextClasses,
         subclassSetups: nextSetups,
         featurePicks: nextFeaturePicks,
