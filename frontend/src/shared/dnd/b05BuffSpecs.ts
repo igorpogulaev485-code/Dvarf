@@ -119,7 +119,7 @@ export const B05_BUFF_SPEC_BUILDERS: Record<string, SpecBuilder> = {
     mods: [{ target: 'speed', op: 'add', value: 10 }],
   }),
   aura_of_the_sentinel: (ctx) => {
-    const n = chaBonusMin1(ctx)
+    const n = Math.max(1, Math.floor(ctx.proficiencyBonus ?? 0))
     return {
       name: 'Аура стража',
       slug: 'aura_of_the_sentinel',

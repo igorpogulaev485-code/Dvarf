@@ -275,9 +275,34 @@ export function desiredResourcesFromFeatures(input: {
     }
   }
 
-  return disambiguateFeatureResourceNames(
-    collapseSameClassPools([...byId.values()]),
+  return collapseMulticlassChannelDivinity(
+    disambiguateFeatureResourceNames(collapseSameClassPools([...byId.values()])),
   )
+}
+
+/**
+ * PHB multiclass: cleric + paladin share one Channel Divinity pool (same uses).
+ */
+export function collapseMulticlassChannelDivinity(
+  rows: DesiredFeatureResource[],
+): DesiredFeatureResource[] {
+  const divine = new Set(['cleric', 'paladin'])
+  const channels = rows.filter((row) => {
+    const parsed = parseFeatureResourceId(row.id)
+    return parsed?.poolId === 'channel_divinity' && divine.has(parsed.classSlug)
+  })
+  if (channels.length < 2) return rows
+  const keep = channels[0]!
+  const baseName = keep.name.replace(/^[^:]+:\s*/, '').trim() || 'Божественный канал'
+  const merged: DesiredFeatureResource = {
+    ...keep,
+    name: baseName,
+    max: Math.max(...channels.map((row) => row.max)),
+    classSlug: keep.classSlug,
+    classLabelRu: keep.classLabelRu,
+  }
+  const drop = new Set(channels.map((row) => row.id))
+  return [...rows.filter((row) => !drop.has(row.id)), merged]
 }
 
 /**

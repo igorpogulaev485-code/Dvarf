@@ -22,6 +22,7 @@ import { backgroundFeatPresetEnumIds } from '../../../shared/dnd/backgroundFeatG
 import { applyFeatGrantToDraft } from '../featEffects'
 import { resolveSubclassFeatureSlug, unlockFeaturesForClasses } from '../../../shared/dnd/classFeatures'
 import { withClericCantripGainStep } from '../clericCantripLevelUp'
+import { withBlessedWarriorCantripStep } from '../blessedWarriorWizard'
 import { withPactTomeCantripsStep } from '../pactTomeEffects'
 import { characterHasCasterClass, maxSpellLevelForClassAlone } from '../../../shared/dnd/casterProgression'
 import { freeBookSlotsAtLevel, remainingFreeSpellbookSlots } from '../../../shared/dnd/wizardSpellbook'
@@ -243,6 +244,14 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
               featurePicks: next.featurePicks,
             })
             remaining = withClericCantripGainStep(remaining, {
+              classEntryId: step.classEntryId,
+              className: step.className,
+              classLevel:
+                next.classes.find((row: { id: string; level: number }) => row.id === step.classEntryId)?.level ??
+                classLevel,
+              featurePicks: next.featurePicks,
+            })
+            remaining = withBlessedWarriorCantripStep(remaining, {
               classEntryId: step.classEntryId,
               className: step.className,
               classLevel:

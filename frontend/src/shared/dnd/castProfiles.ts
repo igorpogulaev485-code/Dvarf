@@ -8,6 +8,7 @@ import type { ClassLevelEntry } from './classLevels'
 import { resolveSubclassSlugFromClassRow } from './classFeatures'
 import {
   classCasterDef,
+  classRowHasSpellcastingFeature,
   maxSpellLevelForClassAlone,
   prepareLimitFromClass,
   resolveClassCasterSlug,
@@ -113,6 +114,7 @@ export function buildCastProfiles(input: BuildCastProfilesInput): SpellCastProfi
     const overlay = overlays.find((item) => item.classEntryId === row.id)
 
     if (def && def.progression !== 'none' && def.ability) {
+      if (!classRowHasSpellcastingFeature(row)) continue
       const budget = resolveSpellLearnBudget({
         classes: [row],
         abilityModFor: input.abilityModFor,
@@ -120,6 +122,9 @@ export function buildCastProfiles(input: BuildCastProfilesInput): SpellCastProfi
       })
       const mode = spellLearnModeForSlug(slug)
       const aloneMaxLevel = maxSpellLevelForClassAlone(def.progression, row.level)
+      if (aloneMaxLevel <= 0 && (budget?.leveledKnown ?? 0) <= 0 && (budget?.cantrips ?? 0) <= 0) {
+        continue
+      }
       const maxPrepared =
         def.prepare != null
           ? prepareLimitFromClass({

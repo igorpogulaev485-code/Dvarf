@@ -23,10 +23,12 @@ import {
   slotSpendDiceCount,
   slotSpendHasDice,
   unlockFeaturesForClasses,
+  resolveSubclassFeatureSlug,
   type AbilityScoreKey,
   type FeatureChoiceDef,
   type UnlockedFeature,
 } from '../../shared/dnd/classFeatures'
+import { oathbreakerAlignmentWarning } from '../../shared/dnd/paladin2014Features'
 import {
   DIVINE_SMITE_FEATURE_ID,
   type DivineSmiteIntent,
@@ -254,6 +256,8 @@ type ClassFeaturesPanelProps = {
   classes: ClassLevelEntry[]
   characterLevel: number
   abilities?: Partial<Record<AbilityScoreKey, number>>
+  alignmentSlug?: string | null
+  alignmentText?: string | null
   subclassSlugByEntryId?: Record<string, string | null | undefined>
   /** Precomputed unlocked list (2024 progression); skips the 2014 unlock pass. */
   unlockedFeatures?: UnlockedFeature[]
@@ -2445,6 +2449,8 @@ function FeatureRow({
   onFeatureBuffApply,
   onOpenChannelDivinity,
   tceAllowed = null,
+  alignmentSlug = null,
+  alignmentText = null,
 }: {
   feature: UnlockedFeature
   unlockedFeatures: UnlockedFeature[]
@@ -2514,6 +2520,8 @@ function FeatureRow({
   onFeatureBuffApply?: ClassFeaturesPanelProps['onFeatureBuffApply']
   onOpenChannelDivinity?: ClassFeaturesPanelProps['onOpenChannelDivinity']
   tceAllowed?: boolean | null
+  alignmentSlug?: string | null
+  alignmentText?: string | null
 }) {
   const sourceLabel =
     feature.source === 'subclass'
@@ -2633,6 +2641,20 @@ function FeatureRow({
     ''
   const gateWithSubclass =
     isSubclassGateFeature(feature) && Boolean(subclassChosen)
+
+  const oathSubSlug =
+    feature.subclassSlug ||
+    resolveSubclassFeatureSlug(subclassChosen) ||
+  subclassChosen
+  const oathbreakerNote =
+    classSlug === 'paladin' &&
+    (feature.id === 'sacred_oath' || feature.subclassSlug === 'oathbreaker')
+      ? oathbreakerAlignmentWarning({
+          subclassSlug: oathSubSlug,
+          alignmentSlug,
+          alignmentText,
+        })
+      : null
 
   let metaExtra = ''
   if (asiLabel) {
@@ -2783,6 +2805,11 @@ function FeatureRow({
           feature.summary_ru
         )}
       </Text>
+      {oathbreakerNote ? (
+        <Text tone="muted" role="status">
+          {oathbreakerNote}
+        </Text>
+      ) : null}
       {feature.body_ru ? <Text tone="muted">{feature.body_ru}</Text> : null}
       <FeatureReplacementControls
         feature={feature}
@@ -3469,6 +3496,8 @@ export function ClassFeaturesPanel({
   classes,
   characterLevel,
   abilities,
+  alignmentSlug = null,
+  alignmentText = null,
   subclassSlugByEntryId,
   subclassTransitionByEntryId,
   unlockedFeatures: unlockedFeaturesProp,
@@ -4226,6 +4255,8 @@ export function ClassFeaturesPanel({
                             onFeatureBuffApply={onFeatureBuffApply}
                             onOpenChannelDivinity={onOpenChannelDivinity}
                             tceAllowed={tceAllowed}
+                            alignmentSlug={alignmentSlug}
+                            alignmentText={alignmentText}
                             charismaScore={abilities?.cha}
                             wisdomScore={abilities?.wis}
                             edition={edition}

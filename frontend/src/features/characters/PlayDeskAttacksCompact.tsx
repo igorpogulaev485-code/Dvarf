@@ -1255,19 +1255,21 @@ export function PlayDeskAttacksCompact({
             return
           }
           turnEco.spendFeature(group)
-          if (pool && onSpendResource && !isLayOnHands) {
+          if (pool && onSpendResource) {
+            if (isLayOnHands) {
+              onSpendResource(pool.id)
+              return
+            }
             for (let i = 0; i < spendCost; i += 1) {
               onSpendResource(pool.id)
             }
           }
           onToast?.(
-            isLayOnHands
-              ? `${feature.name_ru}: действие · укажи хиты пула (${remaining ?? '—'}/${max ?? '—'})`
-              : `${feature.name_ru}${
-                  pool && remaining != null && max != null
-                    ? ` · ${Math.max(0, remaining - spendCost)}/${max}`
-                    : ''
-                }`,
+            `${feature.name_ru}${
+              pool && remaining != null && max != null
+                ? ` · ${Math.max(0, remaining - spendCost)}/${max}`
+                : ''
+            }`,
           )
         },
       })

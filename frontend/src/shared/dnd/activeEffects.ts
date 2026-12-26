@@ -1674,6 +1674,7 @@ export function buildBuffEffect(input: {
   option?: string | null
   edition?: string | null
   combatInspiration?: boolean | null
+  proficiencyBonus?: number | null
 }): ActiveEffect | null {
   let slug =
     input.slug ||
@@ -1713,6 +1714,7 @@ export function buildBuffEffect(input: {
     option: input.option,
     edition: input.edition,
     combatInspiration: input.combatInspiration,
+    proficiencyBonus: input.proficiencyBonus,
   }
   const spec =
     B01_BUFF_SPECS[slug] ??

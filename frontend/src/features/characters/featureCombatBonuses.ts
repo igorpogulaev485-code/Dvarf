@@ -134,9 +134,7 @@ export function initiativeBonusFromFeatures(input: {
       continue
     }
     if (feature.id === 'aura_of_the_sentinel') {
-      const cha = input.abilities.cha
-      const mod = typeof cha === 'number' ? abilityModifier(cha) : 0
-      bonus += Math.max(1, mod)
+      bonus += Math.max(1, Math.floor(input.proficiencyBonus ?? 0))
       continue
     }
     if (feature.id === 'remarkable_athlete') {

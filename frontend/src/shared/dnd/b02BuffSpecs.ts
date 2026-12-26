@@ -30,6 +30,8 @@ export type BuffBuildContext = {
    * or attack damage on the target.
    */
   combatInspiration?: boolean | null
+  /** Feature buffs (aura of the sentinel initiative = PB). */
+  proficiencyBonus?: number | null
 }
 
 function hours(value: number): EffectDuration {

@@ -28,6 +28,8 @@ export type WeaponPreset = {
   heavy?: boolean
   /** PHB loading — crossbows / firearms; ignored by Crossbow Expert / Gunner. */
   loading?: boolean
+  /** PHB starting-equipment «any martial/simple» pickers only (exclude magic catalog names). */
+  startingPick?: boolean
 }
 
 const PRESETS: WeaponPreset[] = [
@@ -125,6 +127,7 @@ const PRESETS: WeaponPreset[] = [
   group: 'martial', aliases: ['longbow'], ranged: true, twoHanded: true, heavy: true },
   {
     labelRu: 'Сверкающий Лунный Лук',
+    startingPick: false,
     damage: '1к8+1к6',
     damageType: 'колющий + излучение',
     ability: 'dex',
@@ -140,6 +143,7 @@ const PRESETS: WeaponPreset[] = [
   },
   {
     labelRu: 'Лук пожара',
+    startingPick: false,
     damage: '1к8+1к6',
     damageType: 'колющий + огонь',
     ability: 'dex',
@@ -149,6 +153,7 @@ const PRESETS: WeaponPreset[] = [
   },
   {
     labelRu: 'Лук мелодий',
+    startingPick: false,
     damage: '1к8',
     damageType: 'колющий',
     ability: 'dex',
@@ -158,6 +163,7 @@ const PRESETS: WeaponPreset[] = [
   },
   {
     labelRu: 'Звёздный арбалет',
+    startingPick: false,
     damage: '1к10',
     damageType: 'колющий',
     ability: 'dex',
@@ -167,6 +173,7 @@ const PRESETS: WeaponPreset[] = [
   },
   {
     labelRu: 'Секира кровавой ярости',
+    startingPick: false,
     damage: '1к12',
     damageType: 'рубящий',
     ability: 'str',
@@ -175,6 +182,7 @@ const PRESETS: WeaponPreset[] = [
   },
   {
     labelRu: 'Губительный цеп',
+    startingPick: false,
     damage: '1к8',
     damageType: 'дробящий',
     ability: 'str',
@@ -183,6 +191,7 @@ const PRESETS: WeaponPreset[] = [
   },
   {
     labelRu: 'Хватающий кнут',
+    startingPick: false,
     damage: '1к4',
     damageType: 'рубящий',
     ability: 'dex',
@@ -192,6 +201,7 @@ const PRESETS: WeaponPreset[] = [
   },
   {
     labelRu: 'Клинок шута',
+    startingPick: false,
     damage: '1к8',
     damageType: 'рубящий',
     ability: 'str',
@@ -200,6 +210,7 @@ const PRESETS: WeaponPreset[] = [
   },
   {
     labelRu: 'Меч планов',
+    startingPick: false,
     damage: '1к8',
     damageType: 'рубящий',
     ability: 'str',
@@ -208,6 +219,7 @@ const PRESETS: WeaponPreset[] = [
   },
   {
     labelRu: 'Трезубец призыва прилива',
+    startingPick: false,
     damage: '1к6',
     damageType: 'колющий',
     ability: 'str',
@@ -290,13 +302,21 @@ export type WeaponPickGroup =
   | 'simple_melee'
   | 'martial_melee'
 
+function isStartingWeaponPreset(row: WeaponPreset): boolean {
+  return row.startingPick !== false
+}
+
 /** PHB simple / martial lists for class equipment «any … weapon» picks. */
 export function listWeaponPresetsByGroup(group: WeaponPickGroup): WeaponPreset[] {
   if (group === 'simple_melee') {
-    return PRESETS.filter((row) => row.group === 'simple' && !row.ranged)
+    return PRESETS.filter(
+      (row) => row.group === 'simple' && !row.ranged && isStartingWeaponPreset(row),
+    )
   }
   if (group === 'martial_melee') {
-    return PRESETS.filter((row) => row.group === 'martial' && !row.ranged)
+    return PRESETS.filter(
+      (row) => row.group === 'martial' && !row.ranged && isStartingWeaponPreset(row),
+    )
   }
-  return PRESETS.filter((row) => row.group === group)
+  return PRESETS.filter((row) => row.group === group && isStartingWeaponPreset(row))
 }
