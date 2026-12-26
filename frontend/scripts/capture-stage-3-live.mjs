@@ -264,9 +264,6 @@ async function ensureSpellsVisible(page) {
     }
     cast?.scrollIntoView({ block: 'center', inline: 'nearest' })
   })
-  if (width === 1024) {
-    await scrollDeskHotRowsToEnd(page)
-  }
   await page.waitForTimeout(400)
 }
 
@@ -276,30 +273,62 @@ async function shot(page, name) {
   console.log('wrote', path)
 }
 
-/** 1024 desk: end of skill/resource strips must show full labels (Медицина, Проблеск…). */
-async function scrollDeskHotRowsToEnd(page) {
+/** 1440 desk: resource strip end (Проблеск…). */
+async function scrollDeskResourceRowsToEnd(page) {
   await page.evaluate(() => {
-    const roots = document.querySelectorAll('[data-v2-sheet] .play-desk__hot-wrap .play-desk__hot')
-    roots.forEach((el) => {
-      if (el.classList.contains('play-desk__hot--skills')) return
-      el.scrollLeft = el.scrollWidth
-    })
+    document
+      .querySelectorAll('[data-v2-sheet] .play-desk__hot-wrap .play-desk__hot')
+      .forEach((el) => {
+        if (el.classList.contains('play-desk__hot--skills')) return
+        el.scrollLeft = el.scrollWidth
+      })
   })
   await page.waitForTimeout(250)
 }
 
-async function scrollPhoneSkillRowsToStart(page, label) {
-  if (label !== '390') return
+async function scrollDeskResourceRowsToStart(page) {
   await page.evaluate(() => {
     document
       .querySelectorAll(
-        '[data-v2-sheet] .play-desk__hot-wrap .play-desk__hot, [data-v2-sheet] .play-desk__hot--skills',
+        '[data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot',
       )
       .forEach((el) => {
-        el.scrollLeft = 0
+        if (el.classList.contains('play-desk__hot--skills')) return
+        if (el instanceof HTMLElement) el.scrollLeft = 0
       })
   })
-  await page.waitForTimeout(200)
+  await page.waitForTimeout(250)
+}
+
+/** 1024 combat: last skill chip (Медицина) fully on screen. */
+async function scrollDeskSkillRowToEnd(page) {
+  await page.evaluate(() => {
+    document
+      .querySelectorAll(
+        '[data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot--skills',
+      )
+      .forEach((el) => {
+        if (el instanceof HTMLElement) el.scrollLeft = el.scrollWidth
+      })
+  })
+  await page.waitForTimeout(250)
+}
+
+async function scrollPhoneHotRowsToStart(page, label) {
+  if (label !== '390') return
+  for (let pass = 0; pass < 6; pass++) {
+    await page.evaluate(() => {
+      document
+        .querySelectorAll(
+          '[data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot',
+        )
+        .forEach((el) => {
+          if (!(el instanceof HTMLElement)) return
+          el.scrollLeft = 0
+        })
+    })
+    await page.waitForTimeout(150)
+  }
 }
 
 async function ensureDeskMagicOpen(page) {
@@ -337,19 +366,27 @@ async function main() {
         if (label === '1440' || label === '1024') {
           await page.waitForSelector('.v2-shell--desk .ui-sidebar--rail', { timeout: 8000 })
         }
+        if (label === '1440') {
+          await ensureDeskMagicOpen(page)
+          await scrollDeskResourceRowsToEnd(page)
+        }
         if (label === '1024') {
           await ensureDeskMagicOpen(page)
-          await scrollDeskHotRowsToEnd(page)
+          await scrollDeskResourceRowsToStart(page)
+          await scrollDeskSkillRowToEnd(page)
         }
         if (label === '390') {
-          await scrollPhoneSkillRowsToStart(page, label)
+          await scrollPhoneHotRowsToStart(page, label)
         }
         await shot(page, `live-v2-${edition}-combat-${label}-${tag}`)
         await setScene(page, 'Исслед')
-        await page.waitForTimeout(450)
-        await scrollPhoneSkillRowsToStart(page, label)
-        await page.waitForTimeout(250)
-        await scrollPhoneSkillRowsToStart(page, label)
+        await page.waitForTimeout(500)
+        await page
+          .waitForSelector('[data-v2-sheet] .play-desk__hot--skills .play-desk__hot-item', {
+            timeout: 8000,
+          })
+          .catch(() => {})
+        await scrollPhoneHotRowsToStart(page, label)
         await shot(page, `live-v2-${edition}-inventory-${label}-${tag}`)
         await setScene(page, 'Черты|Способн')
         await shot(page, `live-v2-${edition}-features-${label}-${tag}`)

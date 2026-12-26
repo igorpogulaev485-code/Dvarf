@@ -362,16 +362,32 @@ html[data-v2] [data-v2-sheet] .play-desk__hot-wrap .play-desk__hot {
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {
-  html[data-v2] [data-v2-sheet] .play-desk__hot--skills .play-desk__hot-item {
-    min-width: max-content;
+  html[data-v2] [data-v2-sheet] .play-desk__hot--skills .play-desk__hot-item,
+  html[data-v2] [data-v2-sheet] .play-desk__hot--skills .play-desk__hot-item--btn {
+    min-width: max-content !important;
+    width: max-content !important;
     white-space: nowrap;
     flex: 0 0 auto;
+    overflow: visible !important;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk__hot--skills .play-desk__hot-item--btn span {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    max-width: none !important;
   }
 
   html[data-v2] [data-v2-sheet] .play-desk__hot-item--wide {
     min-width: max-content !important;
     width: max-content !important;
     max-width: none !important;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk-header__vitals .play-desk-vital__label-row {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+    max-width: none;
   }
 }
 
@@ -484,8 +500,8 @@ html[data-v2] .v2-sheet-desk--phone .play-desk__hot--skills-mobile .play-desk__h
 }
 
 html[data-v2] .v2-sheet-desk--phone .play-desk__hot-wrap .play-desk__hot-item,
-html[data-v2] .v2-sheet-desk--phone.play-desk--mobile .play-desk__hot-item,
-html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-item {
+html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-item,
+html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-wrap .play-desk__hot-item {
   flex: 0 0 auto !important;
   min-width: max-content !important;
   max-width: none !important;
@@ -527,8 +543,131 @@ html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-wrap .pla
   line-clamp: unset !important;
 }
 
-html[data-v2] .v2-sheet-desk--phone.play-desk--mobile .play-desk__hot-wrap .play-desk__hot--skills .play-desk__hot-item--btn {
+html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-wrap .play-desk__hot--skills .play-desk__hot-item--btn {
   min-width: max-content !important;
   width: max-content !important;
   max-width: none !important;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot-wrap .play-desk__hot-item--res,
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot-wrap .play-desk__hot-item--res-compact {
+  min-width: max-content !important;
+  width: max-content !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot-item--res .play-desk__hot-res-head {
+  min-width: max-content;
+  overflow: visible;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-res-name {
+  display: inline !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  -webkit-box-orient: unset !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-wrap .play-desk__hot-item--res,
+html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-wrap .play-desk__hot-item--res-compact {
+  min-width: max-content !important;
+  width: max-content !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-item--res .play-desk__hot-res-head {
+  min-width: max-content;
+  overflow: visible;
+}
+
+html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot-wrap .play-desk__hot--skills .play-desk__hot-item--btn span,
+html[data-v2] .v2-sheet-desk--phone .play-desk--mobile .play-desk__hot--skills .play-desk__hot-item--btn span {
+  display: inline !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  max-width: none !important;
+}
+
+/* Phone stage: hot bar + skill strip live outside .play-desk--mobile (v2-sheet-desk__stage). */
+html[data-v2] .v2-sheet-desk--phone[data-v2-sheet] .v2-sheet-desk__stage .play-desk__hot-item,
+html[data-v2] .v2-sheet-desk--phone[data-v2-sheet] .v2-sheet-desk__stage .play-desk__hot-item--btn,
+html[data-v2] .v2-sheet-desk--phone[data-v2-sheet] .v2-sheet-desk__stage .play-desk__hot-item--res,
+html[data-v2] .v2-sheet-desk--phone[data-v2-sheet] .v2-sheet-desk__stage .play-desk__hot-item--res-compact {
+  flex: 0 0 auto !important;
+  min-width: max-content !important;
+  width: max-content !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+html[data-v2] .v2-sheet-desk--phone[data-v2-sheet] .v2-sheet-desk__stage .play-desk__hot-res-name {
+  display: inline !important;
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  -webkit-box-orient: unset !important;
+}
+
+html[data-v2] .v2-sheet-desk--phone[data-v2-sheet] .v2-sheet-desk__stage .play-desk__hot-item--res .play-desk__hot-res-head {
+  min-width: max-content;
+  overflow: visible;
+}
+
+html[data-v2] .v2-sheet-desk--phone[data-v2-sheet] .v2-sheet-desk__stage .play-desk__hot--skills .play-desk__hot-item--btn span {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  max-width: none !important;
+}
+
+/* Phone viewport: hot strips (stage + scenes) — beat legacy .play-desk--mobile min-width/ellipsis. */
+@media (max-width: 767px) {
+  html[data-v2] [data-v2-sheet] .play-desk__hot-wrap .play-desk__hot-item,
+  html[data-v2] [data-v2-sheet] .play-desk__hot-wrap .play-desk__hot-item--btn,
+  html[data-v2] [data-v2-sheet] .play-desk__hot-wrap .play-desk__hot-item--res,
+  html[data-v2] [data-v2-sheet] .play-desk__hot-wrap .play-desk__hot-item--res-compact,
+  html[data-v2] [data-v2-sheet] .play-desk__hot--skills .play-desk__hot-item,
+  html[data-v2] [data-v2-sheet] .play-desk__hot--skills .play-desk__hot-item--btn {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+    min-width: max-content !important;
+    width: max-content !important;
+    max-width: none !important;
+    overflow: visible !important;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk__hot-res-name {
+    display: inline !important;
+    max-width: none !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+    -webkit-line-clamp: unset !important;
+    line-clamp: unset !important;
+    -webkit-box-orient: unset !important;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk__hot-item--res .play-desk__hot-res-head {
+    min-width: max-content;
+    overflow: visible;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk__hot--skills .play-desk__hot-item--btn span,
+  html[data-v2] [data-v2-sheet] .play-desk__hot--skills .play-desk__hot-item span {
+    display: inline !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+    max-width: none !important;
+  }
 }
