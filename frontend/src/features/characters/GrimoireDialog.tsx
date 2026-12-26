@@ -94,6 +94,10 @@ import {
   pack04ExtraClassList,
   spellOnWarlockExpandedList,
 } from '../../shared/dnd/pack04SorcererWarlock'
+import {
+  sorcerer2014GrimoireAddBlocked,
+  sorcerer2014GrimoireManualBlocked,
+} from './sorcerer2014Grimoire'
 import { Dialog, Field, Input, Stack, Text } from '../../ui'
 import {
   syncWizardSpellbookWithInventory,
@@ -349,6 +353,16 @@ export function GrimoireDialog({
   const baseShelves: GrimoireShelfSource[] = useMemo(() => {
     const built = buildGrimoireShelfSources(access.profiles)
     return built.map((shelf) => {
+      const enrichSubclass = (row: ClassLevelEntry | undefined): GrimoireShelfSource => {
+        if (!row) return shelf
+        const subclassSlug =
+          shelf.subclassSlug || resolveSubclassSlugFromClassRow(row) || null
+        return subclassSlug ? { ...shelf, subclassSlug } : shelf
+      }
+      if (shelf.slug === 'sorcerer' || shelf.listSlug === 'sorcerer') {
+        const sorcerer = classes.find((row) => /чародей|sorcerer/i.test(row.name))
+        return enrichSubclass(sorcerer)
+      }
       if (shelf.slug !== 'warlock' && shelf.listSlug !== 'warlock') return shelf
       const warlock = classes.find((row) => /колдун|warlock/i.test(row.name))
       if (!warlock) return shelf
@@ -953,6 +967,16 @@ export function GrimoireDialog({
       profiles: access.profiles,
       classFilter: shelfSlug?.trim() || classFilter,
     })
+    if (
+      sorcerer2014GrimoireAddBlocked({
+        edition,
+        classes,
+        acquisitionClassSlug: acquisitionSlugPreview,
+      })
+    ) {
+      onToast?.('Заклинания чародея 2014 — только при повышении уровня на листе')
+      return
+    }
     if (knownHasCatalogIdForSlug(spells.known, entry.id, acquisitionSlugPreview)) {
       onToast?.('Уже есть в списке этого класса')
       return
@@ -1258,10 +1282,15 @@ export function GrimoireDialog({
     return spells.known.find((spell) => spell.catalog_id === catalogId)
   }
 
+  function grimoireCanRemoveSheetSpell(spell: SheetSpell): boolean {
+    if (sorcerer2014GrimoireManualBlocked({ edition, classes, spell })) return false
+    return canRemoveSheetSpell(spell)
+  }
+
   function removeSpell(entry: CatalogEntry) {
     const onSheet = knownSpellForCatalog(entry.id)
     if (!onSheet) return
-    if (!canRemoveSheetSpell(onSheet)) {
+    if (!grimoireCanRemoveSheetSpell(onSheet)) {
       onToast?.('Это заклинание нельзя снять с листа')
       return
     }
@@ -1273,7 +1302,7 @@ export function GrimoireDialog({
   }
 
   function removeCustomSpell(spell: SheetSpell) {
-    if (!canRemoveSheetSpell(spell)) {
+    if (!grimoireCanRemoveSheetSpell(spell)) {
       onToast?.('Это заклинание нельзя снять с листа')
       return
     }
@@ -1683,7 +1712,7 @@ export function GrimoireDialog({
                       >
                         Изменить
                       </button>
-                      {canRemoveSheetSpell(spell) ? (
+                      {grimoireCanRemoveSheetSpell(spell) ? (
                         <button
                           type="button"
                           className="sheet-chip"
@@ -1895,7 +1924,9 @@ export function GrimoireDialog({
                               section.shelf?.slug,
                             )
                             const prepared = Boolean(sheetSpell?.prepared)
-                            const canRemove = sheetSpell ? canRemoveSheetSpell(sheetSpell) : false
+                            const canRemove = sheetSpell
+                              ? grimoireCanRemoveSheetSpell(sheetSpell)
+                              : false
                             const needsPrepareToggle =
                               spell.level > 0 &&
                               (rowMode === 'prepared_list' || rowMode === 'spellbook')

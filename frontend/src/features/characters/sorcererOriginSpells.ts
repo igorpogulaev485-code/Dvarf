@@ -153,9 +153,8 @@ function lunarGrant(
   existing: SheetSpell | undefined,
 ): SheetSpell['grant_cast'] | null {
   if (!row.phase || row.level !== 1 || !phase) return null
-  const unlocked = classLevel >= 6 || row.phase === phase
-  if (!unlocked) return null
-  if (classLevel < 6 && row.phase !== phase) return null
+  if (classLevel < 6) return null
+  if (row.phase !== phase) return null
   return {
     max: 1,
     used: existing?.grant_cast?.used ?? 0,

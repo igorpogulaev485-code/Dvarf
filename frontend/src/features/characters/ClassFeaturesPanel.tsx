@@ -2649,9 +2649,13 @@ function FeatureRow({
   alignmentSlug?: string | null
   alignmentText?: string | null
 }) {
+  const subclassBookBadge =
+    feature.subclassSlug === 'lunar_sorcery' ? 'Тень Королевы Драконов' : null
   const sourceLabel =
     feature.source === 'subclass'
-      ? `${feature.className} · ${feature.subclassName || feature.subclassSlug || 'архетип'}`
+      ? `${feature.className} · ${feature.subclassName || feature.subclassSlug || 'архетип'}${
+          subclassBookBadge ? ` · ${subclassBookBadge}` : ''
+        }`
       : feature.className
   const role = feature.source === 'subclass' ? 'подкласс' : 'класс'
   const roleClass = feature.source === 'subclass' ? 'weapon' : 'armor'

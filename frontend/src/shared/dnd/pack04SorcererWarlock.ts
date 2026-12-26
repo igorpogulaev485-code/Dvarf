@@ -26,6 +26,8 @@ export type OriginSpellRow = {
 
 export const PSIONIC_SORCERY_MIN_LEVEL = 6
 export const EYES_OF_THE_DARK_COST = 2
+export const HOUND_OF_ILL_OMEN_COST = 3
+export const EMPOWERED_HEALING_COST = 1
 export const EYES_OF_THE_DARK_MIN_LEVEL = 3
 export const LUNAR_PHENOMENON_REPEAT_COST = 5
 export const LUNAR_BOONS_MIN_LEVEL = 6
@@ -545,6 +547,8 @@ export function pack04CustomSpendFeature(featureId: string): boolean {
     featureId === 'eyes_of_the_dark' ||
     featureId === 'psionic_sorcery' ||
     featureId === 'lunar_phenomenon' ||
+    featureId === 'empowered_healing' ||
+    featureId === 'hound_of_ill_omen' ||
     featureId === 'eldritch_master' ||
     mysticArcanumLevel(featureId) != null
   )

@@ -159,6 +159,7 @@ import {
   type TextBlock,
 } from '../characters/textBlocks'
 import { readSpells, spellsToSheet, type SpellsState } from '../characters/spells'
+import { syncSorcererOriginSpells } from '../characters/sorcererOriginSpells'
 import { mergeCreatePipelineSpells } from './mergeCreatePipelineSpells'
 import {
   ensureBlankSpellbookInInventory,
@@ -1680,6 +1681,31 @@ export async function applyPipelineToSheet(input: {
     })
     Object.assign(draft, mergeSubclass(draft, synced))
     finalSpells = synced.spells
+  }
+
+  {
+    const subclassSlugByEntryId: Record<string, string | null> = {}
+    for (const grant of draft.subclassGrants ?? []) {
+      subclassSlugByEntryId[grant.classEntryId] = grant.slug
+    }
+    const originSync = syncSorcererOriginSpells({
+      spells: finalSpells,
+      classes: classes.map((row) => ({
+        id: row.id,
+        name: row.name,
+        level: row.level,
+        subclass_name: row.subclass_name ?? '',
+      })),
+      subclassSlugByEntryId,
+      featurePicks,
+      subclassGrants: draft.subclassGrants ?? [],
+    })
+    if (originSync.changed) {
+      finalSpells = originSync.spells
+      featurePicks = originSync.featurePicks
+      draft.spells = originSync.spells
+      draft.subclassGrants = originSync.subclassGrants
+    }
   }
 
   // Wildfire circle spells (TCoE): always-prepared as druid even if grant snapshot was empty.

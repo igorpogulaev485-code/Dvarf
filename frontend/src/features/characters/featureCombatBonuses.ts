@@ -58,6 +58,26 @@ export function initiativeAdvantageFromFeatures(
 }
 
 /** Draconic Resilience feature id — hyphen form is 2024-catalog only. */
+/**
+ * Draconic Bloodline — Dragon Ancestor: double proficiency on Charisma checks
+ * when interacting with dragons (applied to all CHA skill checks while the feature is unlocked).
+ */
+export function dragonAncestorChaCheckBonus(input: {
+  features: FeatureLike[]
+  skillAbility: AbilityKey
+  proficient: boolean
+  proficiencyBonus: number
+  rulesEdition?: string | null
+}): number {
+  if (isRulesEdition2024(input.rulesEdition)) return 0
+  if (input.skillAbility !== 'cha' || !input.proficient) return 0
+  const has = input.features.some(
+    (feature) => normalizeFeatureId(feature.id) === 'dragon_ancestor',
+  )
+  if (!has) return 0
+  return Math.max(0, Math.floor(input.proficiencyBonus))
+}
+
 export function hasDraconicResilienceFeature(
   features: Array<{ id?: string }>,
   rulesEdition?: string | null,

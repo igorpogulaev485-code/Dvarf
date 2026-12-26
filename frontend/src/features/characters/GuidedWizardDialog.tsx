@@ -113,6 +113,8 @@ import {
   parseSpellCatalogData,
   spellAvailableOnClassList,
 } from '../../shared/dnd/spellCatalog'
+import { pack04ExtraClassList } from '../../shared/dnd/pack04SorcererWarlock'
+import { subclassCatalogOptionLabel } from '../../shared/dnd/subclassCatalogLabel'
 import { levelLabel } from '../../shared/dnd/spells'
 import { schoolMatchesSavant } from '../../shared/dnd/wizardSpellbook'
 import { CatalogCombobox } from '../catalog'
@@ -762,6 +764,12 @@ function SpellbookPicksStepBody({
               classes: parsed.classes,
               subclasses: parsed.subclasses,
               classSlug: slug,
+              subclassSlug,
+            }) ||
+            pack04ExtraClassList({
+              catalogClasses: parsed.classes,
+              spellSlug: entry.slug,
+              shelfSlug: slug,
               subclassSlug,
             }),
           )
@@ -1547,6 +1555,7 @@ export function GuidedWizardDialog({
                 value={subclassSelectedName}
                 placeholder="Начни вводить: Клятва мести, Школа воплощения…"
                 commitOnSelect
+                optionLabel={subclassCatalogOptionLabel}
                 filterEntry={subclassCatalogFilter}
                 onChange={(_value, selected) => {
                   if (!selected) return
