@@ -36,6 +36,11 @@ def test_alembic_single_head_is_b14barb01():
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
     assert script.get_heads() == ["b14barb01"]
+    ancestor_ids = {
+        rev.revision for rev in script.walk_revisions(base="base", head="b14barb01")
+    }
+    assert "r18aasiv01" in ancestor_ids
+    assert "b14barb01" in ancestor_ids
 
 
 def test_barbarian_json_rage_unlimited_from_level_20():
