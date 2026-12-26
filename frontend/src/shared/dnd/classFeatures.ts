@@ -99,6 +99,8 @@ export type FeatureResource = {
    * expend per activation. Default 1. Monk Empty Body = 4, etc.
    */
   spend_cost?: number
+  /** Combat hot-bar chip when the pool has no own uses (ki spend features). */
+  show_on_hot?: boolean
   /** If spend pool is empty, pay via linked pool (stock burn or spend die). */
   linked_spend?: {
     pool_id: string
@@ -888,6 +890,7 @@ function parseFeatureResource(resourceRaw: Record<string, unknown> | null): Feat
       typeof resourceRaw.spend_cost === 'number'
         ? Math.max(1, Math.floor(resourceRaw.spend_cost))
         : undefined,
+    show_on_hot: resourceRaw.show_on_hot === true,
     linked_spend:
       linkedRaw && typeof linkedRaw.pool_id === 'string'
         ? {

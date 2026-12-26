@@ -987,16 +987,32 @@ export function useSheetEditorPart3(model: SheetModel) {
       )
     }
     const featPassive = model.featPassiveBonus ?? 0
+    const bardLevelForPassives = model.draft.classes
+      .filter((row) => resolveClassFeatureSlug(row.name) === 'bard')
+      .reduce((sum, row) => sum + Math.max(0, Math.floor(row.level) || 0), 0)
+    const insightState = model.draft.skills.insight
+    const jackInsight =
+      model.rulesEdition !== '2024'
+        ? jackOfAllTradesBonus2014({
+            bardLevel: bardLevelForPassives,
+            proficiencyBonus: model.proficiencyBonus,
+            includesProficiency: Boolean(
+              insightState?.is_proficient || insightState?.is_expertise,
+            ),
+          })
+        : 0
     return {
       perception: passiveScore(modFor('perception')) + featPassive,
       investigation: passiveScore(modFor('investigation')) + featPassive,
-      insight: passiveScore(modFor('insight')),
+      insight: passiveScore(modFor('insight') + jackInsight),
     }
   }, [
     gearAbilities,
     model.draft.skills,
+    model.draft.classes,
     model.proficiencyBonus,
     model.featPassiveBonus,
+    model.rulesEdition,
     model.gearEffects.abilityCheckBonuses,
     model.gearEffects.skillBonuses,
   ])

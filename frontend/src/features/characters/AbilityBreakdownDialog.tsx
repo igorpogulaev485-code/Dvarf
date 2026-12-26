@@ -36,6 +36,8 @@ type AbilityBreakdownDialogProps = {
   onClose: () => void
   /** Item note. The player chooses whether this save is against a spell. */
   saveAdvantageNote?: string
+  /** UC-27: class / feat / feature vs manual save mark. */
+  saveProficiencySource?: string | null
 }
 
 function insertToken(expr: string, token: string, caret: number | null): string {
@@ -62,6 +64,7 @@ export function AbilityBreakdownDialog({
   onModifiersChange,
   onClose,
   saveAdvantageNote = '',
+  saveProficiencySource = null,
 }: AbilityBreakdownDialogProps) {
   const scoreTarget = abilityBonusTarget(ability, 'score')
   const checkTarget = abilityBonusTarget(ability, 'check')
@@ -273,6 +276,11 @@ export function AbilityBreakdownDialog({
             Спас {formatModifier(saveStack.total)}
             {saveHint ? ` · ${saveHint}` : ''}
           </Text>
+          {saveProficiencySource ? (
+            <Text tone="muted" className="ability-breakdown__channel-hint">
+              Источник владения: {saveProficiencySource}
+            </Text>
+          ) : null}
           {saveAdvantageNote ? (
             <Text tone="muted" className="ability-breakdown__channel-hint">
               {saveAdvantageNote}. Применимо — включите преимущество на броске сами.

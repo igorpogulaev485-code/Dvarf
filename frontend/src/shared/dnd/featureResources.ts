@@ -43,6 +43,8 @@ export type DesiredFeatureResource = {
   classLabelRu?: string
   /** PHB rage at 20: the pool does not run out. */
   unlimited?: boolean
+  /** Explicit hot-bar visibility (shortcuts with unlimited). */
+  onHot?: boolean
   /** P24-M02a: regain N uses on short rest while reset stays long (Second Wind). */
   shortRestRegain?: number
 }
@@ -231,6 +233,27 @@ export function desiredResourcesFromFeatures(input: {
     }
 
     const prev = byId.get(id)
+    if (resource.show_on_hot) {
+      const hotId = featureResourceId(
+        classSlug,
+        `hot_${feature.id}`,
+        feature.classEntryId,
+      )
+      if (!byId.has(hotId)) {
+        byId.set(hotId, {
+          id: hotId,
+          name: feature.name_ru,
+          max: 1,
+          unlimited: true,
+          onHot: true,
+          reset: 'short',
+          track: 'spend',
+          classSlug,
+          classLabelRu,
+        })
+      }
+    }
+
     if (prev) {
       byId.set(id, {
         ...prev,
@@ -447,6 +470,7 @@ export function syncFeatureResources(
         track: want.track,
         unlimited: want.unlimited || undefined,
         shortRestRegain: want.shortRestRegain,
+        ...(typeof want.onHot === 'boolean' ? { onHot: want.onHot } : {}),
       }),
     )
   }
@@ -472,6 +496,7 @@ export function syncFeatureResources(
         track: want.track,
         unlimited: want.unlimited || undefined,
         shortRestRegain: want.shortRestRegain,
+        ...(typeof want.onHot === 'boolean' ? { onHot: want.onHot } : {}),
       }),
     )
   }

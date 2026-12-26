@@ -345,3 +345,20 @@ export function multiclassNewClassEligible(input: {
 export function multiclassAlreadyOnSheetReason(className: string): string {
   return `«${className.trim()}» уже на листе — повышай уровень в «Этот класс».`
 }
+
+/** Full gate reason when a typed / picked class fails MC prerequisites (UIS-25). */
+export function multiclassGateReasonForClass(input: {
+  className: string
+  currentClassNames: string[]
+  abilities: AbilityScores
+}): string | null {
+  if (sheetAlreadyHasClassSlug(input.className, input.currentClassNames)) {
+    return multiclassAlreadyOnSheetReason(input.className)
+  }
+  const gate = canTakeMulticlassLevel({
+    newClassName: input.className,
+    currentClassNames: input.currentClassNames,
+    abilities: input.abilities,
+  })
+  return gate.ok ? null : gate.reason
+}

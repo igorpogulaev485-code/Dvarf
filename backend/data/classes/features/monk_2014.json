@@ -400,7 +400,8 @@
         "pool_id": "ki",
         "pool_name_ru": "Ци",
         "track": "spend",
-        "spend_cost": 4
+        "spend_cost": 4,
+        "show_on_hot": true
       }
     },
     {
@@ -527,6 +528,7 @@
           "pool_id": "quivering_palm",
           "pool_name_ru": "Дрожащая ладонь",
           "track": "spend",
+          "show_on_hot": true,
           "linked_spend": {
             "pool_id": "ki",
             "label_ru": "3 ци → вибрация; действием завершить",

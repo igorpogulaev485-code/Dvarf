@@ -4,6 +4,7 @@
 
 import type { CastEffectSpell } from './spellCatalog'
 import { discipleOfLifeBonus2024 } from './cleric2024Features'
+import { spellSaveDc } from './spells'
 
 export const DISCIPLE_OF_LIFE_FEATURE_ID_2014 = 'disciple_of_life'
 
@@ -52,4 +53,39 @@ export function discipleOfLifeBonusForCast2014(input: {
   if (!has) return 0
   if (!isDiscipleOfLifeHealingSpell2014(input.spell, input.slotLevel)) return 0
   return discipleOfLifeBonus2014(input.slotLevel)
+}
+
+/** Numeric outcomes on cleric domain cards (UCL-35). */
+export function cleric2014CardOutcomeRu(input: {
+  featureId: string
+  clericLevel: number
+  wisScore: number
+  proficiencyBonus: number
+}): string | null {
+  const lv = Math.max(1, Math.floor(input.clericLevel) || 1)
+  const wisMod = Math.floor((Math.max(1, Math.floor(input.wisScore) || 10) - 10) / 2)
+  const pb = Math.max(2, Math.floor(input.proficiencyBonus) || 2)
+  switch (input.featureId) {
+    case 'cd_touch_of_death':
+      return `Урон: 5 + ${lv * 2} некротического`
+    case 'balsam_of_peace':
+      return `Исцеление: ${pb}к${8 + wisMod} (макс. ${pb * (8 + wisMod)})`
+    case 'stormborn':
+    case 'storm_born':
+      return `Полёт: ${lv * 5} фт.`
+    case 'potent_spellcasting_knowledge':
+    case 'potent_spellcasting_light':
+    case 'potent_spellcasting_arcana':
+    case 'potent_spellcasting_grave':
+    case 'potent_spellcasting_peace':
+      return `Доп. урон заговора: +${wisMod}`
+    case 'disciple_of_life':
+      return `Доп. лечение: 2 + ур. ячейки`
+    case 'steps_of_night':
+      return `Использований: ${pb} / прод. отдых`
+    case 'cd_improved_duplicity':
+      return `Сл заклинаний: ${spellSaveDc(wisMod, pb)}`
+    default:
+      return null
+  }
 }

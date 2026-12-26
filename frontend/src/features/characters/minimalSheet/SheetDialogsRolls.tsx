@@ -2,6 +2,7 @@
 import type { SheetModel } from './sheetModel'
 import { applyConcentrationChangeToCompanions } from '../spellCompanions'
 import { AbilityBreakdownDialog } from '../AbilityBreakdownDialog'
+import { saveProficiencySourceLabelRu } from '../../../shared/dnd/featureSaveProficiency'
 import { AcBreakdownDialog } from '../AcBreakdownDialog'
 import { TempHpReplaceDialog } from '../TempHpReplaceDialog'
 import { InitiativeBreakdownDialog } from '../InitiativeBreakdownDialog'
@@ -962,6 +963,19 @@ export function SheetDialogsRolls({ model }: { model: SheetModel }) {
           model.gearEffects.saveAdvantages,
           model.raceSaveAdvantageNotes ?? [],
         )}
+        saveProficiencySource={
+          model.abilityBreakdownKey
+            ? saveProficiencySourceLabelRu({
+                ability: model.abilityBreakdownKey,
+                classes: model.draft.classes,
+                features: model.unlockedFeatures ?? [],
+                featGrants: model.draft.featGrants ?? [],
+                proficient: Boolean(
+                  model.draft.saves[model.abilityBreakdownKey],
+                ),
+              })
+            : null
+        }
       />
 
       <InitiativeBreakdownDialog

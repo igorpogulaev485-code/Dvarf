@@ -67,6 +67,8 @@ import {
   resolveUnarmoredDefenseCandidates2014,
   unarmoredDefenseInactiveNote,
 } from '../../shared/dnd/monk2014Features'
+import { cleric2014CardOutcomeRu } from '../../shared/dnd/cleric2014Features'
+import { barbarian2014CardOutcomeRu } from '../../shared/dnd/barbarian2014Features'
 import { monk2014UseFeatureId } from '../../shared/dnd/monk2014UseFeatures'
 import { equippedArmorPieces } from './inventory'
 import { featureChoiceOptionLabel } from '../../shared/dnd/featureChoiceOptionLabel'
@@ -929,6 +931,7 @@ function FeatureResourceControls({
         <SlotPips
           max={shownPool.max}
           used={shownPool.used}
+          fillMode="available"
           label={
             mirrorLinked && linkedPool
               ? `${linkedPool.name}: ${shownLeft}/${linkedPool.max}`
@@ -1739,6 +1742,22 @@ function FeatureChoiceControls({
           </Text>
         ) : null,
       )}
+      {choice.options_from === 'sorcerer_metamagic'
+        ? visibleOptions
+            .filter((id) => !selectedList.includes(id))
+            .map((id) => {
+              const row = metamagicById(id)
+              if (!row) return null
+              const tce =
+                showTceBadge && isTceMetamagic(id) ? ` · ${TCE_OPTIONAL_BADGE_RU}` : ''
+              return (
+                <Text key={id} tone="muted">
+                  {row.nameRu}
+                  {tce}: {row.costRu} очк. — {row.summaryRu}
+                </Text>
+              )
+            })
+        : null}
       {choice?.options_from === 'warlock_invocations'
         ? selectedList.map((id) => {
             const inv = invocationById(id)
@@ -2860,6 +2879,22 @@ function FeatureRow({
           wisScore: wisdomScore ?? 10,
         })
       : null
+  const clericOutcomeLine =
+    edition === '2014' && classSlug === 'cleric'
+      ? cleric2014CardOutcomeRu({
+          featureId: feature.id,
+          clericLevel: feature.classLevel,
+          wisScore: wisdomScore ?? 10,
+          proficiencyBonus: proficiencyBonusForTotalLevel(characterLevel),
+        })
+      : null
+  const barbarianOutcomeLine =
+    edition === '2014' && classSlug === 'barbarian'
+      ? barbarian2014CardOutcomeRu({
+          featureId: feature.id,
+          barbarianLevel: feature.classLevel,
+        })
+      : null
 
   const unarmoredDefenseInactive =
     edition === '2014' &&
@@ -2923,12 +2958,29 @@ function FeatureRow({
     metaExtra = 'не выбрано'
   } else if (feature.resource?.track === 'stock' && pool) {
     metaExtra = `${stockCurrent(pool)}/${pool.max}`
-  } else if (feature.resourceUses != null) {
-    metaExtra = pool
-      ? `${spendRemaining(pool)}/${pool.max}`
-      : `${feature.resourceUses}×`
+  } else if (feature.resourceUses != null || feature.resource?.linked_spend) {
+    const linkedId = feature.resource?.linked_spend?.pool_id
+    const linkedPool =
+      linkedId && feature.resource
+        ? findFeatureResource(resources, classSlug, linkedId, feature.classEntryId)
+        : null
+    const displayPool =
+      pool && pool.max > 0
+        ? pool
+        : linkedPool && linkedPool.max > 0
+          ? linkedPool
+          : pool ?? linkedPool
+    metaExtra = displayPool
+      ? `${spendRemaining(displayPool)}/${displayPool.max}`
+      : feature.resourceUses != null
+        ? `${feature.resourceUses}×`
+        : ''
   } else if (feature.save_bonus_self) {
     metaExtra = feature.save_bonus_self.label_ru
+  } else if (clericOutcomeLine) {
+    metaExtra = clericOutcomeLine
+  } else if (barbarianOutcomeLine) {
+    metaExtra = barbarianOutcomeLine
   } else if (monkOutcomeLine) {
     metaExtra = monkOutcomeLine
   } else if (monkKiSaveLine) {
@@ -4038,6 +4090,8 @@ export function ClassFeaturesPanel({
     return map
   }, [byClass])
 
+  const searchActive = Boolean(search.trim())
+
   const visibleFeatures = useMemo(() => {
     const q = search.trim().toLowerCase()
     return features.filter((feature) => {
@@ -4092,6 +4146,7 @@ export function ClassFeaturesPanel({
   }, [raceTraitCards, raceTraitsText, darkvision, raceSlug, namedFeats])
 
   const showRace =
+    !searchActive &&
     (darkvision > 0 ||
       resolvedRaceTraits.length > 0 ||
       Boolean(defenseSummary) ||
@@ -4100,8 +4155,10 @@ export function ClassFeaturesPanel({
       Boolean(raceChoicePrompt)) &&
     (filter === 'all' || filter === 'passive')
   const showBackground =
-    Boolean(backgroundFeature) && (filter === 'all' || filter === 'passive')
-  const showFeats = filter === 'all'
+    !searchActive &&
+    Boolean(backgroundFeature) &&
+    (filter === 'all' || filter === 'passive')
+  const showFeats = filter === 'all' && !searchActive
   const showCustom = filter === 'all' || filter === 'custom'
 
   const filterCounts = useMemo(() => {
@@ -4537,10 +4594,20 @@ export function ClassFeaturesPanel({
                         >
                           <b className="feature-card__name">История повышений характеристик</b>
                           <span className="inventory-role inventory-role--armor">Увел. характеристик</span>
+                          {asiPending > 0 ? (
+                            <span
+                              className="ui-chip feature-card__need-choice-chip"
+                              aria-label="отложенное увеличение характеристик"
+                            >
+                              <span className="ui-chip__label">
+                                отложено: {asiPending}
+                              </span>
+                            </span>
+                          ) : null}
                           <span className="inventory-card__glance-spacer" aria-hidden />
                           <span className="feature-card__preview">
                             {asiRows.length} запис.
-                            {asiPending > 0 ? ` · нужно настроить: ${asiPending}` : ''}
+                            {asiPending > 0 ? ` · нажмите «показать»` : ''}
                             {asiOpenByClass.has(group.classEntryId)
                               ? ' · свернуть'
                               : ' · показать'}

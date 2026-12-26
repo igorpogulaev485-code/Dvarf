@@ -4,7 +4,11 @@
  */
 
 import { classGrantDefFromName } from './classGrants'
-import type { AbilityScoreKey, UnlockedFeature } from './classFeatures'
+import {
+  resolveClassFeatureSlug,
+  type AbilityScoreKey,
+  type UnlockedFeature,
+} from './classFeatures'
 import type { AppliedFeatGrant } from './featGrants'
 
 const ALL_SAVES: AbilityScoreKey[] = ['str', 'dex', 'con', 'int', 'wis', 'cha']
@@ -76,4 +80,40 @@ export function applyFeatureSaveProficiencies<
     }
   }
   return changed ? next : saves
+}
+
+/** UC-27: explain automatic vs manual save proficiency on the ability dialog. */
+export function saveProficiencySourceLabelRu(input: {
+  ability: AbilityScoreKey
+  classes: Array<{ name: string }>
+  features: UnlockedFeature[]
+  featGrants?: Array<Pick<AppliedFeatGrant, 'nameRu' | 'applied'>>
+  proficient: boolean
+}): string | null {
+  if (!input.proficient) return null
+  const sources: string[] = []
+  for (const row of input.classes) {
+    const grant = classGrantDefFromName(row.name)
+    if (grant?.start.saves.includes(input.ability)) {
+      sources.push(`${row.name.trim() || grant.labelRu} (класс)`)
+    }
+  }
+  for (const feat of input.featGrants ?? []) {
+    if (feat.applied.savingThrows.includes(input.ability)) {
+      sources.push(`${feat.nameRu} (черта)`)
+    }
+  }
+  for (const feature of input.features) {
+    const grant = feature.save_proficiency
+    if (!grant) continue
+    const applies =
+      grant === 'all' ||
+      (Array.isArray(grant) && grant.includes(input.ability))
+    if (!applies) continue
+    const slug = feature.className ? resolveClassFeatureSlug(feature.className) : null
+    const label = feature.name_ru.trim() || slug || 'умение'
+    sources.push(`${label} (умение)`)
+  }
+  if (sources.length) return sources.join(' · ')
+  return 'Отмечено вручную на листе'
 }
