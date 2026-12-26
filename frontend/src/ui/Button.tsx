@@ -10,6 +10,8 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: ButtonSize
   /** Dock to the trailing edge of a card/row (matches --radius-card). */
   edge?: ButtonEdge
+  /** Square icon button — Figma «Button icon». */
+  icon?: boolean
 }
 
 export function Button({
@@ -17,16 +19,18 @@ export function Button({
   variant = 'primary',
   size = 'md',
   edge,
+  icon = false,
   className = '',
   type = 'button',
   ...props
 }: ButtonProps) {
   const sizeClass = size === 'md' ? '' : `ui-button--${size}`
   const edgeClass = edge === 'end' ? 'ui-button--edge-end' : ''
+  const iconClass = icon ? 'ui-button--icon' : ''
   return (
     <button
       type={type}
-      className={`ui-button ui-button--${variant} ${sizeClass} ${edgeClass} ${className}`.trim()}
+      className={`ui-button ui-button--${variant} ${sizeClass} ${edgeClass} ${iconClass} ${className}`.trim()}
       {...props}
     >
       {children}

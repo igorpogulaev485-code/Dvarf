@@ -624,3 +624,19 @@ LOCK-доски §2b–2l не переписываем; меняется пор
 - Не кодить UI «в обход» досок, если паттерн новый.
 - Не возвращать purple-glow / default Inter-only / плоский white dashboard без пергамента.
 - Не создавать альтернативный / упрощённый «лист персонажа» или fake Play Desk для демо (§2r).
+
+---
+
+## 8. КриD20 v2 · Этап 1 (фундамент, не прод-оболочка)
+
+Пока прод-страницы живут на Wave A/B. Каркас v2 включается атрибутом `html[data-v2]`.
+
+| Слой | Где |
+|------|-----|
+| Токены L3/I2, swatch/*, classic/* | `frontend/src/styles/32-v2-foundations.css` |
+| Подложки + DiceFab эталон | `frontend/src/styles/33-v2-approved.css`, плитки `frontend/public/v2/bg/` |
+| Атомы кита v2 | `frontend/src/ui/{Brand,HelpButton,UserChip,LobbyAvatar,AppearanceBgSwatch,AppearanceAccentSwatch,Sidebar,TabBar,PageHeader,FabCreate}.tsx` |
+| AppShell | `frontend/src/features/v2shell/AppShell.tsx` |
+| Витрина | `/dev/v2-kit` (только DEV) |
+
+Брейкпоинты: ≥1440 sidebar 260 · 1024–1439 rail 72 · ≤1023 без сайдбара, TabBar + к20 по центру · 768 две колонки · 390 одна.
