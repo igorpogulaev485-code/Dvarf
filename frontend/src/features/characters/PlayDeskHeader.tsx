@@ -177,6 +177,8 @@ type PlayDeskHeaderProps = {
   onCoinPadOpenChange?: (open: boolean) => void
   /** Absolute beginner: «?» next to key numbers (КД, хиты, БМ…). */
   showValueTips?: boolean
+  /** v2 sheet: full «Вдохновение» on header chip (no Г./Вдохн.). */
+  useFullVitalLabels?: boolean
   /** B-08: Stone's Endurance reduction amount (rolled 1d12+Con). */
   stonesEnduranceReduction?: number | null
   /** B-08: Hadozee Dodge reduction amount (1d6+level). */
@@ -281,6 +283,7 @@ export function PlayDeskHeader({
   coinPadOpen: coinPadOpenProp,
   onCoinPadOpenChange,
   showValueTips = false,
+  useFullVitalLabels = false,
   needsSetupItems: _needsSetupItems = [],
   onNeedsSetupSelect: _onNeedsSetupSelect,
 }: PlayDeskHeaderProps) {
@@ -824,7 +827,11 @@ export function PlayDeskHeader({
             >
               <IconSpark className="play-desk-header__chip-icon" />
               <span className="play-desk-vital__label-row">
-                {editionLabel === '2024' ? 'Г.вдохн.' : 'Вдохн.'}
+                {useFullVitalLabels
+                  ? 'Вдохновение'
+                  : editionLabel === '2024'
+                    ? 'Г.вдохн.'
+                    : 'Вдохн.'}
               </span>
               <b>{inspiration ? 'да' : '—'}</b>
               {showValueTips ? <HoverTipCard tip={VITAL_TIPS.inspiration} /> : null}

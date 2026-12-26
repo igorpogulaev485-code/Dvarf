@@ -58,6 +58,7 @@ import {
   type SpellsState,
 } from './spells'
 import { IconCast, IconConcentration, IconRitual, IconSpellBook, IconWizardHat } from './spellIcons'
+import { sheetCompactRowClass } from '../../ui/sheet'
 import type { FormulaVars } from '../../shared/dnd/formulas'
 import {
   SPELLCASTING_ABILITY_LABELS,
@@ -150,6 +151,7 @@ type PlayDeskSpellsCompactProps = {
   onConcentrateSpell?: (spell: SheetSpell) => void
   ritualBookLabel?: string | null
   onOpenRitualBook?: () => void
+  kitRows?: boolean
 }
 
 function isRitualFromBook(
@@ -200,6 +202,7 @@ export function PlayDeskSpellsCompact({
   onConcentrateSpell,
   ritualBookLabel = null,
   onOpenRitualBook,
+  kitRows = false,
 }: PlayDeskSpellsCompactProps) {
   const [prepareOpen, setPrepareOpen] = useState(false)
   const [detailSpell, setDetailSpell] = useState<SheetSpell | null>(null)
@@ -820,6 +823,7 @@ export function PlayDeskSpellsCompact({
                               [spell.id]: !prev[spell.id],
                             }))
                           }
+                          kitRows={kitRows}
                           onCast={() => {
                             if (onCastSpell) {
                               onCastSpell(spell)
@@ -1148,6 +1152,7 @@ function SpellRow({
   showClassChip,
   metaOpen,
   onToggleMeta,
+  kitRows = false,
   potentSpellcastingBonus = 0,
   potentSpellcastingClass = 'cleric',
   potentSpellcastingRangeBonusFt = 0,
@@ -1178,6 +1183,7 @@ function SpellRow({
   showClassChip: boolean
   metaOpen: boolean
   onToggleMeta: () => void
+  kitRows?: boolean
 }) {
   const levelText = spell.item_cast
     ? spell.item_cast.chargePerLevel
@@ -1269,11 +1275,14 @@ function SpellRow({
   return (
     <div
       key={`${spell.id}:${damage || '—'}`}
-      className={`play-desk-compact__row is-spell is-spell-line${
-        activeConcentration ? ' is-conc-active' : ''
-      }${granted ? ' is-granted' : ''}${hasCast ? ' has-cast' : ''}${
-        ritualFromBook ? ' is-ritual-unprepared' : ''
-      }${metaOpen ? ' is-meta-open' : ''}`}
+      className={sheetCompactRowClass(
+        kitRows,
+        `play-desk-compact__row is-spell is-spell-line${
+          activeConcentration ? ' is-conc-active' : ''
+        }${granted ? ' is-granted' : ''}${hasCast ? ' has-cast' : ''}${
+          ritualFromBook ? ' is-ritual-unprepared' : ''
+        }${metaOpen ? ' is-meta-open' : ''}`,
+      )}
       role="button"
       tabIndex={0}
       aria-expanded={metaOpen}

@@ -12,7 +12,9 @@ type TabBarProps = {
   diceOpen?: boolean
   cabinetInitials?: string
   onNavigate: (id: TabBarNavId) => void
-  onDice: () => void
+  onDice?: () => void
+  /** На листе к20 — журнал DiceRollerHost, не дублируем в TabBar. */
+  hideDice?: boolean
 }
 
 /** Нижняя панель 64 px с к20 по центру. */
@@ -23,6 +25,7 @@ export function TabBar({
   cabinetInitials = 'И',
   onNavigate,
   onDice,
+  hideDice = false,
 }: TabBarProps) {
   return (
     <nav
@@ -41,15 +44,19 @@ export function TabBar({
         active={active === 'lobbies'}
         onClick={() => onNavigate('lobbies')}
       />
-      <button
-        type="button"
-        className={`tab-fab${diceOpen ? ' is-on' : ''}`}
-        aria-label="к20"
-        aria-pressed={diceOpen}
-        onClick={onDice}
-      >
-        <K20Glyph />
-      </button>
+      {hideDice ? (
+        <span className="tab-fab tab-fab--placeholder" aria-hidden="true" />
+      ) : (
+        <button
+          type="button"
+          className={`tab-fab${diceOpen ? ' is-on' : ''}`}
+          aria-label="к20"
+          aria-pressed={diceOpen}
+          onClick={() => onDice?.()}
+        >
+          <K20Glyph />
+        </button>
+      )}
       <TabItem
         label="Кабинет"
         kind="avatar"

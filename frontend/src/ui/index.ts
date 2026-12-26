@@ -4,6 +4,10 @@ export { Brand } from './Brand'
 export { HelpButton } from './HelpButton'
 export { UserChip } from './UserChip'
 export { LobbyAvatar } from './LobbyAvatar'
+export { ClassArt, resolveClassSymbolId } from './ClassArt'
+export { ClassArtDefs } from './ClassArtDefs'
+export { CharacterTile } from './CharacterTile'
+export type { CharacterTileSize } from './CharacterTile'
 export { AppearanceBgSwatch, LIGHT_BG_SWATCHES, DARK_BG_SWATCHES } from './AppearanceBgSwatch'
 export type { AppearanceBgId } from './AppearanceBgSwatch'
 export { AppearanceAccentSwatch, ACCENT_SWATCHES } from './AppearanceAccentSwatch'
@@ -29,6 +33,12 @@ export {
 export type { PaginationProps, PaginationPageSize } from './Pagination'
 export { MetricGrid } from './MetricGrid'
 export { StatTile } from './StatTile'
+export {
+  AbilityStatTile,
+  SheetListRow,
+  SheetSceneChip,
+  SheetVitalsGrid,
+} from './sheet'
 export { CodeBlock } from './CodeBlock'
 export type { CodeBlockOverflow } from './CodeBlock'
 export { Chip } from './Chip'

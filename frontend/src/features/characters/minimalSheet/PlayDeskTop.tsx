@@ -495,6 +495,7 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
             alignment={alignmentLabel}
             alignmentHint={alignmentHint}
             rulesEdition={model.baseCharacter.rules_edition}
+            useFullVitalLabels={model.isV2Sheet}
             level={model.characterLevel}
             experience={model.draft.identity.experience}
             progressionMode={

@@ -381,6 +381,28 @@
   gap: 6px;
 }
 
+.ui-sidebar__width-toggle {
+  margin-top: auto;
+  margin-bottom: 12px;
+  align-self: center;
+  width: 40px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--card-solid, var(--card)));
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.ui-sidebar__width-toggle:hover {
+  background: color-mix(in srgb, var(--accent-soft) 70%, var(--card-solid, var(--card)));
+}
+.ui-sidebar--rail .ui-sidebar__width-toggle {
+  width: 44px;
+}
+
 .ui-tabbar {
   position: fixed;
   left: 0;

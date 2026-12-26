@@ -36,6 +36,9 @@ import {
   type ToastPayload,
 } from '../ui'
 import { forceReleaseBodyScrollLock } from '../ui/bodyScrollLock'
+import { isV2Enabled } from '../features/v2shell/v2Flag'
+import { V2SheetShell } from '../features/v2shell/V2SheetShell'
+import { V2SheetChromeActions } from '../features/v2shell/V2SheetChromeActions'
 
 type LocationState = {
   toast?: string
@@ -288,9 +291,16 @@ export function CharacterDetailPage() {
   const classicSheetLabel =
     character?.rules_edition === '2024' ? 'Классический лист 2024' : 'Классический лист 2014'
 
-  return (
-    <main className="page page--app">
-      <Stack gap={4} className="sheet-play-stack">
+  const v2 = isV2Enabled()
+  const [sheetDiceOpen, setSheetDiceOpen] = useState(false)
+  const editionSubtitle = character
+    ? `Редакция ${character.rules_edition === '2024' ? '2024' : '2014'}`
+    : undefined
+  const sheetTitle = character?.name ?? 'Лист персонажа'
+
+  const sheetBody = (
+      <Stack gap={4} className={`sheet-play-stack${v2 ? ' sheet-play-stack--v2' : ''}`}>
+        {v2 ? null : (
         <div className="sheet-topbar sheet-topbar--play">
           <Link className="back-link" to="/characters">
             ← К списку
@@ -363,6 +373,15 @@ export function CharacterDetailPage() {
             </div>
           ) : null}
         </div>
+        )}
+
+        {v2 && character ? (
+          <V2SheetChromeActions
+            classicLabel={classicSheetLabel}
+            onClassic={() => navigate(`/characters/${character.id}/classic`)}
+            onLobby={() => setLobbyOpen(true)}
+          />
+        ) : null}
 
         {loading ? <Text tone="muted">Открываем лист...</Text> : null}
         {error ? <Text tone="danger">{error}</Text> : null}
@@ -418,11 +437,30 @@ export function CharacterDetailPage() {
           />
         ) : null}
       </Stack>
+  )
+
+  return (
+    <>
+      {v2 ? (
+        <V2SheetShell
+          title={sheetTitle}
+          subtitle={editionSubtitle}
+          diceOpen={sheetDiceOpen}
+          onDice={() => setSheetDiceOpen((value) => !value)}
+        >
+          {sheetBody}
+        </V2SheetShell>
+      ) : (
+        <main className="page page--app">{sheetBody}</main>
+      )}
 
       {character && !loading ? (
         <DiceRollerHost
           characterId={character.id}
           openSessionId={character.open_session_id}
+          open={v2 ? sheetDiceOpen : undefined}
+          onOpenChange={v2 ? setSheetDiceOpen : undefined}
+          hideMobileFab={v2}
         />
       ) : null}
 
@@ -483,16 +521,18 @@ export function CharacterDetailPage() {
         }
         onDone={() => onboarding.markEdition2024DiffDone()}
       />
-      <HelpDrawer
-        open={helpOpen}
-        onClose={() => setHelpOpen(false)}
-        onRestartTips={() => {
-          setWelcomeSessionHide(false)
-          onboarding.restartTips()
-          onboarding.markHelpOpened()
-          setTourArmed(true)
-        }}
-      />
+      {!v2 ? (
+        <HelpDrawer
+          open={helpOpen}
+          onClose={() => setHelpOpen(false)}
+          onRestartTips={() => {
+            setWelcomeSessionHide(false)
+            onboarding.restartTips()
+            onboarding.markHelpOpened()
+            setTourArmed(true)
+          }}
+        />
+      ) : null}
 
       <Dialog
         open={lobbyOpen}
@@ -603,6 +643,6 @@ export function CharacterDetailPage() {
         }
         onClose={closeToast}
       />
-    </main>
+    </>
   )
 }

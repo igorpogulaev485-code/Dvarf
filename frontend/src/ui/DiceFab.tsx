@@ -18,19 +18,22 @@ export const DiceFab = forwardRef(function DiceFab(
     liftForMobileNav = false,
     className = '',
     type = 'button',
-    'aria-label': ariaLabel = 'Бросок кубиков',
+    'aria-label': ariaLabel,
     ...props
   }: DiceFabProps,
   ref: ForwardedRef<HTMLButtonElement>,
 ) {
   const activeClass = active ? ' is-on' : ''
   const liftClass = liftForMobileNav ? ' ui-dice-fab--mobile-nav' : ''
+  const v2 =
+    typeof document !== 'undefined' && document.documentElement.hasAttribute('data-v2')
+  const label = ariaLabel ?? (v2 ? 'к20' : 'Бросок кубиков')
   return (
     <button
       ref={ref}
       type={type}
-      className={`ui-dice-fab no-print${activeClass}${liftClass} ${className}`.trim()}
-      aria-label={ariaLabel}
+      className={`ui-dice-fab no-print${activeClass}${liftClass}${v2 ? ' fab-dice' : ''} ${className}`.trim()}
+      aria-label={label}
       aria-pressed={active}
       {...props}
     >

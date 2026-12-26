@@ -1,0 +1,579 @@
+/* v2: Wave A play-desk surfaces → semantic --v2-* (L3 + I2). */
+
+html[data-v2] {
+  --desk-ink: var(--v2-text);
+  --desk-muted: var(--v2-muted);
+  --desk-line: var(--v2-border);
+  --desk-accent: var(--v2-accent);
+  --desk-accent-soft: var(--v2-accent-soft);
+  --desk-chip: color-mix(in srgb, var(--v2-border) 55%, var(--v2-surface));
+}
+
+html[data-v2] .play-desk-header__chip,
+html[data-v2] button.play-desk-header__chip,
+html[data-v2] .play-desk__hot-item,
+html[data-v2] .play-desk__hot-item--btn,
+html[data-v2] .play-desk__hot-item--wide,
+html[data-v2] .play-desk__hot-item--res,
+html[data-v2] .play-desk__hot-item--states,
+html[data-v2] .abil-mod,
+html[data-v2] .scene-turn-controls,
+html[data-v2] .scene-turn-controls__dice,
+html[data-v2] .scene-turn-controls__dice-mark,
+html[data-v2] .play-desk-mode-tabs__btn,
+html[data-v2] .play-desk-compact__chip,
+html[data-v2] .play-desk-compact__tag,
+html[data-v2] .play-desk-compact__row,
+html[data-v2] .feature-card,
+html[data-v2] .feature-card--compact,
+html[data-v2] .turn-economy-strip--combat-status,
+html[data-v2] .play-desk__stepper,
+html[data-v2] .play-desk--wide .play-desk__stage-panel:not([hidden]) {
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  border-color: var(--v2-border);
+}
+
+html[data-v2] .play-desk-header__chip.is-on,
+html[data-v2] .play-desk__hot-item--btn.is-on,
+html[data-v2] .play-desk__hot-item.is-on,
+html[data-v2] .play-desk__hot-item--wide.is-on,
+html[data-v2] .play-desk-compact__tag.is-on,
+html[data-v2] .play-desk-compact__chip.is-on {
+  background: color-mix(in srgb, var(--v2-accent-soft) 65%, var(--v2-surface));
+  color: var(--v2-text);
+  border-color: color-mix(in srgb, var(--v2-accent) 35%, var(--v2-border));
+}
+
+html[data-v2] .play-desk-compact__tag,
+html[data-v2] .play-desk-compact__source {
+  background: var(--v2-surface-2);
+  color: var(--v2-muted);
+}
+
+html[data-v2] .abil-mod--btn.is-on {
+  background: var(--abil, var(--v2-accent));
+  border-color: var(--abil, var(--v2-accent));
+  color: var(--on-accent, #fff);
+}
+
+html[data-v2] .abil-mod--roll.is-proficient {
+  background: var(--abil-soft, var(--v2-accent-soft));
+  color: var(--abil, var(--v2-accent));
+}
+
+html[data-v2] .abil-mod__tag {
+  color: var(--v2-muted);
+}
+
+html[data-v2] .play-desk__hot--skills .play-desk__hot-item b,
+html[data-v2] .play-desk-compact__row-main b,
+html[data-v2] .play-desk-compact__spell-name {
+  color: var(--heading, var(--v2-text));
+}
+
+html[data-v2] .scene-turn-controls .ui-button,
+html[data-v2] .scene-turn-controls__begin,
+html[data-v2] .scene-turn-controls__dice-input {
+  color: var(--v2-text);
+  background: transparent;
+}
+
+html[data-v2] .scene-turn-controls__dice-mark {
+  background: var(--v2-surface-2);
+  border-color: var(--v2-border);
+}
+
+html[data-v2] .scene-turn-controls__dice.is-on .scene-turn-controls__dice-mark,
+html[data-v2] .scene-turn-controls__dice-mark.is-on {
+  background: var(--v2-accent-soft);
+  border-color: var(--v2-accent);
+}
+
+html[data-v2] .play-desk-mode-tabs__btn.is-active,
+html[data-v2] .play-desk-compact__chip.is-on {
+  background: var(--v2-accent);
+  color: var(--on-accent, #0a0a0a);
+}
+
+html[data-v2] .ui-character-tile,
+html[data-v2] .v2-char-card {
+  background: var(--v2-surface);
+  border-color: var(--v2-border);
+  color: var(--v2-text);
+}
+
+html[data-v2] .ui-character-tile__action {
+  background: var(--v2-accent-soft);
+  border-color: var(--v2-border);
+  color: var(--v2-text);
+}
+
+/* I2: перебить жёсткие #fff в Wave A (только тёмная тема). */
+html[data-v2][data-theme="leaf-classic"] .play-desk-header__chip,
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-item,
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-item--wide,
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-item--res,
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-item--states,
+html[data-v2][data-theme="leaf-classic"] .abil-mod,
+html[data-v2][data-theme="leaf-classic"] .scene-turn-controls,
+html[data-v2][data-theme="leaf-classic"] .scene-turn-controls__dice-mark,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__tag,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__chip,
+html[data-v2][data-theme="leaf-classic"] .play-desk-mode-tabs__btn,
+html[data-v2][data-theme="leaf-classic"] .play-desk__stepper,
+html[data-v2][data-theme="leaf-classic"] .play-desk-header__hp,
+html[data-v2][data-theme="leaf-classic"] .play-desk-header__hp-wrap,
+html[data-v2][data-theme="leaf-classic"] .play-desk-header__edition,
+html[data-v2][data-theme="leaf-classic"] .play-desk__top .ui-button,
+html[data-v2][data-theme="leaf-classic"] .ui-button--secondary,
+html[data-v2][data-theme="leaf-classic"] .scene-turn-controls__begin {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-header__hp strong {
+  color: var(--danger, #e85c4a) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cast-profile,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cast-profile.is-int,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cast-profile.is-cha,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cast-profile.is-wis,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cast-profile-source,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cast-profile-nums {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-header__chip.is-on,
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-item.is-on,
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-item--btn.is-on,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__tag.is-on {
+  background: color-mix(in srgb, var(--v2-accent-soft) 70%, var(--v2-surface)) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .scene-turn-controls__dice.is-on .scene-turn-controls__dice-mark,
+html[data-v2][data-theme="leaf-classic"] .scene-turn-controls__dice-mark.is-on {
+  background: var(--v2-accent-soft) !important;
+  border-color: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .v2-sheet-chrome__link,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__link,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__link--prepare,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__link--settings {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__meta,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__meta span {
+  color: var(--v2-muted) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__slot,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__slot-pip,
+html[data-v2][data-theme="leaf-classic"] .grimoire-shelf__header {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-filter,
+html[data-v2][data-theme="leaf-classic"] .inventory-card,
+html[data-v2][data-theme="leaf-classic"] .inventory-card--expand,
+html[data-v2][data-theme="leaf-classic"] .inventory-card--compact,
+html[data-v2][data-theme="leaf-classic"] .inventory-card--nested-glance {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-filter.is-on {
+  background: color-mix(in srgb, var(--v2-accent-soft) 70%, var(--v2-surface)) !important;
+  color: var(--v2-text) !important;
+  border-color: color-mix(in srgb, var(--v2-accent) 35%, var(--v2-border)) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ui-input,
+html[data-v2][data-theme="leaf-classic"] textarea.ui-input,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__spell-search input,
+html[data-v2][data-theme="leaf-classic"] .inventory-card__name .ui-input {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .v2-sheet-desk__hero .play-desk__top,
+html[data-v2][data-theme="leaf-classic"] .play-desk--mobile .play-desk__top,
+html[data-v2][data-theme="leaf-classic"] .play-desk:not(.play-desk--wide) .play-desk__top {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk--wide .play-desk__stage-panel:not([hidden]) {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .sheet-chip,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__combat-stat,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cast-profile.is-int,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cast-profile.is-cha,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cast-profile.is-wis,
+html[data-v2][data-theme="leaf-classic"] .cast-stats-banner,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__mod--roll,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__dmg--roll {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__chip,
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__chip--wallet,
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__chip--action {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__slot-pip::after {
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__slot-pip.is-on::after {
+  background: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__row.is-spell {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-panel__toolbar {
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-summary {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .spells-summary__stat,
+html[data-v2][data-theme="leaf-classic"] .spells-summary__stat--key {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+  box-shadow: none !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .spells-summary__label,
+html[data-v2][data-theme="leaf-classic"] .spells-summary__stat strong {
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .combat-sticky,
+html[data-v2][data-theme="leaf-classic"] .combat-sticky__name,
+html[data-v2][data-theme="leaf-classic"] .play-desk-header__who h2 {
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ownership-summary,
+html[data-v2][data-theme="leaf-classic"] .ownership-summary:hover {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ownership-summary__title,
+html[data-v2][data-theme="leaf-classic"] .ownership-summary__label,
+html[data-v2][data-theme="leaf-classic"] .ownership-summary__empty,
+html[data-v2][data-theme="leaf-classic"] .ownership-summary__cta {
+  color: var(--v2-muted) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-toolbar-btn,
+html[data-v2][data-theme="leaf-classic"] .inventory-toolbar-btn--ghost,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .ui-button--secondary,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .ui-button--ghost {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ui-stepper {
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-border) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ui-stepper__btn {
+  background: transparent !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ui-stepper__btn:hover:not(:disabled) {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ui-stepper__value {
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-role,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-role--weapon,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-role--armor,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-role--pack,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-role--other,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .attack-held-tag,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-card__glance-tags .inventory-role,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-card__glance-tags .attack-held-tag {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-fav,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-card__chevron-btn,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .ui-stepper,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .ui-stepper__btn {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-fav:hover,
+html[data-v2][data-theme="leaf-classic"] .inventory-panel .inventory-fav.is-on {
+  background: color-mix(in srgb, var(--v2-accent) 22%, var(--v2-surface-2)) !important;
+  color: var(--v2-accent) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .ownership-summary__chip,
+html[data-v2][data-theme="leaf-classic"] .ownership-summary__more-btn {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__pact .play-desk-compact__slot-pip {
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__pact,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__pact strong {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__bar {
+  background: color-mix(in srgb, var(--v2-border) 40%, var(--v2-surface)) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__weights,
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__label,
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__weights strong {
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .inventory-summary__fill {
+  background: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .v2-sheet-desk__rail {
+  background: var(--v2-surface) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-item--res,
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-cond-chip,
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-cond-more {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk__hot-res-name {
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk__pip::after,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .ui-resource-pip.play-desk__pip::after {
+  background: var(--v2-surface-2) !important;
+  border-color: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk__pip.is-on::after,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .ui-resource-pip.play-desk__pip.is-on::after {
+  background: color-mix(in srgb, var(--v2-accent) 82%, var(--v2-surface)) !important;
+  border-color: var(--v2-accent) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] .play-desk__step {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-accent) !important;
+}
+
+/* I2: ability rail — dark plates, readable mods/skills (no white-on-white). */
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block {
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-border) !important;
+  box-shadow: none;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block__head {
+  background: var(--v2-surface-2) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block.is-collapsed .abil-block__head {
+  background: color-mix(in srgb, var(--v2-surface-2) 88%, var(--v2-surface)) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block__label-open,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block__label-text {
+  color: var(--abil, var(--v2-accent)) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-block__skills {
+  background: var(--v2-surface) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill {
+  background: var(--v2-surface-2) !important;
+  border-color: var(--v2-border) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill__roll {
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-border) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill.is-on {
+  background: color-mix(in srgb, var(--abil-soft, var(--v2-accent-soft)) 45%, var(--v2-surface-2)) !important;
+  border-color: color-mix(in srgb, var(--abil, var(--v2-accent)) 35%, var(--v2-border)) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill.is-on .abil-skill__roll {
+  color: var(--abil, var(--v2-accent)) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill.is-expert {
+  background: color-mix(in srgb, var(--abil, var(--v2-accent)) 72%, var(--v2-surface)) !important;
+  border-color: var(--abil, var(--v2-accent)) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-skill.is-expert .abil-skill__roll {
+  background: var(--v2-surface-2) !important;
+  border-color: var(--v2-border) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-mod {
+  background: var(--v2-surface-2) !important;
+  border-color: var(--v2-border) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-mod--btn.is-on {
+  color: var(--on-accent, #0a0a0a) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .abil-prof-pip::after {
+  background: var(--v2-surface-2) !important;
+  border-color: color-mix(in srgb, var(--abil, var(--v2-accent)) 55%, var(--v2-border)) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .passive-grid--desk .passive-card {
+  background: var(--v2-surface-2) !important;
+  border-color: var(--v2-border) !important;
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .passive-grid--desk .passive-card__label {
+  color: var(--v2-muted) !important;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .passive-grid--desk .passive-card strong {
+  color: var(--v2-accent) !important;
+}
+
+/* Personality / social text blocks */
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-physique,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-physique--view,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-physique--glance,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block--empty,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block--empty-line,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block--hidden,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block__part--resource,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block__part--spoiler {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-physique__meta,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block__glance-preview,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block__empty-line,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block__pair-label {
+  color: var(--v2-muted) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-physique__toggle,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block__glance-name,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-physique__pairs li,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-physique__desc,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block__empty-link {
+  color: var(--v2-text) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block__area,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-panel .ui-input,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .text-block__title-input.ui-input {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+/* Combat consumables on magic split */
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cons-row,
+html[data-v2][data-theme="leaf-classic"] .play-desk-compact__cons-row.is-fav,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__cons-row,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__cons-row.is-fav {
+  background: var(--v2-surface-2) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__cons-spend,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__cons-qty,
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__cons-fav {
+  background: var(--v2-surface) !important;
+  color: var(--v2-text) !important;
+  border-color: var(--v2-border) !important;
+}
+
+html[data-v2][data-theme="leaf-classic"] [data-v2-sheet] .play-desk-compact__cons-fav.is-on {
+  color: var(--v2-accent) !important;
+}

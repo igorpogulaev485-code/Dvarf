@@ -6,9 +6,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { shellModeFromWidth } from './useShellMode'
+import { shellModeFromWidth, shellModeFromWidthForDesk } from './useShellMode'
 
 assert.equal(shellModeFromWidth(1440), 'wide')
+assert.equal(shellModeFromWidthForDesk(1440), 'rail')
+assert.equal(shellModeFromWidthForDesk(1024), 'rail')
 assert.equal(shellModeFromWidth(1280), 'rail')
 assert.equal(shellModeFromWidth(1024), 'rail')
 assert.equal(shellModeFromWidth(1023), 'tablet')
@@ -62,9 +64,15 @@ assert.match(surveySrc, /v2-survey-preview__name/)
 assert.match(surveySrc, /v2-survey-preview__meta/)
 
 const shellCss = readFileSync(join(here, '../../styles/35-v2-shell.css'), 'utf8')
-assert.match(shellCss, /\.v2-shell--mobile \{[\s\S]*padding-bottom:\s*calc\(80px \+ 56px \+ 16px/)
+assert.match(shellCss, /\.v2-shell--mobile \{[\s\S]*padding-bottom:\s*0/)
+assert.match(
+  shellCss,
+  /\.v2-shell--mobile \.v2-shell__main \{[\s\S]*padding-bottom:\s*calc\(\s*64px/,
+)
 assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__main \{[\s\S]*overflow-y:\s*auto/)
-assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__content \{[\s\S]*flex:\s*0 0 auto/)
+assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__content \{[\s\S]*flex:\s*1 1 auto/)
+assert.match(shellCss, /\.v2-shell--mobile \.v2-chars-stack \{[\s\S]*flex:\s*1 1 auto/)
+assert.match(shellCss, /\.v2-shell--rail\.v2-shell--sidebar-expanded/)
 
 const app = readFileSync(join(here, '../../App.tsx'), 'utf8')
 assert.match(app, /path="\/register"/)

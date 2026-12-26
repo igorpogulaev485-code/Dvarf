@@ -11,6 +11,7 @@ const TURN_SPECIAL_FEATURE_IDS = new Set([
   'action_surge',
 ])
 import { Button, DetailsMenu } from '../../ui'
+import { sheetCompactRowClass } from '../../ui/sheet'
 import { ResourcePips } from '../../ui/ResourcePips'
 import { shouldUseCompactResourceTrack } from '../../ui/resourceTrackDisplay'
 import { useTurnEconomy } from './TurnEconomyContext'
@@ -553,6 +554,8 @@ type PlayDeskAttacksCompactProps = {
   onUnderwaterSelfChange?: (next: boolean) => void
   /** O-10: скорость плавания (фт) — снимает помеху рукопашным под водой. */
   swimSpeed?: number | null
+  /** v2 sheet: mark compact rows with `ui-sheet-row` kit classes */
+  kitRows?: boolean
 }
 
 function formatSpendTime(atMs: number): string {
@@ -670,6 +673,7 @@ export function PlayDeskAttacksCompact({
   underwaterSelf = false,
   onUnderwaterSelfChange: _onUnderwaterSelfChange,
   swimSpeed = null,
+  kitRows = false,
 }: PlayDeskAttacksCompactProps) {
   const turnEco = useTurnEconomy()
   const postDeskRoll = (
@@ -3581,9 +3585,12 @@ export function PlayDeskAttacksCompact({
             return (
               <div key={attack.id} className="play-desk-compact__attack-block">
               <div
-                className={`play-desk-compact__row is-dense is-attack${
-                  kitComputed ? ' is-kit-attack' : ''
-                }`}
+                className={sheetCompactRowClass(
+                  kitRows,
+                  `play-desk-compact__row is-dense is-attack${
+                    kitComputed ? ' is-kit-attack' : ''
+                  }`,
+                )}
               >
                 <div
                   className="play-desk-compact__hit"
@@ -4915,7 +4922,7 @@ export function PlayDeskAttacksCompact({
           const atkDamageType = radiantOn ? 'излучением' : atk.damageType
           return (
           <Fragment key={atk.id}>
-          <div className="play-desk-compact__row is-dense">
+          <div className={sheetCompactRowClass(kitRows, 'play-desk-compact__row is-dense')}>
             <button
               type="button"
               className="play-desk-compact__hit"
@@ -5049,7 +5056,10 @@ export function PlayDeskAttacksCompact({
             ) : null}
           </div>
           {atk.selfForm && wildShapeFormAttacks ? (
-            <div className="play-desk-compact__row is-dense" data-testid="p24-form-attack-riders">
+            <div
+              className={sheetCompactRowClass(kitRows, 'play-desk-compact__row is-dense')}
+              data-testid="p24-form-attack-riders"
+            >
               {wildShapeFormAttacks.primalStrikeDice > 0 ? (
                 <button
                   type="button"
@@ -5132,7 +5142,10 @@ export function PlayDeskAttacksCompact({
             }
           }
           return (
-            <div key={row.id} className="play-desk-compact__row is-dense is-resource">
+            <div
+              key={row.id}
+              className={sheetCompactRowClass(kitRows, 'play-desk-compact__row is-dense is-resource')}
+            >
               <div className="play-desk-compact__resource-row">
                 <div className="play-desk-compact__resource-name">
                   <IconResource className="play-desk-compact__row-icon" />
