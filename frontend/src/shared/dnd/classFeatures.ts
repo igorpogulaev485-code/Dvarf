@@ -1420,6 +1420,22 @@ export function resolveSubclassFeatureSlug(input: string): string | null {
   return null
 }
 
+/** Subclass slug from a sheet / create row (`subclass_name` and/or `subclass_catalog_id`). */
+export function resolveSubclassSlugFromClassRow(
+  row: Pick<ClassLevelEntry, 'subclass_name' | 'subclass_catalog_id'>,
+): string | null {
+  const catalogKey = (row.subclass_catalog_id ?? '').trim()
+  const fromName = resolveSubclassFeatureSlug(row.subclass_name)
+  const fromCatalog = catalogKey ? resolveSubclassFeatureSlug(catalogKey) : null
+  const catalog2024 = /^[a-z][a-z0-9-]*__[a-z0-9-]+$/i.test(catalogKey) ? catalogKey : ''
+  return (
+    catalog2024 ||
+    fromName ||
+    fromCatalog ||
+    (/^[a-z][a-z0-9_]*$/i.test(catalogKey) ? catalogKey : null)
+  )
+}
+
 /** Auxiliary pool id for recover_one (1× per rest). */
 export function recoverPoolId(poolId: string): string {
   return `${poolId}__recover`
