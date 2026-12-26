@@ -65,6 +65,10 @@ import {
   Warlock2024RestPanel,
   type Warlock2024RestPanelProps,
 } from './Warlock2024RestPanel'
+import {
+  Warlock2014HexWarriorLongRest,
+  type Warlock2014RestPanelProps,
+} from './Warlock2014RestPanel'
 import { Druid2024RestPanel, type Druid2024RestPanelProps } from './Druid2024RestPanel'
 import {
   clearWizard2024RestSwaps,
@@ -132,6 +136,8 @@ type RestDialogProps = {
   wizard2024Rest?: Wizard2024RestProps | null
   /** 2024 Warlock: Book of Shadows re-pick and Fiendish Resilience (null for 2014 / non-warlock). */
   warlock2024Rest?: Omit<Warlock2024RestPanelProps, 'kind'> | null
+  /** 2014 hexblade: Hex Warrior weapon on long rest. */
+  warlock2014HexRest?: Warlock2014RestPanelProps | null
   druid2024Rest?: Omit<Druid2024RestPanelProps, 'kind'> | null
   onPlayChange: (play: PlayState) => void
   onSpellsChange: (spells: SpellsState) => void
@@ -162,6 +168,7 @@ export function RestDialog({
   cantripFormulas = null,
   wizard2024Rest = null,
   warlock2024Rest = null,
+  warlock2014HexRest = null,
   druid2024Rest = null,
   onPlayChange,
   onSpellsChange,
@@ -930,6 +937,9 @@ export function RestDialog({
                 ) : null}
                 {is2024 && warlock2024Rest ? (
                   <Warlock2024RestPanel kind="long" {...warlock2024Rest} />
+                ) : null}
+                {!is2024 && warlock2014HexRest ? (
+                  <Warlock2014HexWarriorLongRest {...warlock2014HexRest} />
                 ) : null}
                 {is2024 && druid2024Rest ? (
                   <Druid2024RestPanel kind="long" {...druid2024Rest} />

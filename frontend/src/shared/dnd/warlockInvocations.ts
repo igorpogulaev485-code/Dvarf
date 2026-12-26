@@ -9,21 +9,27 @@ export type WarlockInvocationDef = {
   /** Pact boon prerequisite. */
   requiresPact?: 'blade' | 'chain' | 'tome' | 'talisman'
   summaryRu: string
-  /** TCE option — gated by lobby book / badge outside lobby. */
-  sourceBook?: 'tce'
+  requiresCantrip?: 'eldritch_blast'
+  /** XGtE: hex spell or Hexblade's Curse / Bestow Curse via Sign of Ill Omen. */
+  requiresCurseOrHex?: boolean
+  /** Book gate for lobby (PHB omitted = core). */
+  sourceBook?: 'phb' | 'xgte' | 'tce'
   /**
    * Legacy id kept for sheet compatibility but no longer offered in the picker.
    * (pact_of_the_talisman → pact boon «talisman»).
    */
   deprecatedAsInvocation?: boolean
+  /** Tomb of Levistus и др. — лимит / долгий отдых в карточке. */
+  limitPerLongRest?: number
 }
 
 export const WARLOCK_INVOCATIONS: WarlockInvocationDef[] = [
   {
     id: 'agonizing_blast',
+    requiresCantrip: 'eldritch_blast',
     nameRu: 'Мучительный заговор',
     nameEn: 'Agonizing Blast',
-    summaryRu: 'К урону eldritch blast добавь мод. Харизмы (нужен eldritch blast).',
+    summaryRu: 'К урону «Мистический заряд» добавь мод. Харизмы.',
   },
   {
     id: 'armor_of_shadows',
@@ -57,6 +63,12 @@ export const WARLOCK_INVOCATIONS: WarlockInvocationDef[] = [
     summaryRu: 'Нормальное зрение в магической и немагической тьме до 120 фт.',
   },
   {
+    id: 'dreadful_word',
+    nameRu: 'Грозное слово',
+    nameEn: 'Dreadful Word',
+    summaryRu: '1× / долгий отдых: «Замешательство» ячейкой договора.',
+  },
+  {
     id: 'eldritch_sight',
     nameRu: 'Мистическое зрение',
     nameEn: 'Eldritch Sight',
@@ -64,6 +76,7 @@ export const WARLOCK_INVOCATIONS: WarlockInvocationDef[] = [
   },
   {
     id: 'eldritch_spear',
+    requiresCantrip: 'eldritch_blast',
     nameRu: 'Мистическое копьё',
     nameEn: 'Eldritch Spear',
     summaryRu: 'Дальность eldritch blast = 300 фт.',
@@ -129,6 +142,7 @@ export const WARLOCK_INVOCATIONS: WarlockInvocationDef[] = [
   },
   {
     id: 'repelling_blast',
+    requiresCantrip: 'eldritch_blast',
     nameRu: 'Отталкивающий заговор',
     nameEn: 'Repelling Blast',
     summaryRu: 'При попадании eldritch blast можно оттолкнуть цель на 10 фт.',
@@ -172,8 +186,9 @@ export const WARLOCK_INVOCATIONS: WarlockInvocationDef[] = [
   // XGE / TCE — B-05 sheet buffs
   {
     id: 'eldritch_mind',
-    nameRu: 'Элдрический разум',
+    nameRu: 'Мистический разум',
     nameEn: 'Eldritch Mind',
+    sourceBook: 'tce',
     summaryRu: 'Преимущество на спасброски Телосложения для концентрации.',
   },
   {
@@ -181,6 +196,7 @@ export const WARLOCK_INVOCATIONS: WarlockInvocationDef[] = [
     nameRu: 'Улучшенное оружие договора',
     nameEn: 'Improved Pact Weapon',
     requiresPact: 'blade',
+    sourceBook: 'xgte',
     summaryRu: '+1 к атаке и урону пактного оружия (если нет большего бонуса); можно как фокусировку.',
   },
   {
@@ -188,7 +204,9 @@ export const WARLOCK_INVOCATIONS: WarlockInvocationDef[] = [
     nameRu: 'Гробница Левиста',
     nameEn: 'Tomb of Levistus',
     minLevel: 5,
-    summaryRu: 'Реакция: 10×ур. временных хитов; до конца след. хода скорость 0, опутан, уязвим к огню.',
+    summaryRu: 'Реакция на урон: 10×ур. врем. хитов; до конца след. хода скорость 0, недееспособен, уязвим к огню. 1× / долгий отдых.',
+    sourceBook: 'xgte',
+    limitPerLongRest: 1,
   },
   {
     id: 'pact_of_the_talisman',
@@ -264,6 +282,154 @@ export const WARLOCK_INVOCATIONS: WarlockInvocationDef[] = [
     sourceBook: 'tce',
     summaryRu: 'TCE: «Восставший труп» без ячейки, 1 раз / долгий отдых.',
   },
+  // PHB / XGtE — warlock-data C-94
+  {
+    id: 'ascendant_step',
+    nameRu: 'Восходящий шаг',
+    nameEn: 'Ascendant Step',
+    summaryRu: 'Бесплатный «Левитация» на себя по желанию.',
+  },
+  {
+    id: 'bewitching_whispers',
+    nameRu: 'Завораживающий шёпот',
+    nameEn: 'Bewitching Whispers',
+    summaryRu: '1× / долгий отдых: «Принуждение» ячейкой договора.',
+  },
+  {
+    id: 'chains_of_carceri',
+    nameRu: 'Цепи Карцери',
+    nameEn: 'Chains of Carceri',
+    minLevel: 15,
+    requiresPact: 'chain',
+    summaryRu: 'Бесплатное «Удержание монстра» (небожитель, исчадие, стихийное) по желанию; повтор на том же существе — после долгого отдыха.',
+  },
+  {
+    id: 'minions_of_chaos',
+    nameRu: 'Прислужники хаоса',
+    nameEn: 'Minions of Chaos',
+    minLevel: 9,
+    summaryRu: '1× / долгий отдых: «Призыв элементаля» ячейкой договора.',
+  },
+  {
+    id: 'mire_the_mind',
+    nameRu: 'Трясина разума',
+    nameEn: 'Mire the Mind',
+    summaryRu: '1× / долгий отдых: «Замедление» ячейкой договора.',
+  },
+  {
+    id: 'sculptor_of_flesh',
+    nameRu: 'Скульптор плоти',
+    nameEn: 'Sculptor of Flesh',
+    summaryRu: '1× / долгий отдых: «Полиморф» ячейкой договора.',
+  },
+  {
+    id: 'sign_of_ill_omen',
+    nameRu: 'Знак дурного предзнаменования',
+    nameEn: 'Sign of Ill Omen',
+    summaryRu: '1× / долгий отдых: «Наложение проклятия» ячейкой договора.',
+  },
+  {
+    id: 'thief_of_five_fates',
+    nameRu: 'Вор пяти судеб',
+    nameEn: 'Thief of Five Fates',
+    summaryRu: '1× / долгий отдых: «Порча» ячейкой договора.',
+  },
+  {
+    id: 'aspect_of_the_moon',
+    nameRu: 'Аспект луны',
+    nameEn: 'Aspect of the Moon',
+    requiresPact: 'tome',
+    sourceBook: 'xgte',
+    summaryRu: 'Не нужен сон; долгий отдых — 8 часов лёгкой активности с книгой.',
+  },
+  {
+    id: 'cloak_of_flies',
+    nameRu: 'Плащ мух',
+    nameEn: 'Cloak of Flies',
+    sourceBook: 'xgte',
+    summaryRu: 'Бонусным: аура 5 фт, яд = мод. Хар. при входе; помеха другим проверкам Харизмы. 1× / короткий или долгий отдых.',
+  },
+  {
+    id: 'eldritch_smite',
+    nameRu: 'Мистический удар',
+    nameEn: 'Eldritch Smite',
+    minLevel: 5,
+    requiresPact: 'blade',
+    sourceBook: 'xgte',
+    summaryRu: '1× / ход при попадании пактным оружием: потрать ячейку договора — +1к8 силового (+1к8 за круг ячейки), существо Huge или меньше падает ничком.',
+  },
+  {
+    id: 'ghostly_gaze',
+    nameRu: 'Призрачный взгляд',
+    nameEn: 'Ghostly Gaze',
+    sourceBook: 'xgte',
+    summaryRu: 'Действием: видение сквозь предметы 30 фт, 1 мин. 1× / короткий или долгий отдых.',
+  },
+  {
+    id: 'gift_of_the_depths',
+    nameRu: 'Дар глубин',
+    nameEn: 'Gift of the Depths',
+    sourceBook: 'xgte',
+    summaryRu: 'Дыхание под водой, плавание = скорость ходьбы; 1× / долгий отдых — «Дыхание под водой» без ячейки.',
+  },
+  {
+    id: 'gift_of_the_ever_living_ones',
+    nameRu: 'Дар вечноживущих',
+    nameEn: 'Gift of the Ever-Living Ones',
+    requiresPact: 'chain',
+    sourceBook: 'xgte',
+    summaryRu: 'Пока фамильяр в 100 фт, кости исцеления для тебя считаются с максимумом.',
+  },
+  {
+    id: 'grasp_of_hadar',
+    nameRu: 'Хватка Хадара',
+    nameEn: 'Grasp of Hadar',
+    requiresCantrip: 'eldritch_blast',
+    sourceBook: 'xgte',
+    summaryRu: 'При попадании «Мистическим зарядом» можно стянуть цель на 10 фт к себе.',
+  },
+  {
+    id: 'lance_of_lethargy',
+    nameRu: 'Копьё летаргии',
+    nameEn: 'Lance of Lethargy',
+    requiresCantrip: 'eldritch_blast',
+    sourceBook: 'xgte',
+    summaryRu: 'При попадании «Мистическим зарядом» скорость цели −10 фт до конца твоего следующего хода.',
+  },
+  {
+    id: 'maddening_hex',
+    nameRu: 'Безумное проклятие',
+    nameEn: 'Maddening Hex',
+    minLevel: 5,
+    requiresCantrip: 'eldritch_blast',
+    sourceBook: 'xgte',
+    requiresCurseOrHex: true,
+    summaryRu: 'Бонусным: психический урон = мод. Хар. (мин. 1) вокруг цели сглаза/проклятия. Требуется «Сглаз» или проклятие ведьмовского клинка.',
+  },
+  {
+    id: 'relentless_hex',
+    nameRu: 'Безжалостное проклятие',
+    nameEn: 'Relentless Hex',
+    minLevel: 7,
+    requiresCantrip: 'eldritch_blast',
+    sourceBook: 'xgte',
+    requiresCurseOrHex: true,
+    summaryRu: 'Бонусным: телепорт на 30 фт к цели сглаза/проклятия. Требуется «Сглаз» или проклятие ведьмовского клинка.',
+  },
+  {
+    id: 'shroud_of_shadow',
+    nameRu: 'Покров тени',
+    nameEn: 'Shroud of Shadow',
+    sourceBook: 'xgte',
+    summaryRu: 'Бесплатная «Невидимость» на себя по желанию.',
+  },
+  {
+    id: 'tricksters_escape',
+    nameRu: 'Побег плута',
+    nameEn: "Trickster's Escape",
+    sourceBook: 'xgte',
+    summaryRu: '1× / долгий отдых: «Свобода движений» на себя без ячейки.',
+  },
 ]
 
 /** Invocation count by warlock level (PHB). */
@@ -294,6 +460,39 @@ export const TCE_INVOCATION_IDS = WARLOCK_INVOCATIONS.filter(
 export function isTceInvocation(id: string | null | undefined): boolean {
   if (!id) return false
   return invocationById(id)?.sourceBook === 'tce'
+}
+
+export function isXgteInvocation(id: string | null | undefined): boolean {
+  if (!id) return false
+  return invocationById(id)?.sourceBook === 'xgte'
+}
+
+const BOOK_ALIASES: Record<string, string[]> = {
+  phb: ['phb', 'player', "player's handbook", '2014'],
+  xgte: ['xgte', "xanathar", "xanathar's guide", 'xge'],
+  tce: ['tce', 'tcoe', 'tasha', "tasha's cauldron", 'tasha\'s'],
+}
+
+function bookAllowed(source: WarlockInvocationDef['sourceBook'], allowedSources: string[] | null): boolean {
+  if (allowedSources === null) return true
+  const norm = allowedSources.map((s) => s.trim().toLowerCase())
+  if (!source) {
+    return norm.some((s) => BOOK_ALIASES.phb.some((k) => s.includes(k)) || s === 'phb')
+  }
+  const keys = BOOK_ALIASES[source] ?? [source]
+  return norm.some((s) => keys.some((k) => s.includes(k) || s === source))
+}
+
+/** UIW-08: lobby book gate for invocation pickers. */
+export function warlockInvocationBookVisible(input: {
+  invocationId: string
+  allowedSources: string[] | null
+  alreadySelected?: boolean
+}): boolean {
+  if (input.alreadySelected) return true
+  const def = invocationById(input.invocationId)
+  if (!def || def.deprecatedAsInvocation) return false
+  return bookAllowed(def.sourceBook ?? 'phb', input.allowedSources)
 }
 
 /** Ids offered in the invocation picker (excludes deprecated pact_of_the_talisman). */

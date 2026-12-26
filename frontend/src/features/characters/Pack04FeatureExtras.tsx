@@ -33,6 +33,8 @@ import type { SheetResource } from '../../shared/dnd/rest'
 import { Button, Field, Input, Stack, Text } from '../../ui'
 import { bundledSpellsAtLevel } from './alwaysPreparedSpellEnrichment'
 import type { SpellsState } from './spells'
+import type { InventoryItem } from './inventory'
+import { HEX_WARRIOR_WEAPON_PICK } from '../../shared/dnd/warlock2014Features'
 
 const PHASES: LunarPhase[] = ['full_moon', 'new_moon', 'crescent_moon']
 
@@ -54,6 +56,7 @@ type ExtraProps = {
   onToast?: (message: string) => void
   onSetConcentration?: (name: string) => void
   subclassSlug?: string | null
+  inventoryItems?: InventoryItem[]
 }
 
 function sorceryLeft(
@@ -76,6 +79,7 @@ export function Pack04FeatureExtras(props: ExtraProps) {
   if (id === 'eldritch_master') return <EldritchMaster {...props} />
   if (mysticArcanumLevel(id) != null) return <MysticArcanum {...props} />
   if (id === 'pact_boon') return <PactBladeWeapon {...props} />
+  if (id === 'hex_warrior') return <HexWarriorWeapon {...props} />
   return null
 }
 
@@ -588,11 +592,53 @@ function MysticArcanum({
   )
 }
 
+function HexWarriorWeapon({
+  feature,
+  featurePicks,
+  onFeaturePicksChange,
+  onToast,
+}: ExtraProps) {
+  const pick = getFeaturePick(featurePicks, feature.classEntryId, HEX_WARRIOR_WEAPON_PICK) ?? ''
+  return (
+    <div className="feature-resource">
+      <Text tone="muted">
+        Одно недвуручное оружие: атака и урон от Харизмы (обновляется на продолжительном отдыхе).
+      </Text>
+      <Field label="Выбранное оружие">
+        <Input
+          value={pick}
+          onChange={(event) =>
+            onFeaturePicksChange(
+              setFeaturePick(
+                featurePicks,
+                feature.classEntryId,
+                HEX_WARRIOR_WEAPON_PICK,
+                event.target.value.trim() || null,
+              ),
+            )
+          }
+          placeholder="название как в инвентаре или на атаке"
+        />
+      </Field>
+      <div className="feature-resource__actions">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => onToast?.(pick.trim() ? `Проклятый воитель: ${pick.trim()}` : 'Оружие не выбрано')}
+        >
+          Подтвердить
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 function PactBladeWeapon({
   feature,
   featurePicks,
   onFeaturePicksChange,
   onToast,
+  inventoryItems = [],
 }: ExtraProps) {
   const pact = getFeaturePick(featurePicks, feature.classEntryId, 'pact_boon')
   const [boundDraft, setBoundDraft] = useState(
@@ -629,6 +675,25 @@ function PactBladeWeapon({
           ))}
         </select>
       </label>
+      {inventoryItems.length > 0 ? (
+        <label className="feature-resource__select">
+          <span className="sr-only">Оружие из инвентаря</span>
+          <select
+            className="play-select"
+            value={boundDraft}
+            onChange={(event) => setBoundDraft(event.target.value)}
+          >
+            <option value="">— вручную или из списка —</option>
+            {inventoryItems
+              .filter((row) => row.weapon_grip != null)
+              .map((row) => (
+                <option key={row.id} value={row.name}>
+                  {row.name}
+                </option>
+              ))}
+          </select>
+        </label>
+      ) : null}
       <Field label="Привязанное магическое оружие">
         <Input
           value={boundDraft}

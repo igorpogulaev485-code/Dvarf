@@ -93,6 +93,10 @@ import {
   resolveDruidSpellFromCatalogRow,
   syncDruidLevelUpSpells,
 } from '../druidLevelUp2014'
+import {
+  resolveWarlockSpellFromCatalogRow,
+  syncWarlockLevelUpSpells,
+} from '../warlockLevelUp2014'
 import { enrichAlwaysPreparedSheetSpell } from '../alwaysPreparedSpellEnrichment'
 import { createSheetSpell, sheetSpellFromCatalog } from '../spells'
 import {
@@ -1327,6 +1331,24 @@ export function useSheetEditorPart2(model: SheetModel) {
         })
         if (druid.changed) {
           known = druid.spells.known
+          changed = true
+        }
+        const warlock = syncWarlockLevelUpSpells({
+          spells: { ...prev.spells, known },
+          featurePicks: prev.featurePicks,
+          classes: prev.classes,
+          resolveSpell: (slug) => {
+            const row = resolveRow(slug)
+            if (!row) return null
+            return resolveWarlockSpellFromCatalogRow({
+              slug: row.slug,
+              name_ru: row.nameRu,
+              data: bySlug.get(slug)?.data ?? {},
+            })
+          },
+        })
+        if (warlock.changed) {
+          known = warlock.spells.known
           changed = true
         }
         if (!changed) return prev

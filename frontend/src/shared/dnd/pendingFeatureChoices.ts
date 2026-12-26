@@ -131,6 +131,51 @@ export type GuidedWizardStep =
     }
   | {
       id: string
+      kind: 'eldritch_versatility'
+      classEntryId: string
+      className: string
+      classLevel: number
+    }
+  | {
+      id: string
+      kind: 'warlock_cantrip_gain'
+      classEntryId: string
+      className: string
+      classLevel: number
+      gainLevel: 4 | 10
+    }
+  | {
+      id: string
+      kind: 'warlock_leveled_known'
+      classEntryId: string
+      className: string
+      classLevel: number
+      picksNeeded: number
+    }
+  | {
+      id: string
+      kind: 'warlock_invocation_gain'
+      classEntryId: string
+      className: string
+      classLevel: number
+      picksNeeded: number
+    }
+  | {
+      id: string
+      kind: 'warlock_spell_swap'
+      classEntryId: string
+      className: string
+      classLevel: number
+    }
+  | {
+      id: string
+      kind: 'warlock_invocation_swap'
+      classEntryId: string
+      className: string
+      classLevel: number
+    }
+  | {
+      id: string
       kind: 'druid_cantrip_versatility'
       classEntryId: string
       className: string

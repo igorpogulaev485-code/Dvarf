@@ -5,7 +5,8 @@ import { ARTISAN_TOOL_CHOICES } from './classGrants'
 import type { FeatChoiceDef, FeatGrantDef } from './featGrants'
 
 import { FIGHTER_FIGHTING_STYLES, fightingStyleById, isTceFightingStyle } from './fightingStyles'
-import { invocationById, WARLOCK_INVOCATIONS } from './warlockInvocations'
+import { WARLOCK_INVOCATIONS, warlockInvocationBookVisible } from './warlockInvocations'
+import { campaignBookVisible } from '../../features/lobby/catalogStartRulesFilter'
 import { SKILL_DEFS } from '../../features/characters/sheetTypes'
 
 const BLAST_INVOCATIONS = new Set([
@@ -105,10 +106,18 @@ function spellKnown(slugs: string[] | undefined, spell: string): boolean {
   })
 }
 
-function invocationNeedsBlast(id: string): boolean {
-  if (BLAST_INVOCATIONS.has(id)) return true
-  const summary = invocationById(id)?.summaryRu ?? ''
-  return /eldritch blast/i.test(summary)
+function invocationNeedsBlast(row: (typeof WARLOCK_INVOCATIONS)[number]): boolean {
+  if (row.requiresCantrip === 'eldritch_blast') return true
+  if (BLAST_INVOCATIONS.has(row.id)) return true
+  return false
+}
+
+function invocationNeedsCurseOrHex(context: FeatChoiceListContext): boolean {
+  return (
+    spellKnown(context.knownSpellSlugs, 'hex') ||
+    spellKnown(context.knownSpellSlugs, 'bestow_curse') ||
+    (context.classSlugs ?? []).some((slug) => norm(slug) === 'warlock')
+  )
 }
 
 export function eldritchAdeptInvocationOptions(
@@ -119,18 +128,37 @@ export function eldritchAdeptInvocationOptions(
   const pact = context.pactBoon?.trim().toLowerCase() ?? ''
   const owned = knownSet(context.ownedInvocationIds)
   const tceOk = bookAllowsTce(context.allowedSources)
+  const xgteOk =
+    context.allowedSources == null ||
+    campaignBookVisible({ allowedSources: context.allowedSources, source: 'xgte' })
   const hasBlast = spellKnown(context.knownSpellSlugs, 'eldritch_blast')
+  const hasCurseGate = invocationNeedsCurseOrHex(context)
   const out: FeatChoiceOption[] = []
   for (const row of WARLOCK_INVOCATIONS) {
     if (row.deprecatedAsInvocation) continue
     if (owned.has(norm(row.id))) continue
+    if (
+      !warlockInvocationBookVisible({
+        invocationId: row.id,
+        allowedSources: context.allowedSources ?? null,
+        alreadySelected: false,
+      })
+    ) {
+      continue
+    }
+    if (row.sourceBook === 'xgte' && !xgteOk) continue
     if (row.sourceBook === 'tce' && !tceOk) continue
-    const needsBlast = invocationNeedsBlast(row.id)
-    const hasPrereq = row.minLevel != null || Boolean(row.requiresPact) || needsBlast
+    const needsBlast = invocationNeedsBlast(row)
+    const hasPrereq =
+      row.minLevel != null ||
+      Boolean(row.requiresPact) ||
+      needsBlast ||
+      Boolean(row.requiresCurseOrHex)
     if (hasPrereq && !warlock) continue
     if (row.minLevel != null && level < row.minLevel) continue
     if (row.requiresPact && row.requiresPact !== pact) continue
     if (needsBlast && !hasBlast) continue
+    if (row.requiresCurseOrHex && !hasCurseGate) continue
     out.push({ id: row.id, label_ru: row.nameRu })
   }
   return out
