@@ -31,6 +31,7 @@ import type { LandTerrain2024 } from '../../../shared/dnd/druid2024Features'
 import { WizardFeatureUseDialog } from '../WizardFeatureUseDialog'
 import { Wizard2024UseDialog } from '../Wizard2024UseDialog'
 import { Sorcerer2024UseDialog } from '../Sorcerer2024UseDialog'
+import { Monk2014UseDialog } from '../Monk2014UseDialog'
 import { Monk2024UseDialog } from '../Monk2024UseDialog'
 import { Warlock2024UseDialog } from '../Warlock2024UseDialog'
 import { Cleric2024UseDialog, type ClericFeatureRequest } from '../Cleric2024UseDialog'
@@ -81,6 +82,7 @@ import {
   monk2024UseFeatureId,
   type MonkFeatureUseResult,
 } from '../../../shared/dnd/monk2024Features'
+import { monk2014UseFeatureId } from '../../../shared/dnd/monk2014UseFeatures'
 import {
   hasPactOfTheTome2024,
   warlock2024UseFeatureId,
@@ -1000,6 +1002,11 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
     model.monkFeatureUse != null &&
     monk2024UseFeatureId(model.monkFeatureUse.featureId)
 
+  const monk2014Use =
+    model.rulesEdition !== '2024' &&
+    model.monkFeatureUse != null &&
+    monk2014UseFeatureId(model.monkFeatureUse.featureId)
+
   const warlock2024Use =
     model.rulesEdition === '2024' &&
     model.warlockFeatureUse != null &&
@@ -1665,6 +1672,21 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
           }
           onClose={() => model.setSorcererFeatureUse(null)}
           onConfirm={onSorcererUseConfirm}
+        />
+      ) : null}
+
+      {monk2014Use ? (
+        <Monk2014UseDialog
+          key={`2014:${model.monkFeatureUse?.featureId}:${model.monkFeatureUse?.classEntryId}`}
+          open
+          request={model.monkFeatureUse}
+          resources={model.draft.play.resources}
+          featurePicks={model.draft.featurePicks}
+          monkLevel={monkLevel}
+          wisScore={model.draft.abilities.wis}
+          proficiencyBonus={model.proficiencyBonus ?? 2}
+          onClose={() => model.setMonkFeatureUse(null)}
+          onConfirm={onMonkUseConfirm}
         />
       ) : null}
 

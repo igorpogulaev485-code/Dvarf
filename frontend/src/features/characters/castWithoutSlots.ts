@@ -10,6 +10,7 @@ import { getFeaturePickList } from '../../shared/dnd/featurePicks'
 import {
   ELEMENTAL_DISCIPLINE_SPELLS,
   elementalDisciplineById,
+  elementalDisciplineSpellKiCap,
 } from '../../shared/dnd/monkElementalDisciplines'
 import {
   halfLevelRoundedUp,
@@ -555,10 +556,11 @@ function elementalSpell(id: string, monk: CastWithoutSlotsClass): SheetSpell | n
       classSlug: 'monk',
       classEntryId: monk.id,
       cost: disc.kiCost,
+      costMax: elementalDisciplineSpellKiCap(monk.level),
       label: `Ци · ${disc.nameRu}`,
       optionId: id,
     },
-    notes: `${disc.kiCost} ци, без ячейки. ${disc.summaryRu}`,
+    notes: `${disc.kiCost} ци (макс. всего ${elementalDisciplineSpellKiCap(monk.level)} за каст, без ячейки). ${disc.summaryRu}`,
   }
 }
 

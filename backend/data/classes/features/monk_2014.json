@@ -103,7 +103,7 @@
     {
       "id": "step_of_the_wind",
       "level": 2,
-      "name_ru": "Шаг ветра",
+      "name_ru": "Поступь ветра",
       "name_en": "Step of the Wind",
       "summary_ru": "1 ци → бонусным Отход или Рывок; прыжок удваивается в этот ход.",
       "kind": "bonus",
@@ -139,16 +139,21 @@
       "level": 2,
       "name_ru": "Выбранное оружие",
       "name_en": "Dedicated Weapon",
-      "summary_ru": "TCE (опционально): коротким отдыхом / 1 ч. тренировки сделай простое/воинское оружие без тяжёлого и особого — оружием монаха (пока владеешь им).",
+      "summary_ru": "TCE (опционально): коротким или продолжительным отдыхом назначь простое или воинское оружие без «тяжёлого» и «двуручного» — оно считается монашеским, пока ты им владеешь.",
       "kind": "passive",
       "optional": true,
       "source_book": "tcoe",
-      "desk": "combat"
+      "desk": "combat",
+      "choice": {
+        "id": "dedicated_weapon_pick",
+        "label_ru": "Выбранное оружие",
+        "options_from": "kensei_weapons"
+      }
     },
     {
       "id": "deflect_missiles",
       "level": 3,
-      "name_ru": "Отклонение снарядов",
+      "name_ru": "Отражение снарядов",
       "name_en": "Deflect Missiles",
       "summary_ru": "Реакция: урон снаряда − 1к10+Ловк.+ур. монаха. При 0 урона можно поймать; трата 1 ци — метнуть обратно.",
       "kind": "reaction",
@@ -172,7 +177,7 @@
     {
       "id": "ki_fueled_attack",
       "level": 3,
-      "name_ru": "Атака на ци",
+      "name_ru": "Атака, наделённая ци",
       "name_en": "Ki-Fueled Attack",
       "summary_ru": "TCE (опционально): если в свой ход потратил ци как действие/бонусное, бонусным можешь сделать одну безоружную атаку или атаку оружием монаха.",
       "kind": "bonus",
@@ -234,9 +239,9 @@
     {
       "id": "stunning_strike",
       "level": 5,
-      "name_ru": "Оглушающий удар",
+      "name_ru": "Ошеломляющий удар",
       "name_en": "Stunning Strike",
-      "summary_ru": "При попадании рукопашной: 1 ци → спас Телосложения или оглушён до конца твоего следующего хода.",
+      "summary_ru": "При попадании рукопашной атакой: потрать 1 ци → существо спасается Телосложением (Сл ци) или ошеломлено до конца твоего следующего хода.",
       "kind": "passive",
       "resource": {
         "uses": 0,
@@ -250,7 +255,7 @@
     {
       "id": "focused_aim",
       "level": 5,
-      "name_ru": "Сосредоточенный прицел",
+      "name_ru": "Фокусировка на цели",
       "name_en": "Focused Aim",
       "summary_ru": "TCE (опционально): при промахе атакой потрать 1–3 ци — +2 к броску за каждую (можно довести до попадания).",
       "kind": "passive",
@@ -269,7 +274,7 @@
     {
       "id": "ki_empowered_strikes",
       "level": 6,
-      "name_ru": "Удары, усиленные ци",
+      "name_ru": "Энергетические удары",
       "name_en": "Ki-Empowered Strikes",
       "summary_ru": "Безоружные атаки считаются магическими против сопротивления/иммунитета.",
       "kind": "passive"
@@ -360,7 +365,7 @@
     {
       "id": "timeless_body",
       "level": 15,
-      "name_ru": "Вечное тело",
+      "name_ru": "Безвременное тело",
       "name_en": "Timeless Body",
       "summary_ru": "Нельзя состарить магией; не нужды в еде/воде.",
       "kind": "passive"
@@ -418,7 +423,7 @@
     {
       "id": "perfect_self",
       "level": 20,
-      "name_ru": "Идеальное я",
+      "name_ru": "Совершенство",
       "name_en": "Perfect Self",
       "summary_ru": "В начале боя при 0 ци получаешь 4 очка ци.",
       "kind": "passive",
@@ -459,25 +464,25 @@
       {
         "id": "open_hand_technique",
         "level": 3,
-        "name_ru": "Техника открытой ладони",
+        "name_ru": "Техники открытой ладони",
         "name_en": "Open Hand Technique",
         "summary_ru": "При попадании атакой Шквал ударов выбери: цель спас Ловк. или сбита; спас Сил. или оттолкнута 15 фт.; либо не может делать реакции до конца твоего след. хода.",
         "kind": "passive",
         "choice": {
           "id": "open_hand_effect",
           "label_ru": "Эффект Шквал (при попадании)",
+          "at_use": true,
           "options": [
             "trip",
             "push_15ft",
             "no_reactions"
-          ],
-          "at_use": true
+          ]
         }
       },
       {
         "id": "wholeness_of_body",
         "level": 6,
-        "name_ru": "Целостность тела",
+        "name_ru": "Исцеление тела",
         "name_en": "Wholeness of Body",
         "summary_ru": "Действием: хиты = 3×ур. монаха. 1× / продолжительный отдых.",
         "kind": "action",
@@ -498,7 +503,7 @@
       {
         "id": "tranquility",
         "level": 11,
-        "name_ru": "Спокойствие",
+        "name_ru": "Умиротворение",
         "name_en": "Tranquility",
         "summary_ru": "После прод. отдыха sanctuary на себя (Сл = спас заклинаний монаха), пока не закончится или пока ты не атакуешь/не наложишь заклинание на врага.",
         "kind": "passive",
@@ -539,30 +544,67 @@
     ],
     "way_of_shadow": [
       {
-        "id": "shadow_arts",
+        "id": "shadow_arts_darkness",
         "level": 3,
-        "name_ru": "Искусство тени",
-        "name_en": "Shadow Arts",
-        "summary_ru": "Потрать 2 ци: darkness / darkvision / pass without trace / silence (без компонентов). Заговор minor illusion.",
+        "name_ru": "Техника тени: тьма",
+        "name_en": "Shadow Arts (Darkness)",
+        "summary_ru": "Действие, 2 ци, без материальных компонентов. Тьма: 60 фт., концентрация до 10 мин., сфера 15 фт. Ячеек нет.",
         "kind": "action",
         "resource": {
           "uses": 0,
           "recharge": "short_rest",
-          "pool_id": "shadow_arts",
-          "pool_name_ru": "Искусство тени",
+          "pool_id": "ki",
+          "pool_name_ru": "Ци",
           "track": "spend",
-          "linked_spend": {
-            "pool_id": "ki",
-            "label_ru": "2 ци",
-            "mode": "spend",
-            "amount": 2
-          }
-        },
-        "scale": {
-          "label_ru": "Стоимость",
-          "by_level": {
-            "3": "2 ци"
-          }
+          "spend_cost": 2
+        }
+      },
+      {
+        "id": "shadow_arts_darkvision",
+        "level": 3,
+        "name_ru": "Техника тени: тёмное зрение",
+        "name_en": "Shadow Arts (Darkvision)",
+        "summary_ru": "Действие, 2 ци, без материальных компонентов. Тёмное зрение: касание, 8 часов, без концентрации. Ячеек нет.",
+        "kind": "action",
+        "resource": {
+          "uses": 0,
+          "recharge": "short_rest",
+          "pool_id": "ki",
+          "pool_name_ru": "Ци",
+          "track": "spend",
+          "spend_cost": 2
+        }
+      },
+      {
+        "id": "shadow_arts_pass",
+        "level": 3,
+        "name_ru": "Техника тени: бесследное передвижение",
+        "name_en": "Shadow Arts (Pass without Trace)",
+        "summary_ru": "Действие, 2 ци, без материальных компонентов. Бесследное передвижение: на себя, концентрация 1 час. Ячеек нет.",
+        "kind": "action",
+        "resource": {
+          "uses": 0,
+          "recharge": "short_rest",
+          "pool_id": "ki",
+          "pool_name_ru": "Ци",
+          "track": "spend",
+          "spend_cost": 2
+        }
+      },
+      {
+        "id": "shadow_arts_silence",
+        "level": 3,
+        "name_ru": "Техника тени: тишина",
+        "name_en": "Shadow Arts (Silence)",
+        "summary_ru": "Действие, 2 ци, без материальных компонентов. Тишина: 120 фт., концентрация до 10 мин., сфера 20 фт. Ячеек нет. Заговор Малая иллюзия выдаётся отдельно.",
+        "kind": "action",
+        "resource": {
+          "uses": 0,
+          "recharge": "short_rest",
+          "pool_id": "ki",
+          "pool_name_ru": "Ци",
+          "track": "spend",
+          "spend_cost": 2
         }
       },
       {
@@ -612,7 +654,7 @@
       {
         "id": "disciple_of_the_elements",
         "level": 3,
-        "name_ru": "Ученик стихий",
+        "name_ru": "Адепт стихий",
         "name_en": "Disciple of the Elements",
         "summary_ru": "Выучи дисциплины стихий (1 на 3 ур., +1 на 6/11/17). Можно заменять при получении новой. Каст за ци (см. список).",
         "kind": "passive",
@@ -640,7 +682,7 @@
       {
         "id": "elemental_attunement_note",
         "level": 3,
-        "name_ru": "Гармония стихий",
+        "name_ru": "Родство со стихией",
         "name_en": "Elemental Attunement",
         "summary_ru": "Входит в список дисциплин (бесплатно). Мелкие стихийные эффекты.",
         "kind": "passive",
@@ -723,7 +765,7 @@
       {
         "id": "radiant_sun_bolt",
         "level": 3,
-        "name_ru": "Снаряд лучезарного солнца",
+        "name_ru": "Луч сияющего солнца",
         "name_en": "Radiant Sun Bolt",
         "summary_ru": "Дальнобойная атака заклинанием 30 фт.: урон кости боевых искусств (лучистый). При Атаке можешь заменить атаки болтами; Шквал — доп. болты за ци.",
         "kind": "action",
@@ -737,30 +779,25 @@
       {
         "id": "searing_arc_strike",
         "level": 6,
-        "name_ru": "Обжигающая дуга",
+        "name_ru": "Удар пылающей дуги",
         "name_en": "Searing Arc Strike",
-        "summary_ru": "Сразу после Атаки: потрать 2 ци — casting burning hands бонусным (можно +1 ци за ур. ячейки, макс. ½ ур. монаха).",
+        "summary_ru": "Сразу после Атаки бонусным: сожги ладони (burning hands). Стоимость от 2 ци; каждая следующая ци повышает круг на 1, максимум — половина уровня монаха. Сначала выбери стоимость.",
         "kind": "bonus",
         "resource": {
           "uses": 0,
           "recharge": "short_rest",
-          "pool_id": "searing_arc_strike",
-          "pool_name_ru": "Обжигающая дуга",
+          "pool_id": "ki",
+          "pool_name_ru": "Ци",
           "track": "spend",
-          "linked_spend": {
-            "pool_id": "ki",
-            "label_ru": "2+ ци → burning hands",
-            "mode": "spend",
-            "amount": 2
-          }
+          "spend_cost": 2
         }
       },
       {
         "id": "searing_sunburst",
         "level": 11,
-        "name_ru": "Обжигающее солнце",
+        "name_ru": "Пылающий солнечный взрыв",
         "name_en": "Searing Sunburst",
-        "summary_ru": "Действием: точка в 150 фт., сфера 20 фт. — 2к6 лучистого (спас Ловк. пол.); +2к6 за каждый ци (макс. 3).",
+        "summary_ru": "Действием: точка в 150 фт., сфера 20 фт. — 2к6 лучистого (спас Телосложения; при успехе урона нет). До броска выбери 0–3 ци: каждая единица добавляет 2к6.",
         "kind": "action",
         "scale": {
           "label_ru": "Базовый урон",
@@ -772,16 +809,10 @@
         "resource": {
           "uses": 0,
           "recharge": "short_rest",
-          "pool_id": "searing_sunburst",
-          "pool_name_ru": "Обжигающее солнце",
+          "pool_id": "ki",
+          "pool_name_ru": "Ци",
           "track": "spend",
-          "linked_spend": {
-            "pool_id": "ki",
-            "label_ru": "0–3 ци (+2к6 каждый)",
-            "mode": "spend",
-            "amount": 1,
-            "amount_max": 3
-          }
+          "spend_cost": 1
         }
       },
       {
@@ -803,7 +834,7 @@
       {
         "id": "bonus_proficiencies_drunken",
         "level": 3,
-        "name_ru": "Доп. владения",
+        "name_ru": "Дополнительные владения",
         "name_en": "Bonus Proficiencies",
         "summary_ru": "Выступление; инструменты пивовара.",
         "kind": "passive",
@@ -817,21 +848,21 @@
       {
         "id": "drunken_technique",
         "level": 3,
-        "name_ru": "Пьяная техника",
+        "name_ru": "Техника пьяницы",
         "name_en": "Drunken Technique",
         "summary_ru": "При Шквал ударов: Отход бесплатно; скорость +10 фт. до конца хода.",
         "kind": "passive",
         "scale": {
           "label_ru": "Шквал",
           "by_level": {
-            "3": "Disengage + 10 фт. скорости"
+            "3": "Отход + 10 фт. скорости"
           }
         }
       },
       {
         "id": "tipsy_sway",
         "level": 6,
-        "name_ru": "Хмельное покачивание",
+        "name_ru": "Пьяная походка",
         "name_en": "Tipsy Sway",
         "summary_ru": "Встать с земли за 5 фт. скорости. Реакция при промахе атаки по тебе: потрать 1 ци — атака попадает в другое существо в 5 фт. от тебя.",
         "kind": "reaction",
@@ -854,7 +885,7 @@
         "level": 11,
         "name_ru": "Удача пьяницы",
         "name_en": "Drunkard's Luck",
-        "summary_ru": "Когда бросаешь атаку/проверку/спас с помехой: потрать 1 ци — бросай без помехи.",
+        "summary_ru": "Когда бросаешь атаку, проверку или спас с помехой: потрать 2 ци → бросай без помехи.",
         "kind": "passive",
         "resource": {
           "uses": 0,
@@ -864,16 +895,16 @@
           "track": "spend",
           "linked_spend": {
             "pool_id": "ki",
-            "label_ru": "1 ци → без помехи",
+            "label_ru": "2 ци → без помехи",
             "mode": "spend",
-            "amount": 1
+            "amount": 2
           }
         }
       },
       {
         "id": "intoxicated_frenzy",
         "level": 17,
-        "name_ru": "Хмельное бешенство",
+        "name_ru": "Опьяняющая ярость",
         "name_en": "Intoxicated Frenzy",
         "summary_ru": "При Шквал ударов: до 3 дополнительных безоружных атак, каждая по разной цели.",
         "kind": "passive",
@@ -895,16 +926,20 @@
         "kind": "passive",
         "choice": {
           "id": "kensei_weapons",
-          "label_ru": "Оружие кэнсэя (заметка)",
-          "options": [
-            "kensei_melee_ranged_note"
-          ]
+          "label_ru": "Оружие кэнсэя",
+          "options_from": "kensei_weapons",
+          "max_picks_by_level": {
+            "3": 2,
+            "6": 3,
+            "11": 4,
+            "17": 5
+          }
         }
       },
       {
         "id": "one_with_the_blade",
         "level": 6,
-        "name_ru": "Един с клинком",
+        "name_ru": "Единство с клинком",
         "name_en": "One with the Blade",
         "summary_ru": "Оружие кэнсэя — монашеское и магическое. Ловкий удар 1×/ход: потрать 1 ци → +кость боевых искусств к урону кэнсэя.",
         "kind": "passive",
@@ -925,7 +960,7 @@
       {
         "id": "sharpen_the_blade",
         "level": 11,
-        "name_ru": "Заточить клинок",
+        "name_ru": "Заостренный клинок",
         "name_en": "Sharpen the Blade",
         "summary_ru": "Бонусным: потрать 1–3 ци — оружие кэнсэя получает бонус атаки/урона = потраченным ци на 1 мин.",
         "kind": "bonus",
@@ -965,19 +1000,19 @@
         "level": 3,
         "name_ru": "Орудия милосердия",
         "name_en": "Implements of Mercy",
-        "summary_ru": "Владение Проницательность/Медицина; набор травника; маска милосердия.",
+        "summary_ru": "Владение навыками Проницательность и Медицина; набор травника; маска милосердия.",
         "kind": "passive",
         "scale": {
           "label_ru": "Владения",
           "by_level": {
-            "3": "Insight, Medicine, набор травника"
+            "3": "Проницательность; Медицина; набор травника"
           }
         }
       },
       {
         "id": "hand_of_healing",
         "level": 3,
-        "name_ru": "Рука исцеления",
+        "name_ru": "Исцеляющая рука",
         "name_en": "Hand of Healing",
         "summary_ru": "Действием: потрать 1 ци — хиты = кость боевых искусств + Мудр. Шквал: заменить одну атаку на исцеление без доп. ци.",
         "kind": "action",
@@ -1004,7 +1039,7 @@
       {
         "id": "hand_of_harm",
         "level": 3,
-        "name_ru": "Рука вреда",
+        "name_ru": "Повреждающая рука",
         "name_en": "Hand of Harm",
         "summary_ru": "1× / ход при попадании безоружным: потрать 1 ци → +некротический = кость БИ + Мудр.",
         "kind": "passive",
@@ -1031,37 +1066,29 @@
       {
         "id": "physicians_touch",
         "level": 6,
-        "name_ru": "Касание врача",
+        "name_ru": "Прикосновение целителя",
         "name_en": "Physician's Touch",
-        "summary_ru": "Исцеление снимает болезнь/яд/ослепление/глухоту/паралич/отравление. Вред: цель не может получать хиты до конца твоего след. хода.",
+        "summary_ru": "Исцеляющая рука снимает болезнь, яд, ослепление, глухоту, паралич или отравление. Повреждающая рука: цель отравлена до конца твоего следующего хода.",
         "kind": "passive",
         "scale": {
-          "label_ru": "Исцеление / Вред",
+          "label_ru": "Исцеление / вред",
           "by_level": {
-            "6": "снимает состояния / цель не лечится до след. твоего хода"
+            "6": "снимает состояния / отравление до конца твоего хода"
           }
         }
       },
       {
         "id": "flurry_of_healing_and_harm",
         "level": 11,
-        "name_ru": "Шквал исцеления и вреда",
+        "name_ru": "Шквал исцеления и повреждения",
         "name_en": "Flurry of Healing and Harm",
-        "summary_ru": "Шквал: каждую атаку можно заменить на Рука исцеления без ци. Рука вреда при Шквал — без ци (БМ раз / прод.).",
-        "kind": "passive",
-        "resource": {
-          "uses": 2,
-          "uses_from": "proficiency_bonus",
-          "recharge": "long_rest",
-          "pool_id": "flurry_harm_free",
-          "pool_name_ru": "Вред без ци (Шквал)",
-          "track": "spend"
-        }
+        "summary_ru": "При Шквале ударов: каждую атаку можно заменить на Исцеляющую руку без траты ци; одну Повреждающую руку за ход можно использовать без ци.",
+        "kind": "passive"
       },
       {
         "id": "hand_of_ultimate_mercy",
         "level": 17,
-        "name_ru": "Рука высшего милосердия",
+        "name_ru": "Рука абсолютного милосердия",
         "name_en": "Hand of Ultimate Mercy",
         "summary_ru": "Действием: потрать 5 ци — вернуть к жизни существо ≤24 ч. мёртвое (хиты = 4к10+Мудр.). 1× / прод. отдых.",
         "kind": "action",
@@ -1084,9 +1111,9 @@
       {
         "id": "arms_of_the_astral_self",
         "level": 3,
-        "name_ru": "Руки астрального я",
+        "name_ru": "Руки астрального тела",
         "name_en": "Arms of the Astral Self",
-        "summary_ru": "Бонусным: потрать 1 ци — астральные руки на 10 мин. Досягаемость 10 фт.; атаки/гриппы на Мудр.; при призыве можешь атаковать ими дважды.",
+        "summary_ru": "Бонусным: 1 ци — астральные руки на 10 мин., досягаемость +5 фт. Удары руками используют Мудрость; при призыве 2 кости БИ силового урона (спас Ловкости, Сл ци).",
         "kind": "bonus",
         "resource": {
           "uses": 0,
@@ -1105,9 +1132,9 @@
       {
         "id": "visage_of_the_astral_self",
         "level": 6,
-        "name_ru": "Лик астрального я",
+        "name_ru": "Лик астрального тела",
         "name_en": "Visage of the Astral Self",
-        "summary_ru": "Бонусным: потрать 1 ци — лик 10 мин. (тёмное зрение 120, без глухоты/тишины для тебя, Слово слышания 60 фт.).",
+        "summary_ru": "Бонусным: 1 ци — лик 10 мин.: тёмное зрение 120 фт., преимущество на Проницательность и Запугивание (только глаза/лицо).",
         "kind": "bonus",
         "resource": {
           "uses": 0,
@@ -1126,29 +1153,17 @@
       {
         "id": "body_of_the_astral_self",
         "level": 11,
-        "name_ru": "Тело астрального я",
+        "name_ru": "Торс астрального тела",
         "name_en": "Body of the Astral Self",
-        "summary_ru": "Пока активны руки или лик: тело — Отклонение энергии (реакция) / Усиленные руки (+2×Мудр. урона 1×/ход).",
-        "kind": "passive",
-        "resource": {
-          "uses": 0,
-          "recharge": "short_rest",
-          "pool_id": "body_of_the_astral_self",
-          "pool_name_ru": "Тело астрального я",
-          "track": "spend",
-          "linked_spend": {
-            "pool_id": "ki",
-            "label_ru": "ци (см. описание)",
-            "mode": "spend"
-          }
-        }
+        "summary_ru": "Пока активны руки или лик: реакцией Отражение энергии (сопр. силовому/лучистому/некротическому) или усиленные руки (+Мудр. к урону руками, 1×/ход).",
+        "kind": "passive"
       },
       {
         "id": "awakened_astral_self",
         "level": 17,
-        "name_ru": "Пробуждённое астральное я",
+        "name_ru": "Пробуждение астрального тела",
         "name_en": "Awakened Astral Self",
-        "summary_ru": "Бонусным: потрать 5 ци — полное астральное я 10 мин. (+2 КД, преимущество на атаки Мудростью).",
+        "summary_ru": "Бонусным: 5 ци — полное астральное тело 10 мин.: +2 КД, преимущество на спасброски Силы/Ловкости/Телосложения, до 3 атак руками за действие.",
         "kind": "bonus",
         "resource": {
           "uses": 0,
@@ -1169,84 +1184,101 @@
       {
         "id": "draconic_disciple",
         "level": 3,
-        "name_ru": "Ученик драконов",
+        "name_ru": "Ученик дракона",
         "name_en": "Draconic Disciple",
         "summary_ru": "Безоружные могут наносить кислоту/холод/огонь/молнию/яд. Драконье присутствие: менять реакцию на обаяние. Язык Драконий или навык.",
         "kind": "passive",
         "choice": {
           "id": "dragon_damage_type",
-          "label_ru": "Тип урона безоружных",
+          "label_ru": "Тип урона (по умолчанию)",
           "options": [
             "acid",
             "cold",
             "fire",
             "lightning",
             "poison"
-          ]
+          ],
+          "optional": true,
+          "at_use": true
         },
         "scale": {
-          "label_ru": "Presence",
+          "label_ru": "Драконье присутствие",
           "by_level": {
-            "3": "меняется реакция на обаяние/запугивание"
+            "3": "реакция на Обаяние или Запугивание"
           }
-        }
+        },
+        "source_book": "ftd"
       },
       {
         "id": "breath_of_the_dragon",
         "level": 3,
         "name_ru": "Дыхание дракона",
         "name_en": "Breath of the Dragon",
-        "summary_ru": "Действием (или вместо атаки Атака): конус/линия — кости БИ × БМ выбранным типом (спас Ловк./Тел.). 1× free / short; далее за 1 ци.",
+        "summary_ru": "Действием (или вместо одной атаки в Атаке): конус 20 фт. или линия 30×5 фт. — 2 кости БИ выбранным типом урона (спас Ловкости, Сл ци). Бонус мастерства раз / продолжительный отдых; далее 2 ци за использование. С 11 уровня — 3 кости БИ.",
         "kind": "action",
         "resource": {
-          "uses": 1,
-          "recharge": "short_rest",
+          "uses_from": "proficiency_bonus",
+          "recharge": "long_rest",
           "pool_id": "breath_of_the_dragon",
           "pool_name_ru": "Дыхание дракона",
-          "track": "spend"
-        }
+          "track": "spend",
+          "linked_spend": {
+            "pool_id": "ki",
+            "label_ru": "2 ци → дыхание",
+            "mode": "spend",
+            "amount": 2
+          }
+        },
+        "source_book": "ftd"
       },
       {
         "id": "wings_unfurled",
         "level": 6,
-        "name_ru": "Раскрытые крылья",
+        "name_ru": "Расправленные крылья",
         "name_en": "Wings Unfurled",
-        "summary_ru": "При Шаг ветра: потратить ци можно на полёт = скорость до конца хода (вместо шага/отступления).",
+        "summary_ru": "При Поступи ветра можно потратить 2 ци: скорость полёта до конца хода (вместо Отхода/Рывка). Бонус мастерства раз / продолжительный отдых.",
         "kind": "passive",
         "resource": {
-          "uses": 0,
-          "recharge": "short_rest",
+          "uses_from": "proficiency_bonus",
+          "recharge": "long_rest",
           "pool_id": "wings_unfurled",
-          "pool_name_ru": "Крылья",
+          "pool_name_ru": "Расправленные крылья",
           "track": "spend",
           "linked_spend": {
             "pool_id": "ki",
-            "label_ru": "Шаг ветра → полёт = скорость до конца хода",
+            "label_ru": "2 ци → полёт с Поступью ветра",
             "mode": "spend",
-            "amount": 1
+            "amount": 2
           }
-        }
+        },
+        "source_book": "ftd"
       },
       {
         "id": "aspect_of_the_wyrm",
         "level": 11,
-        "name_ru": "Аспект змия",
+        "name_ru": "Аспект вирма",
         "name_en": "Aspect of the Wyrm",
-        "summary_ru": "Бонусным: аура 10 фт. 1 мин. — сопр. выбранному типу себе; Ужасающее присутствие. БМ раз / прод. отдых.",
+        "summary_ru": "Бонусным: аура 10 фт. на 1 мин. — сопротивление выбранному типу урона тебе; Ужасающее присутствие для других. Бонус мастерства раз / продолжительный отдых; повторно 3 ци.",
         "kind": "bonus",
         "resource": {
-          "uses": 2,
           "uses_from": "proficiency_bonus",
           "recharge": "long_rest",
           "pool_id": "aspect_of_the_wyrm",
-          "pool_name_ru": "Аспект змия",
-          "track": "spend"
-        }
+          "pool_name_ru": "Аспект вирма",
+          "track": "spend",
+          "linked_spend": {
+            "pool_id": "ki",
+            "label_ru": "3 ци → аспект",
+            "mode": "spend",
+            "amount": 3
+          }
+        },
+        "source_book": "ftd"
       },
       {
         "id": "ascendant_aspect",
         "level": 17,
-        "name_ru": "Вознесённый аспект",
+        "name_ru": "Аспект восхождения",
         "name_en": "Ascendant Aspect",
         "summary_ru": "Сопр. выбранному типу постоянно. Дыхание взрывает на доп. цели. При Аспект — вр. хиты = 1+Мудр. союзникам в ауре.",
         "kind": "passive",
@@ -1255,7 +1287,8 @@
           "by_level": {
             "17": "сопр. типу; Breath взрывает; Aspect → вр. хиты союзникам"
           }
-        }
+        },
+        "source_book": "ftd"
       }
     ]
   }

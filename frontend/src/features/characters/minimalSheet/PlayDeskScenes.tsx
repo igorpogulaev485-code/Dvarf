@@ -81,6 +81,11 @@ import {
   sheetDamageProfile,
 } from '../gearEffects'
 import {
+  monkExtraWeaponNames2014,
+  monkWeaponProficiencyExtras2014,
+} from '../../../shared/dnd/monk2014Features'
+import { rememberDragonDamageType2014 } from '../../../shared/dnd/monk2014UseFeatures'
+import {
   consumeRollDieChips,
   effectsEndingOnAttackCast,
   listRollDieChips,
@@ -192,14 +197,30 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
   const [focusInventoryItemId, setFocusInventoryItemId] = useState<string | null>(null)
   const prevHeroLevelRef = useRef<number | null>(null)
 
-  const weaponProficiencyWithGear = useMemo(
-    () =>
-      mergeGearWeaponProficiency(
-        model.draft.identity.weapons,
-        model.gearEffects.weaponProficiencies,
-      ),
-    [model.draft.identity.weapons, model.gearEffects.weaponProficiencies],
-  )
+  const weaponProficiencyWithGear = useMemo(() => {
+    const monkRow = model.draft.classes.find((row) =>
+      String(row.name ?? '')
+        .toLowerCase()
+        .includes('монах'),
+    )
+    const monkExtras = monkRow
+      ? monkWeaponProficiencyExtras2014(
+          monkExtraWeaponNames2014({
+            featurePicks: model.draft.featurePicks,
+            classEntryId: monkRow.id,
+          }),
+        )
+      : []
+    return mergeGearWeaponProficiency(
+      mergeGearWeaponProficiency(model.draft.identity.weapons, model.gearEffects.weaponProficiencies),
+      monkExtras,
+    )
+  }, [
+    model.draft.identity.weapons,
+    model.gearEffects.weaponProficiencies,
+    model.draft.classes,
+    model.draft.featurePicks,
+  ])
 
   // O-04: очки героя — выдать при включении правила; при левелапе сжечь остаток.
   useEffect(() => {
@@ -562,6 +583,20 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
                   : null,
             })}
             featurePicks={model.draft.featurePicks}
+            onDragonDamagePick={(type) => {
+              const monkRow = model.draft.classes.find((row) =>
+                /монах|monk/i.test(String(row.name ?? '')),
+              )
+              if (!monkRow) return
+              model.setDraft((prev) => ({
+                ...prev,
+                featurePicks: rememberDragonDamageType2014(
+                  prev.featurePicks,
+                  monkRow.id,
+                  type,
+                ),
+              }))
+            }}
             spells={model.draft.spells}
             onSpellsChange={(spells) => model.applySpellsChange(spells)}
             divineSmiteIntent={divineSmiteIntent}

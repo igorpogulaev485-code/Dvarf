@@ -31,12 +31,21 @@ function poolForSpend(resources: SheetResource[], spell: SheetSpell): SheetResou
 
 export function featureCastOffer(spell: SheetSpell | null | undefined): {
   cost: number
+  costMax?: number
   label: string
+  optionId?: string
 } | null {
   if (!spell || spell.cast_access !== 'feature' || !spell.feature_spend) return null
+  const base = Math.max(1, spell.feature_spend.cost)
+  const cap =
+    typeof spell.feature_spend.costMax === 'number'
+      ? Math.max(base, Math.floor(spell.feature_spend.costMax))
+      : undefined
   return {
-    cost: Math.max(1, spell.feature_spend.cost),
+    cost: base,
+    costMax: cap,
     label: spell.feature_spend.label,
+    optionId: spell.feature_spend.optionId,
   }
 }
 
@@ -52,11 +61,17 @@ export function featureCastRemaining(
 export function spendFeatureCast(input: {
   resources: SheetResource[]
   spell: SheetSpell
+  /** Total ki to spend (elemental discipline upcast). */
+  kiAmount?: number
 }): { ok: boolean; resources: SheetResource[]; message: string } {
   const spend = input.spell.feature_spend
   if (input.spell.cast_access !== 'feature' || !spend) {
     return { ok: false, resources: input.resources, message: 'Это не каст умения' }
   }
+  const amount = Math.max(
+    spend.cost,
+    Math.floor(input.kiAmount ?? spend.cost),
+  )
   const pool = poolForSpend(input.resources, input.spell)
   if (!pool) {
     return {
@@ -73,7 +88,7 @@ export function spendFeatureCast(input: {
     classSlug,
     poolId: spend.poolId,
     classEntryId,
-    amount: spend.cost,
+    amount,
     label: spend.label,
   })
   if (!result.ok) {
@@ -82,6 +97,6 @@ export function spendFeatureCast(input: {
   return {
     ok: true,
     resources: result.resources,
-    message: `−${spend.cost} ${spend.label}`,
+    message: `−${amount} ${spend.label}`,
   }
 }

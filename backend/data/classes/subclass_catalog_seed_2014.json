@@ -432,9 +432,21 @@
           ],
           "notes_ru": "Ритуалы Искателя духов и Странника духов — без ячеек.",
           "always_prepared_spells": [
-            { "name": "Beast Sense", "level": 2, "from_class_level": 3 },
-            { "name": "Speak with Animals", "level": 1, "from_class_level": 3 },
-            { "name": "Commune with Nature", "level": 5, "from_class_level": 10 }
+            {
+              "name": "Beast Sense",
+              "level": 2,
+              "from_class_level": 3
+            },
+            {
+              "name": "Speak with Animals",
+              "level": 1,
+              "from_class_level": 3
+            },
+            {
+              "name": "Commune with Nature",
+              "level": 5,
+              "from_class_level": 10
+            }
           ],
           "parent_slug": "barbarian",
           "grants_level": 3,
@@ -478,8 +490,16 @@
           "choices": [],
           "notes_ru": "Совет духов: Гадание или Подсматривание без ячейки, общий заряд 1 на короткий или продолжительный отдых.",
           "always_prepared_spells": [
-            { "name": "Augury", "level": 2, "from_class_level": 10 },
-            { "name": "Clairvoyance", "level": 3, "from_class_level": 10 }
+            {
+              "name": "Augury",
+              "level": 2,
+              "from_class_level": 10
+            },
+            {
+              "name": "Clairvoyance",
+              "level": 3,
+              "from_class_level": 10
+            }
           ],
           "detail_status": "inventory_only",
           "features_by_level": {
@@ -588,7 +608,9 @@
           "source": "bigby",
           "source_books": "BGG",
           "sheet_grants": {
-            "languages_fixed": ["Великаний"]
+            "languages_fixed": [
+              "Великаний"
+            ]
           },
           "choices": [
             {

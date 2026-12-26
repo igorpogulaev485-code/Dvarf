@@ -27,6 +27,7 @@ import {
   type AbilityScoreKey,
   type FeatureChoiceDef,
   type UnlockedFeature,
+  proficiencyBonusForTotalLevel,
 } from '../../shared/dnd/classFeatures'
 import { oathbreakerAlignmentWarning } from '../../shared/dnd/paladin2014Features'
 import {
@@ -58,6 +59,15 @@ import {
 import { isTceManeuver, maneuverById } from '../../shared/dnd/battleMasterManeuvers'
 import { elementalDisciplineById } from '../../shared/dnd/monkElementalDisciplines'
 import { kenseiPairError } from '../../shared/dnd/kenseiWeapons'
+import {
+  monkFeatureShowsKiSave2014,
+  monkKiSaveDc2014,
+  pickUnarmoredDefense2014,
+  resolveUnarmoredDefenseCandidates2014,
+  unarmoredDefenseInactiveNote,
+} from '../../shared/dnd/monk2014Features'
+import { monk2014UseFeatureId } from '../../shared/dnd/monk2014UseFeatures'
+import { equippedArmorPieces } from './inventory'
 import { featureChoiceOptionLabel } from '../../shared/dnd/featureChoiceOptionLabel'
 import { createArcaneWard, wizardResolvedFeatureId } from '../../shared/dnd/wizardTradition'
 import { WizardCapstonePicks } from './WizardCapstonePicks'
@@ -1183,6 +1193,23 @@ function FeatureResourceControls({
             }
           >
             {SORCERER_2024_CARD_BUTTONS[feature.id] ?? 'Использовать…'}
+          </Button>
+        ) : edition === '2014' &&
+          onMonkFeatureUse &&
+          monk2014UseFeatureId(feature.id) ? (
+          <Button
+            type="button"
+            onClick={() =>
+              onMonkFeatureUse({
+                featureId: feature.id,
+                resourceId: pool.id,
+                classSlug,
+                classEntryId: feature.classEntryId,
+                name: feature.name_ru,
+              })
+            }
+          >
+            {feature.id === 'breath_of_the_dragon' ? 'Дыхание…' : 'Применить…'}
           </Button>
         ) : edition === '2024' &&
           onMonkFeatureUse &&
@@ -2445,6 +2472,8 @@ function FeatureRow({
   characterLevel,
   charismaScore,
   wisdomScore,
+  dexterityScore,
+  constitutionScore,
   edition = '2014',
   onFeatureBuffApply,
   onOpenChannelDivinity,
@@ -2516,6 +2545,8 @@ function FeatureRow({
   characterLevel: number
   charismaScore?: number
   wisdomScore?: number
+  dexterityScore?: number
+  constitutionScore?: number
   edition?: RulesEdition
   onFeatureBuffApply?: ClassFeaturesPanelProps['onFeatureBuffApply']
   onOpenChannelDivinity?: ClassFeaturesPanelProps['onOpenChannelDivinity']
@@ -2626,6 +2657,37 @@ function FeatureRow({
     (moonShapeScale(feature, unlockedFeatures, edition === '2024' ? '2024' : '2014') ??
       feature.scaleValue)
 
+  const monkKiSaveLine =
+    edition === '2014' &&
+    classSlug === 'monk' &&
+    (feature.id === 'ki' || monkFeatureShowsKiSave2014(feature))
+      ? `Сл ци ${monkKiSaveDc2014(
+          wisdomScore ?? 10,
+          proficiencyBonusForTotalLevel(characterLevel),
+        )}`
+      : ''
+
+  const unarmoredDefenseInactive =
+    edition === '2014' &&
+    (feature.id === 'unarmored_defense_monk' || feature.id === 'unarmored_defense_barb')
+      ? (() => {
+          const dexMod = abilityModifier(dexterityScore ?? 10)
+          const candidates = resolveUnarmoredDefenseCandidates2014({
+            unlocked: unlockedFeatures,
+            dexMod,
+            abilityMods: {
+              con: abilityModifier(constitutionScore ?? 10),
+              wis: abilityModifier(wisdomScore ?? 10),
+            },
+            rulesEdition: edition,
+          })
+          const shield = Boolean(equippedArmorPieces(inventoryItems).shield)
+          const { activeId } = pickUnarmoredDefense2014({ candidates, shield })
+          const candidateId = feature.id === 'unarmored_defense_barb' ? 'barb' : 'monk'
+          return unarmoredDefenseInactiveNote({ candidateId, activeId })
+        })()
+      : null
+
   const classRow = classes.find((row) => row.id === feature.classEntryId)
   const subclassFromPeers =
     unlockedFeatures.find(
@@ -2673,6 +2735,10 @@ function FeatureRow({
       : `${feature.resourceUses}×`
   } else if (feature.save_bonus_self) {
     metaExtra = feature.save_bonus_self.label_ru
+  } else if (monkKiSaveLine) {
+    metaExtra = monkKiSaveLine
+  } else if (unarmoredDefenseInactive) {
+    metaExtra = unarmoredDefenseInactive
   } else if (scaleShown) {
     metaExtra = scaleShown
   }
@@ -2907,6 +2973,27 @@ function FeatureRow({
         </div>
       ) : null}
       {replacementStatus === 'active' &&
+      edition === '2014' &&
+      onMonkFeatureUse &&
+      monk2014UseFeatureId(feature.id) ? (
+        <div className="feature-resource__actions">
+          <Button
+            type="button"
+            onClick={() =>
+              onMonkFeatureUse({
+                featureId: feature.id,
+                resourceId: null,
+                classSlug,
+                classEntryId: feature.classEntryId,
+                name: feature.name_ru,
+              })
+            }
+          >
+            {feature.id === 'breath_of_the_dragon' ? 'Дыхание…' : 'Применить…'}
+          </Button>
+        </div>
+      ) : null}
+      {replacementStatus === 'active' &&
       edition === '2024' &&
       onMonkFeatureUse &&
       MONK_2024_CARD_BUTTONS[feature.id] ? (
@@ -2926,6 +3013,9 @@ function FeatureRow({
             {MONK_2024_CARD_BUTTONS[feature.id]}
           </Button>
         </div>
+      ) : null}
+      {unarmoredDefenseInactive ? (
+        <Text tone="muted">{unarmoredDefenseInactive}</Text>
       ) : null}
       {replacementStatus === 'active' &&
       edition === '2024' &&
@@ -4259,6 +4349,8 @@ export function ClassFeaturesPanel({
                             alignmentText={alignmentText}
                             charismaScore={abilities?.cha}
                             wisdomScore={abilities?.wis}
+                            dexterityScore={abilities?.dex}
+                            constitutionScore={abilities?.con}
                             edition={edition}
                           />
                         )

@@ -87,7 +87,7 @@ import {
   resolveWordsOfCreationSpellSlug2024,
   wordsOfCreationSecondTarget2024,
 } from '../../shared/dnd/bard2024Features'
-import { Button, Dialog, Stack, Text, ToggleChip } from '../../ui'
+import { Button, Dialog, Field, Stack, Text, ToggleChip } from '../../ui'
 import { AllyTargetFields } from '../lobby/AllyTargetFields'
 import { useLobbyParty, type AllyPickDemo } from '../lobby/useLobbyParty'
 import { useTurnEconomy } from './TurnEconomyContext'
@@ -192,6 +192,8 @@ export type CastChoice = {
   atWill?: boolean
   /** Feature charge or ki, not a spell slot. */
   useFeature?: boolean
+  /** Total ki spent when casting via feature_spend (elemental upcast). */
+  featureKiCost?: number
   /** Spend race/feat/artifact grant free-cast charge instead of a slot. */
   useGrant?: boolean
   /** Which sheet row's grant_cast to spend (sibling race/gear row ok). */
@@ -485,6 +487,7 @@ export function CastSpellDialog({
   const [selfFormTarget, setSelfFormTarget] = useState<'self' | 'other'>('self')
   const [useMastery, setUseMastery] = useState(false)
   const [useFeature, setUseFeature] = useState(false)
+  const [featureKiTotal, setFeatureKiTotal] = useState(1)
   const [powerSurge, setPowerSurge] = useState(false)
   const [useEmbodiment, setUseEmbodiment] = useState(false)
   const [useQuickened, setUseQuickened] = useState(false)
@@ -662,6 +665,7 @@ export function CastSpellDialog({
       setUsePact(false)
       setUseRitual(false)
       setUseFeature(true)
+      setFeatureKiTotal(featureOffer.cost)
       setUseMastery(false)
       return
     }
@@ -1090,7 +1094,7 @@ export function CastSpellDialog({
       materialCheck.cheapest,
   )
 
-  const featureOk = Boolean(featureOffer && featureLeft >= featureOffer.cost)
+  const featureOk = Boolean(featureOffer && featureLeft >= featureKiTotal)
   const canCast =
     materialsOk &&
     (borne ? chargeOk : !bookBlock) &&
@@ -1330,7 +1334,7 @@ export function CastSpellDialog({
       : atWill
         ? 'По желанию · без ячейки'
         : useFeature && featureOffer
-          ? `${featureOffer.label} · ${featureOffer.cost}`
+          ? `${featureOffer.label} · ${featureKiTotal} ци`
       : useRitual
         ? castPathRestLabel({ kind: 'ritual' })
         : usePact && spells.pact_slots
@@ -1382,6 +1386,8 @@ export function CastSpellDialog({
           ritual: !isCantrip && !useGrant && !useMastery && !atWill && !useFeature && useRitual && isRitual,
           atWill,
           useFeature: Boolean(useFeature && featureOk),
+          featureKiCost:
+            useFeature && featureOk ? featureKiTotal : undefined,
           useMastery: !isCantrip && useMastery && masteryAvailable,
           powerSurge: powerSurgeOffer && powerSurge,
           embodimentOfLaw: offerEmbodiment && useEmbodiment && !useRitual && !useGrant,
@@ -2060,9 +2066,36 @@ export function CastSpellDialog({
                   >
                     <span className="cast-source-chip__main">{featureOffer.label}</span>
                     <span className="cast-source-chip__rest">
-                      {featureOffer.cost} · осталось {featureLeft}
+                      {featureKiTotal} ци · осталось {featureLeft}
                     </span>
                   </button>
+                ) : null}
+                {featureOffer &&
+                featureOffer.costMax != null &&
+                featureOffer.costMax > featureOffer.cost ? (
+                  <Field label="Всего ци на каст (база + усиление)">
+                    <select
+                      className="play-select"
+                      value={featureKiTotal}
+                      onChange={(event) =>
+                        setFeatureKiTotal(Number(event.target.value) || featureOffer.cost)
+                      }
+                    >
+                      {Array.from(
+                        {
+                          length: featureOffer.costMax - featureOffer.cost + 1,
+                        },
+                        (_, i) => featureOffer.cost + i,
+                      ).map((n) => (
+                        <option key={n} value={n}>
+                          {n} ци
+                          {n > featureOffer.cost
+                            ? ` · круг ${(spell?.level ?? 1) + (n - featureOffer.cost)}`
+                            : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
                 ) : null}
                 {isRitual ? (
                   <button

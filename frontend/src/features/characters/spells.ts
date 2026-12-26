@@ -159,6 +159,8 @@ export type SpellFeatureSpend = {
   classSlug: string
   classEntryId: string
   cost: number
+  /** Max total ki on one elemental-discipline cast (base + upcasts). */
+  costMax?: number
   label: string
   optionId?: string
 }
@@ -405,6 +407,10 @@ function readFeatureSpend(raw: unknown): SpellFeatureSpend | undefined {
         : ''
   const label = typeof row.label === 'string' ? row.label : ''
   const cost = Math.max(1, Math.floor(readNumber(row.cost, 1)))
+  const costMaxRaw = readNumber(row.costMax ?? row.cost_max, NaN)
+  const costMax = Number.isFinite(costMaxRaw)
+    ? Math.max(cost, Math.floor(costMaxRaw))
+    : undefined
   if (!poolId || !classSlug || !classEntryId || !label) return undefined
   const optionId =
     typeof row.optionId === 'string'
@@ -418,6 +424,7 @@ function readFeatureSpend(raw: unknown): SpellFeatureSpend | undefined {
     classEntryId,
     cost,
     label,
+    ...(costMax != null ? { costMax } : {}),
     ...(optionId ? { optionId } : {}),
   }
 }

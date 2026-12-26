@@ -8,6 +8,10 @@ import { adoptServerSheetVersion } from './sheetVersionSync'
 import { formatClassSummary, totalCharacterLevel } from '../../../shared/dnd/classLevels'
 import { armorKindLabel, computeArmorClass, mageArmorCompetingFormula, wornArmorBeatsNatural } from '../../../shared/dnd/armor'
 import {
+  pickUnarmoredDefense2014,
+  resolveUnarmoredDefenseCandidates2014,
+} from '../../../shared/dnd/monk2014Features'
+import {
   abilityFloorsFromActiveEffects,
   acFormulasFromActiveEffects,
   acMinFromActiveEffects,
@@ -1103,31 +1107,18 @@ export function useSheetEditorPart3(model: SheetModel) {
     }
     const unarmoredDefense = (() => {
       if (pieces.armor) return null
-      const hasBarb = model.unlockedFeatures.some(
-        (feature: { id: string }) => feature.id === 'unarmored_defense_barb',
-      )
-      if (hasBarb) {
-        return {
-          labelRu: 'Защита без доспехов',
-          secondMod: 'con' as const,
-          allowsShield: true,
-        }
-      }
       const rulesEdition =
         model.rulesEdition ?? model.baseCharacter?.rules_edition ?? '2014'
-      const hasMonk = model.unlockedFeatures.some((feature: { id: string }) => {
-        if (feature.id === 'unarmored_defense_monk') return true
-        // 2024 catalog id is unarmored_defense (hyphen → underscore).
-        return rulesEdition === '2024' && feature.id === 'unarmored_defense'
+      const candidates = resolveUnarmoredDefenseCandidates2014({
+        unlocked: model.unlockedFeatures,
+        dexMod: mods.dex,
+        abilityMods: mods,
+        rulesEdition,
       })
-      if (hasMonk) {
-        return {
-          labelRu: 'Защита без доспехов',
-          secondMod: 'wis' as const,
-          allowsShield: false,
-        }
-      }
-      return null
+      return pickUnarmoredDefense2014({
+        candidates,
+        shield: Boolean(pieces.shield),
+      }).defense
     })()
     const effectsRaw = model.draft.play.effects?.length
       ? model.draft.play.effects
