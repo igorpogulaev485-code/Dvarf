@@ -1,0 +1,108 @@
+/* AppShell v2: 1440 wide / 1024 rail / 768+390 mobile TabBar. */
+
+.v2-shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: var(--sidebar-wide, 260px) minmax(0, 1fr);
+  color: var(--ink);
+}
+.v2-shell--rail {
+  grid-template-columns: var(--sidebar-rail, 72px) minmax(0, 1fr);
+}
+.v2-shell--mobile {
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+
+.v2-shell__main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 40px 24px;
+  box-sizing: border-box;
+}
+.v2-shell--mobile .v2-shell__main {
+  padding: 16px 16px 20px;
+}
+.v2-shell--tablet .v2-shell__main {
+  padding: 28px 24px 20px;
+}
+
+.v2-shell__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 24px;
+}
+.v2-shell__grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.v2-shell--tablet .v2-shell__grid,
+.v2-shell__grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.v2-shell--phone .v2-shell__grid,
+.v2-shell--phone .v2-shell__grid--2 {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 767px) {
+  .v2-shell--tablet .v2-shell__grid,
+  .v2-shell__grid--2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.v2-shell__legal {
+  margin-top: 24px;
+}
+
+.v2-shell .ui-fab-create {
+  position: fixed;
+  z-index: 45;
+}
+.v2-shell--wide .ui-fab-create,
+.v2-shell--rail .ui-fab-create {
+  left: 24px;
+  bottom: 24px;
+}
+.v2-shell--mobile .ui-fab-create,
+.v2-shell--tablet .ui-fab-create {
+  right: 16px;
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
+.v2-kit-board {
+  display: grid;
+  gap: 24px;
+}
+.v2-kit-board__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.v2-kit-board h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 21.6px;
+  color: var(--heading, var(--ink));
+}
+.v2-kit-card {
+  background: var(--card-solid, var(--card));
+  border: 1px solid rgba(var(--accent-rgb, 78, 93, 52), 0.15);
+  border-radius: var(--radius-card, 18px);
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+}
+.v2-classic-paper {
+  min-width: 140px;
+  padding: 16px;
+  border-radius: var(--radius-item, 12px);
+  font-family: var(--font-display);
+}
+.v2-classic-paper[data-classic-preview='bw'] {
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid #9a9a9a;
+}

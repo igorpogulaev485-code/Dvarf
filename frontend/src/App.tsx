@@ -16,6 +16,7 @@ import { Sc04LiveTablePreviewPage } from './pages/Sc04LiveTablePreviewPage'
 import { Sc05GmToolbarPreviewPage } from './pages/Sc05GmToolbarPreviewPage'
 import { UiKit03HeaderPreviewPage } from './pages/UiKit03HeaderPreviewPage'
 import { UiKitEtalonPreviewPage } from './pages/UiKitEtalonPreviewPage'
+import { V2KitPreviewPage } from './pages/V2KitPreviewPage'
 import { Wapi11PreviewPage } from './pages/Wapi11PreviewPage'
 import { Wapi13PreviewPage } from './pages/Wapi13PreviewPage'
 import { P24EditionPreviewPage } from './pages/P24EditionPreviewPage'
@@ -121,6 +122,7 @@ export default function App() {
             <Route path="/dev/sc04-live-table-preview" element={<Sc04LiveTablePreviewPage />} />
             <Route path="/dev/sc05-gm-toolbar-preview" element={<Sc05GmToolbarPreviewPage />} />
             <Route path="/dev/ui-kit-etalon" element={<UiKitEtalonPreviewPage />} />
+            <Route path="/dev/v2-kit" element={<V2KitPreviewPage />} />
             <Route path="/dev/uikit03-header-preview" element={<UiKit03HeaderPreviewPage />} />
             <Route path="/dev/wapi11-preview" element={<Wapi11PreviewPage />} />
             <Route path="/dev/wapi13-preview" element={<Wapi13PreviewPage />} />

@@ -1,0 +1,296 @@
+/* ——— КриD20 v2 · фундамент L3 / I2 (Этап 1) ———
+   Активируется только при html[data-v2]. Прод-страницы без этого атрибута
+   остаются на текущих токенах Wave A/B. */
+
+html[data-v2] {
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-ui: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-script: "Marck Script", "Segoe Script", cursive;
+  --font: var(--font-ui);
+
+  --space-0: 0px;
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+
+  --radius-card: 18px;
+  --radius-item: 12px;
+  --radius-sm: 8px;
+  --radius-toast: 10px;
+  --radius-control: 12px;
+  --radius-dialog: 18px;
+  --radius-panel: 18px;
+  --radius-pill: 999px;
+  --radius-dice-fab: 50%;
+
+  --control-h-sm: 32px;
+  --control-h-md: 36px;
+  --control-h-lg: 44px;
+  --tap-min: 44px;
+  --nav-h: 64px;
+  --sidebar-wide: 260px;
+  --sidebar-rail: 72px;
+  --dice-fab-size: 52px;
+  --dice-glyph: 22px;
+
+  --shadow-card: 0 0 20px rgba(var(--accent-rgb), 0.05);
+  --shadow-popover: 0 8px 24px color-mix(in srgb, var(--ink) 12%, transparent);
+  --shadow-dialog: 0 18px 48px rgba(28, 25, 23, 0.28);
+  --shadow-k20: 0 10px 28px rgba(45, 45, 42, 0.18);
+  --shadow-fab-create:
+    0 8px 24px rgba(var(--accent-rgb), 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.14);
+
+  --swatch-bg-parchment: #f4ead3;
+  --swatch-bg-ivory: #faf7ef;
+  --swatch-bg-linen: #efe6d5;
+  --swatch-bg-stone: #e6e4de;
+  --swatch-bg-moss: #e4ead9;
+  --swatch-bg-azure: #e4ecf2;
+  --swatch-accent-copper: #9e4b28;
+  --swatch-accent-foliage: #4e5d34;
+  --swatch-accent-bordeaux: #8c3240;
+  --swatch-accent-ink: #34475e;
+  --swatch-accent-cobalt: #2e5e8a;
+  --swatch-accent-ochre: #946b24;
+
+  --classic-paper-bg: #f3ebe0;
+  --classic-paper-ink: #1a1510;
+  --classic-paper-tint: #ebe2d4;
+  --classic-paper-tint-border: #c4b8a4;
+  --classic-paper-tint-soft: #f7f1e6;
+
+  --v2-bg-image: url("/v2/bg/parchment.svg");
+  color: var(--ink);
+  font-family: var(--font-ui);
+  background: var(--bg);
+  background-color: var(--bg);
+}
+
+html[data-v2][data-theme="light-designer3"],
+html[data-v2]:not([data-theme]),
+html[data-v2][data-theme="wis"],
+html[data-v2][data-theme="str"],
+html[data-v2][data-theme="dex"],
+html[data-v2][data-theme="con"],
+html[data-v2][data-theme="int"],
+html[data-v2][data-theme="cha"] {
+  --bg: #f7f2e4;
+  --card: #fffdf8;
+  --card-solid: #fffdf8;
+  --panel: #fbf7ec;
+  --desk-paper: #fbf7ec;
+  --tabbar-bg: #fffdf8;
+  --ink: #2d2d2a;
+  --heading: #24241f;
+  --muted: #6f675c;
+  --text-sub: #2d2d2aeb;
+  --text-body: #2d2d2ac7;
+  --menu-text: #2d2d2a;
+  --line: #e0d8c7;
+  --line-soft: color-mix(in srgb, var(--line) 55%, transparent);
+  --line-mid: color-mix(in srgb, var(--line) 70%, transparent);
+  --accent: #4e5d34;
+  --accent-rgb: 78, 93, 52;
+  --accent-light: #6b7a48;
+  --accent-dark: #3d4a28;
+  --accent-soft: #e5ecd4;
+  --on-accent: #f8fffb;
+  --danger: #b42318;
+  --warn: #b54708;
+  --down: #b42318;
+  --success: #3d6b45;
+  --abil-str: #9a4a32;
+  --abil-str-soft: #f3e0d6;
+  --abil-dex: #3d6b5a;
+  --abil-dex-soft: #dcece4;
+  --abil-con: #795c28;
+  --abil-con-soft: #f1e6c8;
+  --abil-int: #3f5f8a;
+  --abil-int-soft: #dde6f2;
+  --abil-wis: #546338;
+  --abil-wis-soft: #e5ecd4;
+  --abil-cha: #7a4a6e;
+  --abil-cha-soft: #efe0ea;
+  --tab-icon: #2d2d2ac7;
+  --wash: 45, 45, 42;
+  --app-canvas-bg: var(--bg);
+}
+
+html[data-v2][data-theme="leaf-classic"] {
+  --bg: #0a0a0a;
+  --card: rgba(20, 20, 20, 0.9);
+  --card-solid: #141414;
+  --panel: #141414;
+  --desk-paper: #141414;
+  --tabbar-bg: #0d0d0d;
+  --ink: #e0e0e0;
+  --heading: #ffffff;
+  --muted: #ffffff99;
+  --text-sub: #ffffffcc;
+  --text-body: #ffffffb8;
+  --menu-text: #e0e0e0;
+  --line: #3a3a3a;
+  --line-soft: color-mix(in srgb, var(--line) 55%, transparent);
+  --line-mid: color-mix(in srgb, var(--line) 70%, transparent);
+  --accent: #c4d19a;
+  --accent-rgb: 196, 209, 154;
+  --accent-light: #e0edb6;
+  --accent-dark: #8fa36a;
+  --accent-soft: #c4d19a26;
+  --on-accent: #0a0a0a;
+  --danger: #b42318;
+  --warn: #b54708;
+  --down: #b42318;
+  --success: #86c4b0;
+  --abil-str: #e0a08a;
+  --abil-str-soft: #3a2420;
+  --abil-dex: #86c4b0;
+  --abil-dex-soft: #1c2c28;
+  --abil-con: #d4b36a;
+  --abil-con-soft: #2c2618;
+  --abil-int: #9ab0d4;
+  --abil-int-soft: #1c2430;
+  --abil-wis: #c4d19a;
+  --abil-wis-soft: #24281c;
+  --abil-cha: #c9a0be;
+  --abil-cha-soft: #2c2228;
+  --tab-icon: #ffffff9e;
+  --wash: 255, 255, 255;
+  --shadow-card: 0 0 20px rgba(0, 0, 0, 0.35);
+  --shadow-k20: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --app-canvas-bg: var(--bg);
+  --v2-bg-image: url("/v2/bg/ink.svg");
+  --swatch-bg-parchment: #1a1814;
+  --swatch-bg-ivory: #1c1c1a;
+  --swatch-bg-linen: #1a1712;
+  --swatch-bg-stone: #1a1a1c;
+  --swatch-bg-moss: #161a14;
+  --swatch-bg-azure: #14181c;
+}
+
+html[data-v2][data-classic-color="color"] {
+  --classic-paper-bg: #f3ebe0;
+  --classic-paper-ink: #1a1510;
+  --classic-paper-tint: #ebe2d4;
+  --classic-paper-tint-border: #c4b8a4;
+  --classic-paper-tint-soft: #f7f1e6;
+}
+html[data-v2][data-classic-color="bw"] {
+  --classic-paper-bg: #ffffff;
+  --classic-paper-ink: #111111;
+  --classic-paper-tint: #f3f3f3;
+  --classic-paper-tint-border: #9a9a9a;
+  --classic-paper-tint-soft: #fafafa;
+}
+
+html[data-v2][data-bg="parchment"] { --v2-bg-image: url("/v2/bg/parchment.svg"); --bg: #f7f2e4; }
+html[data-v2][data-bg="ivory"] { --v2-bg-image: url("/v2/bg/ivory.svg"); --bg: #fbf6ee; }
+html[data-v2][data-bg="linen"] { --v2-bg-image: url("/v2/bg/linen.svg"); --bg: #f0e6d0; }
+html[data-v2][data-bg="stone"] { --v2-bg-image: url("/v2/bg/stone.svg"); --bg: #e6e3dc; }
+html[data-v2][data-bg="moss"] { --v2-bg-image: url("/v2/bg/moss.svg"); --bg: #e6ecda; }
+html[data-v2][data-bg="azure"] { --v2-bg-image: url("/v2/bg/azure.svg"); --bg: #e4eef6; }
+html[data-v2][data-bg="ink"] { --v2-bg-image: url("/v2/bg/ink.svg"); --bg: #0a0a0a; }
+html[data-v2][data-bg="graphite"] { --v2-bg-image: url("/v2/bg/graphite.svg"); --bg: #161618; }
+html[data-v2][data-bg="night"] { --v2-bg-image: url("/v2/bg/night.svg"); --bg: #0d1119; }
+html[data-v2][data-bg="oak"] { --v2-bg-image: url("/v2/bg/oak.svg"); --bg: #17130f; }
+html[data-v2][data-bg="tar"] { --v2-bg-image: url("/v2/bg/tar.svg"); --bg: #110e0c; }
+html[data-v2][data-bg="slate"] { --v2-bg-image: url("/v2/bg/slate.svg"); --bg: #14171c; }
+
+html[data-v2][data-accent="copper"] {
+  --accent: #9e4b28;
+  --accent-rgb: 158, 75, 40;
+  --accent-soft: color-mix(in srgb, #9e4b28 18%, var(--card-solid));
+}
+html[data-v2][data-accent="foliage"] {
+  --accent: #4e5d34;
+  --accent-rgb: 78, 93, 52;
+  --accent-soft: #e5ecd4;
+}
+html[data-v2][data-theme="leaf-classic"][data-accent="foliage"] {
+  --accent: #c4d19a;
+  --accent-rgb: 196, 209, 154;
+  --accent-soft: #c4d19a26;
+}
+html[data-v2][data-accent="bordeaux"] {
+  --accent: #8c3240;
+  --accent-rgb: 140, 50, 64;
+  --accent-soft: color-mix(in srgb, #8c3240 18%, var(--card-solid));
+}
+html[data-v2][data-accent="ink"] {
+  --accent: #34475e;
+  --accent-rgb: 52, 71, 94;
+  --accent-soft: color-mix(in srgb, #34475e 18%, var(--card-solid));
+}
+html[data-v2][data-accent="cobalt"] {
+  --accent: #2e5e8a;
+  --accent-rgb: 46, 94, 138;
+  --accent-soft: color-mix(in srgb, #2e5e8a 18%, var(--card-solid));
+}
+html[data-v2][data-accent="ochre"] {
+  --accent: #946b24;
+  --accent-rgb: 148, 107, 36;
+  --accent-soft: color-mix(in srgb, #946b24 18%, var(--card-solid));
+}
+
+html[data-v2],
+html[data-v2] body,
+html[data-v2] #root {
+  background-color: var(--bg);
+  background-image: var(--v2-bg-image);
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  background-attachment: fixed;
+  color: var(--ink);
+}
+
+html[data-v2] .ui-button--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+html[data-v2] .ui-button--secondary {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--card-solid));
+}
+
+html[data-v2] .ui-input,
+html[data-v2] .ui-select,
+html[data-v2] .ui-textarea {
+  background: var(--card-solid);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+html[data-v2] .ui-chip {
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--card-solid));
+}
+
+html[data-v2] .ui-empty {
+  background: var(--card-solid);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+html[data-v2] .ui-empty .ui-stack {
+  align-items: center;
+}
+html[data-v2] .ui-empty .ui-button {
+  width: auto;
+}
+
+html[data-v2] .ui-dialog,
+html[data-v2] .ui-bottom-sheet {
+  background: var(--card-solid);
+}

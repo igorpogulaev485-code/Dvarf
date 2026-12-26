@@ -1,0 +1,128 @@
+import { useEffect, type ReactNode } from 'react'
+import { FabCreate } from '../../ui/FabCreate'
+import { LegalLine } from '../../ui/LegalLine'
+import { PageHeader } from '../../ui/PageHeader'
+import { Sidebar, type ShellNavId } from '../../ui/Sidebar'
+import { TabBar, type TabBarNavId } from '../../ui/TabBar'
+import { K20Glyph } from '../../ui/v2/k20Glyph'
+import { useShellMode, type ShellMode } from './useShellMode'
+
+export type AppShellProps = {
+  title: string
+  subtitle?: string
+  userName?: string | null
+  guest?: boolean
+  activeNav?: ShellNavId
+  showCreate?: boolean
+  diceOpen?: boolean
+  forceMode?: ShellMode
+  children: ReactNode
+  onNavigate?: (id: TabBarNavId) => void
+  onCreate?: () => void
+  onDice?: () => void
+  onHelp?: () => void
+  onUser?: () => void
+}
+
+/**
+ * Каркас v2. Вешается точечно: html[data-v2] ставится на время жизни оболочки.
+ * Прод-страницы пока остаются на AppHeader — поэтапное подключение следующих этапов.
+ */
+export function AppShell({
+  title,
+  subtitle,
+  userName,
+  guest = false,
+  activeNav = 'characters',
+  showCreate = true,
+  diceOpen = false,
+  forceMode,
+  children,
+  onNavigate,
+  onCreate,
+  onDice,
+  onHelp,
+  onUser,
+}: AppShellProps) {
+  const mode = useShellMode(forceMode)
+  const mobile = mode === 'phone' || mode === 'tablet'
+  const tabActive: TabBarNavId = activeNav
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.setAttribute('data-v2', '')
+    if (!root.getAttribute('data-theme') || ['wis', 'str', 'dex', 'con', 'int', 'cha'].includes(root.getAttribute('data-theme') ?? '')) {
+      root.setAttribute('data-theme', 'light-designer3')
+    }
+    if (!root.getAttribute('data-bg')) {
+      root.setAttribute(
+        'data-bg',
+        root.getAttribute('data-theme') === 'leaf-classic' ? 'ink' : 'parchment',
+      )
+    }
+    return () => {
+      root.removeAttribute('data-v2')
+      root.removeAttribute('data-width')
+    }
+  }, [])
+
+  useEffect(() => {
+    const width =
+      mode === 'phone' ? 'phone' : mode === 'tablet' ? 'tablet' : 'desktop'
+    document.documentElement.setAttribute('data-width', width)
+  }, [mode])
+
+  const initials = (userName ?? 'Г').trim().slice(0, 1).toUpperCase() || 'Г'
+
+  return (
+    <div
+      className={`v2-shell v2-shell--${mode}${mobile ? ' v2-shell--mobile' : ''}${
+        mode === 'tablet' ? ' v2-shell--tablet' : ''
+      }`}
+    >
+      {!mobile ? (
+        <Sidebar
+          mode={mode === 'rail' ? 'rail' : 'wide'}
+          active={activeNav}
+          onNavigate={(id) => onNavigate?.(id)}
+        />
+      ) : null}
+      <div className="v2-shell__main">
+        <PageHeader
+          title={title}
+          subtitle={subtitle}
+          userName={guest ? 'Войти' : userName}
+          showUserChip={!mobile}
+          showHelp={mode !== 'phone'}
+          onHelp={onHelp}
+          onUser={onUser}
+        />
+        <div className="v2-shell__content">{children}</div>
+        <div className="v2-shell__legal">
+          <LegalLine />
+        </div>
+      </div>
+      {showCreate && !guest ? <FabCreate onClick={onCreate} /> : null}
+      {!mobile ? (
+        <button
+          type="button"
+          className={`fab-dice${diceOpen ? ' is-on' : ''}`}
+          aria-label="к20"
+          aria-pressed={diceOpen}
+          onClick={onDice}
+        >
+          <K20Glyph />
+        </button>
+      ) : (
+        <TabBar
+          device={mode === 'tablet' ? 'tablet' : 'phone'}
+          active={tabActive}
+          diceOpen={diceOpen}
+          cabinetInitials={guest ? '·' : initials}
+          onNavigate={(id) => onNavigate?.(id)}
+          onDice={() => onDice?.()}
+        />
+      )}
+    </div>
+  )
+}
