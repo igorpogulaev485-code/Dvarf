@@ -23,6 +23,7 @@ import { proficiencyBonusForTotalLevel } from '../../shared/dnd/classFeatures'
 import type { ConcentrationState } from '../../shared/dnd/concentration'
 import { setConcentration } from '../../shared/dnd/concentration'
 import type { SheetResource } from '../../shared/dnd/rest'
+import { RESISTANT_ARMOR_DAMAGE_TYPES } from '../../shared/dnd/artificerInfusions'
 import { Button, Text } from '../../ui'
 import {
   DRUIDIC_WARRIOR_CANTRIPS_ID,
@@ -74,6 +75,14 @@ type ExtraProps = {
   unlocked: Array<Pick<UnlockedFeature, 'id' | 'save_proficiency'>>
   forgeBlessingPinnedItemId?: string | null
   onForgeBlessingPinnedItemIdChange?: (itemId: string | null) => void
+  onOpenChannelDivinity?: (channelResourceId: string) => void
+  onFeatureBuffApply?: (input: {
+    featureId: string
+    featureNameRu: string
+    classEntryId: string
+    classLevel: number
+    option?: string | null
+  }) => void
 }
 
 function markActive(
@@ -95,6 +104,7 @@ export function isPack03CustomSpend(featureId: string): boolean {
 export function Pack03FeatureExtras(props: ExtraProps) {
   const effect = domainChannelEffect(props.feature.id)
   if (props.feature.id === 'cd_harness_divine_power') return <HarnessControls {...props} />
+  if (props.feature.id === 'dampen_elements') return <DampenElementsControls {...props} />
   if (props.feature.id === 'blessing_of_the_forge') return <ForgeControls {...props} />
   if (effect) return <ChannelControls {...props} effectTitle={effect.title} />
   if (props.feature.id === 'iron_mind') return <IronMindControls {...props} />
@@ -116,6 +126,8 @@ function HarnessControls({
   classSlug,
   resources,
   characterLevel,
+  onOpenChannelDivinity,
+  onToast,
 }: ExtraProps) {
   const daily = findFeatureResource(
     resources,
@@ -133,13 +145,95 @@ function HarnessControls({
   const dailyLeft = spendRemaining(daily)
   const channelLeft = spendRemaining(channel)
 
+  const canOpen = Boolean(channel?.id && onOpenChannelDivinity)
+
   return (
     <div className="feature-resource">
       <Text tone="muted">
-        Бонусное действие. Используй через Божественный канал (или заряд предмета вроде
-        амулета). Дневных {dailyLeft}/{daily?.max ?? 0} · канал класса {channelLeft}/
-        {channel?.max ?? 0} · потолок круга {cap}.
+        Бонусное действие: потрать заряд Божественного канала и дневной заряд, чтобы вернуть
+        потраченную ячейку (круг 1–{cap}). Дневных {dailyLeft}/{daily?.max ?? 0} · канал{' '}
+        {channelLeft}/{channel?.max ?? 0}.
       </Text>
+      <div className="feature-resource__actions">
+        <Button
+          type="button"
+          disabled={!canOpen}
+          onClick={() => {
+            if (!channel?.id) {
+              onToast?.('Пул Божественного канала не найден')
+              return
+            }
+            onOpenChannelDivinity?.(channel.id)
+          }}
+        >
+          Вернуть ячейку…
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+const DAMPEN_ELEMENT_IDS = ['acid', 'cold', 'fire', 'lightning', 'thunder'] as const
+
+function DampenElementsControls({
+  feature,
+  featurePicks,
+  onFeaturePicksChange,
+  onFeatureBuffApply,
+  onToast,
+}: ExtraProps) {
+  const [element, setElement] = useState('fire')
+  return (
+    <div className="feature-resource">
+      <Text tone="muted">
+        Реакция: существо в 30 фт. получает сопротивление выбранному типу урона до конца
+        следующего хода.
+      </Text>
+      <label className="feature-resource__select">
+        <span className="sr-only">Тип урона</span>
+        <select
+          className="play-select"
+          value={element}
+          onChange={(event) => {
+            const next = event.target.value
+            setElement(next)
+            onFeaturePicksChange(
+              setFeaturePick(featurePicks, feature.classEntryId, 'dampen_element_type', next),
+            )
+          }}
+        >
+          {DAMPEN_ELEMENT_IDS.map((id) => {
+            const label =
+              RESISTANT_ARMOR_DAMAGE_TYPES.find((row) => row.id === id)?.nameRu ?? id
+            return (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            )
+          })}
+        </select>
+      </label>
+      <div className="feature-resource__actions">
+        <Button
+          type="button"
+          onClick={() => {
+            if (!onFeatureBuffApply) {
+              onToast?.('Применение недоступно на этом экране')
+              return
+            }
+            onFeatureBuffApply({
+              featureId: feature.id,
+              featureNameRu: feature.name_ru,
+              classEntryId: feature.classEntryId,
+              classLevel: feature.classLevel,
+              option: element,
+            })
+            onToast?.('Приглушение стихий: сопротивление на цель')
+          }}
+        >
+          Реакция: сопротивление
+        </Button>
+      </div>
     </div>
   )
 }

@@ -49,6 +49,8 @@ export function resolveB04FeatureSpend(input: {
   featurePicks?: FeaturePicksState | null
   abilities?: { con?: number; cha?: number; wis?: number } | null
   rng?: () => number
+  /** at_use resistance type (dampen elements, …). */
+  buffOption?: string | null
 }): B04SpendAction {
   const id = input.featureId
   const level = Math.max(1, Math.floor(input.classLevel))
@@ -137,6 +139,18 @@ export function resolveB04FeatureSpend(input: {
       slug: 'countercharm',
       name: 'Контрчары',
       targetsSelf: true,
+    }
+  }
+  if (id === 'dampen_elements') {
+    const option =
+      input.buffOption?.trim().toLowerCase() ||
+      getFeaturePick(input.featurePicks ?? { values: {} }, input.classEntryId, 'dampen_element_type')
+    return {
+      kind: 'buff',
+      slug: 'dampen_elements',
+      name: 'Приглушение стихий',
+      option: option || 'fire',
+      targetsSelf: false,
     }
   }
   if (id === 'hearth_of_moonlight_and_shadow') {

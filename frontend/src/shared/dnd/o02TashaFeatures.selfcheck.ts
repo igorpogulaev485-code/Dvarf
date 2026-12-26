@@ -88,9 +88,9 @@ assert(HARNESS_DIVINE_POWER_TIMING === 'bonus', 'HDP is bonus')
   assert(rider?.dice === '1d8', 'blessed 1d8')
   assert(
     blessedStrikesRider({
-      features: [{ id: 'blessed_strikes' }, { id: 'divine_strike_life' }],
-    }) == null,
-    'no stack with divine strike',
+      features: [{ id: 'blessed_strikes' }],
+    })?.dice === '1d8',
+    'blessed rides when play-active (domain strike already replaced)',
   )
   // Active replacement still rides even when the lobby TCE book is off / outside lobby.
   assert(

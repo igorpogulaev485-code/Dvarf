@@ -85,6 +85,14 @@ export type GuidedWizardStep =
     }
   | {
       id: string
+      kind: 'cleric_cantrip_gain'
+      classEntryId: string
+      className: string
+      classLevel: number
+      gainLevel: 4 | 10
+    }
+  | {
+      id: string
       kind: 'metamagic_picks'
       classEntryId: string
       className: string

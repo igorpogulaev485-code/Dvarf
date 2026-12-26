@@ -3,6 +3,7 @@
  * JSONB on catalog_entries — readers must accept legacy SRD shapes.
  */
 
+import { applyDiscipleOfLifeToEffect2014 } from './cleric2014Features'
 import { summonCastPreview } from './summonSpellPreview'
 
 export const SPELL_DATA_SCHEMA_VERSION = 1 as const
@@ -274,6 +275,7 @@ export type ParsedSpellCatalog = {
   concentration: boolean
   ritual: boolean
   classes: string[]
+  tce_additional_classes: string[]
   subclasses: SpellSubclassRef[]
   attack_or_save: string
   damage: string
@@ -309,6 +311,7 @@ export function parseSpellCatalogData(data: Record<string, unknown> | null | und
     concentration: readBool(row.concentration),
     ritual: readBool(row.ritual),
     classes: readStringList(row.classes),
+    tce_additional_classes: readStringList(row.tce_additional_classes),
     subclasses: readSubclasses(row.subclasses) ?? [],
     attack_or_save: readString(row.attack_or_save) ?? readString(row.save) ?? '',
     damage: readString(row.damage) ?? '',
@@ -397,6 +400,8 @@ export type CastEffectOptions = {
   damageChoice?: DamageTypeChoice
   /** Draconic Elemental Affinity: +CHA to one roll of this damage type. */
   affinity?: { damageType: string; amount: number } | null
+  /** Life domain Disciple of Life (2014): flat bonus on leveled healing spells. */
+  discipleOfLifeBonus?: number
 }
 
 const SPLIT_DAMAGE_RE =
@@ -487,10 +492,15 @@ export function resolveCastEffect(
       options.spellModLabel,
     )
     const affinity = options.affinity
+    const withAffinity = affinity
+      ? applyElementalAffinityBonus(withMod, affinity.damageType, affinity.amount)
+      : withMod
+    const lifeBonus = options.discipleOfLifeBonus
     return {
-      effect: affinity
-        ? applyElementalAffinityBonus(withMod, affinity.damageType, affinity.amount)
-        : withMod,
+      effect:
+        lifeBonus && lifeBonus > 0
+          ? applyDiscipleOfLifeToEffect2014(withAffinity, lifeBonus)
+          : withAffinity,
       scaled,
     }
   }

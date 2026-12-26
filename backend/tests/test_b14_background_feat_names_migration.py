@@ -109,4 +109,4 @@ def test_revision_follows_feat_catalog() -> None:
     assert mod.down_revision == "b14featcat01"
     cfg = Config(str(BACKEND / "alembic.ini"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14barb01"]
+    assert script.get_heads() == ["b14cler01"]

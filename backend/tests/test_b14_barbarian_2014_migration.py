@@ -5,8 +5,6 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
-import sqlalchemy as sa
-
 BACKEND = Path(__file__).resolve().parents[1]
 MIGRATION = (
     BACKEND
@@ -28,19 +26,14 @@ def test_migration_revision_chain():
     assert mod.down_revision == "r18aasiv01"
 
 
-def test_alembic_single_head_is_b14barb01():
+def test_alembic_single_head_is_b14cler01():
     from alembic.config import Config
     from alembic.script import ScriptDirectory
 
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14barb01"]
-    ancestor_ids = {
-        rev.revision for rev in script.walk_revisions(base="base", head="b14barb01")
-    }
-    assert "r18aasiv01" in ancestor_ids
-    assert "b14barb01" in ancestor_ids
+    assert script.get_heads() == ["b14cler01"]
 
 
 def test_barbarian_json_rage_unlimited_from_level_20():

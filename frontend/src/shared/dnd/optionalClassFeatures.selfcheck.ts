@@ -15,7 +15,12 @@ assert(OPTIONAL_CLASS_FEATURES_EPOCH >= 1, 'epoch must be set')
 const expected: Record<string, string[]> = {
   barbarian: ['primal_knowledge', 'instinctive_pounce'],
   bard: ['additional_bard_spells', 'magical_inspiration', 'bardic_versatility'],
-  cleric: ['cd_harness_divine_power', 'cantrip_versatility_cleric', 'blessed_strikes'],
+  cleric: [
+    'cd_harness_divine_power',
+    'cantrip_versatility_cleric',
+    'blessed_strikes',
+    'additional_cleric_spells',
+  ],
   druid: ['wild_companion', 'cantrip_versatility_druid'],
   fighter: ['martial_versatility_fighter'],
   monk: ['dedicated_weapon', 'ki_fueled_attack', 'quickened_healing', 'focused_aim'],

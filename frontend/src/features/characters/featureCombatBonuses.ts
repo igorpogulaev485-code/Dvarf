@@ -278,6 +278,10 @@ export function darkvisionFtFromFeatures(input: {
     const id = normalizeFeatureId(feature.id)
     return id === 'power_of_shadow' || id === 'eyes_of_darkness'
   })
+  const hasEyesOfNight = input.features.some((feature) => {
+    const id = normalizeFeatureId(feature.id)
+    return id === 'eyes_of_night'
+  })
   const base = Math.max(0, Math.floor(input.baseDarkvision))
   let value = base
   if (hasUmbral) {
@@ -290,6 +294,9 @@ export function darkvisionFtFromFeatures(input: {
   // Shadow Sorcery 2024 — Eyes of Darkness: darkvision 120 ft (floor).
   if (isRulesEdition2024(input.rulesEdition) && hasEyesOfDarkness) {
     value = Math.max(value, 120)
+  }
+  if (hasEyesOfNight) {
+    value = Math.max(value, 300)
   }
   return value
 }

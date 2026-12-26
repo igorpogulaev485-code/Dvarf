@@ -174,6 +174,11 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
       : blessedStrikesRider({
           features: model.playActiveFeatures ?? model.unlockedFeatures ?? [],
         })
+  const discipleOfLifeActive =
+    String(model.rulesEdition ?? '2014').trim() === '2014' &&
+    (model.playActiveFeatures ?? model.unlockedFeatures ?? []).some(
+      (row: { id: string }) => row.id === 'disciple_of_life',
+    )
   const [masteryNickUsed, setMasteryNickUsed] = useState(false)
   const [masteryCleaveUsed, setMasteryCleaveUsed] = useState(false)
   const [divineSmiteIntent, setDivineSmiteIntent] = useState<DivineSmiteIntent>({
@@ -1693,6 +1698,7 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
             classLevel: input.classLevel,
             featurePicks: model.draft.featurePicks,
             abilities: model.draft.abilities,
+            buffOption: input.option,
           })
           const b05 =
             b04.kind === 'none'
@@ -1937,6 +1943,7 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
         onRogueFeatureUse={(request) => model.setRogueFeatureUse(request)}
         onArtificerFeatureUse={(request) => model.setArtificerFeatureUse(request)}
         onSorceryPointsSpend={(resourceId) => model.setSorcerySpendId(resourceId)}
+        onOpenChannelDivinity={(resourceId) => model.setChannelDivinitySpendId(resourceId)}
         onMoonFormSlotHeal={({ slotLevel, diceCount, diceSize }) => {
           const form = model.draft.companions.find(
             (c) => c.role === 'self_form' && c.active,
@@ -1991,6 +1998,7 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
             potentSpellcastingClass={potentSheet.classSlug}
             potentSpellcastingRangeBonusFt={potentSheet.rangeBonusFt}
             blessedStrikesCantrip={blessedStrikesCantrip}
+            discipleOfLifeActive={discipleOfLifeActive}
             improvedIllusions={
               model.rulesEdition === '2024' &&
               wizard2024Flags(

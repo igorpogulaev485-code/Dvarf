@@ -26,6 +26,7 @@ import {
   invocationById,
   WARLOCK_PACT_BOONS,
 } from './warlockInvocations'
+import { CLERIC_ARCANE_MASTERY_SPELL_LABELS_RU_2014 } from './clericArcaneMastery2014'
 
 /** One-off inline option ids (ancestries, ASI scaffold, affinity, …). */
 export const FEATURE_OPTION_LABELS_RU: Record<string, string> = {
@@ -181,6 +182,9 @@ export function featureChoiceOptionLabel(
   const armorModel2024 = armorModelLabelRu2024(optionId)
   if (armorModel2024) return armorModel2024
   if (FEATURE_OPTION_LABELS_RU[optionId]) return FEATURE_OPTION_LABELS_RU[optionId]
+  if (CLERIC_ARCANE_MASTERY_SPELL_LABELS_RU_2014[optionId]) {
+    return CLERIC_ARCANE_MASTERY_SPELL_LABELS_RU_2014[optionId]
+  }
 
   // Use *ById / null-returning helpers — *Label helpers fall back to the raw
   // id and would short-circuit the OR chain (infusions looked like English).

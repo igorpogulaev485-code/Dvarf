@@ -21,6 +21,7 @@ import { getFeaturePick, getFeaturePickList } from '../../../shared/dnd/featureP
 import { backgroundFeatPresetEnumIds } from '../../../shared/dnd/backgroundFeatGrant'
 import { applyFeatGrantToDraft } from '../featEffects'
 import { resolveSubclassFeatureSlug, unlockFeaturesForClasses } from '../../../shared/dnd/classFeatures'
+import { withClericCantripGainStep } from '../clericCantripLevelUp'
 import { withPactTomeCantripsStep } from '../pactTomeEffects'
 import { characterHasCasterClass, maxSpellLevelForClassAlone } from '../../../shared/dnd/casterProgression'
 import { freeBookSlotsAtLevel, remainingFreeSpellbookSlots } from '../../../shared/dnd/wizardSpellbook'
@@ -241,6 +242,14 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
                 classLevel,
               featurePicks: next.featurePicks,
             })
+            remaining = withClericCantripGainStep(remaining, {
+              classEntryId: step.classEntryId,
+              className: step.className,
+              classLevel:
+                next.classes.find((row: { id: string; level: number }) => row.id === step.classEntryId)?.level ??
+                classLevel,
+              featurePicks: next.featurePicks,
+            })
             return next
           })
           if (summary) {
@@ -396,6 +405,7 @@ export function SheetDialogsSetup({ model }: { model: SheetModel }) {
         }}
         classOptions2024={model.draft.classOptions2024}
         knownForms={model.draft.knownForms}
+        knownSpells={model.draft.spells.known}
         onKnownFormsChange={(knownForms) =>
           model.setDraft((prev) => ({ ...prev, knownForms }))
         }

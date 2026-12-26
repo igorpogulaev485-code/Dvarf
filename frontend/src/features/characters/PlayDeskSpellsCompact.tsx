@@ -32,6 +32,10 @@ import {
   hasRepellingBlast,
   isEldritchBlastSpell,
 } from '../../shared/dnd/o06StylesBreathInvocations'
+import {
+  discipleOfLifeBonus2014,
+  isDiscipleOfLifeHealingSpell2014,
+} from '../../shared/dnd/cleric2014Features'
 import { withBundledRules } from './alwaysPreparedSpellEnrichment'
 import type { ClassLevelEntry } from '../../shared/dnd/classLevels'
 import {
@@ -119,6 +123,8 @@ type PlayDeskSpellsCompactProps = {
   potentSpellcastingRangeBonusFt?: number
   /** TCE Blessed Strikes: +1d8 radiant on cleric cantrip damage preview. */
   blessedStrikesCantrip?: { dice: string; type: string; label: string } | null
+  /** Life domain Disciple of Life (2014) on healing spell previews. */
+  discipleOfLifeActive?: boolean
   /** 2024 Illusionist: show Improved Illusions range on the spell card. */
   improvedIllusions?: boolean
   pinned?: boolean
@@ -177,6 +183,7 @@ export function PlayDeskSpellsCompact({
   potentSpellcastingClass = 'cleric',
   potentSpellcastingRangeBonusFt = 0,
   blessedStrikesCantrip = null,
+  discipleOfLifeActive = false,
   improvedIllusions = false,
   pinned = false,
   concentration = null,
@@ -794,6 +801,7 @@ export function PlayDeskSpellsCompact({
                           potentSpellcastingClass={potentSpellcastingClass}
                           potentSpellcastingRangeBonusFt={potentSpellcastingRangeBonusFt}
                           blessedStrikesCantrip={blessedStrikesCantrip}
+                          discipleOfLifeActive={discipleOfLifeActive}
                           learnMode={learnMode}
                           hasSpellbook={hasSpellbook}
                           activeConcentration={isActiveConc}
@@ -982,6 +990,7 @@ function compactDamage(
     potentBonus?: number
     potentClass?: 'cleric' | 'druid'
     blessedStrikes?: { dice: string; type: string } | null
+    discipleOfLifeActive?: boolean
   },
 ): string {
   const rules = withBundledRules(spell)
@@ -1014,12 +1023,27 @@ function compactDamage(
   }
   const level = Math.max(1, Math.floor(characterLevel) || 1)
   const slotLevel = Math.max(rules.level, 1)
+  const discipleBonus =
+    opts?.discipleOfLifeActive &&
+    opts.edition === '2014' &&
+    isDiscipleOfLifeHealingSpell2014(
+      {
+        ...rules,
+        catalog_id: spell.catalog_id,
+        slug: (rules as { slug?: string }).slug,
+        name: spell.name,
+      },
+      slotLevel,
+    )
+      ? discipleOfLifeBonus2014(slotLevel)
+      : 0
   const summary = resolveCastEffectSummary(rules, {
     characterLevel: level,
     slotLevel,
     spellMod,
     spellModLabel,
     affinity,
+    discipleOfLifeBonus: discipleBonus || undefined,
   })
   const potent =
     opts?.potentBonus && isPotentSpellcastingCantrip2024(spell, opts.potentClass)
@@ -1126,11 +1150,13 @@ function SpellRow({
   potentSpellcastingClass = 'cleric',
   potentSpellcastingRangeBonusFt = 0,
   blessedStrikesCantrip = null,
+  discipleOfLifeActive = false,
 }: {
   potentSpellcastingBonus?: number
   potentSpellcastingClass?: 'cleric' | 'druid'
   potentSpellcastingRangeBonusFt?: number
   blessedStrikesCantrip?: { dice: string; type: string; label: string } | null
+  discipleOfLifeActive?: boolean
   spell: SheetSpell
   characterLevel: number
   affinity?: { damageType: string; amount: number } | null
@@ -1214,6 +1240,7 @@ function SpellRow({
       potentBonus: potentSpellcastingBonus,
       potentClass: potentSpellcastingClass,
       blessedStrikes: blessedStrikesCantrip,
+      discipleOfLifeActive,
     },
   )
   const source = spellSourceBadge(spell)

@@ -126,6 +126,7 @@ import {
 import { buildAsiFeatGrantFromCatalog } from '../characters/asiFeatHydrate'
 import {
   applyClassGrantToDraft,
+  reconcileClericStartingGearAfterSubclass,
   reconcileDruidStartWeapons,
   type ClassGrantDraftSlice,
   type SaveState,
@@ -1318,6 +1319,16 @@ export async function applyPipelineToSheet(input: {
       })
       if (applied) Object.assign(draft, mergeSubclass(draft, applied.draft))
     }
+  }
+
+  {
+    const reconciled = reconcileClericStartingGearAfterSubclass({
+      draft: classSlice(draft, classes),
+      classPicksByEntry,
+      primaryClassEntryId,
+    })
+    draft.inventory = reconciled.inventory
+    draft.weapons = reconciled.weapons
   }
 
   // 5) Feature picks / class ASI / expertise

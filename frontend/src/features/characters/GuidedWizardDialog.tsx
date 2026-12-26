@@ -118,11 +118,16 @@ import { CatalogCombobox } from '../catalog'
 import { AsiChoiceBody } from './AsiChoiceBody'
 import { SKILL_DEFS } from './sheetTypes'
 import { FeatSetupDialog, type FeatSetupResult } from './FeatSetupDialog'
+import { ClericCantripGainPicker } from './ClericCantripGainPicker'
 import { PactTomeCantripsPicker } from './PactTomeCantripsPicker'
+import {
+  isClericCantripGainComplete,
+} from './clericCantripLevelUp'
 import {
   isPactTomeCantripsComplete,
   PACT_TOME_CANTRIPS_LIMIT,
 } from './pactTomeEffects'
+import type { SheetSpell } from './spells'
 import { Button, Dialog, Field, Input, Stack, Text } from '../../ui'
 
 export type GuidedFeatContext = {
@@ -231,6 +236,7 @@ type GuidedWizardDialogProps = {
   /** 2024 druid: Wild Shape known forms (`known_forms`) for the `known_forms` step. */
   knownForms?: KnownForm[]
   onKnownFormsChange?: (forms: KnownForm[]) => void
+  knownSpells?: SheetSpell[]
 }
 
 function skillLabel(key: string): string {
@@ -908,6 +914,7 @@ export function GuidedWizardDialog({
   onClassOptions2024Change,
   knownForms,
   onKnownFormsChange,
+  knownSpells = [],
 }: GuidedWizardDialogProps) {
   const step = session?.steps[session.index] ?? null
   const total = session?.steps.length ?? 0
@@ -1048,6 +1055,10 @@ export function GuidedWizardDialog({
     step?.kind === 'pact_tome_cantrips' &&
     isPactTomeCantripsComplete(featurePicks, step.classEntryId)
 
+  const clericCantripReady =
+    step?.kind === 'cleric_cantrip_gain' &&
+    isClericCantripGainComplete(featurePicks, step.classEntryId, step.gainLevel)
+
   const metamagicLimit =
     step?.kind === 'metamagic_picks'
       ? metamagicKnownLimit2024(step.classLevel)
@@ -1107,7 +1118,9 @@ export function GuidedWizardDialog({
                 ? !spellbookReady
                 : step?.kind === 'pact_tome_cantrips'
                   ? !pactTomeReady
-                  : step?.kind === 'metamagic_picks'
+                  : step?.kind === 'cleric_cantrip_gain'
+                    ? !clericCantripReady
+                    : step?.kind === 'metamagic_picks'
                     ? !metamagicReady
                     : step?.kind === 'invocation_picks'
                       ? !invocationReady
@@ -1137,7 +1150,9 @@ export function GuidedWizardDialog({
                 ? `Книга заклинаний · ${step.className} ${step.classLevel}`
                 : step.kind === 'pact_tome_cantrips'
                   ? `Заговоры договора · ${step.className}`
-                  : step.kind === 'metamagic_picks'
+                  : step.kind === 'cleric_cantrip_gain'
+                    ? `Новый заговор · ${step.className} ${step.gainLevel} ур.`
+                    : step.kind === 'metamagic_picks'
                     ? `Метамагия · ${step.className} ${step.classLevel}`
                     : step.kind === 'invocation_picks'
                       ? `Воззвания · ${step.className} ${step.classLevel}`
@@ -1268,6 +1283,16 @@ export function GuidedWizardDialog({
         return
       }
       onToast?.('Заговоры договора: готово')
+      onAdvance(index + 1)
+      return
+    }
+
+    if (step.kind === 'cleric_cantrip_gain') {
+      if (!clericCantripReady) {
+        onToast?.('Выбери заговор жреца')
+        return
+      }
+      onToast?.('Заговор записан на лист')
       onAdvance(index + 1)
       return
     }
@@ -1749,6 +1774,17 @@ export function GuidedWizardDialog({
               onToast={onToast}
             />
           </Stack>
+        ) : null}
+        {step.kind === 'cleric_cantrip_gain' ? (
+          <ClericCantripGainPicker
+            classEntryId={step.classEntryId}
+            gainLevel={step.gainLevel}
+            edition={edition}
+            featurePicks={featurePicks}
+            onFeaturePicksChange={onFeaturePicksChange}
+            knownSpells={knownSpells}
+            onToast={onToast}
+          />
         ) : null}
       </Stack>
     </Dialog>
