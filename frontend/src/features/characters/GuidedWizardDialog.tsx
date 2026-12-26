@@ -35,6 +35,11 @@ import {
 } from '../../shared/dnd/classFeatures'
 import { filterTceCatalogOptions } from '../../shared/dnd/filterTceCatalogOptions'
 import {
+  catalogEntryAllowedByStartRules,
+  spellCatalogEntryAllowed,
+} from '../lobby/catalogStartRulesFilter'
+import { normalizeStartRules } from '../lobby/campaignRules'
+import {
   ARTIFICER_REPLICATE_PLANS_2024,
   ELDRITCH_INVOCATIONS_2024,
   METAMAGIC_2024,
@@ -684,6 +689,7 @@ function SpellbookPicksStepBody({
   classListSlugs,
   subclassSlug,
   savantSchool,
+  allowedSources = null,
 }: {
   picksNeeded: number
   classLevel: number
@@ -697,6 +703,7 @@ function SpellbookPicksStepBody({
   subclassSlug?: string | null
   /** Set for 2024 Savant picks: string = school filter, null = no school grant. */
   savantSchool?: string | null
+  allowedSources?: string[] | null
 }) {
   const [query, setQuery] = useState('')
   const [entries, setEntries] = useState<CatalogEntry[]>([])
@@ -728,6 +735,7 @@ function SpellbookPicksStepBody({
     return entries
       .filter((entry) => {
         if (blocked.has(entry.id) || selectedIds.has(entry.id)) return false
+        if (!spellCatalogEntryAllowed(entry, allowedSources, selectedIds)) return false
         const parsed = parseSpellCatalogData(entry.data ?? {})
         if (parsed.level < 1 || parsed.level > maxSpellLevel) return false
         if (savantSchool && !schoolMatchesSavant(parsed.school, savantSchool)) return false
@@ -767,6 +775,7 @@ function SpellbookPicksStepBody({
     classListSlugs,
     subclassSlug,
     savantSchool,
+    allowedSources,
   ])
 
   function toggle(entry: CatalogEntry) {
@@ -903,6 +912,22 @@ export function GuidedWizardDialog({
   const step = session?.steps[session.index] ?? null
   const total = session?.steps.length ?? 0
   const index = session?.index ?? 0
+
+  const lobbyStartForCatalog = useMemo(
+    () =>
+      allowedSources
+        ? normalizeStartRules({ allowed_sources: allowedSources })
+        : null,
+    [allowedSources],
+  )
+  const subclassCatalogFilter = useMemo(
+    () =>
+      lobbyStartForCatalog
+        ? (entry: CatalogEntry) =>
+            catalogEntryAllowedByStartRules(entry, lobbyStartForCatalog, 'subclass')
+        : undefined,
+    [lobbyStartForCatalog],
+  )
 
   const [grantPicks, setGrantPicks] = useState<ClassGrantPicks>({
     skills: [],
@@ -1443,6 +1468,7 @@ export function GuidedWizardDialog({
                 value={subclassSelectedName}
                 placeholder="Начни вводить: Клятва мести, Школа воплощения…"
                 commitOnSelect
+                filterEntry={subclassCatalogFilter}
                 onChange={(_value, selected) => {
                   if (!selected) return
                   onPickSubclass?.(step.classEntryId, selected)
@@ -1512,6 +1538,7 @@ export function GuidedWizardDialog({
             hasBook={Boolean(spellbookPicksContext?.hasBook)}
             classListSlugs={spellbookPicksContext?.classListSlugs ?? ['wizard']}
             subclassSlug={spellbookPicksContext?.subclassSlug ?? null}
+            allowedSources={allowedSources}
           />
         ) : null}
         {step.kind === 'metamagic_picks' ? (

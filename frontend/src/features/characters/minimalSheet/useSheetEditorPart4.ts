@@ -8,6 +8,12 @@ import {
   useState,
 } from 'react'
 import { formatConditionLabel } from '../../../shared/dnd/conditions'
+import {
+  hasFrenzyFeature,
+  hotConditionLabelsForRage,
+  isRagingFromEffects,
+} from '../../../shared/dnd/rageEngine'
+import { parseFeatureResourceId } from '../../../shared/dnd/featureResources'
 import { type SpellSelfFormSlug } from '../spellForms'
 import type { WizardFeatureRequest } from '../WizardFeatureUseDialog'
 import type { SorcererFeatureRequest } from '../SorcererFeatureUseDialog'
@@ -354,6 +360,8 @@ export function useSheetEditorPart4(model: SheetModel) {
       })
     })
   model.applyEffectsChange = (nextEffects: ActiveEffect[]) => {
+    const hadRage = isRagingFromEffects(model.draft.play.effects)
+    const hasRage = isRagingFromEffects(nextEffects)
     model.setDraft((prev) => {
       const prevRows = parseActiveEffects(prev.play.effects)
       const nextIds = new Set(nextEffects.map((row) => row.id))
@@ -384,13 +392,38 @@ export function useSheetEditorPart4(model: SheetModel) {
         )
         if (clearsTemp) hpTemp = 0
       }
+      let resources = prev.play.resources
+      if (hadRage && !hasRage) {
+        resources = resources.map((row) => {
+          const parsed = parseFeatureResourceId(row.id)
+          if (parsed?.poolId !== 'rage') return row
+          return { ...row, activeLabel: undefined }
+        })
+      }
       return {
         ...prev,
         hpMax,
         hpCurrent,
-        play: { ...prev.play, effects: nextEffects, hpTemp, turnEconomy },
+        play: { ...prev.play, effects: nextEffects, hpTemp, turnEconomy, resources },
       }
     })
+    if (hadRage && !hasRage) {
+      const teApi = model.turnEconomyApi as
+        | {
+            patchTurnEconomy: (
+              fn: (te: { bonus: boolean }) => { bonus: boolean },
+            ) => void
+          }
+        | undefined
+      teApi?.patchTurnEconomy((te) => ({ ...te, bonus: false }))
+      if (hasFrenzyFeature(model.unlockedFeatures)) {
+        model.onToast(
+          'Ярость снята: если был безумие — отметь 1 уровень истощения после ярости',
+        )
+      } else {
+        model.onToast('Ярость снята')
+      }
+    }
   }
   model.applyHeroismTurnStart = () => {
     const effects = model.draft.play.effects ?? []
@@ -1257,9 +1290,12 @@ export function useSheetEditorPart4(model: SheetModel) {
     longBonusFt: remarkableAthlete ? Math.max(0, strengthMod) : 0,
   })
   model.jump = jump
-  const hotConditionNames = model.draft.play.conditions
-    .filter((item) => item.slug !== 'exhaustion')
-    .map((item) => formatConditionLabel(item))
+  const hotConditionNames = [
+    ...model.draft.play.conditions
+      .filter((item) => item.slug !== 'exhaustion')
+      .map((item) => formatConditionLabel(item)),
+    ...hotConditionLabelsForRage(model.draft.play.effects),
+  ]
   model.hotConditionNames = hotConditionNames
 
   const subclassCastersForSpells = useMemo(

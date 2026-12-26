@@ -87,6 +87,11 @@ import {
   weaponBonusesFromActiveEffects,
 } from '../../../shared/dnd/activeEffects'
 import { resolveB04FeatureSpend } from '../b04FeatureSpend'
+import { parseFeatureResourceId } from '../../../shared/dnd/featureResources'
+import {
+  rageActiveLabelOnPool,
+  resetFanaticalFocusOnRageEnter,
+} from '../../../shared/dnd/rageEngine'
 import { resolveB05FeatureSpend } from '../b05FeatureSpend'
 import { resolveB06FeatureSpend } from '../b06FeatureSpend'
 import { resolveB07FeatureSpend } from '../b07FeatureSpend'
@@ -1461,6 +1466,11 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
                 'tce',
               )
         }
+        allowedSources={
+          model.campaignRulesRaw == null
+            ? null
+            : normalizeCampaignRules(model.campaignRulesRaw).start.allowed_sources
+        }
         resources={model.draft.play.resources}
         onResourcesChange={(resources) =>
           model.setDraft((prev) => ({
@@ -1636,6 +1646,25 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
           )
         }}
         onFeatureBuffApply={(input) => {
+          if (input.featureId === 'rage') {
+            model.setDraft((prev) => {
+              let resources = resetFanaticalFocusOnRageEnter(
+                prev.play.resources,
+                input.classEntryId,
+              )
+              const ragePool = resources.find((row) => {
+                const parsed = parseFeatureResourceId(row.id)
+                return (
+                  parsed?.poolId === 'rage' &&
+                  parsed.classEntryId === input.classEntryId
+                )
+              })
+              if (ragePool) {
+                resources = rageActiveLabelOnPool(resources, ragePool.id, true)
+              }
+              return { ...prev, play: { ...prev.play, resources } }
+            })
+          }
           if (input.featureId === 'feat:chromatic_infusion') {
             const pool = (model.draft.play.resources ?? []).find(
               (row: { id?: string; used?: number; max?: number }) =>
@@ -2120,7 +2149,13 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
           concentration={model.draft.play.concentration}
           onChange={(spells) => model.applySpellsChange(spells)}
           featurePicks={model.draft.featurePicks}
+          allowedSources={
+            model.campaignRulesRaw == null
+              ? null
+              : normalizeCampaignRules(model.campaignRulesRaw).start.allowed_sources
+          }
           resources={model.draft.play.resources}
+          playEffects={model.draft.play.effects}
           metamagicIds={model.sorcererMetamagicIds ?? []}
           voiceOfAuthority={model.unlockedFeatures.some(
             (row: { id: string }) => row.id === 'voice_of_authority',

@@ -1179,6 +1179,7 @@ export function PlayDeskAttacksCompact({
         feature.kind === 'reaction'
           ? feature.kind
           : null
+      if (feature.desk === 'combat' && !feature.resource?.pool_id) continue
       if (!explicit && feature.kind !== 'resource') continue
       const group = inferFeatureTiming(feature.summary_ru, explicit)
       const poolId = feature.resource?.pool_id ?? null
@@ -3115,12 +3116,20 @@ export function PlayDeskAttacksCompact({
               melee: meleeAttack || unarmed,
               ability: attackAbility,
             })
+            const rageUnarmedBonus =
+              unarmed && attackAbility === 'str'
+                ? weaponBonusesFromActiveEffects(activeEffects ?? [], {
+                    melee: true,
+                    ability: 'str',
+                  }).damage
+                : 0
             const flatFxAttack = unarmed
               ? 0
               : fxWeapon.attack || effectWeaponBonus.attack
             const flatFxDamage =
-              (unarmed ? 0 : fxWeapon.damage || effectWeaponBonus.damage) +
-              (unarmed ? 0 : styleDmg)
+              (unarmed
+                ? rageUnarmedBonus
+                : fxWeapon.damage || effectWeaponBonus.damage) + (unarmed ? 0 : styleDmg)
             const boundInfusion = attack.inventory_item_id
               ? infusionByItem?.[attack.inventory_item_id]
               : undefined

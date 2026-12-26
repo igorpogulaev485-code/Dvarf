@@ -119,6 +119,7 @@ import type { FormulaVars } from '../../shared/dnd/formulas'
 import type { InventoryItem, InventoryState } from './inventory'
 import { type BonusLine, withSpellCastBonuses } from './modifiers'
 import { consumeMaterialItem } from './spellMaterials'
+import { rageCastBlockReason } from '../../shared/dnd/rageEngine'
 
 type SpellsPanelProps = {
   edition: RulesEdition
@@ -168,6 +169,8 @@ type SpellsPanelProps = {
   extraCantripsBySlug?: Record<string, number>
   /** Feature picks (bard replacement token, genie kind) forwarded to the grimoire. */
   featurePicks?: FeaturePicksState | null
+  /** Lobby start books for spell catalog gating. */
+  allowedSources?: string[] | null
   /** 2024 Circle of the Moon L3+: always-prepared circle spells may be cast in Wild Shape. */
   moonFormSpells?: boolean
   /**
@@ -175,6 +178,8 @@ type SpellsPanelProps = {
    * When set, the panel does not open its own CastSpellDialog.
    */
   onCastSpell?: (spell: SheetSpell) => void
+  /** Play-state effects (rage blocks casting). */
+  playEffects?: unknown
 }
 
 export function SpellsPanel({
@@ -215,8 +220,10 @@ export function SpellsPanel({
   onOpenRitualBook,
   extraCantripsBySlug,
   featurePicks = null,
+  allowedSources = null,
   moonFormSpells,
   onCastSpell,
+  playEffects = null,
 }: SpellsPanelProps) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [prepareOpen, setPrepareOpen] = useState(false)
@@ -576,6 +583,12 @@ export function SpellsPanel({
   }
 
   function runCast(castSpell: SheetSpell, choice: CastChoice) {
+    const rageBlock = rageCastBlockReason(playEffects)
+    if (rageBlock) {
+      onToast?.(rageBlock)
+      setCastSpell(null)
+      return
+    }
     const wildBlock = wildShapeCastBlock({
       companions,
       classes: classes ?? [],
@@ -1592,6 +1605,7 @@ export function SpellsPanel({
             : undefined
         }
         inventoryItems={inventoryItems}
+        allowedSources={allowedSources}
         onChange={onChange}
         onClose={() => setGrimoireOpen(false)}
         onToast={onToast}

@@ -82,8 +82,8 @@ import {
   joinLobby,
 } from '../shared/api/lobbies'
 import { featAllowedByLobby } from '../shared/dnd/featPickerFilter'
+import { filterCatalogByStartRules } from '../features/lobby/catalogStartRulesFilter'
 import {
-  FILTERED_CATALOG_KINDS,
   normalizeCampaignRules,
   normalizeStartRules,
   sourceMatchesAllowed,
@@ -428,19 +428,6 @@ function prevVisibleStep(
   const index = steps.indexOf(current)
   if (index <= 0) return null
   return steps[index - 1] ?? null
-}
-
-function filterCatalogByStartRules(
-  rows: CatalogEntry[],
-  start: StartRules | null,
-  kind: string,
-): CatalogEntry[] {
-  if (!start || !FILTERED_CATALOG_KINDS.has(kind)) return rows
-  return rows.filter((row) => {
-    if (kind === 'race' && start.banned_races.includes(row.slug)) return false
-    if (kind === 'class' && start.banned_classes.includes(row.slug)) return false
-    return sourceMatchesAllowed(row.source, start.allowed_sources)
-  })
 }
 
 function CreateCharacterPage2014() {
@@ -1481,13 +1468,16 @@ function CreateCharacterPage2014() {
         setToast('В справочнике нет архетипов для этого класса')
         return
       }
+      const allowed = filterCatalogByStartRules(
+        options.filter((entry) => entry.is_active),
+        lobbyStart,
+        'subclass',
+      ).sort((a, b) => a.name_ru.localeCompare(b.name_ru, 'ru'))
       setSubclassPicker({
         classEntryId,
         parentCatalogId: row.catalog_id,
         className: row.name,
-        options: options.filter((entry) => entry.is_active).sort((a, b) =>
-          a.name_ru.localeCompare(b.name_ru, 'ru'),
-        ),
+        options: allowed,
       })
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : 'Не удалось загрузить архетипы')
@@ -1858,14 +1848,18 @@ function CreateCharacterPage2014() {
       // keep cached roots
     }
     const subraces = sortByRu(
-      all.filter((row) => {
-        if (row.parent_id !== entry.id) return false
-        if (!row.is_active) return false
-        // B-08 / R24: VGM/MTF forks marked selectable:false stay in DB but leave the picker.
-        const data = (row.data ?? {}) as { selectable?: boolean }
-        if (data.selectable === false) return false
-        return true
-      }),
+      filterCatalogByStartRules(
+        all.filter((row) => {
+          if (row.parent_id !== entry.id) return false
+          if (!row.is_active) return false
+          // B-08 / R24: VGM/MTF forks marked selectable:false stay in DB but leave the picker.
+          const data = (row.data ?? {}) as { selectable?: boolean }
+          if (data.selectable === false) return false
+          return true
+        }),
+        lobbyStart,
+        'race',
+      ),
       (row) => row.name_ru,
     )
     setRaceSetup({
@@ -3203,6 +3197,7 @@ function CreateCharacterPage2014() {
         abilityModFor={abilityModFor}
         initialClassFilter={grimoireClassFilter}
         accessContext="create"
+        allowedSources={lobbyStart?.allowed_sources ?? null}
         coins={readInventory(state.sheetDraft).coins}
         onCoinsChange={(coins) => {
           const inv = readInventory(state.sheetDraft)

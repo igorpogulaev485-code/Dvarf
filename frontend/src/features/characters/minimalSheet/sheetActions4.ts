@@ -128,6 +128,7 @@ import { consumeMaterialItem } from '../spellMaterials'
 import { canSpendGrantCast, spendGrantCast, type SheetSpell } from '../spells'
 import { resolveCastEffect } from '../../../shared/dnd/spellCatalog'
 import { getFeaturePick } from '../../../shared/dnd/featurePicks'
+import { rageCastBlockReason } from '../../../shared/dnd/rageEngine'
 import {
   lunarFreeCastBlocked,
 } from '../sorcererOriginSpells'
@@ -491,6 +492,11 @@ export function installSheetActions4(model: SheetModel) {
   }
 
   model.runDeskCast = function runDeskCast(spell: SheetSpell, choice: CastChoice): boolean {
+    const rageBlock = rageCastBlockReason(model.draft.play.effects)
+    if (rageBlock) {
+      model.onToast(rageBlock)
+      return false
+    }
     let castSucceeded = false
     // Filled after resolveCastEffect; read by successToast / cantrip path for physical follow-up.
     let physicalEffect = ''
