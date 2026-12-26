@@ -100,8 +100,25 @@ function classSlugOf(row: ClassLevelEntry): string | null {
   return null
 }
 
+function artificerClassLevel(classes: ClassLevelEntry[]): number {
+  let total = 0
+  for (const row of classes) {
+    if (classSlugOf(row) !== 'artificer') continue
+    total += Math.max(0, Math.floor(row.level))
+  }
+  return total
+}
+
+/** Artificer 14+ Magic Item Savant ignores class, race, level, spellcaster gates. */
+export function artificerIgnoresAttunementClassRaceLevel(
+  classes: ClassLevelEntry[],
+): boolean {
+  return artificerClassLevel(classes) >= 14
+}
+
 /** Thief 13 ignores class, race, level, and «spellcaster» requirements. Alignment still applies. */
 export function ignoresClassRaceLevel(classes: ClassLevelEntry[]): boolean {
+  if (artificerIgnoresAttunementClassRaceLevel(classes)) return true
   return classes.some((row) => {
     if (row.level < 13) return false
     if (classSlugOf(row) !== 'rogue') return false

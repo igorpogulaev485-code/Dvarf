@@ -7,6 +7,7 @@ import {
   restorativeReagentsTempHp,
 } from '../../shared/dnd/b06BuffSpecs'
 import { getFeaturePick, type FeaturePicksState } from '../../shared/dnd/featurePicks'
+import { readCannonTypePick } from '../../shared/dnd/artificer2014Features'
 import { rollDiceNotation } from '../../shared/dnd/activeEffects'
 
 export type B06SpendAction =
@@ -60,8 +61,7 @@ function cannonType(
   classEntryId: string,
 ): string {
   if (!featurePicks) return ''
-  const raw = getFeaturePick(featurePicks, classEntryId, 'cannon_type') || ''
-  return String(raw).trim().toLowerCase()
+  return readCannonTypePick(featurePicks, classEntryId)
 }
 
 /** After ClassFeaturesPanel resource spend / «Применить эффект». */
@@ -75,6 +75,8 @@ export function resolveB06FeatureSpend(input: {
   attunedMagicItemCount?: number
   rulesEdition?: '2014' | '2024' | string | null
   rng?: () => number
+  /** Elixir effect slug or arcane jolt mode from use dialog. */
+  spendOption?: string | null
 }): B06SpendAction {
   const id = input.featureId
   const level = Math.max(1, Math.floor(input.classLevel))
@@ -103,8 +105,25 @@ export function resolveB06FeatureSpend(input: {
   }
 
   if (id === 'experimental_elixir') {
-    const roll = 1 + Math.floor(rng() * 6)
-    const slug = experimentalElixirSlugFromRoll(roll)
+    const opt = String(input.spendOption ?? '').trim()
+    let slug = opt.startsWith('experimental_elixir_')
+      ? opt
+      : ''
+    if (!slug && opt) {
+      const map: Record<string, string> = {
+        healing: 'experimental_elixir_healing',
+        swiftness: 'experimental_elixir_swiftness',
+        resilience: 'experimental_elixir_resilience',
+        boldness: 'experimental_elixir_boldness',
+        flight: 'experimental_elixir_flight',
+        transformation: 'experimental_elixir_transformation',
+      }
+      slug = map[opt] ?? experimentalElixirSlugFromRoll(1 + Math.floor(rng() * 6))
+    }
+    if (!slug) {
+      const roll = 1 + Math.floor(rng() * 6)
+      slug = experimentalElixirSlugFromRoll(roll)
+    }
     if (slug === 'experimental_elixir_healing') {
       const heal = rollDiceNotation('2d4', rng) + Math.max(0, int)
       return {
@@ -173,12 +192,13 @@ export function resolveB06FeatureSpend(input: {
   }
 
   if (id === 'arcane_jolt') {
+    const opt = String(input.spendOption ?? 'damage').trim().toLowerCase()
     return {
       kind: 'buff',
       slug: 'arcane_jolt',
       name: 'Магический импульс',
       classLevel: level,
-      option: 'damage',
+      option: opt === 'heal' ? 'heal' : 'damage',
       targetsSelf: true,
     }
   }

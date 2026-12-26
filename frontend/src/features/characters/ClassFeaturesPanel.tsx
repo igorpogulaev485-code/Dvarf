@@ -133,6 +133,10 @@ import {
   ARTIFICER_2024_CARD_BUTTONS,
   artificer2024UseFeatureId,
 } from '../../shared/dnd/artificer2024Features'
+import {
+  ARTIFICER_2014_CARD_BUTTONS,
+  artificer2014UseFeatureId,
+} from '../../shared/dnd/artificer2014UseFeatures'
 import type { ArtificerFeatureRequest } from './Artificer2024UseDialog'
 import type { WizardFeatureRequest } from './WizardFeatureUseDialog'
 import type { SorcererFeatureRequest } from './SorcererFeatureUseDialog'
@@ -3337,6 +3341,33 @@ function FeatureRow({
             }
           >
             {ROGUE_2024_CARD_BUTTONS[feature.id] ?? 'Применить…'}
+          </Button>
+        </div>
+      ) : null}
+      {replacementStatus === 'active' &&
+      edition === '2014' &&
+      onArtificerFeatureUse &&
+      artificer2014UseFeatureId(feature.id) &&
+      (!feature.resource?.pool_id ||
+        /spell_storing|spell_storing|experimental_elixir|arcane_jolt|eldritch_cannon|perfected_armor|defensive_field|magic_item_savant|magic_item_master|soul_of_artifice/i.test(
+          feature.id,
+        )) ? (
+        <div className="feature-resource__actions">
+          <Button
+            type="button"
+            onClick={() =>
+              onArtificerFeatureUse({
+                featureId: feature.id,
+                resourceId: feature.resource
+                  ? `feat:${classSlug}:${feature.resource.pool_id}:${feature.classEntryId}`
+                  : null,
+                classSlug,
+                classEntryId: feature.classEntryId,
+                name: feature.name_ru,
+              })
+            }
+          >
+            {ARTIFICER_2014_CARD_BUTTONS[feature.id] ?? 'Использовать…'}
           </Button>
         </div>
       ) : null}

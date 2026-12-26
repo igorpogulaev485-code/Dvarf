@@ -26,6 +26,8 @@ const EXPLICIT_TARGETS: Record<string, PickTarget> = {
   kensei_weapons: { featureId: 'path_of_the_kensei', multi: true },
   breath_damage: { featureId: 'draconic_disciple' },
   implement_of_peace_skill: { featureId: 'implement_of_peace' },
+  armor_model: { featureId: 'armor_model' },
+  eldritch_cannon: { featureId: 'eldritch_cannon' },
 }
 
 function grantValues(picks: SubclassGrantPicks): Record<string, string | string[]> {
