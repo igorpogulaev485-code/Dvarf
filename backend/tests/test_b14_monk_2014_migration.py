@@ -1,4 +1,4 @@
-"""monk-data: Alembic b14sorc01 and feature pack invariants."""
+"""monk-data: Alembic b14monk01 and feature pack invariants."""
 
 from __future__ import annotations
 
@@ -27,14 +27,14 @@ def test_migration_revision_chain():
     assert mod.down_revision == "b14pald01"
 
 
-def test_alembic_single_head_is_b14sorc01():
+def test_alembic_single_head_is_b14drui01():
     from alembic.config import Config
     from alembic.script import ScriptDirectory
 
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14sorc01"]
+    assert script.get_heads() == ["b14drui01"]
 
 
 def test_frontend_backend_monk_pack_identical():

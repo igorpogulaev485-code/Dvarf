@@ -39,6 +39,11 @@ import {
   armorProficiencyHint,
   canWearArmor,
 } from './equipmentProficiency'
+import {
+  druidMetalArmorWarningRu,
+  inventoryItemIsMetallicForDruid,
+  sheetHasDruid2014,
+} from '../../shared/dnd/druidMetalArmor'
 import type { ArmorProficiency } from './identity'
 import { findWeaponPreset } from '../../shared/dnd/weaponPresets'
 import {
@@ -531,6 +536,18 @@ export function InventoryPanel({
     ) {
       onToast?.(armorProficiencyHint(item.armor_kind))
       return
+    }
+    if (
+      nextEquipped &&
+      edition === '2014' &&
+      sheetHasDruid2014(classLevels ?? []) &&
+      inventoryItemIsMetallicForDruid({
+        armorKind: item.armor_kind,
+        name: item.name,
+        notes: item.notes,
+      })
+    ) {
+      onToast?.(druidMetalArmorWarningRu())
     }
     const items = equipInventoryItem(inventory.items, item.id, nextEquipped)
     let attunementToast: string | null = null

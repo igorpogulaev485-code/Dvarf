@@ -133,6 +133,10 @@ import {
   sorcerer2014LevelUpStepReady,
 } from './Sorcerer2014LevelUpPickers'
 import {
+  Druid2014LevelUpPickers,
+  druidCantripVersatilityStepComplete,
+} from './Druid2014LevelUpPickers'
+import {
   isPactTomeCantripsComplete,
   PACT_TOME_CANTRIPS_LIMIT,
 } from './pactTomeEffects'
@@ -1090,6 +1094,11 @@ export function GuidedWizardDialog({
       ? sorcerer2014LevelUpStepReady(step, featurePicks)
       : false
 
+  const druidCantripVersatilityReady =
+    step?.kind === 'druid_cantrip_versatility'
+      ? druidCantripVersatilityStepComplete(step, featurePicks)
+      : false
+
   const metamagicLimit =
     step?.kind === 'metamagic_picks'
       ? metamagicKnownLimit2024(step.classLevel)
@@ -1159,6 +1168,8 @@ export function GuidedWizardDialog({
                           step?.kind === 'sorcerer_spell_swap' ||
                           step?.kind === 'sorcerous_versatility'
                         ? !sorcererLevelUpReady
+                        : step?.kind === 'druid_cantrip_versatility'
+                          ? !druidCantripVersatilityReady
                     : step?.kind === 'metamagic_picks'
                     ? !metamagicReady
                     : step?.kind === 'invocation_picks'
@@ -1358,6 +1369,16 @@ export function GuidedWizardDialog({
         return
       }
       onToast?.('Чародей: заклинания обновлены')
+      onAdvance(index + 1)
+      return
+    }
+
+    if (step.kind === 'druid_cantrip_versatility') {
+      if (!druidCantripVersatilityReady) {
+        onToast?.('Зафиксируй замену заговора или нажми «Пропустить замену»')
+        return
+      }
+      onToast?.('Друид: заговор обновлён')
       onAdvance(index + 1)
       return
     }
@@ -1865,6 +1886,15 @@ export function GuidedWizardDialog({
         step.kind === 'sorcerer_spell_swap' ||
         step.kind === 'sorcerous_versatility' ? (
           <Sorcerer2014LevelUpPickers
+            step={step}
+            edition={edition}
+            featurePicks={featurePicks}
+            onFeaturePicksChange={onFeaturePicksChange}
+            knownSpells={knownSpells}
+          />
+        ) : null}
+        {step.kind === 'druid_cantrip_versatility' ? (
+          <Druid2014LevelUpPickers
             step={step}
             edition={edition}
             featurePicks={featurePicks}
