@@ -45,6 +45,8 @@ REHOME_FROM_BASE: tuple[str, ...] = (
 
 SUN_ADD: tuple[str, ...] = ("sunbeam", "sunburst")
 
+ARCANA_DOMAIN_SLUG = "arcana_domain"
+
 
 def _find(rel: Path) -> Path:
     candidates = [
@@ -70,11 +72,13 @@ def _load_cleric_pack() -> dict[str, Any]:
     corona = by_id.get("corona_of_light")
     if isinstance(corona, dict) and corona.get("resource"):
         raise RuntimeError("corona_of_light must not have limited resource")
+    arcana = (payload.get("subclasses") or {}).get(ARCANA_DOMAIN_SLUG) or []
+    arcana_by_id = {f.get("id"): f for f in arcana if isinstance(f, dict)}
     for circle in (6, 7, 8, 9):
         fid = f"arcane_mastery_{circle}"
-        row = by_id.get(fid)
+        row = arcana_by_id.get(fid)
         if not isinstance(row, dict):
-            raise RuntimeError(f"missing {fid}")
+            raise RuntimeError(f"missing {fid} in subclasses.{ARCANA_DOMAIN_SLUG}")
         choice = row.get("choice") if isinstance(row.get("choice"), dict) else None
         if not choice or choice.get("options_from") != f"cleric_arcane_mastery_wizard_{circle}":
             raise RuntimeError(f"{fid} choice options_from mismatch")

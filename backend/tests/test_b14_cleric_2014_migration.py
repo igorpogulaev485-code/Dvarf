@@ -77,6 +77,11 @@ def test_additional_cleric_spells_optional_feature():
     assert row["level"] == 1
 
 
+def test_load_cleric_pack_validates_arcane_mastery_in_arcana_domain():
+    mod = _load_migration()
+    mod._load_cleric_pack()
+
+
 @pytest.mark.parametrize("slug", TCE_ADDITIONAL_CLERIC)
 def test_tce_additional_cleric_spell_catalog(slug: str) -> None:
     rows = {row["slug"]: row for row in json.loads(SPELLS_2014.read_text(encoding="utf-8"))}
