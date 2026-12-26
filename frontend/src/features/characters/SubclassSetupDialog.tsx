@@ -7,7 +7,7 @@ import {
   type SubclassGrantDef,
   type SubclassGrantPicks,
 } from '../../shared/dnd/subclassGrants'
-import { listCatalogEntries, type CatalogEntry } from '../../shared/api/catalog'
+import { listBestiaryForPicker, type CatalogEntry } from '../../shared/api/catalog'
 import { parseBestiaryData } from '../../shared/dnd/bestiaryCatalog'
 import { SKILL_DEFS } from './sheetTypes'
 import { LANGUAGE_PRESETS } from './languagesTools'
@@ -110,7 +110,7 @@ export function SubclassSetupDialog({
     if (!open || !needsPhbBestiary) return
     let cancelled = false
     setBestiaryLoading(true)
-    void listCatalogEntries({ kind: 'bestiary', edition })
+    void listBestiaryForPicker(edition)
       .then((entries) => {
         if (cancelled) return
         setBestiaryPicks(
@@ -154,15 +154,13 @@ export function SubclassSetupDialog({
 
   const filteredBestiary = useMemo(() => {
     const q = bestiaryQuery.trim().toLowerCase()
-    if (!q) return bestiaryPicks.slice(0, 40)
-    return bestiaryPicks
-      .filter(
-        (p) =>
-          p.name_ru.toLowerCase().includes(q) ||
-          p.slug.toLowerCase().includes(q) ||
-          p.type.toLowerCase().includes(q),
-      )
-      .slice(0, 40)
+    if (!q) return bestiaryPicks.slice(0, 80)
+    return bestiaryPicks.filter(
+      (p) =>
+        p.name_ru.toLowerCase().includes(q) ||
+        p.slug.toLowerCase().includes(q) ||
+        p.type.toLowerCase().includes(q),
+    )
   }, [bestiaryPicks, bestiaryQuery])
 
   if (!def) return null

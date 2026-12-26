@@ -69,12 +69,14 @@ class CatalogService:
         edition: str | None = None,
         q: str | None = None,
         parent_id: UUID | None = None,
+        limit: int | None = None,
     ) -> list[CatalogEntryOut]:
         items = self.catalog.list_entries(
             kind=kind,
             edition=edition,
             q=q,
             parent_id=parent_id,
+            limit=limit,
             search_live_names=True,
         )
         accepted_map = load_live_accepted_map(self.db, [item.id for item in items])

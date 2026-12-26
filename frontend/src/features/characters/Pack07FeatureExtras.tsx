@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react'
-import { listCatalogEntries } from '../../shared/api/catalog'
+import { listBestiaryForPicker } from '../../shared/api/catalog'
 import { parseBestiaryData } from '../../shared/dnd/bestiaryCatalog'
 import type { UnlockedFeature } from '../../shared/dnd/classFeatures'
 import {
@@ -567,7 +567,7 @@ function FaithfulSummons(props: ExtraProps) {
   const host = Math.max(0, Math.floor(props.hpCurrent ?? 0))
   useEffect(() => {
     let cancelled = false
-    void listCatalogEntries({ kind: 'bestiary', edition: props.edition === '2024' ? '2024' : '2014' })
+    void listBestiaryForPicker(props.edition === '2024' ? '2024' : '2014')
       .then((entries) => {
         if (cancelled) return
         const fromCatalog = entries

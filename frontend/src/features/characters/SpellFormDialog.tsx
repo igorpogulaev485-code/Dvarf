@@ -3,7 +3,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react'
-import { listCatalogEntries, type CatalogEntry } from '../../shared/api/catalog'
+import { listBestiaryForPicker, type CatalogEntry } from '../../shared/api/catalog'
 import { parseBestiaryData } from '../../shared/dnd/bestiaryCatalog'
 import { Button, Dialog, Field, Input, Stack, Text } from '../../ui'
 import type { CompanionEntry } from './companions'
@@ -108,7 +108,7 @@ export function SpellFormDialog({
     let cancelled = false
     setLoading(true)
     setCatalogError(null)
-    void listCatalogEntries({ kind: 'bestiary', edition })
+    void listBestiaryForPicker(edition)
       .then((entries) => {
         if (cancelled) return
         setCatalogPicks(
@@ -200,8 +200,7 @@ export function SpellFormDialog({
         {catalogError ? <Text tone="danger">{catalogError}</Text> : null}
         {!loading && filtered.length === 0 && knownPicks.length === 0 ? (
           <Text tone="muted">
-            Нет существ в лимите (или бестиарий ещё не залит). Можно закрыть без
-            карточки.
+            Нет существ в лимите. Можно закрыть без карточки.
           </Text>
         ) : null}
         {knownPicks.length > 0 ? (

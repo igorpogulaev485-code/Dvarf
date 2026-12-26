@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react'
-import { listCatalogEntries, type CatalogEntry } from '../../shared/api/catalog'
+import { listBestiaryForPicker, type CatalogEntry } from '../../shared/api/catalog'
 import { parseBestiaryData } from '../../shared/dnd/bestiaryCatalog'
 import {
   isBeastFormAllowed2024,
@@ -102,7 +102,7 @@ export function KnownFormsPicker({
     let cancelled = false
     setLoading(true)
     setError(null)
-    void listCatalogEntries({ kind: 'bestiary', edition: '2024' })
+    void listBestiaryForPicker('2024')
       .then((entries) => {
         if (cancelled) return
         setCatalog(

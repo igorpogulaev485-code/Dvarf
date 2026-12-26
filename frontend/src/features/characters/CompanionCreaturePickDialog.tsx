@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react'
-import { listCatalogEntries, type CatalogEntry } from '../../shared/api/catalog'
+import { listBestiaryForPicker, type CatalogEntry } from '../../shared/api/catalog'
 import { parseBestiaryData } from '../../shared/dnd/bestiaryCatalog'
 import { Button, Dialog, Field, Input, Stack, Text } from '../../ui'
 import type { CompanionEntry, SteedSpiritType } from './companions'
@@ -128,7 +128,7 @@ export function CompanionCreaturePickDialog({
     let cancelled = false
     setLoading(true)
     setCatalogError(null)
-    void listCatalogEntries({ kind: 'bestiary', edition })
+    void listBestiaryForPicker(edition)
       .then((entries) => {
         if (cancelled) return
         setCatalogPicks(
