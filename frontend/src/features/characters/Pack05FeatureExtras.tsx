@@ -60,6 +60,8 @@ import {
   sheetSpellFromCatalog,
   type SpellsState,
 } from './spells'
+import { spellSaveDc } from '../../shared/dnd/spells'
+import { glamourMantleTargets2014 } from '../../shared/dnd/bard2014Features'
 import { Button, Field, Input, Stack, Text } from '../../ui'
 
 type ExtraProps = {
@@ -100,6 +102,8 @@ export function Pack05FeatureExtras(props: ExtraProps) {
   }
   if (isMagicalSecretsFeature(id)) return <SecretsPicker {...props} />
   if (id === 'mantle_of_majesty') return <MantleOfMajesty {...props} />
+  if (id === 'enthralling_performance') return <EnthrallingPerformance {...props} />
+  if (id === 'unbreakable_majesty') return <UnbreakableMajesty {...props} />
   if (id === 'spirit_session') return <SpiritSession {...props} />
   if (id === 'performance_of_creation') return <PerformanceOfCreation {...props} />
   if (id === 'animating_performance') return <AnimatingPerformance {...props} />
@@ -196,6 +200,111 @@ function SecretsPicker({
         </Text>
       ) : null}
       {q && filtered.length === 0 ? <Text tone="muted">Ничего не найдено в этом круге.</Text> : null}
+    </div>
+  )
+}
+
+function spellDcForBard(props: ExtraProps): number {
+  const pb = proficiencyBonusForTotalLevel(props.characterLevel)
+  const cha = abilityModifier(props.charismaScore ?? 10)
+  return spellSaveDc(cha, pb)
+}
+
+function EnthrallingPerformance({
+  feature,
+  classSlug,
+  resources,
+  onResourcesChange,
+  charismaScore,
+  characterLevel,
+  onToast,
+}: ExtraProps) {
+  const pool = feature.resource?.pool_id
+    ? findFeatureResource(resources, classSlug, feature.resource.pool_id, feature.classEntryId)
+    : null
+  const left = spendRemaining(pool)
+  const targets = glamourMantleTargets2014(charismaScore)
+  const dc = spellDcForBard({
+    feature,
+    classSlug,
+    resources,
+    onResourcesChange,
+    charismaScore,
+    characterLevel,
+  } as ExtraProps)
+  return (
+    <div className="feature-resource">
+      <Text tone="muted">
+        После 1 мин. выступления: до {targets} гуманоидов в 60 фт., спас Мудрости Сл {dc} или
+        очарованы на 1 ч. {left}/{pool?.max ?? 1} до отдыха.
+      </Text>
+      <div className="feature-resource__actions">
+        <Button
+          type="button"
+          disabled={left <= 0}
+          onClick={() => {
+            const spent = spendFeatureUse({ resources, feature, classSlug })
+            if (!spent.ok) {
+              onToast?.(spent.message)
+              return
+            }
+            onResourcesChange(spent.resources)
+            onToast?.(
+              `Завораживающее выступление: выберите до ${targets} гуманоидов в 60 фт. — спас Мудрости Сл ${dc}`,
+            )
+          }}
+        >
+          Использовать
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function UnbreakableMajesty({
+  feature,
+  classSlug,
+  resources,
+  onResourcesChange,
+  charismaScore,
+  characterLevel,
+  onToast,
+}: ExtraProps) {
+  const pool = feature.resource?.pool_id
+    ? findFeatureResource(resources, classSlug, feature.resource.pool_id, feature.classEntryId)
+    : null
+  const left = spendRemaining(pool)
+  const dc = spellDcForBard({
+    feature,
+    classSlug,
+    resources,
+    onResourcesChange,
+    charismaScore,
+    characterLevel,
+  } as ExtraProps)
+  return (
+    <div className="feature-resource">
+      <Text tone="muted">
+        Бонусным действием: величественный облик 1 мин. Атакующий в ближнем бою проходит спас
+        Харизмы Сл {dc} или выбирает другую цель. {left}/{pool?.max ?? 1} до отдыха.
+      </Text>
+      <div className="feature-resource__actions">
+        <Button
+          type="button"
+          disabled={left <= 0}
+          onClick={() => {
+            const spent = spendFeatureUse({ resources, feature, classSlug })
+            if (!spent.ok) {
+              onToast?.(spent.message)
+              return
+            }
+            onResourcesChange(spent.resources)
+            onToast?.(`Несокрушимое величие: активно 1 мин., спас Харизмы атакующего Сл ${dc}`)
+          }}
+        >
+          Использовать
+        </Button>
+      </div>
     </div>
   )
 }

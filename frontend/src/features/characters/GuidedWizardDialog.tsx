@@ -508,7 +508,12 @@ function FeatureChoiceStepBody({
         except: { classEntryId: step.classEntryId, featureId: step.featureId },
       })
       const allowed = choice.options?.length ? new Set(choice.options) : null
-      return listExpertiseOptions({ skills, tools, excludeOptionIds: excluded })
+      return listExpertiseOptions({
+        skills,
+        tools,
+        allowTools: choice.options_from !== 'expertise_skills',
+        excludeOptionIds: excluded,
+      })
         .filter((row) => !allowed || allowed.has(row.id))
         .map((row) => ({
           id: row.id,

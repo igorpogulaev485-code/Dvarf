@@ -1639,6 +1639,7 @@ function FeatureChoiceControls({
         ? listExpertiseOptions({
             skills,
             tools,
+            allowTools: choice.options_from !== 'expertise_skills',
             excludeOptionIds: collectExpertiseOptionIdsFromPicks({
               featurePicks,
               expertiseKeys,

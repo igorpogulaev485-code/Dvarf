@@ -166,6 +166,8 @@ export type FeatureChoiceDef = {
     | 'kensei_weapons'
     /** Runtime: proficient skills + thieves' tools from sheet. */
     | 'expertise_skills_tools'
+    /** Runtime: proficient skills only (2014 bard). */
+    | 'expertise_skills'
     /** XGE Cavalier: one of five skills or one language. */
     | 'cavalier_bonus_proficiency'
     /** XGE Samurai: one of four skills or one language. */
@@ -619,7 +621,10 @@ export function resolveFeatureChoiceOptions(
   choice: FeatureChoiceDef,
   rulesEdition?: string | null,
 ): string[] {
-  if (choice.options_from === 'expertise_skills_tools') {
+  if (
+    choice.options_from === 'expertise_skills_tools' ||
+    choice.options_from === 'expertise_skills'
+  ) {
     // Resolved at runtime from sheet proficiencies (see expertise.ts / wizard).
     return choice.options ? [...choice.options] : []
   }

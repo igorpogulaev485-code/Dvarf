@@ -10,9 +10,9 @@
     {
       "id": "bardic_inspiration",
       "level": 1,
-      "name_ru": "Бардовское вдохновение",
+      "name_ru": "Вдохновение барда",
       "name_en": "Bardic Inspiration",
-      "summary_ru": "Бонусным действием дай союзнику кость вдохновения (число = мод. Хар., мин. 1). Кость: d6 (1), d8 (5), d10 (10), d12 (15). До 5 ур. сброс на прод. отдыхе; с Источник магии — и на коротком.",
+      "summary_ru": "Бонусным действием дай союзнику кость вдохновения (число = мод. Хар., мин. 1). Кость: к6 (1 ур.), к8 (5), к10 (10), к12 (15). До 5 ур. сброс на прод. отдыхе; с Источником вдохновения — и на коротком.",
       "kind": "bonus",
       "resource": {
         "uses": 1,
@@ -20,7 +20,7 @@
         "ability": "cha",
         "recharge": "long_rest",
         "pool_id": "bardic_inspiration",
-        "pool_name_ru": "Бардовское вдохновение",
+        "pool_name_ru": "Вдохновение барда",
         "track": "spend"
       },
       "scale": {
@@ -44,7 +44,7 @@
     {
       "id": "additional_bard_spells",
       "level": 1,
-      "name_ru": "Дополнительные заклинания барда",
+      "name_ru": "Дополнительные заклинания",
       "name_en": "Additional Bard Spells",
       "summary_ru": "TCE (опционально): расширяет список заклинаний барда (Color Spray, Command, Aid, Enlarge/Reduce, Mirror Image, Intellect Fortress, Mass Healing Word, Slow, Phantasmal Killer, Telepathic Bond, Heroes' Feast, Dream of the Blue Veil, Prismatic Spray, Antipathy/Sympathy, Prismatic Wall).",
       "kind": "passive",
@@ -104,7 +104,7 @@
       "choice": {
         "id": "expertise_bard_3",
         "label_ru": "Компетентность",
-        "options_from": "expertise_skills_tools",
+        "options_from": "expertise_skills",
         "max_picks": 2
       }
     },
@@ -121,7 +121,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -130,7 +130,7 @@
       "level": 4,
       "name_ru": "Универсальность барда",
       "name_en": "Bardic Versatility",
-      "summary_ru": "TCE (опционально): когда берёшь Увеличение характеристик, можешь заменить одну компетентность или одно известное заклинание барда на другое того же уровня.",
+      "summary_ru": "TCE (опционально): при Увеличении характеристик можешь заменить одну компетентность на другой навык с владением (без компетентности) либо одно известное заклинание барда на другое того же круга.",
       "kind": "passive",
       "optional": true,
       "source_book": "tcoe"
@@ -173,7 +173,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -187,7 +187,7 @@
       "choice": {
         "id": "expertise_bard_10",
         "label_ru": "Компетентность",
-        "options_from": "expertise_skills_tools",
+        "options_from": "expertise_skills",
         "max_picks": 2
       }
     },
@@ -212,7 +212,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -237,7 +237,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -262,7 +262,7 @@
         "options": [
           "plus2",
           "plus1x2",
-          "feat_coming_soon"
+          "feat"
         ]
       }
     },
@@ -290,7 +290,7 @@
       {
         "id": "bonus_proficiencies_lore",
         "level": 3,
-        "name_ru": "Доп. владения",
+        "name_ru": "Дополнительные навыки",
         "name_en": "Bonus Proficiencies",
         "summary_ru": "Владение тремя навыками на выбор (поверх классовых).",
         "kind": "passive",
@@ -304,9 +304,9 @@
       {
         "id": "cutting_words",
         "level": 3,
-        "name_ru": "Острые слова",
+        "name_ru": "Острое словцо",
         "name_en": "Cutting Words",
-        "summary_ru": "Реакция: потрать кость Бардовского вдохновения — вычти из броска атаки/проверки/урона врага в 60 фт., который тебя слышит.",
+        "summary_ru": "Реакция: потрать кость Бардовского вдохновения — вычти из броска атаки/проверки/урона врага в 60 фт., который видишь.",
         "kind": "reaction",
         "resource": {
           "uses": 0,
@@ -325,7 +325,7 @@
       {
         "id": "additional_magical_secrets",
         "level": 6,
-        "name_ru": "Доп. магические тайны",
+        "name_ru": "Дополнительные магические тайны",
         "name_en": "Additional Magical Secrets",
         "summary_ru": "Выбери 2 заклинания любого класса (круг ≤ ячеек). Не занимают лимит известных барда.",
         "kind": "passive",
@@ -341,7 +341,7 @@
         "level": 14,
         "name_ru": "Бесподобный навык",
         "name_en": "Peerless Skill",
-        "summary_ru": "При проверке характеристики: потрать вдохновение и добавь к броску; если всё равно провал — кость не тратится.",
+        "summary_ru": "При проверке характеристики: потрать вдохновение, брось кость вдохновения и добавь к броску; после броска, до объявления результата.",
         "kind": "passive",
         "resource": {
           "uses": 0,
@@ -362,7 +362,7 @@
       {
         "id": "bonus_proficiencies_valor",
         "level": 3,
-        "name_ru": "Доп. владения",
+        "name_ru": "Дополнительные навыки",
         "name_en": "Bonus Proficiencies",
         "summary_ru": "Средние доспехи, щиты, воинское оружие.",
         "kind": "passive",
@@ -510,7 +510,7 @@
       {
         "id": "bonus_proficiencies_swords",
         "level": 3,
-        "name_ru": "Доп. владения",
+        "name_ru": "Дополнительные навыки",
         "name_en": "Bonus Proficiencies",
         "summary_ru": "Средние доспехи; скимитар. Боевой стиль: Дуэлянт или Два оружия.",
         "kind": "passive",
@@ -523,15 +523,15 @@
       {
         "id": "blade_flourish",
         "level": 3,
-        "name_ru": "Расцвет клинка",
+        "name_ru": "Росчерк клинка",
         "name_en": "Blade Flourish",
-        "summary_ru": "1× / ход при попадании оружием: потрать вдохновение — доп. урон кости + Защитный (+КД), Рубящий (второе существо) или Подвижный расцвет (толчок + перемещение).",
+        "summary_ru": "При действии Атака +10 фт. скорости до конца хода. 1×/ход при попадании оружием: потрать вдохновение — доп. урон кости и Оборонительный, Режущий или Мобильный росчерк.",
         "kind": "passive",
         "resource": {
           "uses": 0,
           "recharge": "long_rest",
           "pool_id": "blade_flourish",
-          "pool_name_ru": "Клинок-flourish",
+          "pool_name_ru": "Росчерк клинка",
           "track": "spend",
           "linked_spend": {
             "pool_id": "bardic_inspiration",
@@ -634,7 +634,7 @@
       {
         "id": "shadow_lore",
         "level": 14,
-        "name_ru": "Теневые предания",
+        "name_ru": "Знание тени",
         "name_en": "Shadow Lore",
         "summary_ru": "Действием: существо в 30 фт. спас Мудр. или очаровано 8 ч. и делится секретом. 1× / прод. отдых.",
         "kind": "action",
@@ -828,7 +828,7 @@
       {
         "id": "tales_from_beyond",
         "level": 3,
-        "name_ru": "Сказания извне",
+        "name_ru": "Истории с того света",
         "name_en": "Tales from Beyond",
         "summary_ru": "Бонусным: потрать вдохновение, брось кость — эффект рассказа (таблица VRGtR). Пока не использован — хранится.",
         "kind": "bonus",

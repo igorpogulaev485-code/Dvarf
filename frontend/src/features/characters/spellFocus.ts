@@ -203,6 +203,9 @@ export function inferSpellTooling(item: SpellToolingItem): SpellTooling {
   }
   // Catalog category focus (pouch already caught by name/slug).
   if (item.item_category === 'focus') return 'focus'
+  if (/лютн|флейт|барабан|волынк|ситар|цитр|рожок|виолончел|скрипк|арф|lute|flute|drum|bagpipe|lyre|mandolin|dulcimer|viol|музыкальн\p{L}*\s+инструмент/iu.test(name)) {
+    return 'focus'
+  }
   if (itemCountsAsSpellFocus(item)) return 'focus'
   return 'none'
 }

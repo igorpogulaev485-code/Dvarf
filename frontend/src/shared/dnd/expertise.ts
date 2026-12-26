@@ -14,7 +14,10 @@ export type SkillExpertiseState = Record<
 export function isExpertiseChoice(
   choice: Pick<FeatureChoiceDef, 'options_from'> | null | undefined,
 ): boolean {
-  return choice?.options_from === 'expertise_skills_tools'
+  return (
+    choice?.options_from === 'expertise_skills_tools' ||
+    choice?.options_from === 'expertise_skills'
+  )
 }
 
 export function isThievesToolsName(name: string): boolean {
@@ -31,6 +34,8 @@ export function isThievesToolsName(name: string): boolean {
 export function listExpertiseOptions(input: {
   skills: SkillExpertiseState
   tools: string[]
+  /** When false, thieves' tools are omitted (2014 bard expertise). */
+  allowTools?: boolean
   /** Option ids already taken by other Expertise features (exclude from this pick). */
   excludeOptionIds?: string[]
 }): Array<{ id: string; labelRu: string; kind: 'skill' | 'tool' }> {
@@ -41,8 +46,9 @@ export function listExpertiseOptions(input: {
     if (excluded.has(key)) continue
     out.push({ id: key, labelRu: key, kind: 'skill' })
   }
+  const allowTools = input.allowTools !== false
   const hasThieves = input.tools.some(isThievesToolsName)
-  if (hasThieves && !excluded.has(THIEVES_TOOLS_OPTION_ID)) {
+  if (allowTools && hasThieves && !excluded.has(THIEVES_TOOLS_OPTION_ID)) {
     out.push({
       id: THIEVES_TOOLS_OPTION_ID,
       labelRu: THIEVES_TOOLS_LABEL_RU,

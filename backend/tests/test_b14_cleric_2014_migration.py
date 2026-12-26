@@ -47,7 +47,7 @@ def test_alembic_single_head_is_b14art01():
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14art01"]
+    assert script.get_heads() == ["b14bard01"]
 
 
 def _all_features(pack: dict) -> list[dict]:
