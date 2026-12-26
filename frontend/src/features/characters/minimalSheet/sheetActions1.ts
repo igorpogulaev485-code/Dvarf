@@ -21,8 +21,9 @@ import {
   swordsFightingStyleFromSubclassPicks,
 } from '../../../shared/dnd/swordsFightingStyleBridge'
 import { bridgeOriginPicks } from '../../../shared/dnd/pack04SorcererWarlock'
+import { bridgeSubclassCatalogPicksToFeaturePicks } from '../../../shared/dnd/bridgeSubclassCatalogPicks'
 import { type FeatGrantDraftSlice } from '../featEffects'
-import { listSubclassFeatureIdsAboveLevel } from '../../../shared/dnd/classFeatures'
+import { listSubclassFeatureIdsAboveLevel, type UnlockedFeature } from '../../../shared/dnd/classFeatures'
 import { clearFeaturePicksForClass, clearFeaturePicksForFeatureIds } from '../../../shared/dnd/featurePicks'
 import { type WildShapeDialogResult } from '../WildShapeDialog'
 import { type IdentityExtras } from '../identity'
@@ -553,11 +554,19 @@ export function installSheetActions1(model: SheetModel) {
         nextPicks = clearFeaturePicksForClass(withGrant.featurePicks, resolvedId)
       }
       // Battle Master: maneuvers_3 → combat_superiority (sheet archetype block / spend)
-      nextPicks = bridgeOriginPicks({
+      const afterOrigin = bridgeOriginPicks({
         featurePicks: nextPicks,
         classEntryId: resolvedId,
         subclassSlug: input.def.slug,
         grantPicks: input.picks,
+      })
+      nextPicks = bridgeSubclassCatalogPicksToFeaturePicks({
+        featurePicks: afterOrigin,
+        classEntryId: resolvedId,
+        grantPicks: input.picks,
+        unlocked: model.unlockedFeatures?.filter(
+          (feature: UnlockedFeature) => feature.classEntryId === resolvedId,
+        ),
       })
       nextPicks = bridgeManeuversIntoFeaturePicks({
         featurePicks: nextPicks,

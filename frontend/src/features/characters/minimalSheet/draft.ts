@@ -53,6 +53,11 @@ import {
   type ClassOptions2024State,
 } from '../../../shared/dnd/edition2024ClassOptions'
 import { bridgeOriginPicks } from '../../../shared/dnd/pack04SorcererWarlock'
+import { bridgeSubclassCatalogPicksToFeaturePicks } from '../../../shared/dnd/bridgeSubclassCatalogPicks'
+import {
+  unlockFeaturesForClasses,
+  type UnlockedFeature,
+} from '../../../shared/dnd/classFeatures'
 import {
   emptySubclassPicks,
   type SubclassGrantPicks,
@@ -265,23 +270,63 @@ function bridgeFeaturePicksFromSubclassSetups(
   featurePicks: FeaturePicksState,
   classes: ClassLevelEntry[],
   sheet: Record<string, unknown>,
+  subclassGrants: AppliedSubclassGrant[],
+  abilities: Record<string, number>,
 ): FeaturePicksState {
   const setups = asRecord(sheet.subclass_setups ?? sheet.subclassSetups)
+  const subclassSlugByEntryId: Record<string, string> = {}
+  for (const grant of subclassGrants) {
+    if (grant.classEntryId && grant.slug) {
+      subclassSlugByEntryId[grant.classEntryId] = grant.slug
+    }
+  }
+  for (const row of classes) {
+    const rawSetup = setups[row.id] ?? (row.catalog_id ? setups[row.catalog_id] : undefined)
+    if (rawSetup && typeof rawSetup === 'object') {
+      const setup = asRecord(rawSetup)
+      const entry = asRecord(setup.entry)
+      if (typeof entry.slug === 'string' && entry.slug.trim()) {
+        subclassSlugByEntryId[row.id] = entry.slug.trim()
+      }
+    }
+  }
+  const unlocked: UnlockedFeature[] = unlockFeaturesForClasses({
+    classes,
+    characterLevel: totalCharacterLevel(classes),
+    abilities,
+    subclassSlugByEntryId,
+  })
   let next = featurePicks
   for (const row of classes) {
     const rawSetup = setups[row.id] ?? (row.catalog_id ? setups[row.catalog_id] : undefined)
-    if (!rawSetup || typeof rawSetup !== 'object') continue
-    const setup = asRecord(rawSetup)
-    const entry = asRecord(setup.entry)
-    const slug =
-      (typeof entry.slug === 'string' && entry.slug.trim()) ||
-      (typeof row.subclass_name === 'string' ? row.subclass_name : null)
-    if (!slug || setup.picks == null) continue
+    const grant = subclassGrants.find((item) => item.classEntryId === row.id)
+    let grantPicks = emptySubclassPicks()
+    let slug: string | null = grant?.slug ?? null
+    if (rawSetup && typeof rawSetup === 'object') {
+      const setup = asRecord(rawSetup)
+      const entry = asRecord(setup.entry)
+      slug =
+        (typeof entry.slug === 'string' && entry.slug.trim()) ||
+        slug ||
+        (typeof row.subclass_name === 'string' ? row.subclass_name : null)
+      if (setup.picks != null) {
+        grantPicks = readSubclassGrantPicks(setup.picks)
+      }
+    } else if (grant?.picks && Object.keys(grant.picks).length) {
+      grantPicks = { values: { ...grant.picks } }
+    }
+    if (!Object.keys(grantPicks.values ?? {}).length) continue
     next = bridgeOriginPicks({
       featurePicks: next,
       classEntryId: row.id,
       subclassSlug: slug,
-      grantPicks: readSubclassGrantPicks(setup.picks),
+      grantPicks,
+    })
+    next = bridgeSubclassCatalogPicksToFeaturePicks({
+      featurePicks: next,
+      classEntryId: row.id,
+      grantPicks,
+      unlocked,
     })
   }
   return next
@@ -432,6 +477,8 @@ export function buildDraft(character: CharacterDetail): Draft {
     }
   }
 
+  const subclassGrants = readAppliedSubclassGrants(sheet.subclass_grants)
+
   return {
     name: character.name,
     raceName: character.race_name ?? '',
@@ -533,7 +580,7 @@ export function buildDraft(character: CharacterDetail): Draft {
     }),
     textBlocks: readTextBlocks(sheet),
     classGrants: readAppliedClassGrants(sheet.class_grants),
-    subclassGrants: readAppliedSubclassGrants(sheet.subclass_grants),
+    subclassGrants,
     subclassTransitions: readSubclassTransitions(sheet.subclass_transitions),
     raceGrant,
     raceGrantPicks: raceGrant ? raceGrantPicks : null,
@@ -546,7 +593,13 @@ export function buildDraft(character: CharacterDetail): Draft {
     knownForms: readKnownForms(sheet.known_forms),
     featurePicks: rebindStaleMetamagicPicks({
       featurePicks: mirrorPrimalOrderPick2024(
-        bridgeFeaturePicksFromSubclassSetups(readFeaturePicks(sheet.feature_picks), classes, sheet),
+        bridgeFeaturePicksFromSubclassSetups(
+          readFeaturePicks(sheet.feature_picks),
+          classes,
+          sheet,
+          subclassGrants,
+          abilities,
+        ),
         classes,
         sheet.class_options_2024,
       ),

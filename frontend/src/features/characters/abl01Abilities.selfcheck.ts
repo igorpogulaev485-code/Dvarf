@@ -47,6 +47,7 @@ assert.match(panel, /visibleFilters/)
 assert.match(scenes, /allowed_sources\.includes\(\s*'mot'/)
 assert.match(scenes, /model\.draft\.piety\.god/)
 assert.match(draft, /bridgeFeaturePicksFromSubclassSetups/)
+assert.match(draft, /bridgeSubclassCatalogPicksToFeaturePicks/)
 assert.match(draft, /bridgeOriginPicks/)
 
 assert.equal(displayResourceLabel('Ки'), 'Ци')
