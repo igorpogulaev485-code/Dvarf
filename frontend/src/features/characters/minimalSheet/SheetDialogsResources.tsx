@@ -23,6 +23,7 @@ import { SorceryPointsSpendDialog } from '../SorceryPointsSpendDialog'
 import { ChannelDivinitySpendDialog } from '../ChannelDivinitySpendDialog'
 import { KiSpendDialog } from '../KiSpendDialog'
 import { BardicInspirationSpendDialog } from '../BardicInspirationSpendDialog'
+import { glamourMantleTargets2014 } from '../../../shared/dnd/bard2014Features'
 import { LayOnHandsSpendDialog } from '../LayOnHandsSpendDialog'
 import { ForgeBlessingSpendDialog } from '../ForgeBlessingSpendDialog'
 import { SuperiorityDiceSpendDialog } from '../SuperiorityDiceSpendDialog'
@@ -2230,7 +2231,11 @@ export function SheetDialogsResources({ model }: { model: SheetModel }) {
           characterId={String(model.baseCharacter.id)}
           characterName={model.draft.name?.trim() || model.baseCharacter.name || 'Персонаж'}
           abilityName={pendingAllyBuff.name}
-          targetCount={pendingAllyBuff.slug === 'mantle_of_inspiration' ? 3 : 1}
+          targetCount={
+            pendingAllyBuff.slug === 'mantle_of_inspiration'
+              ? glamourMantleTargets2014(model.draft.abilities.cha)
+              : 1
+          }
           requireNonSelfTarget={
             pendingAllyBuff.edition === '2024' &&
             pendingAllyBuff.slug === 'bardic_inspiration'

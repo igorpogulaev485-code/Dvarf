@@ -2207,6 +2207,7 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
           modifiers={model.spellCastModifiers}
           formulaVars={model.formulaVarsBase}
           inventoryItems={model.draft.inventory.items}
+          identityToolNames={model.draft.identity.tools}
           inventory={model.draft.inventory}
           concentration={model.draft.play.concentration}
           onChange={(spells) => model.applySpellsChange(spells)}

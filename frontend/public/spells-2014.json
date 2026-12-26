@@ -10043,7 +10043,6 @@
       "concentration": true,
       "ritual": false,
       "classes": [
-        "bard",
         "wizard"
       ],
       "attack_or_save": "атака",

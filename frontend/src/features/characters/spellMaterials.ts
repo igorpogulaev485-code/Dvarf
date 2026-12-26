@@ -239,6 +239,8 @@ export function checkSpellMaterials(input: {
   material: string | undefined
   flags: SpellFocusFlags
   items: MaterialInventoryItem[]
+  /** PHB bard: instrument or (Swords) equipped melee weapon covers free M. */
+  bardMaterialFocusOk?: boolean
 }): MaterialCheck {
   const requirement = parseMaterialRequirement(input.material)
   if (!requirement) {
@@ -253,7 +255,8 @@ export function checkSpellMaterials(input: {
   }
 
   if (requirement.minCostGp <= 0) {
-    const freeCovered = hasFreeMaterialCoverage(input.flags)
+    const freeCovered =
+      hasFreeMaterialCoverage(input.flags) || Boolean(input.bardMaterialFocusOk)
     const candidates = freeCovered
       ? []
       : findMaterialCandidates(input.items, requirement)

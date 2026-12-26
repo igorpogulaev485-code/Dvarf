@@ -31,6 +31,7 @@ import {
   maxSpellLevelForClassAlone,
 } from '../../shared/dnd/casterProgression'
 import type { ArmorProficiency, IdentityExtras, WeaponProficiency } from './identity'
+import { resolveWeaponExtraList } from './weaponProficiencyExtras'
 import type { AppliedRaceGrant } from '../../shared/dnd/raceGrants'
 import type { CompanionEntry } from './companions'
 import {
@@ -768,6 +769,10 @@ export function applySubclassGrantToDraft(input: {
 
   const weapons: WeaponProficiency = { ...cleared.identity.weapons }
   for (const key of weaponKeys) weapons[key] = true
+  const resolvedWeaponExtras = resolveWeaponExtraList(weaponExtras)
+  if (resolvedWeaponExtras.length) {
+    weapons.extras = uniqueStrings([...(weapons.extras ?? []), ...resolvedWeaponExtras])
+  }
 
   const classLevel = Math.min(
     20,
@@ -1008,11 +1013,7 @@ export function applySubclassGrantToDraft(input: {
       ...cleared.identity,
       armor,
       weapons,
-      tools: uniqueStrings([
-        ...cleared.identity.tools,
-        ...toolsApplied,
-        ...weaponExtras,
-      ]),
+      tools: uniqueStrings([...cleared.identity.tools, ...toolsApplied]),
       languages: uniqueStrings([...cleared.identity.languages, ...languagesApplied]),
     },
   }

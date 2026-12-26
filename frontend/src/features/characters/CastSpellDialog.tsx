@@ -97,6 +97,7 @@ import {
   type SpellsState,
 } from './spells'
 import { checkSpellMaterials, type MaterialInventoryItem } from './spellMaterials'
+import { bard2014MaterialFocusOk } from '../../shared/dnd/bard2014SpellFocus'
 import { withBundledRules } from './alwaysPreparedSpellEnrichment'
 import { artificerFocusGate } from './artificerFocus'
 import { isSpellSelfFormCast } from './spellForms'
@@ -304,6 +305,10 @@ type CastSpellDialogProps = {
   warlockLevel?: number
   /** Bard class level — Words of Creation second target (2024 L20). */
   bardLevel?: number
+  /** 2014 bard: subclass slug (college_of_swords, …) for weapon focus. */
+  bardSubclassSlug?: string | null
+  /** Tool names on the sheet (musical instruments). */
+  identityToolNames?: string[]
   /** 2024 Cleric Potent Spellcasting: +Wis to cleric cantrip damage (0 = off). */
   potentSpellcastingBonus?: number
   /** Class that holds Potent Spellcasting (cleric by default, druid for Elemental Fury). */
@@ -377,6 +382,8 @@ export function CastSpellDialog({
   knownInvocationIds = [],
   warlockLevel,
   bardLevel = 0,
+  bardSubclassSlug = null,
+  identityToolNames = [],
   potentSpellcastingBonus = 0,
   potentSpellcastingClass = 'cleric',
   potentSpellcastingRangeBonusFt = 0,
@@ -591,23 +598,39 @@ export function CastSpellDialog({
     castProfiles,
   ])
 
-  const materialCheck = useMemo(
-    () =>
-      checkSpellMaterials({
-        material: materialText,
-        flags: {
-          has_spell_focus: Boolean(spells.has_spell_focus),
-          has_component_pouch: Boolean(spells.has_component_pouch),
-        },
-        items: inventoryItems,
-      }),
-    [
-      materialText,
-      spells.has_spell_focus,
-      spells.has_component_pouch,
-      inventoryItems,
-    ],
-  )
+  const materialCheck = useMemo(() => {
+    const classSlug =
+      castProfiles?.find((row) => /bard|бард/i.test(row.slug || row.labelRu || ''))?.slug ??
+      (bardLevel && bardLevel > 0 ? 'bard' : null)
+  const bardFocusOk =
+    classSlug === 'bard' || (bardLevel ?? 0) > 0
+      ? bard2014MaterialFocusOk({
+          classSlug: 'bard',
+          subclassSlug: bardSubclassSlug,
+          material: materialText,
+          items: inventoryItems,
+          toolNames: identityToolNames ?? [],
+        })
+      : false
+    return checkSpellMaterials({
+      material: materialText,
+      flags: {
+        has_spell_focus: Boolean(spells.has_spell_focus),
+        has_component_pouch: Boolean(spells.has_component_pouch),
+      },
+      items: inventoryItems,
+      bardMaterialFocusOk: bardFocusOk,
+    })
+  }, [
+    materialText,
+    spells.has_spell_focus,
+    spells.has_component_pouch,
+    inventoryItems,
+    castProfiles,
+    bardLevel,
+    bardSubclassSlug,
+    identityToolNames,
+  ])
 
   useEffect(() => {
     if (!open) return

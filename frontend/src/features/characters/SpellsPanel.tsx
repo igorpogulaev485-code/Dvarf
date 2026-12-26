@@ -70,7 +70,10 @@ import {
 } from '../../shared/dnd/wizardTradition'
 import type { SheetResource } from '../../shared/dnd/rest'
 import { wizardSpellbookStatusLabel } from './wizardSpellbookInventory'
-import { resolveSubclassFeatureSlug } from '../../shared/dnd/classFeatures'
+import {
+  resolveSubclassFeatureSlug,
+  resolveSubclassSlugFromClassRow,
+} from '../../shared/dnd/classFeatures'
 import {
   IconCast,
   IconConcentration,
@@ -181,6 +184,8 @@ type SpellsPanelProps = {
   onCastSpell?: (spell: SheetSpell) => void
   /** Play-state effects (rage blocks casting). */
   playEffects?: unknown
+  /** PHB bard spell focus: musical instruments from identity. */
+  identityToolNames?: string[]
 }
 
 export function SpellsPanel({
@@ -225,7 +230,14 @@ export function SpellsPanel({
   moonFormSpells,
   onCastSpell,
   playEffects = null,
+  identityToolNames = [],
 }: SpellsPanelProps) {
+  const bardSubclassSlug = useMemo(() => {
+    const row = classes?.find((entry) => /бард|bard/i.test(entry.name))
+    if (!row) return null
+    return resolveSubclassSlugFromClassRow(row)
+  }, [classes])
+
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [prepareOpen, setPrepareOpen] = useState(false)
   const [grimoireOpen, setGrimoireOpen] = useState(false)
@@ -1647,6 +1659,8 @@ export function SpellsPanel({
         bardLevel={
           classes?.find((row) => /бард|bard/i.test(row.name))?.level ?? 0
         }
+        bardSubclassSlug={bardSubclassSlug}
+        identityToolNames={identityToolNames}
         castProfiles={castProfiles}
         modifiers={modifiers}
         formulaVars={formulaVars}

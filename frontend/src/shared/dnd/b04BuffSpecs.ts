@@ -4,6 +4,7 @@
  */
 import type { EffectDuration, EffectMod, SpellBuffSpec } from './activeEffects'
 import type { BuffBuildContext } from './b02BuffSpecs'
+import { glamourMantleTempHp2014 } from './bard2014Features'
 
 function minutes(value: number): EffectDuration {
   return { unit: 'minutes', value, remaining_rounds: value * 10 }
@@ -451,14 +452,15 @@ export const B04_BUFF_SPEC_BUILDERS: Record<string, SpecBuilder> = {
   }),
   mantle_of_inspiration: (ctx) => {
     const level = classLevelOf(ctx, 3)
+    const temp = glamourMantleTempHp2014(level)
     return {
       name: 'Мантия вдохновения',
       slug: 'mantle_of_inspiration',
       kind: 'feature',
       concentration: false,
-      duration: hours(1),
+      duration: minutes(1),
       mods: [
-        { target: 'temp_hp', op: 'set', value: 2 * level },
+        { target: 'temp_hp', op: 'set', value: temp },
         { target: 'label', op: 'set', condition: 'mantle_move_no_oa' },
       ],
     }
@@ -466,12 +468,51 @@ export const B04_BUFF_SPEC_BUILDERS: Record<string, SpecBuilder> = {
   defensive_flourish: (ctx) => {
     const rolled = Math.max(1, Math.floor(Number(ctx.option) || 0))
     return {
-      name: 'Защитный расцвет',
+      name: 'Оборонительный росчерк',
       slug: 'defensive_flourish',
       kind: 'feature',
       concentration: false,
       duration: untilSourceTurn(),
       mods: [{ target: 'ac', op: 'add', value: rolled || 1 }],
+    }
+  },
+  slashing_flourish: (ctx) => {
+    const rolled = Math.max(1, Math.floor(Number(ctx.option) || 0))
+    return {
+      name: 'Режущий росчерк',
+      slug: 'slashing_flourish',
+      kind: 'feature',
+      concentration: false,
+      duration: untilSourceTurn(),
+      mods: [
+        {
+          target: 'damage',
+          op: 'add',
+          value: rolled,
+          once: true,
+          condition: 'slashing_flourish_splash',
+        },
+      ],
+    }
+  },
+  mobile_flourish: (ctx) => {
+    const rolled = Math.max(1, Math.floor(Number(ctx.option) || 0))
+    return {
+      name: 'Мобильный росчерк',
+      slug: 'mobile_flourish',
+      kind: 'feature',
+      concentration: false,
+      duration: untilSourceTurn(),
+      mods: [
+        { target: 'speed', op: 'add', value: 10, condition: 'mobile_flourish_speed' },
+        {
+          target: 'damage',
+          op: 'add',
+          value: rolled,
+          once: true,
+          condition: 'mobile_flourish_push',
+        },
+      ],
     }
   },
   tales_from_beyond: () => ({
