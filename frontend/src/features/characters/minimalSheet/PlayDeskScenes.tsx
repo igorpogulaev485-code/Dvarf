@@ -1461,6 +1461,11 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
                 'tce',
               )
         }
+        allowedSources={
+          model.campaignRulesRaw == null
+            ? null
+            : normalizeCampaignRules(model.campaignRulesRaw).start.allowed_sources
+        }
         resources={model.draft.play.resources}
         onResourcesChange={(resources) =>
           model.setDraft((prev) => ({
@@ -2120,6 +2125,11 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
           concentration={model.draft.play.concentration}
           onChange={(spells) => model.applySpellsChange(spells)}
           featurePicks={model.draft.featurePicks}
+          allowedSources={
+            model.campaignRulesRaw == null
+              ? null
+              : normalizeCampaignRules(model.campaignRulesRaw).start.allowed_sources
+          }
           resources={model.draft.play.resources}
           metamagicIds={model.sorcererMetamagicIds ?? []}
           voiceOfAuthority={model.unlockedFeatures.some(
