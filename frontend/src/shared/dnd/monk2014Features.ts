@@ -8,7 +8,7 @@ import { spellSaveDc } from './spells'
 import { kenseiWeaponById } from './kenseiWeapons'
 import { findWeaponPreset } from './weaponPresets'
 import type { FeaturePicksState } from './featurePicks'
-import { getFeaturePickList } from './featurePicks'
+import { getFeatureChoicePick, getFeaturePickList } from './featurePicks'
 
 export function monkKiSaveDc2014(wisScore: number, proficiencyBonus: number): number {
   return spellSaveDc(
@@ -117,6 +117,22 @@ export function unarmoredDefenseInactiveNote(input: {
 }
 
 /** Kensei picks + optional TCE Dedicated Weapon weapon id (inventory/catalog label). */
+export function dedicatedWeaponNameRu2014(
+  featurePicks: FeaturePicksState,
+  classEntryId: string,
+): string | null {
+  const pick =
+    getFeatureChoicePick(
+      featurePicks,
+      classEntryId,
+      'dedicated_weapon',
+      'dedicated_weapon_pick',
+    ) ||
+    getFeatureChoicePick(featurePicks, classEntryId, 'dedicated_weapon_pick')
+  const def = kenseiWeaponById(pick)
+  return def?.nameRu ?? null
+}
+
 export function monkExtraWeaponNames2014(input: {
   featurePicks: FeaturePicksState
   classEntryId: string
@@ -127,7 +143,10 @@ export function monkExtraWeaponNames2014(input: {
     const def = kenseiWeaponById(id)
     if (def?.nameRu) names.push(def.nameRu)
   }
-  const dedicated = String(input.dedicatedWeaponLabel ?? '').trim()
+  const dedicated =
+    String(input.dedicatedWeaponLabel ?? '').trim() ||
+    dedicatedWeaponNameRu2014(input.featurePicks, input.classEntryId) ||
+    ''
   if (dedicated) names.push(dedicated)
   return names
 }

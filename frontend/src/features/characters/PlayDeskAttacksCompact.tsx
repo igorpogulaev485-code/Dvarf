@@ -282,6 +282,12 @@ import {
   monkMartialArtsBlocked2014,
 } from '../../shared/dnd/monk2014Features'
 import {
+  DRAGON_DAMAGE_TYPES_2014,
+  dragonDamageLabelRu,
+  lastDragonDamageType2014,
+  type DragonDamageType2014,
+} from '../../shared/dnd/monk2014UseFeatures'
+import {
   isKitComputedAttack,
   isKitImprovisedAttack,
   isKitUnarmedAttack,
@@ -413,6 +419,8 @@ type PlayDeskAttacksCompactProps = {
   hpTemp?: number
   /** Fired when a combat feature chip is toggled (e.g. Reckless → advantage). */
   onCombatFeatureToggle?: (featureId: string, active: boolean) => void
+  /** T-C17: persist per-attack dragon damage type for Ученик дракона. */
+  onDragonDamagePick?: (type: DragonDamageType2014) => void
   /**
    * CMB-04: same hook as ClassFeaturesPanel — Second Wind heal / Action Surge side effects.
    */
@@ -597,6 +605,7 @@ export function PlayDeskAttacksCompact({
   onDivineSmiteIntent,
   hpTemp = 0,
   onCombatFeatureToggle,
+  onDragonDamagePick,
   onFeatureBuffApply,
   onDwarvenFortitude,
   onToggleHeld,
@@ -882,6 +891,12 @@ export function PlayDeskAttacksCompact({
       classEntryId: monkClassEntryId,
     })
   }, [monkClassEntryId, featurePicks])
+  const hasDraconicDisciple = combatFeatures.some((f) => f.id === 'draconic_disciple')
+  const [dragonDamageType, setDragonDamageType] = useState<DragonDamageType2014>(() =>
+    monkClassEntryId && featurePicks
+      ? lastDragonDamageType2014(featurePicks, monkClassEntryId)
+      : 'fire',
+  )
   const martialArtsDieLive = monkMartialArtsBlocked2014({
     wearingArmor: Boolean(equippedArmor.armor),
     wearingShield: shieldInHand,
@@ -2874,6 +2889,28 @@ export function PlayDeskAttacksCompact({
             }}
           />
         </>
+      ) : null}
+
+      {String(rulesEdition ?? '2014').trim() === '2014' && hasDraconicDisciple ? (
+        <div className="chip-row" style={{ marginBottom: 8 }} role="group" aria-label="Урон дракона">
+          <span className="text-muted" style={{ alignSelf: 'center', marginRight: 6 }}>
+            Урон дракона:
+          </span>
+          {DRAGON_DAMAGE_TYPES_2014.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={`sheet-chip${dragonDamageType === id ? ' is-on' : ''}`}
+              onClick={() => {
+                setDragonDamageType(id)
+                onDragonDamagePick?.(id)
+                onToast?.(`Урон дракона: ${dragonDamageLabelRu(id)}`)
+              }}
+            >
+              {dragonDamageLabelRu(id)}
+            </button>
+          ))}
+        </div>
       ) : null}
 
       {deskCombatFeatures.length > 0 ? (

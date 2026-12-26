@@ -922,10 +922,20 @@ export function installSheetActions4(model: SheetModel) {
         ? model.draft.spells.known.find((row) => row.id === grantSpellId) ?? spell
         : null
     const grantCast = Boolean(grantRow && canSpendGrantCast(grantRow))
+    const featureKiExtra =
+      featureCast && spell.feature_spend
+        ? Math.max(
+            0,
+            Math.floor(choice.featureKiCost ?? spell.feature_spend.cost) -
+              spell.feature_spend.cost,
+          )
+        : 0
     const slotForEffect = choice.noSlot
       ? choice.slotLevel || spell.level
-      : spell.level <= 0 || ritualCast || grantCast || atWillCast || featureCast
+      : spell.level <= 0 || ritualCast || grantCast || atWillCast
         ? spell.level
+        : featureCast
+          ? spell.level + featureKiExtra
         : choice.usePact
           ? (model.draft.spells.pact_slots?.level ?? spell.level)
           : choice.slotLevel
@@ -1121,9 +1131,15 @@ export function installSheetActions4(model: SheetModel) {
       return true
     }
     if (featureCast) {
+      const baseKi = spell.feature_spend?.cost ?? 1
+      const totalKi = Math.max(
+        baseKi,
+        Math.floor(choice.featureKiCost ?? baseKi),
+      )
       const spent = spendFeatureCast({
         resources: model.draft.play.resources,
         spell,
+        kiAmount: totalKi,
       })
       if (!spent.ok) {
         model.onToast(spent.message)

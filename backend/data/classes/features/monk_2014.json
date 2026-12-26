@@ -143,7 +143,12 @@
       "kind": "passive",
       "optional": true,
       "source_book": "tcoe",
-      "desk": "combat"
+      "desk": "combat",
+      "choice": {
+        "id": "dedicated_weapon_pick",
+        "label_ru": "Выбранное оружие",
+        "options_from": "kensei_weapons"
+      }
     },
     {
       "id": "deflect_missiles",
@@ -1193,7 +1198,8 @@
             "lightning",
             "poison"
           ],
-          "optional": true
+          "optional": true,
+          "at_use": true
         },
         "scale": {
           "label_ru": "Драконье присутствие",

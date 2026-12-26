@@ -556,6 +556,7 @@ function elementalSpell(id: string, monk: CastWithoutSlotsClass): SheetSpell | n
       classSlug: 'monk',
       classEntryId: monk.id,
       cost: disc.kiCost,
+      costMax: elementalDisciplineSpellKiCap(monk.level),
       label: `Ци · ${disc.nameRu}`,
       optionId: id,
     },
