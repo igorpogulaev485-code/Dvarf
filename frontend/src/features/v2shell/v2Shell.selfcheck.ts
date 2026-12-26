@@ -54,6 +54,11 @@ assert.match(pagesCss, /data-font="tablichnaya"/)
 assert.match(pagesCss, /v2-char-card__hp-track/)
 assert.doesNotMatch(pagesCss, /\.ui-button[^{]*\{[^}]*width:\s*100%/)
 
+const shellCss = readFileSync(join(here, '../../styles/35-v2-shell.css'), 'utf8')
+assert.match(shellCss, /\.v2-shell--mobile \{[\s\S]*padding-bottom:\s*calc\(80px \+ 56px \+ 16px/)
+assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__main \{[\s\S]*overflow-y:\s*auto/)
+assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__content \{[\s\S]*flex:\s*0 0 auto/)
+
 const app = readFileSync(join(here, '../../App.tsx'), 'utf8')
 assert.match(app, /path="\/register"/)
 assert.match(app, /V2CharactersPage/)
