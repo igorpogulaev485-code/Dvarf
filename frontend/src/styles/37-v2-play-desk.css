@@ -455,3 +455,8 @@ html[data-v2] .v2-sheet-desk--phone .play-desk__hot--skills .play-desk__hot-item
   text-overflow: clip !important;
   white-space: nowrap !important;
 }
+
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot-item,
+html[data-v2] .v2-sheet-desk--phone .play-desk__hot-item--btn {
+  overflow: visible !important;
+}
