@@ -22,8 +22,10 @@ import {
 import { TCE_ADDITIONAL_WARLOCK_SPELLS_FEATURE_ID } from '../../shared/dnd/tceAdditionalWarlockSpells'
 import {
   invocationLabel,
+  WARLOCK_PACT_BOONS,
   warlockInvocationPickerIds,
 } from '../../shared/dnd/warlockInvocations'
+import { getFeaturePickList } from '../../shared/dnd/featurePicks'
 import { getPactBoonId } from './pactTomeEffects'
 import {
   invocationIsSelectable,
@@ -82,6 +84,11 @@ export function Warlock2014LevelUpPickers({
 }: Props) {
   const [catalog, setCatalog] = useState<FeatSpellCatalogRow[]>([])
   const [loading, setLoading] = useState(true)
+  const [swapFrom, setSwapFrom] = useState('')
+  const [swapTo, setSwapTo] = useState('')
+  const [invSwapFrom, setInvSwapFrom] = useState('')
+  const [invSwapTo, setInvSwapTo] = useState('')
+  const [versaMode, setVersaMode] = useState<'cantrip' | 'pact' | 'invocation'>('cantrip')
 
   useEffect(() => {
     let active = true
@@ -220,22 +227,123 @@ export function Warlock2014LevelUpPickers({
     )
   }
 
-  if (step.kind === 'warlock_spell_swap' || step.kind === 'warlock_invocation_swap') {
-    const fid =
-      step.kind === 'warlock_spell_swap'
-        ? warlockSpellSwapFeatureId(step.classLevel)
-        : warlockInvocationSwapFeatureId(step.classLevel)
+  const knownCantrips = knownSpells.filter(
+    (spell) => spell.class_entry_id === step.classEntryId && spell.level === 0,
+  )
+  const leveledKnown = knownSpells.filter(
+    (spell) => spell.class_entry_id === step.classEntryId && spell.level > 0,
+  )
+  const knownInvocations = getFeaturePickList(
+    featurePicks,
+    step.classEntryId,
+    'eldritch_invocations',
+  )
+
+  if (step.kind === 'warlock_spell_swap') {
+    const fid = warlockSpellSwapFeatureId(step.classLevel)
+    const maxCircle = Math.min(9, Math.max(1, step.classLevel))
+    const toOptions: Array<{ id: string; label: string }> = []
+    for (let circle = 1; circle <= maxCircle; circle += 1) {
+      toOptions.push(
+        ...warlockSpellOptions(catalog, {
+          level: circle,
+          knownSlugs,
+          additionalWarlockSpellsOn: additionalOn,
+          subclassSlug,
+        }),
+      )
+    }
     return (
       <Stack gap={8}>
-        <Text>Замена {step.kind === 'warlock_spell_swap' ? 'заклинания' : 'воззвания'} (необязательно)</Text>
+        <Text tone="muted">Замена одного известного заклинания (можно пропустить).</Text>
+        <Field label="Снять">
+          <select className="play-select" value={swapFrom} onChange={(e) => setSwapFrom(e.target.value)}>
+            <option value="">—</option>
+            {leveledKnown.map((spell) => (
+              <option key={spell.id} value={String(spell.catalog_id)}>
+                {spell.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Добавить вместо">
+          <select className="play-select" value={swapTo} onChange={(e) => setSwapTo(e.target.value)}>
+            <option value="">—</option>
+            {toOptions.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.label}
+              </option>
+            ))}
+          </select>
+        </Field>
         <button
           type="button"
           className="sheet-chip"
           onClick={() =>
-            onFeaturePicksChange(setWarlockLevelUpPick(featurePicks, step.classEntryId, fid, 'skip'))
+            onFeaturePicksChange(
+              setWarlockLevelUpPick(
+                featurePicks,
+                step.classEntryId,
+                fid,
+                swapFrom && swapTo ? `${swapFrom}>${swapTo}` : 'skip',
+              ),
+            )
           }
         >
-          Пропустить замену
+          {swapFrom && swapTo ? 'Зафиксировать замену' : 'Пропустить замену'}
+        </button>
+      </Stack>
+    )
+  }
+
+  if (step.kind === 'warlock_invocation_swap') {
+    const fid = warlockInvocationSwapFeatureId(step.classLevel)
+    const ids = warlockInvocationPickerIds()
+    return (
+      <Stack gap={8}>
+        <Text tone="muted">Замена одного воззвания (можно пропустить).</Text>
+        <Field label="Снять">
+          <select
+            className="play-select"
+            value={invSwapFrom}
+            onChange={(e) => setInvSwapFrom(e.target.value)}
+          >
+            <option value="">—</option>
+            {knownInvocations.map((id) => (
+              <option key={id} value={id}>
+                {invocationLabel(id)}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Добавить вместо">
+          <select className="play-select" value={invSwapTo} onChange={(e) => setInvSwapTo(e.target.value)}>
+            <option value="">—</option>
+            {ids.map((id) => {
+              const blocked = !invocationIsSelectable(id, step.classLevel, pact, prereqCtx)
+              return (
+                <option key={id} value={id} disabled={blocked}>
+                  {invocationLabel(id)}
+                </option>
+              )
+            })}
+          </select>
+        </Field>
+        <button
+          type="button"
+          className="sheet-chip"
+          onClick={() =>
+            onFeaturePicksChange(
+              setWarlockLevelUpPick(
+                featurePicks,
+                step.classEntryId,
+                fid,
+                invSwapFrom && invSwapTo ? `${invSwapFrom}>${invSwapTo}` : 'skip',
+              ),
+            )
+          }
+        >
+          {invSwapFrom && invSwapTo ? 'Зафиксировать замену' : 'Пропустить замену'}
         </button>
       </Stack>
     )
@@ -245,7 +353,124 @@ export function Warlock2014LevelUpPickers({
     const fid = eldritchVersatilityFeatureId(step.classLevel)
     return (
       <Stack gap={8}>
-        <Text>Мистическая универсальность (TCE): замена заговора, дара договора или арканума.</Text>
+        <Text>Мистическая универсальность (TCE): замена заговора, дара договора или воззвания.</Text>
+        <div className="chip-row">
+          <button
+            type="button"
+            className={`sheet-chip${versaMode === 'cantrip' ? ' is-on' : ''}`}
+            onClick={() => setVersaMode('cantrip')}
+          >
+            Заговор
+          </button>
+          <button
+            type="button"
+            className={`sheet-chip${versaMode === 'pact' ? ' is-on' : ''}`}
+            onClick={() => setVersaMode('pact')}
+          >
+            Дар договора
+          </button>
+          <button
+            type="button"
+            className={`sheet-chip${versaMode === 'invocation' ? ' is-on' : ''}`}
+            onClick={() => setVersaMode('invocation')}
+          >
+            Воззвание
+          </button>
+        </div>
+        {versaMode === 'cantrip' ? (
+          <Field label="Новый заговор (первый на листе заменится)">
+            <select
+              className="play-select"
+              onChange={(e) => {
+                const slug = e.target.value
+                if (!slug) return
+                const from = String(knownCantrips[0]?.catalog_id ?? '')
+                onFeaturePicksChange(
+                  setWarlockLevelUpPick(
+                    featurePicks,
+                    step.classEntryId,
+                    fid,
+                    `cantrip:${from}>${slug}`,
+                  ),
+                )
+              }}
+            >
+              <option value="">Выбери…</option>
+              {warlockSpellOptions(catalog, {
+                level: 0,
+                knownSlugs,
+                additionalWarlockSpellsOn: additionalOn,
+                subclassSlug,
+              }).map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : null}
+        {versaMode === 'pact' ? (
+          <Field label="Новый дар договора">
+            <select
+              className="play-select"
+              onChange={(e) => {
+                const id = e.target.value
+                if (!id) return
+                onFeaturePicksChange(
+                  setWarlockLevelUpPick(featurePicks, step.classEntryId, fid, `pact:${id}`),
+                )
+              }}
+            >
+              <option value="">Выбери…</option>
+              {WARLOCK_PACT_BOONS.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.nameRu}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : null}
+        {versaMode === 'invocation' ? (
+          <Stack gap={8}>
+            <Field label="Снять воззвание">
+              <select className="play-select" value={invSwapFrom} onChange={(e) => setInvSwapFrom(e.target.value)}>
+                <option value="">—</option>
+                {knownInvocations.map((id) => (
+                  <option key={id} value={id}>
+                    {invocationLabel(id)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Новое вместо">
+              <select className="play-select" value={invSwapTo} onChange={(e) => setInvSwapTo(e.target.value)}>
+                <option value="">—</option>
+                {warlockInvocationPickerIds().map((id) => (
+                  <option key={id} value={id}>
+                    {invocationLabel(id)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <button
+              type="button"
+              className="sheet-chip"
+              disabled={!invSwapFrom || !invSwapTo}
+              onClick={() =>
+                onFeaturePicksChange(
+                  setWarlockLevelUpPick(
+                    featurePicks,
+                    step.classEntryId,
+                    fid,
+                    `invocation:${invSwapFrom}>${invSwapTo}`,
+                  ),
+                )
+              }
+            >
+              Зафиксировать замену воззвания
+            </button>
+          </Stack>
+        ) : null}
         <button
           type="button"
           className="sheet-chip"

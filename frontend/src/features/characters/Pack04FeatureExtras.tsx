@@ -687,7 +687,7 @@ function PactBladeWeapon({
             {inventoryItems
               .filter((row) => row.weapon_grip != null)
               .map((row) => (
-                <option key={row.id} value={row.name}>
+                <option key={row.id} value={`item:${row.id}`}>
                   {row.name}
                 </option>
               ))}
@@ -708,22 +708,18 @@ function PactBladeWeapon({
           disabled={!boundDraft.trim() && !form}
           onClick={() => {
             let next = featurePicks
-            if (!formId && boundDraft.trim()) {
+            const raw = boundDraft.trim()
+            const itemPick = raw.startsWith('item:') ? raw : raw ? raw : ''
+            if (!formId && itemPick) {
               next = setFeaturePick(next, feature.classEntryId, 'pact_blade_form', 'longsword')
             }
             onFeaturePicksChange(
-              setFeaturePick(
-                next,
-                feature.classEntryId,
-                'pact_blade_bound',
-                boundDraft.trim() || null,
-              ),
+              setFeaturePick(next, feature.classEntryId, 'pact_blade_bound', itemPick || null),
             )
-            onToast?.(
-              boundDraft.trim()
-                ? `Ритуал привязки: ${boundDraft.trim()}`
-                : 'Привязка снята',
-            )
+            const label = itemPick.startsWith('item:')
+              ? inventoryItems.find((row) => `item:${row.id}` === itemPick)?.name ?? 'оружие'
+              : itemPick
+            onToast?.(label ? `Ритуал привязки: ${label}` : 'Привязка снята')
           }}
         >
           Привязать

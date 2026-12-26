@@ -292,17 +292,89 @@ function managedSpellId(prefix: string, classEntryId: string, slug: string): str
   return `feature-spell:${prefix}:${classEntryId}:${slug}`
 }
 
+/** Apply TCE Eldritch Versatility pick from ASI level-up (cantrip / pact / invocation). */
+export function applyEldritchVersatilityPick(
+  picks: FeaturePicksState,
+  classEntryId: string,
+  atLevel: number,
+): FeaturePicksState {
+  const raw = getFeaturePick(picks, classEntryId, eldritchVersatilityFeatureId(atLevel))
+  if (!raw || raw === 'skip') return picks
+  if (raw.startsWith('pact:')) {
+    const boon = raw.slice('pact:'.length).trim()
+    if (boon === 'blade' || boon === 'chain' || boon === 'tome' || boon === 'talisman') {
+      return setFeaturePick(picks, classEntryId, 'pact_boon', boon)
+    }
+    return picks
+  }
+  if (raw.startsWith('invocation:')) {
+    const body = raw.slice('invocation:'.length)
+    const [from, to] = body.split('>')
+    const fromId = from?.trim()
+    const toId = to?.trim()
+    if (!fromId || !toId || fromId === toId) return picks
+    const list = getFeaturePickList(picks, classEntryId, 'eldritch_invocations')
+    const idx = list.indexOf(fromId)
+    if (idx < 0) return picks
+    const nextList = [...list]
+    nextList[idx] = toId
+    return setFeaturePick(
+      picks,
+      classEntryId,
+      'eldritch_invocations',
+      nextList.length ? nextList.join(',') : null,
+    )
+  }
+  return picks
+}
+
 export function syncWarlockLevelUpSpells(input: {
   spells: SpellsState
   featurePicks: FeaturePicksState
   classes: Array<{ id: string; name: string; level: number }>
   resolveSpell: (slug: string) => { slug: string; nameRu: string; catalogId?: string | null; level: number } | null
-}): { spells: SpellsState; changed: boolean } {
+}): { spells: SpellsState; featurePicks: FeaturePicksState; changed: boolean } {
   let known = [...input.spells.known]
+  let featurePicks = input.featurePicks
   let changed = false
 
   for (const row of input.classes) {
     if (!isWarlockClassName(row.name) || row.level <= 0) continue
+    for (const asiLevel of ASI_LEVELS_WARLOCK_2014) {
+      if (row.level < asiLevel) continue
+      const nextPicks = applyEldritchVersatilityPick(featurePicks, row.id, asiLevel)
+      if (nextPicks !== featurePicks) {
+        featurePicks = nextPicks
+        changed = true
+      }
+      const versaRaw = getFeaturePick(featurePicks, row.id, eldritchVersatilityFeatureId(asiLevel))
+      if (versaRaw?.startsWith('cantrip:')) {
+        const body = versaRaw.slice('cantrip:'.length)
+        const [from, to] = body.split('>')
+        const fromSlug = from?.trim().toLowerCase()
+        const toSlug = to?.trim().toLowerCase()
+        if (fromSlug && toSlug && fromSlug !== toSlug) {
+          const idx = known.findIndex(
+            (spell) =>
+              spell.class_entry_id === row.id &&
+              spell.level === 0 &&
+              String(spell.catalog_id || '').trim().toLowerCase() === fromSlug,
+          )
+          if (idx >= 0) {
+            const resolved = input.resolveSpell(toSlug)
+            if (resolved) {
+              known[idx] = {
+                ...known[idx]!,
+                name: resolved.nameRu,
+                catalog_id: resolved.catalogId ?? toSlug,
+                level: 0,
+              }
+              changed = true
+            }
+          }
+        }
+      }
+    }
     for (let lv = 2; lv <= Math.min(20, row.level); lv += 1) {
       const swapRaw = getFeaturePick(input.featurePicks, row.id, warlockSpellSwapFeatureId(lv))
       if (swapRaw?.includes('>')) {
@@ -327,6 +399,27 @@ export function syncWarlockLevelUpSpells(input: {
               }
               changed = true
             }
+          }
+        }
+      }
+      const invSwapRaw = getFeaturePick(featurePicks, row.id, warlockInvocationSwapFeatureId(lv))
+      if (invSwapRaw?.includes('>')) {
+        const [from, to] = invSwapRaw.split('>')
+        const fromId = from?.trim()
+        const toId = to?.trim()
+        if (fromId && toId && fromId !== toId) {
+          const list = getFeaturePickList(featurePicks, row.id, 'eldritch_invocations')
+          const idx = list.indexOf(fromId)
+          if (idx >= 0) {
+            const nextList = [...list]
+            nextList[idx] = toId
+            featurePicks = setFeaturePick(
+              featurePicks,
+              row.id,
+              'eldritch_invocations',
+              nextList.join(','),
+            )
+            changed = true
           }
         }
       }
@@ -388,8 +481,14 @@ export function syncWarlockLevelUpSpells(input: {
     }
   }
 
-  if (!changed) return { spells: input.spells, changed: false }
-  return { spells: { ...input.spells, known }, changed: true }
+  if (!changed) {
+    return { spells: input.spells, featurePicks: input.featurePicks, changed: false }
+  }
+  return {
+    spells: { ...input.spells, known },
+    featurePicks,
+    changed: true,
+  }
 }
 
 export function resolveWarlockSpellFromCatalogRow(

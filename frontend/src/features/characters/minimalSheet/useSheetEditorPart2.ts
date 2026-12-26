@@ -1352,7 +1352,11 @@ export function useSheetEditorPart2(model: SheetModel) {
           changed = true
         }
         if (!changed) return prev
-        return { ...prev, spells: { ...prev.spells, known } }
+        return {
+          ...prev,
+          spells: { ...prev.spells, known },
+          featurePicks: warlock.changed ? warlock.featurePicks : prev.featurePicks,
+        }
       })
     }
     listCatalogEntries({ kind: 'spell', edition: '2014' })
