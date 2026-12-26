@@ -840,6 +840,12 @@ button.play-desk-compact__more--btn:hover {
 }
 
 /* Desktop split: убран height/max-height cap — колонка растёт по контенту, скролл страницы */
+@media (min-width: 960px) and (max-width: 1180px) {
+  .play-desk--split .play-desk-compact--spells .play-desk-compact__list--scroll {
+    min-height: min(28vh, 320px);
+  }
+}
+
 @media (min-width: 960px) {
   .play-desk--split .play-desk__stage-panel.is-pinned:has(.play-desk-compact--spells) {
     height: auto;

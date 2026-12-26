@@ -200,7 +200,7 @@
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1360px) {
   .play-desk-compact__hit,
   .play-desk-compact__row.is-action:not(.is-attack) {
     grid-template-columns: minmax(0, 1fr) auto;

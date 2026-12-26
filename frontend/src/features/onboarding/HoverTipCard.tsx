@@ -30,7 +30,12 @@ export function HoverTipCard({ tip }: { tip: ValueTipCard }) {
 
     function place() {
       const r = host.getBoundingClientRect()
-      const width = Math.min(280, window.innerWidth * 0.72)
+      const isSceneTab =
+        host.classList.contains('play-desk__mode') ||
+        host.classList.contains('mobile-scene-nav__tab')
+      const narrow =
+        typeof window !== 'undefined' && window.matchMedia('(max-width: 959px)').matches
+      const width = Math.min(isSceneTab ? 300 : 280, window.innerWidth - 16)
       const alignRight =
         host.classList.contains('play-desk-header__hp') ||
         host.classList.contains('play-desk-header__rest') ||
@@ -38,10 +43,25 @@ export function HoverTipCard({ tip }: { tip: ValueTipCard }) {
         host.classList.contains('mobile-vitals__hp') ||
         host.classList.contains('mobile-vitals__collapse-hp')
       let left = alignRight ? r.right - width : r.left + r.width / 2 - width / 2
+      if (isSceneTab) {
+        left = r.left
+      }
       left = Math.max(8, Math.min(left, window.innerWidth - width - 8))
-      const estimatedH = 150
-      const preferUp = r.bottom + 8 + estimatedH > window.innerHeight - 8
-      const top = preferUp ? Math.max(8, r.top - 8 - estimatedH) : r.bottom + 8
+      const estimatedH = 156
+      const bottomBand = narrow ? 88 : 12
+      const spaceBelow = window.innerHeight - r.bottom - bottomBand
+      const spaceAbove = r.top - 12
+      let preferUp =
+        r.bottom + 8 + estimatedH > window.innerHeight - bottomBand ||
+        (isSceneTab && narrow)
+      if (isSceneTab && spaceBelow < estimatedH && spaceAbove >= estimatedH) {
+        preferUp = true
+      }
+      let top = preferUp
+        ? Math.max(8, r.top - 8 - estimatedH)
+        : r.bottom + 8
+      top = Math.min(top, window.innerHeight - bottomBand - estimatedH)
+      top = Math.max(8, top)
       setCoords({ top, left })
     }
 
