@@ -301,9 +301,38 @@ html[data-v2] [data-v2-sheet] .play-desk--split .play-desk__stage-panel:not([hid
 
 html[data-v2] [data-v2-sheet] .play-desk__hot-res-name {
   max-width: none !important;
+  width: max-content !important;
   overflow: visible !important;
   text-overflow: clip !important;
-  white-space: nowrap;
+  white-space: nowrap !important;
+  display: inline !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  -webkit-box-orient: unset !important;
+}
+
+/* Stage hot bar is outside .play-desk--wide — pin overrides here for rail/tablet desk. */
+html[data-v2] [data-v2-sheet] .v2-sheet-desk__stage .play-desk__hot-wrap .play-desk__hot-item--res,
+html[data-v2] [data-v2-sheet] .v2-sheet-desk__stage .play-desk__hot-wrap .play-desk__hot-item--res-compact {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  overflow: visible !important;
+  max-width: none !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  height: auto !important;
+}
+
+html[data-v2] [data-v2-sheet] .v2-sheet-desk__stage .play-desk__hot-wrap .play-desk__hot-res-name {
+  max-width: none !important;
+  width: max-content !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  display: inline !important;
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
 }
 
 html[data-v2] [data-v2-sheet] .play-desk__hot-item--res,
@@ -321,6 +350,29 @@ html[data-v2] [data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap .ui-scroll-row_
 html[data-v2] [data-v2-sheet] .play-desk--wide .play-desk__hot-item--res,
 html[data-v2] [data-v2-sheet] .play-desk--wide .play-desk__hot-item--res-compact {
   max-width: none !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  overflow: visible !important;
+}
+
+/* Beat 20-pinned-spells @media (max-width: 1100px) res chip squeeze on tablet desk. */
+@media (max-width: 1100px) {
+  html[data-v2] [data-v2-sheet] .play-desk--wide .play-desk__hot-item--res,
+  html[data-v2] [data-v2-sheet] .play-desk--wide .play-desk__hot-item--res-compact {
+    max-width: none !important;
+    width: max-content !important;
+    min-width: max-content !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 52px !important;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk--wide .play-desk__hot-res-name {
+    max-width: none !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+  }
 }
 
 html[data-v2] [data-v2-sheet] .play-desk__passives--v2 .passive-grid--desk {
@@ -359,6 +411,46 @@ html[data-v2] .v2-sheet-desk--phone .play-desk-compact__spell-cast span {
 
 html[data-v2] [data-v2-sheet] .play-desk__hot-wrap .play-desk__hot {
   scroll-padding-inline-end: 44px;
+}
+
+/* v2: never squeeze hot chips into the viewport (prevents «Скрытнос» / «Ме» ellipsis). */
+html[data-v2] [data-v2-sheet] .play-desk__hot--skills .play-desk__hot-item,
+html[data-v2] [data-v2-sheet] .play-desk__hot--skills .play-desk__hot-item--btn {
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  min-width: max-content !important;
+  width: max-content !important;
+  max-width: none !important;
+}
+
+html[data-v2] [data-v2-sheet] .play-desk__hot-wrap .play-desk__hot-item--res,
+html[data-v2] [data-v2-sheet] .play-desk__hot-wrap .play-desk__hot-item--res-compact {
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  min-width: max-content !important;
+  width: max-content !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+html[data-v2] [data-v2-sheet] .play-desk__hot-item--res,
+html[data-v2] [data-v2-sheet] .play-desk__hot-item--res-compact {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 52px;
+  max-width: none !important;
+  width: max-content !important;
+  min-width: max-content !important;
+}
+
+html[data-v2] [data-v2-sheet] .play-desk__hot-item--res .play-desk__hot-res-head {
+  min-width: max-content;
+  width: max-content;
+  max-width: none;
+  overflow: visible;
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {
@@ -670,4 +762,54 @@ html[data-v2] .v2-sheet-desk--phone[data-v2-sheet] .v2-sheet-desk__stage .play-d
     white-space: nowrap !important;
     max-width: none !important;
   }
+
+  html[data-v2] [data-v2-sheet] .play-desk__hot--skills-inline {
+    gap: 3px !important;
+    padding-inline: 4px !important;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk__hot--skills-inline .play-desk__hot-item--btn {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 3px !important;
+    padding: 3px 5px !important;
+    min-height: 36px !important;
+    height: auto !important;
+    font-size: 0.66rem !important;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk__hot--skills-inline .play-desk__hot-item--btn b {
+    display: inline !important;
+    font-size: 0.74rem !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk__hot--skills-inline .play-desk__skill-expert-mark {
+    font-size: 0.55em !important;
+    margin-left: 1px !important;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk__hot-item--res,
+  html[data-v2] [data-v2-sheet] .play-desk__hot-item--res-compact {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 52px !important;
+  }
+
+  html[data-v2] [data-v2-sheet] .play-desk__hot-item--res .play-desk__hot-res-head,
+  html[data-v2] [data-v2-sheet] .play-desk__hot-item--res-compact .play-desk__hot-res-head {
+    min-width: max-content !important;
+    width: max-content !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+  }
+
 }

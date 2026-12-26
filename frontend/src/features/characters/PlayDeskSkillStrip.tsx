@@ -25,6 +25,8 @@ type PlayDeskSkillStripProps = {
   onSkillClick?: (skill: PlayDeskSkillChip) => void
   /** Legacy phone wrap + «Ещё»; prefer false (scroll + arrows). */
   mobileOverflow?: boolean
+  /** v2 phone explore: one-line chips so Внимательность/Анализ/Скрытность fit at scroll 0. */
+  inlineSkillsRow?: boolean
 }
 
 function skillProfHint(skill: PlayDeskSkillChip): string {
@@ -70,6 +72,7 @@ export function PlayDeskSkillStrip({
   skills,
   onSkillClick,
   mobileOverflow = false,
+  inlineSkillsRow = false,
 }: PlayDeskSkillStripProps) {
   const pinned = mobileOverflow
     ? skills.slice(0, MOBILE_SKILL_PINNED_COUNT)
@@ -157,10 +160,18 @@ export function PlayDeskSkillStrip({
     )
   }
 
+  const skillsClass = [
+    'play-desk__hot',
+    'play-desk__hot--skills',
+    inlineSkillsRow ? 'play-desk__hot--skills-inline' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
     <PlayDeskHotScrollWrap
       ariaLabel={ariaLabel}
-      className="play-desk__hot play-desk__hot--skills"
+      className={skillsClass}
       watchKey={skillKeys}
     >
       {row}

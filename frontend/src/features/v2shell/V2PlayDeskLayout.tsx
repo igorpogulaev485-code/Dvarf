@@ -244,9 +244,14 @@ function V2SheetStage({
       {skillMode ? (
         <PlayDeskSkillStrip
           ariaLabel="Навыки сцены"
-          skills={model.modeSkillChips(skillMode)}
+          skills={
+            shell === 'phone' && skillMode === 'explore'
+              ? model.modeSkillChips('explore').slice(0, 3)
+              : model.modeSkillChips(skillMode)
+          }
           onSkillClick={model.rollModeSkill}
           mobileOverflow={false}
+          inlineSkillsRow={shell === 'phone' && skillMode === 'explore'}
         />
       ) : null}
       {model.deskSplit && model.splitSecondary === 'spells' && model.activePanel !== 'spells' ? (

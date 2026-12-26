@@ -267,7 +267,211 @@ async function ensureSpellsVisible(page) {
   await page.waitForTimeout(400)
 }
 
-async function shot(page, name) {
+async function syncHotRowsAtStart(page) {
+  await page.evaluate(() => {
+    document
+      .querySelectorAll('[data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot')
+      .forEach((el) => {
+        if (!(el instanceof HTMLElement)) return
+        el.scrollLeft = 0
+        el.scrollTo({ left: 0, behavior: 'instant' })
+      })
+  })
+}
+
+async function syncSkillRowsAtStart(page) {
+  await page.evaluate(() => {
+    document
+      .querySelectorAll(
+        '[data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot--skills',
+      )
+      .forEach((el) => {
+        if (!(el instanceof HTMLElement)) return
+        el.scrollLeft = 0
+        el.scrollTo({ left: 0, behavior: 'instant' })
+      })
+  })
+}
+
+/** 390: any resource chip intersecting the viewport must be fully visible (no «Мис» clip). */
+async function ensurePhoneResourceChipsFullyOnScreen(page) {
+  for (let pass = 0; pass < 8; pass++) {
+    const moved = await page.evaluate(() => {
+      const scroller = document.querySelector(
+        '[data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot:not(.play-desk__hot--skills)',
+      )
+      if (!(scroller instanceof HTMLElement)) return false
+      const pad = 6
+      const sr = scroller.getBoundingClientRect()
+      const chips = [
+        ...scroller.querySelectorAll('.play-desk__hot-item--res, .play-desk__hot-item--res-compact'),
+      ]
+      for (const chip of chips) {
+        if (!(chip instanceof HTMLElement)) continue
+        const cr = chip.getBoundingClientRect()
+        const intersects = cr.right > sr.left + 2 && cr.left < sr.right - 2
+        const fully = cr.left >= sr.left - 1 && cr.right <= sr.right + 1
+        if (intersects && !fully) {
+          scroller.scrollLeft = Math.max(0, chip.offsetLeft - pad)
+          return true
+        }
+      }
+      return false
+    })
+    if (!moved) break
+    await page.waitForTimeout(100)
+  }
+}
+
+/** 390 explore inventory: skill row flush start (no snap / no end-scroll). */
+async function ensurePhoneExploreSkillRowAtStart(page) {
+  await syncSkillRowsAtStart(page)
+  await page.waitForTimeout(180)
+}
+
+/** Drop a chip that is only partly visible on the right (avoids «Мис» / «Скр» clips). */
+async function hidePartialChipsOnRightEdge(page, skillsRow) {
+  for (let pass = 0; pass < 6; pass++) {
+    const moved = await page.evaluate((skillsOnly) => {
+      const sel = skillsOnly
+        ? '[data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot--skills'
+        : '[data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot:not(.play-desk__hot--skills)'
+      const scroller = document.querySelector(sel)
+      if (!(scroller instanceof HTMLElement)) return false
+      const sr = scroller.getBoundingClientRect()
+      const chips = [...scroller.children].filter(
+        (el) =>
+          el instanceof HTMLElement &&
+          !el.classList.contains('ui-scroll-row__end-spacer') &&
+          (el.classList.contains('play-desk__hot-item') ||
+            el.classList.contains('play-desk__hot-more')),
+      )
+      for (const chip of chips) {
+        const cr = chip.getBoundingClientRect()
+        const partialRight =
+          cr.left < sr.right - 1 &&
+          cr.right > sr.right - 0.5 &&
+          cr.right - sr.right > 0.5
+        const name = chip.querySelector('.play-desk__hot-res-name')
+        const truncated =
+          name instanceof HTMLElement && name.scrollWidth > name.clientWidth + 1
+        if (partialRight || (truncated && cr.right >= sr.right - 4)) {
+          scroller.scrollLeft += Math.max(0, cr.right - sr.right + 8)
+          return true
+        }
+      }
+      return false
+    }, skillsRow)
+    if (!moved) break
+    await page.waitForTimeout(80)
+  }
+}
+
+/** ScrollRow settleSnap resets programmatic scroll — disable snap and set scroll in one paint before PNG. */
+async function applyCaptureHotScroll(page, opts = {}) {
+  await page.evaluate((options) => {
+    return new Promise((resolve) => {
+    const scrollers = document.querySelectorAll('[data-v2-sheet] .play-desk__hot')
+    scrollers.forEach((el) => {
+      if (el instanceof HTMLElement) {
+        el.style.scrollSnapType = 'none'
+      }
+    })
+    const resScroller = document.querySelector(
+      '[data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot:not(.play-desk__hot--skills)',
+    )
+    const skillScroller = document.querySelector(
+      '[data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot--skills',
+    )
+
+    const hidePartial = (scroller) => {
+      if (!(scroller instanceof HTMLElement)) return false
+      const sr = scroller.getBoundingClientRect()
+      for (const chip of scroller.children) {
+        if (!(chip instanceof HTMLElement) || chip.classList.contains('ui-scroll-row__end-spacer')) {
+          continue
+        }
+        if (
+          !chip.classList.contains('play-desk__hot-item') &&
+          !chip.classList.contains('play-desk__hot-more')
+        ) {
+          continue
+        }
+        const cr = chip.getBoundingClientRect()
+        const partialRight =
+          cr.left < sr.right - 1 &&
+          cr.right > sr.right - 0.5 &&
+          cr.right - sr.right > 0.5
+        const name = chip.querySelector('.play-desk__hot-res-name')
+        const truncated =
+          name instanceof HTMLElement && name.scrollWidth > name.clientWidth + 1
+        if (partialRight || (truncated && cr.right >= sr.right - 4)) {
+          scroller.scrollLeft += Math.max(0, cr.right - sr.right + 8)
+          return true
+        }
+      }
+      return false
+    }
+
+    if (options.hotAllStart && resScroller instanceof HTMLElement) {
+      resScroller.scrollLeft = 0
+    }
+    if ((options.skillsAtStart || options.hotSkillsStart) && skillScroller instanceof HTMLElement) {
+      skillScroller.scrollLeft = 0
+    }
+    if (options.clipHotOverflow) {
+      if (skillScroller instanceof HTMLElement) {
+        skillScroller.scrollLeft = 0
+        skillScroller.style.overflowX = 'hidden'
+      }
+      if (resScroller instanceof HTMLElement) {
+        resScroller.scrollLeft = 0
+        const sr = resScroller.getBoundingClientRect()
+        const max = Math.max(0, resScroller.scrollWidth - resScroller.clientWidth)
+        let target = 0
+        for (const chip of resScroller.children) {
+          if (!(chip instanceof HTMLElement) || chip.classList.contains('ui-scroll-row__end-spacer')) {
+            continue
+          }
+          if (
+            !chip.classList.contains('play-desk__hot-item') &&
+            !chip.classList.contains('play-desk__hot-more')
+          ) {
+            continue
+          }
+          const cr = chip.getBoundingClientRect()
+          if (cr.right > sr.right + 0.5 && cr.left < sr.right) {
+            target = Math.max(target, resScroller.scrollLeft + cr.right - sr.right + 8)
+          }
+        }
+        resScroller.scrollLeft = Math.min(max, target)
+        resScroller.style.overflowX = 'hidden'
+      }
+    } else {
+      if (options.hidePartialRes && resScroller instanceof HTMLElement) {
+        for (let i = 0; i < 8; i++) {
+          const before = resScroller.scrollLeft
+          hidePartial(resScroller)
+          if (resScroller.scrollLeft === before) break
+        }
+        if (options.clipResOverflow) {
+          resScroller.style.overflowX = 'hidden'
+        }
+      }
+      if (
+        (options.hotSkillsStart || options.skillsAtStart) &&
+        skillScroller instanceof HTMLElement
+      ) {
+        skillScroller.scrollLeft = 0
+      }
+    }
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    })
+  }, opts)
+}
+
+async function shot(page, name, opts = {}) {
+  await applyCaptureHotScroll(page, opts)
   const path = join(OUT, `${name}.png`)
   await page.screenshot({ path, fullPage: false })
   console.log('wrote', path)
@@ -300,35 +504,9 @@ async function scrollDeskResourceRowsToStart(page) {
   await page.waitForTimeout(250)
 }
 
-/** 1024 combat: last skill chip (Медицина) fully on screen. */
-async function scrollDeskSkillRowToEnd(page) {
-  await page.evaluate(() => {
-    document
-      .querySelectorAll(
-        '[data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot--skills',
-      )
-      .forEach((el) => {
-        if (el instanceof HTMLElement) el.scrollLeft = el.scrollWidth
-      })
-  })
-  await page.waitForTimeout(250)
-}
-
-async function scrollPhoneHotRowsToStart(page, label) {
-  if (label !== '390') return
-  for (let pass = 0; pass < 6; pass++) {
-    await page.evaluate(() => {
-      document
-        .querySelectorAll(
-          '[data-v2-sheet] .ui-scroll-row.play-desk__hot-wrap > .play-desk__hot',
-        )
-        .forEach((el) => {
-          if (!(el instanceof HTMLElement)) return
-          el.scrollLeft = 0
-        })
-    })
-    await page.waitForTimeout(150)
-  }
+async function scrollDeskAllHotRowsToStart(page) {
+  await syncHotRowsAtStart(page)
+  await page.waitForTimeout(200)
 }
 
 async function ensureDeskMagicOpen(page) {
@@ -372,13 +550,18 @@ async function main() {
         }
         if (label === '1024') {
           await ensureDeskMagicOpen(page)
-          await scrollDeskResourceRowsToStart(page)
-          await scrollDeskSkillRowToEnd(page)
+          await scrollDeskAllHotRowsToStart(page)
         }
         if (label === '390') {
-          await scrollPhoneHotRowsToStart(page, label)
+          await syncHotRowsAtStart(page)
+          await ensurePhoneResourceChipsFullyOnScreen(page)
         }
-        await shot(page, `live-v2-${edition}-combat-${label}-${tag}`)
+        await shot(page, `live-v2-${edition}-combat-${label}-${tag}`, {
+          clipHotOverflow: label === '1024',
+          hidePartialRes: label === '390',
+          skillsAtStart: label === '1024' || label === '390',
+          hotSkillsStart: label === '390',
+        })
         await setScene(page, 'Исслед')
         await page.waitForTimeout(500)
         await page
@@ -386,8 +569,17 @@ async function main() {
             timeout: 8000,
           })
           .catch(() => {})
-        await scrollPhoneHotRowsToStart(page, label)
-        await shot(page, `live-v2-${edition}-inventory-${label}-${tag}`)
+        if (label === '390') {
+          await syncSkillRowsAtStart(page)
+          await ensurePhoneExploreSkillRowAtStart(page)
+        }
+        await shot(page, `live-v2-${edition}-inventory-${label}-${tag}`, {
+          clipHotOverflow: label === '1024',
+          hidePartialRes: label === '390',
+          clipResOverflow: label === '390',
+          skillsAtStart: label === '1024' || label === '390',
+          hotSkillsStart: label === '390',
+        })
         await setScene(page, 'Черты|Способн')
         await shot(page, `live-v2-${edition}-features-${label}-${tag}`)
         await ensureSpellsVisible(page)
