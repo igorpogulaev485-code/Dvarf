@@ -13,14 +13,14 @@ export type ElementalDisciplineDef = {
 export const MONK_ELEMENTAL_DISCIPLINES: ElementalDisciplineDef[] = [
   {
     id: 'elemental_attunement',
-    nameRu: "Гармония стихий",
+    nameRu: "Родство со стихией",
     nameEn: "Elemental Attunement",
     kiCost: null,
     summaryRu: "Мелкие стихийные трюки (без ци).",
   },
   {
     id: 'fangs_of_the_fire_snake',
-    nameRu: "Клыки огненной змеи",
+    nameRu: "Зубы огненной змеи",
     nameEn: "Fangs of the Fire Snake",
     kiCost: 1,
     summaryRu: "Безоружные +10 фт. досягаемости огнём; +1к10 огня за доп. ци при попадании.",
@@ -34,42 +34,42 @@ export const MONK_ELEMENTAL_DISCIPLINES: ElementalDisciplineDef[] = [
   },
   {
     id: 'fist_of_unbroken_air',
-    nameRu: "Кулак несломленного воздуха",
+    nameRu: "Несокрушимый воздушный кулак",
     nameEn: "Fist of Unbroken Air",
     kiCost: 2,
     summaryRu: "Действием: существо в 30 фт. — 3к10 дробящего + отталкивание (спас Сил.); +1к10 за ци.",
   },
   {
     id: 'rush_of_the_gale_spirits',
-    nameRu: "Натиск духов шквала",
+    nameRu: "Натиск штормовых духов",
     nameEn: "Rush of the Gale Spirits",
     kiCost: 2,
     summaryRu: "Каст gust of wind.",
   },
   {
     id: 'shape_the_flowing_river',
-    nameRu: "Форма текущей реки",
+    nameRu: "Формирование текущей реки",
     nameEn: "Shape the Flowing River",
     kiCost: 1,
     summaryRu: "Лёд/вода в 30 фт. — заморозить/растопить/перестроить 30-фт. куб.",
   },
   {
     id: 'sweeping_cinder_strike',
-    nameRu: "Сметающий удар искр",
+    nameRu: "Испепеляющий удар",
     nameEn: "Sweeping Cinder Strike",
     kiCost: 2,
     summaryRu: "Каст burning hands.",
   },
   {
     id: 'water_whip',
-    nameRu: "Водяной хлыст",
+    nameRu: "Водяной кнут",
     nameEn: "Water Whip",
     kiCost: 2,
     summaryRu: "Действием/бонусным: 30 фт. — 3к10 дробящего + сбить/притянуть (спас Ловк.); +1к10 за ци.",
   },
   {
     id: 'clench_of_the_north_wind',
-    nameRu: "Хватка северного ветра",
+    nameRu: "Объятья северного ветра",
     nameEn: "Clench of the North Wind",
     kiCost: 3,
     minLevel: 6,
@@ -77,7 +77,7 @@ export const MONK_ELEMENTAL_DISCIPLINES: ElementalDisciplineDef[] = [
   },
   {
     id: 'gong_of_the_summit',
-    nameRu: "Гонг вершины",
+    nameRu: "Гонг на вершине горы",
     nameEn: "Gong of the Summit",
     kiCost: 3,
     minLevel: 6,
@@ -93,7 +93,7 @@ export const MONK_ELEMENTAL_DISCIPLINES: ElementalDisciplineDef[] = [
   },
   {
     id: 'mist_stance',
-    nameRu: "Стойка тумана",
+    nameRu: "Туманная стойка",
     nameEn: "Mist Stance",
     kiCost: 4,
     minLevel: 11,
@@ -101,7 +101,7 @@ export const MONK_ELEMENTAL_DISCIPLINES: ElementalDisciplineDef[] = [
   },
   {
     id: 'ride_the_wind',
-    nameRu: "Оседлать ветер",
+    nameRu: "Осёдланный ветер",
     nameEn: "Ride the Wind",
     kiCost: 4,
     minLevel: 11,
@@ -109,7 +109,7 @@ export const MONK_ELEMENTAL_DISCIPLINES: ElementalDisciplineDef[] = [
   },
   {
     id: 'eternal_mountain_defense',
-    nameRu: "Вечная защита горы",
+    nameRu: "Прочность вечных гор",
     nameEn: "Eternal Mountain Defense",
     kiCost: 5,
     minLevel: 17,
@@ -131,6 +131,14 @@ export const MONK_ELEMENTAL_DISCIPLINES: ElementalDisciplineDef[] = [
     minLevel: 17,
     summaryRu: "Каст wall of stone (с 17 ур.).",
   },
+  {
+    id: "breath_of_winter",
+    nameRu: "Дыхание зимы",
+    nameEn: "Breath of Winter",
+    kiCost: 6,
+    minLevel: 17,
+    summaryRu: "Каст cone of cold (с 17 ур.).",
+  },
 ]
 
 /**
@@ -149,6 +157,17 @@ export const ELEMENTAL_DISCIPLINE_SPELLS: Record<string, { nameEn: string; selfO
   eternal_mountain_defense: { nameEn: 'Stoneskin', selfOnly: true },
   river_of_hungry_flame: { nameEn: 'Wall of Fire' },
   wave_of_rolling_earth: { nameEn: 'Wall of Stone' },
+  breath_of_winter: { nameEn: 'Cone of Cold' },
+}
+
+/** Max total ki spent on one elemental-discipline spell (base + upcasts). */
+export function elementalDisciplineSpellKiCap(monkLevel: number): number {
+  const lvl = Math.max(1, Math.floor(monkLevel))
+  if (lvl >= 17) return 6
+  if (lvl >= 13) return 5
+  if (lvl >= 9) return 4
+  if (lvl >= 5) return 3
+  return 2
 }
 
 export function elementalDisciplineById(id: string | null | undefined): ElementalDisciplineDef | null {

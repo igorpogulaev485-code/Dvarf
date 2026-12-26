@@ -27,6 +27,7 @@ import {
   type AbilityScoreKey,
   type FeatureChoiceDef,
   type UnlockedFeature,
+  proficiencyBonusForTotalLevel,
 } from '../../shared/dnd/classFeatures'
 import { oathbreakerAlignmentWarning } from '../../shared/dnd/paladin2014Features'
 import {
@@ -58,6 +59,10 @@ import {
 import { isTceManeuver, maneuverById } from '../../shared/dnd/battleMasterManeuvers'
 import { elementalDisciplineById } from '../../shared/dnd/monkElementalDisciplines'
 import { kenseiPairError } from '../../shared/dnd/kenseiWeapons'
+import {
+  monkFeatureShowsKiSave2014,
+  monkKiSaveDc2014,
+} from '../../shared/dnd/monk2014Features'
 import { featureChoiceOptionLabel } from '../../shared/dnd/featureChoiceOptionLabel'
 import { createArcaneWard, wizardResolvedFeatureId } from '../../shared/dnd/wizardTradition'
 import { WizardCapstonePicks } from './WizardCapstonePicks'
@@ -2626,6 +2631,16 @@ function FeatureRow({
     (moonShapeScale(feature, unlockedFeatures, edition === '2024' ? '2024' : '2014') ??
       feature.scaleValue)
 
+  const monkKiSaveLine =
+    edition === '2014' &&
+    classSlug === 'monk' &&
+    (feature.id === 'ki' || monkFeatureShowsKiSave2014(feature))
+      ? `Сл ци ${monkKiSaveDc2014(
+          wisdomScore ?? 10,
+          proficiencyBonusForTotalLevel(characterLevel),
+        )}`
+      : ''
+
   const classRow = classes.find((row) => row.id === feature.classEntryId)
   const subclassFromPeers =
     unlockedFeatures.find(
@@ -2673,6 +2688,8 @@ function FeatureRow({
       : `${feature.resourceUses}×`
   } else if (feature.save_bonus_self) {
     metaExtra = feature.save_bonus_self.label_ru
+  } else if (monkKiSaveLine) {
+    metaExtra = monkKiSaveLine
   } else if (scaleShown) {
     metaExtra = scaleShown
   }

@@ -45,7 +45,7 @@ export function SunSoulKiControls({
   const left = spendRemaining(ki)
   const picked = Math.min(max, Math.max(min, cost))
   const preview = sunburst
-    ? `урон ${1 + picked}×2к6 лучистого (спас Телосложения, успех — половина)`
+    ? `урон ${1 + picked}×2к6 лучистого (спас Телосложения; при успехе урона нет)`
     : `сожги ладони ${picked - 1} круга`
 
   return (

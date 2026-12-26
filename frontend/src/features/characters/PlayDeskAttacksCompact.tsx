@@ -278,6 +278,10 @@ import {
   monkAttackAbility,
 } from '../../shared/dnd/martialArts'
 import {
+  monkExtraWeaponNames2014,
+  monkMartialArtsBlocked2014,
+} from '../../shared/dnd/monk2014Features'
+import {
   isKitComputedAttack,
   isKitImprovisedAttack,
   isKitUnarmedAttack,
@@ -863,7 +867,28 @@ export function PlayDeskAttacksCompact({
       }
     })
   }, [spells])
-  const shieldInHand = Boolean(equippedArmorPieces(inventoryItems).shield)
+  const equippedArmor = equippedArmorPieces(inventoryItems)
+  const shieldInHand = Boolean(equippedArmor.shield)
+  const monkClassEntryId = useMemo(
+    () =>
+      combatFeatures?.find((row) => row.id === 'martial_arts' || row.id === 'ki')
+        ?.classEntryId ?? null,
+    [combatFeatures],
+  )
+  const monkExtraWeaponNames = useMemo(() => {
+    if (!monkClassEntryId || !featurePicks) return [] as string[]
+    return monkExtraWeaponNames2014({
+      featurePicks,
+      classEntryId: monkClassEntryId,
+    })
+  }, [monkClassEntryId, featurePicks])
+  const martialArtsDieLive = monkMartialArtsBlocked2014({
+    wearingArmor: Boolean(equippedArmor.armor),
+    wearingShield: shieldInHand,
+    rulesEdition,
+  })
+    ? null
+    : martialArtsDie
   const healerKit = findHealerKitItem(inventoryItems)
   const holdingHandCrossbow = weapons.some(
     (w) => w.held && isHandCrossbowName(w.name),
@@ -3031,9 +3056,9 @@ export function PlayDeskAttacksCompact({
               isMonkUnarmedAttack(attack) || isKitUnarmedAttack(attack)
             const kitComputed = isKitComputedAttack(attack)
             const monkWeapon =
-              Boolean(martialArtsDie) &&
+              Boolean(martialArtsDieLive) &&
               (isMonkUnarmedAttack(attack) ||
-                isMonkWeaponName(attack.name, rulesEdition))
+                isMonkWeaponName(attack.name, rulesEdition, monkExtraWeaponNames))
             const shillelaghOn =
               shillelagh != null &&
               shillelagh.attackId === attack.id &&
@@ -3067,7 +3092,7 @@ export function PlayDeskAttacksCompact({
               : monkWeapon
                 ? effectiveMartialArtsDamage({
                     weaponDamage: face.damage,
-                    martialArtsDie,
+                    martialArtsDie: martialArtsDieLive,
                     forceMartialArts: isMonkUnarmedAttack(attack),
                   })
                 : face.damage

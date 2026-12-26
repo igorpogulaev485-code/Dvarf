@@ -28,6 +28,10 @@ import {
   initiativeBonusFromFeatures,
 } from '../characters/featureCombatBonuses'
 import { listFightingStyleIds, readFeaturePicks } from '../../shared/dnd/featurePicks'
+import {
+  pickUnarmoredDefense2014,
+  resolveUnarmoredDefenseCandidates2014,
+} from '../../shared/dnd/monk2014Features'
 import { fightingStyleAcBonusFromIds } from '../../shared/dnd/fightingStyles'
 import { aggregateInfusionBonuses } from '../../shared/dnd/infusionEffects'
 import { infusionAcFromSharedEffects } from '../../shared/dnd/infusionItems'
@@ -167,23 +171,19 @@ export function classicAutoArmorClass(character: CharacterDetail): number {
     characterLevel,
     abilities,
   })
+  const rulesEdition = String(character.rules_edition ?? '2014').trim()
   const unarmoredDefense = (() => {
     if (pieces.armor) return null
-    if (unlocked.some((feature) => feature.id === 'unarmored_defense_barb')) {
-      return {
-        labelRu: 'Защита без доспехов',
-        secondMod: 'con' as const,
-        allowsShield: true,
-      }
-    }
-    if (unlocked.some((feature) => feature.id === 'unarmored_defense_monk')) {
-      return {
-        labelRu: 'Защита без доспехов',
-        secondMod: 'wis' as const,
-        allowsShield: false,
-      }
-    }
-    return null
+    const candidates = resolveUnarmoredDefenseCandidates2014({
+      unlocked,
+      dexMod: mods.dex,
+      abilityMods: mods,
+      rulesEdition,
+    })
+    return pickUnarmoredDefense2014({
+      candidates,
+      shield: Boolean(pieces.shield),
+    }).defense
   })()
 
   const concentration = readConcentration(asRecord(sheet.combat).concentration)
@@ -191,7 +191,6 @@ export function classicAutoArmorClass(character: CharacterDetail): number {
   const mageFormula = mageArmor ? { ...mageArmor, key: 'mage_armor' } : null
   const combatEffects = asRecord(sheet.combat).effects
   const effectFormulas = pieces.armor ? [] : acFormulasFromActiveEffects(combatEffects)
-  const rulesEdition = String(character.rules_edition ?? '2014').trim()
   const hasDraconic = hasDraconicResilienceFeature(unlocked, rulesEdition)
   const draconic = !pieces.armor && hasDraconic
     ? {

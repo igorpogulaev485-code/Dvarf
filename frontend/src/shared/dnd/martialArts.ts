@@ -90,9 +90,21 @@ export function resolveMartialArtsDie(input: {
   return null
 }
 
-export function isMonkWeaponName2014(name: string): boolean {
+export function isMonkWeaponName2014(
+  name: string,
+  extraNames?: readonly string[],
+): boolean {
   const key = name.trim().toLowerCase().replace(/\s+/g, ' ')
   if (!key) return false
+  for (const extra of extraNames ?? []) {
+    const ek = extra.trim().toLowerCase().replace(/\s+/g, ' ')
+    if (ek && (key === ek || key.includes(ek) || ek.includes(key))) return true
+    const preset = findWeaponPreset(extra)
+    if (preset) {
+      const ru = preset.labelRu.toLowerCase()
+      if (key === ru || key.includes(ru)) return true
+    }
+  }
   if (MONK_WEAPON_NAMES.has(key)) return true
   for (const label of MONK_WEAPON_NAMES) {
     if (key.includes(label)) return true
@@ -122,11 +134,12 @@ export function isMonkWeapon2024(name: string): boolean {
 export function isMonkWeaponName(
   name: string,
   rulesEdition?: string | null,
+  extraNames?: readonly string[],
 ): boolean {
   if (String(rulesEdition || '2014').trim() === '2024') {
     return isMonkWeapon2024(name)
   }
-  return isMonkWeaponName2014(name)
+  return isMonkWeaponName2014(name, extraNames)
 }
 
 /** Highest single-die faces in expressions like "1к6", "1d10", "2к6". */

@@ -169,6 +169,7 @@ function item(
 
 /** Common artisan tools (PHB) for monk tool choice. */
 export const ARTISAN_TOOL_CHOICES = [
+  'Инструменты алхимика',
   'Инструменты пивовара',
   'Инструменты каллиграфа',
   'Инструменты плотника',

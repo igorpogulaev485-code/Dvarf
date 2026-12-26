@@ -26,14 +26,14 @@ def test_migration_revision_chain():
     assert mod.down_revision == "r18aasiv01"
 
 
-def test_alembic_single_head_is_b14pald01():
+def test_alembic_single_head_is_b14monk01():
     from alembic.config import Config
     from alembic.script import ScriptDirectory
 
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14pald01"]
+    assert script.get_heads() == ["b14monk01"]
 
 
 def test_barbarian_json_rage_unlimited_from_level_20():
