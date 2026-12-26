@@ -344,6 +344,8 @@ type PlayDeskAttacksCompactProps = {
   /** Spellcasting mod for companion attacks that use host spell attack. */
   spellMod?: number | null
   characterLevel?: number
+  /** Total bard class levels (O-07 counterspell Jack of All Trades). */
+  bardLevel?: number
   abilities: Record<AbilityKey, number>
   proficiencyBonus: number
   /** Sheet weapon training — recompute PB live (magic +1 names / base_weapon_slug). */
@@ -553,6 +555,7 @@ export function PlayDeskAttacksCompact({
   companions = [],
   spellMod = null,
   characterLevel = 1,
+  bardLevel = 0,
   abilities,
   proficiencyBonus,
   weaponProficiency = { simple: false, martial: false, extras: [] },
@@ -2342,6 +2345,7 @@ export function PlayDeskAttacksCompact({
             onClose={() => setO07Dialog(null)}
             spellcastingMod={spellAbilityMod || spellMod || 0}
             proficiencyBonus={proficiencyBonus}
+            bardLevel={bardLevel}
             onConfirm={(opts) => {
               const spell = spells?.known?.find(
                 (s) =>

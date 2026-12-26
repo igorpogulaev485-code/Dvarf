@@ -312,6 +312,9 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
             }
             companions={model.draft.companions}
             characterLevel={model.characterLevel}
+            bardLevel={
+              model.draft.classes.find((row) => /бард|bard/i.test(row.name))?.level ?? 0
+            }
             spellMod={abilityModifier(
               model.effectiveAbilities[
                 model.draft.spells.casting_ability === 'int' ||

@@ -19,6 +19,8 @@ import {
   classifyReactionSpell,
   counterspellAutoSucceeds,
   counterspellCheckDc,
+  counterspellDispelAbilityCheckBonus,
+  isCounterspellSpell,
   hasReactionSpellSlot,
   listReactionSpells,
   noteAttackWeaponForPolearmBonus,
@@ -130,6 +132,24 @@ assert(
 assert(counterspellAutoSucceeds(4, 3), 'slot 4 > spell 3 auto')
 assert(!counterspellAutoSucceeds(3, 3), 'equal level needs check')
 assert(counterspellCheckDc(2) === 12, 'dc 10+2')
+
+assert(
+  counterspellDispelAbilityCheckBonus({ spellcastingMod: 5, proficiencyBonus: 4, bardLevel: 0 }) ===
+    5,
+  'non-bard: mod only',
+)
+assert(
+  counterspellDispelAbilityCheckBonus({ spellcastingMod: 5, proficiencyBonus: 4, bardLevel: 10 }) ===
+    7,
+  'bard 10: mod + half PB',
+)
+assert(
+  counterspellDispelAbilityCheckBonus({ spellcastingMod: 3, proficiencyBonus: 2, bardLevel: 2 }) ===
+    4,
+  'bard 2: mod + half PB floor',
+)
+assert(isCounterspellSpell({ name: 'Контрзаклинание', catalog_id: null }), 'counterspell ru')
+assert(!isCounterspellSpell({ name: 'Рассеивание магии', catalog_id: 'dispel_magic' }), 'not dispel')
 
 // —— Polearm weapons ——
 assert(weaponIsPolearmBonus('Алебарда'), 'halberd bonus')

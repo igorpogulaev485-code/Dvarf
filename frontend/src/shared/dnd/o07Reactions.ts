@@ -13,6 +13,7 @@ import {
 } from './turnEconomy'
 import { hasFeatFlag, type InventoryItemLike } from './b07FeatCombat'
 import type { AppliedFeatGrant } from './featGrants'
+import { jackOfAllTradesBonus2014 } from './bard2014JackOfAllTrades'
 
 export const OPPORTUNITY_ATTACK_HINT =
   'Атака по возможности: реакция · одна рукопашная атака оружием (или безоружная), когда цель вышла из досягаемости'
@@ -284,6 +285,34 @@ export function counterspellAutoSucceeds(slotLevel: number, targetSpellLevel: nu
 
 export function counterspellCheckDc(targetSpellLevel: number): number {
   return 10 + Math.max(0, Math.floor(targetSpellLevel))
+}
+
+/**
+ * PHB ability check for Counterspell / Dispel Magic: spellcasting mod only (no proficiency).
+ * Bard 2014 adds Jack of All Trades (⌊PB/2⌋) on untrained checks — T-C41 A.
+ */
+export function counterspellDispelAbilityCheckBonus(input: {
+  spellcastingMod: number
+  proficiencyBonus: number
+  /** Total bard class levels; 0 or omitted if not a bard. */
+  bardLevel?: number
+}): number {
+  const mod = Math.floor(input.spellcastingMod)
+  const jack = jackOfAllTradesBonus2014({
+    bardLevel: input.bardLevel ?? 0,
+    proficiencyBonus: input.proficiencyBonus,
+    includesProficiency: false,
+  })
+  return mod + jack
+}
+
+export function isCounterspellSpell(spell: { name: string; catalog_id?: string | null }): boolean {
+  const slug = String(spell.catalog_id ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/-/g, '_')
+  if (slug === 'counterspell') return true
+  return /контрзаклинание|counterspell/i.test(spell.name.trim())
 }
 
 export type ReactionSpellKind =

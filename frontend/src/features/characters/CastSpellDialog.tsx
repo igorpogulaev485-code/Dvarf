@@ -55,6 +55,12 @@ import {
   wizardLeveledCastGate,
 } from '../../shared/dnd/wizardTradition'
 import {
+  counterspellAutoSucceeds,
+  counterspellCheckDc,
+  counterspellDispelAbilityCheckBonus,
+  isCounterspellSpell,
+} from '../../shared/dnd/o07Reactions'
+import {
   TRANSMUTED_DAMAGE_TYPES,
   metamagicById,
   metamagicSpendCost,
@@ -463,6 +469,8 @@ export function CastSpellDialog({
   const [useGrant, setUseGrant] = useState(false)
   const [grantSpellId, setGrantSpellId] = useState<string | null>(null)
   const [slotLevel, setSlotLevel] = useState(1)
+  /** Counterspell / Dispel Magic: level of the spell being opposed (sets check DC). */
+  const [opposedSpellLevel, setOpposedSpellLevel] = useState(3)
   const [damageChoice, setDamageChoice] = useState<DamageTypeChoice>('first')
   const [consumeMaterial, setConsumeMaterial] = useState(true)
   /** COMP-01: player confirms costly M component is on hand when inventory has no match. */
@@ -685,8 +693,12 @@ export function CastSpellDialog({
     setUsePact(false)
     setUseRitual(isRitual)
     setSlotLevel(spellLevel)
+    if (spell && isCounterspellOrDispel(spell)) {
+      setOpposedSpellLevel(Math.max(1, spellLevel))
+    }
   }, [
     spell?.id,
+    spell?.name,
     spellLevel,
     isCantrip,
     isRitual,
@@ -969,6 +981,33 @@ export function CastSpellDialog({
     formulaVars,
     statLock,
     itemCast,
+  ])
+
+  const reactionAbilityCheck = useMemo(() => {
+    if (!spell || !isCounterspellOrDispel(spell) || !abilities || !castStats?.ability) return null
+    const spellcastingMod = abilityModifier(abilities[castStats.ability])
+    const checkDc = counterspellCheckDc(opposedSpellLevel)
+    const checkBonus = counterspellDispelAbilityCheckBonus({
+      spellcastingMod,
+      proficiencyBonus,
+      bardLevel,
+    })
+    const auto =
+      isCounterspellSpell(spell) &&
+      !useRitual &&
+      !useGrant &&
+      counterspellAutoSucceeds(effectiveSlotLevel, opposedSpellLevel)
+    return { checkDc, checkBonus, auto }
+  }, [
+    spell,
+    abilities,
+    castStats?.ability,
+    opposedSpellLevel,
+    proficiencyBonus,
+    bardLevel,
+    useRitual,
+    useGrant,
+    effectiveSlotLevel,
   ])
 
   // P0: all hooks must run even when spell is null (dialog closed).
@@ -1604,6 +1643,42 @@ export function CastSpellDialog({
                 </>
               ) : null}
             </Text>
+          </div>
+        ) : null}
+        {reactionAbilityCheck ? (
+          <div
+            className="cast-stats-banner"
+            aria-label="Сл и бонус проверки характеристики заклинателя"
+          >
+            <label className="ui-text" style={{ display: 'block' }}>
+              Круг целевого заклинания
+              <input
+                className="ui-input"
+                type="number"
+                min={0}
+                max={9}
+                value={opposedSpellLevel}
+                onChange={(e) =>
+                  setOpposedSpellLevel(Math.max(0, Math.min(9, Number(e.target.value) || 0)))
+                }
+                style={{ display: 'block', width: '100%', marginTop: 4 }}
+              />
+            </label>
+            <div style={{ marginTop: 8 }}>
+              <Text>
+              {reactionAbilityCheck.auto ? (
+                <>
+                  Успех без проверки (ячейка {effectiveSlotLevel} {'>'} круг {opposedSpellLevel})
+                </>
+              ) : (
+                <>
+                  Сл проверки <strong>{reactionAbilityCheck.checkDc}</strong>
+                  {' · бонус '}
+                  <strong>{formatModifier(reactionAbilityCheck.checkBonus)}</strong>
+                </>
+              )}
+              </Text>
+            </div>
           </div>
         ) : null}
         {metaParts.length > 0 ? <Text tone="muted">{metaParts.join(' · ')}</Text> : null}
