@@ -503,6 +503,7 @@
   line-height: 1.35;
   cursor: pointer;
   white-space: nowrap;
+  flex: 0 0 auto;
 }
 .ui-wizard-step-pill__index {
   display: inline-grid;

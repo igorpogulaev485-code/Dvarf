@@ -119,8 +119,10 @@ export function CreatePipelineShell({
   useLayoutEffect(() => {
     const el = stepsRef.current
     if (!el) return
-    const active = el.querySelector<HTMLElement>('.create-pipeline__step--active')
-    active?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' })
+    const active = el.querySelector<HTMLElement>(
+      '.ui-wizard-step-pill--active, .create-pipeline__step--active',
+    )
+    active?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'auto' })
     updateScrollHints()
   }, [step, stepTotal])
 
@@ -254,6 +256,11 @@ export function CreatePipelineShell({
                     label={label}
                     state={reachable ? pillState : 'locked'}
                     disabled={!reachable || !onStepClick}
+                    className={
+                      active
+                        ? 'create-pipeline__step create-pipeline__step--active'
+                        : 'create-pipeline__step'
+                    }
                     onClick={() => onStepClick?.(id)}
                   />
                 )

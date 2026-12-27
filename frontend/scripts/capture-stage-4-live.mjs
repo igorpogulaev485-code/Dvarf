@@ -170,8 +170,11 @@ async function dismissOverlays(page) {
 }
 
 async function dismissToast(page) {
-  await page.locator('.ui-toast, [role=status]').first().click({ timeout: 400 }).catch(() => {})
-  await page.waitForTimeout(900)
+  const toast = page.locator('.ui-toast').first()
+  if (await toast.count()) {
+    await toast.click({ timeout: 400 }).catch(() => {})
+    await toast.waitFor({ state: 'hidden', timeout: 1200 }).catch(() => {})
+  }
 }
 
 async function shot(page, name) {
@@ -182,6 +185,20 @@ async function shot(page, name) {
 async function waitCreate(page) {
   await page.locator('.create-pipeline, .page--create-pipeline').first().waitFor({ timeout: 20000 })
   await page.waitForTimeout(350)
+}
+
+async function openCreate(page, edition) {
+  const url =
+    edition === '2024'
+      ? `${BASE}/characters/create?v2=1&edition=2024&fresh=${Date.now()}`
+      : `${BASE}/characters/create?v2=1&fresh=${Date.now()}`
+  await page.goto(url, { waitUntil: 'domcontentloaded' })
+  await page.evaluate(() => {
+    localStorage.removeItem('dvarf.createPipeline.v2')
+    localStorage.removeItem('dvarf.createPipeline.v1')
+  }).catch(() => {})
+  await dismissOverlays(page)
+  await waitCreate(page)
 }
 
 async function closeDialogs(page) {
@@ -201,6 +218,7 @@ async function clickCard(page, title) {
 }
 
 async function clickEnabled(page, name) {
+  await dismissToast(page)
   const pattern = name instanceof RegExp ? name : new RegExp(name)
   const btn = page.locator('button').filter({ hasText: pattern }).first()
   if ((await btn.count()) && (await btn.isEnabled().catch(() => false))) {
@@ -219,17 +237,22 @@ async function fillIfPresent(page, label, value) {
 }
 
 async function pickVisibleChips(page, limit = 4) {
-  const chips = page.locator(
-    '.create-pipeline__detail .ui-chip, .create-pipeline__detail .ui-toggle-chip, .create-pipeline__detail .sheet-chip, .create-2024__setup .ui-chip, .create-2024__setup button',
-  )
-  const n = Math.min(await chips.count(), 24)
+  const selector =
+    '.create-pipeline__detail .ui-chip, .create-pipeline__detail .ui-toggle-chip, .create-pipeline__detail .sheet-chip, .create-2024__setup .ui-chip, .create-2024__setup button'
   let picked = 0
-  for (let i = 0; i < n && picked < limit; i += 1) {
+  for (let i = 0; i < 24 && picked < limit; i += 1) {
+    const chips = page.locator(selector)
+    const n = await chips.count()
+    if (i >= n) break
     const chip = chips.nth(i)
-    const pressed = await chip.getAttribute('aria-pressed').catch(() => null)
-    const cls = (await chip.getAttribute('class').catch(() => '')) || ''
-    if (pressed === 'true' || cls.includes('is-on') || cls.includes('is-active')) continue
-    if (!(await chip.isEnabled().catch(() => false))) continue
+    const text = ((await chip.innerText({ timeout: 400 }).catch(() => '')) || '').trim()
+    if (/золото|без снаряжения|куплю снаряжение/i.test(text)) continue
+    const pressed = await chip.getAttribute('aria-pressed', { timeout: 400 }).catch(() => null)
+    const cls = (await chip.getAttribute('class', { timeout: 400 }).catch(() => '')) || ''
+    if (pressed === 'true' || cls.includes('is-on') || cls.includes('is-active') || cls.includes('is-disabled')) {
+      continue
+    }
+    if (!(await chip.isEnabled({ timeout: 400 }).catch(() => false))) continue
     await chip.click({ timeout: 800 }).catch(() => {})
     picked += 1
     await page.waitForTimeout(80)
@@ -257,18 +280,16 @@ async function pickMasteries(page, need) {
 async function clickChip(page, label) {
   const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const chip = page.locator('button').filter({ hasText: new RegExp(`^${escaped}$`) }).first()
-  if (await chip.count()) {
-    const pressed = await chip.getAttribute('aria-pressed').catch(() => null)
-    const checked = await chip.getAttribute('aria-checked').catch(() => null)
-    const cls = (await chip.getAttribute('class').catch(() => '')) || ''
-    if (pressed === 'true' || checked === 'true' || cls.includes('is-on') || cls.includes('is-active') || cls.includes('checked')) {
-      return true
-    }
-    await chip.click({ timeout: 2500 }).catch(() => {})
-    await page.waitForTimeout(120)
+  if (!(await chip.count())) return false
+  const pressed = await chip.getAttribute('aria-pressed', { timeout: 400 }).catch(() => null)
+  const checked = await chip.getAttribute('aria-checked', { timeout: 400 }).catch(() => null)
+  const cls = (await chip.getAttribute('class', { timeout: 400 }).catch(() => '')) || ''
+  if (pressed === 'true' || checked === 'true' || cls.includes('is-on') || cls.includes('is-active') || cls.includes('checked')) {
     return true
   }
-  return false
+  await chip.click({ timeout: 2500 }).catch(() => {})
+  await page.waitForTimeout(120)
+  return true
 }
 
 async function complete2014Race(page) {
@@ -280,6 +301,7 @@ async function complete2014Race(page) {
   await clickChip(page, 'Мужской')
   const nameBox = page.getByPlaceholder(/Новый персонаж|Имя героя|Как зовут/i).first()
   if (await nameBox.count()) await nameBox.fill('Криган').catch(() => {})
+  await clickChip(page, 'Без подрасы')
   await clickChip(page, 'Акван')
   await clickEnabled(page, /^Применить$/)
   await dismissToast(page)
@@ -291,7 +313,10 @@ async function clickSetupChip(page, label) {
     await dialogChip.click({ timeout: 2500 }).catch(() => {})
     return
   }
-  await page.locator('.create-pipeline__detail button, .create-pipeline button').filter({ hasText: new RegExp(`^${label}$`) }).first().click({ timeout: 2500 }).catch(() => {})
+  const inlineChip = page.locator('.create-pipeline__detail button, .create-pipeline button').filter({ hasText: new RegExp(`^${label}$`) }).first()
+  if (await inlineChip.count()) {
+    await inlineChip.click({ timeout: 2500 }).catch(() => {})
+  }
 }
 
 async function clickApply(page) {
@@ -325,34 +350,58 @@ async function complete2014Background(page) {
   await dismissToast(page)
 }
 
-async function complete2014Class(page) {
+async function complete2014Class(page, className = 'Воин') {
   const ready = page.locator('button').filter({ hasText: /Далее · Характеристики/ }).first()
   if ((await ready.count()) && (await ready.isEnabled().catch(() => false))) return
-  const fighterCard = page.locator('.create-pipeline__card').filter({ hasText: 'Воин' }).first()
-  if (await fighterCard.count()) await clickCard(page, 'Воин')
+  const classCard = page.locator('.create-pipeline__card').filter({ hasText: className }).first()
+  if (await classCard.count()) await clickCard(page, className)
   if (!(await page.locator('[role=dialog]').count())) {
     const opener = page.locator('button').filter({ hasText: /Настроить класс|Выбрать и настроить/ }).first()
-    if (await opener.count()) await opener.click({ timeout: 4000 }).catch(() => {})
+    if ((await opener.count()) && (await opener.isVisible().catch(() => false))) {
+      await opener.click({ timeout: 4000 }).catch(() => {})
+    }
   }
   await page.waitForTimeout(250)
-  for (const label of ['Акробатика', 'Внимательность', 'Кольчуга', 'Воинское оружие и щит', 'Лёгкий арбалет и 20 болтов', 'Набор исследователя']) {
-    await clickSetupChip(page, label)
+  if (className === 'Воин') {
+    for (const label of ['Акробатика', 'Внимательность', 'Кольчуга', 'Воинское оружие и щит', 'Лёгкий арбалет и 20 болтов', 'Набор исследователя']) {
+      await clickSetupChip(page, label)
+    }
+    const weapon = page.locator('.create-pipeline__detail button, [role=dialog] button').filter({ hasText: /^(Секира|Длинный меч|Боевой топор|Рапира|Короткий меч)$/ }).first()
+    if (await weapon.count()) await weapon.click({ timeout: 2000 }).catch(() => {})
+  } else if (className === 'Волшебник') {
+    for (const label of [
+      'Анализ',
+      'История',
+      'Боевой посох',
+      'Мешочек с компонентами',
+      'Набор учёного',
+      'Книга заклинаний',
+    ]) {
+      await clickSetupChip(page, label)
+    }
+  } else {
+    await pickVisibleChips(page, 8)
   }
-  const weapon = page.locator('.create-pipeline__detail button, [role=dialog] button').filter({ hasText: /^(Секира|Длинный меч|Боевой топор|Рапира|Короткий меч)$/ }).first()
-  if (await weapon.count()) await weapon.click({ timeout: 2000 }).catch(() => {})
   await clickApply(page)
+  if (!((await ready.count()) && (await ready.isEnabled().catch(() => false)))) {
+    await pickVisibleChips(page, 6)
+    await clickApply(page)
+  }
   await dismissToast(page)
 }
 
-async function advance2014(page, heading) {
+async function advance2014(page, heading, className = 'Воин') {
   for (let i = 0; i < 8; i += 1) {
     const stepText = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
     console.log(`2014 walk ${i} ${JSON.stringify(stepText)} -> ${heading}`)
     if (stepText.includes(heading)) return true
     if (stepText.includes('Раса')) await complete2014Race(page)
     if (stepText.includes('Предыстория')) await complete2014Background(page)
-    if (stepText.includes('Класс')) await complete2014Class(page)
-    await pickVisibleChips(page, 4)
+    if (stepText.includes('Класс')) await complete2014Class(page, className)
+    if (stepText.includes('Характеристики')) {
+      await page.locator('.create-pipeline__method-card').filter({ hasText: /Массив/ }).first().click({ timeout: 2500 }).catch(() => {})
+      await page.waitForTimeout(150)
+    }
     const moved = await clickEnabled(page, /Далее/)
     if (!moved && stepText.includes(heading)) return true
     if (!moved) {
@@ -376,7 +425,33 @@ async function complete2024Species(page) {
   await clickEnabled(page, /^Готово$/)
 }
 
-async function advance2024To(page, heading) {
+async function complete2024Class(page, className = 'Воин') {
+  const classCard = page.locator('.create-pipeline__card').filter({ hasText: className }).first()
+  if (await classCard.count()) await clickCard(page, className)
+  await page.waitForTimeout(250)
+  const setup = page.locator('button').filter({ hasText: /Настроить класс/ }).first()
+  if ((await setup.count()) && (await setup.isVisible().catch(() => false))) {
+    await setup.click({ timeout: 2500 }).catch(() => {})
+  }
+  if (className === 'Воин') {
+    await clickChip(page, 'Атлетика')
+    await clickChip(page, 'Запугивание')
+    await pickMasteries(page, 3)
+    await clickChip(page, 'Оборона')
+    await clickChip(page, 'Вариант A')
+    await clickChip(page, 'Вариант А')
+  } else {
+    await clickChip(page, 'Магия')
+    await clickChip(page, 'История')
+    await clickChip(page, 'Анализ')
+    await pickVisibleChips(page, 8)
+    await clickChip(page, 'Вариант A')
+    await clickChip(page, 'Вариант А')
+    await clickChip(page, 'Набор класса')
+  }
+}
+
+async function advance2024To(page, heading, className = 'Воин') {
   for (let i = 0; i < 10; i += 1) {
     const stepText = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
     if (stepText.includes(heading)) return true
@@ -388,13 +463,17 @@ async function advance2024To(page, heading) {
     if (stepText.includes('Черта')) {
       await clickCard(page, 'Бдительный')
       const featSetup = page.locator('button').filter({ hasText: /Настроить черту/ }).first()
-      if (await featSetup.count()) await featSetup.click({ timeout: 2500 }).catch(() => {})
+      if ((await featSetup.count()) && (await featSetup.isVisible().catch(() => false))) {
+        await featSetup.click({ timeout: 2500 }).catch(() => {})
+      }
       await clickEnabled(page, /^Готово$/)
     }
     if (stepText.includes('Предыстория')) {
       await clickCard(page, 'Солдат')
       const bgSetup = page.locator('button').filter({ hasText: /Настроить предысторию/ }).first()
-      if (await bgSetup.count()) await bgSetup.click({ timeout: 2500 }).catch(() => {})
+      if ((await bgSetup.count()) && (await bgSetup.isVisible().catch(() => false))) {
+        await bgSetup.click({ timeout: 2500 }).catch(() => {})
+      }
       await clickChip(page, '+2 и +1')
       await clickChip(page, 'Сила')
       await clickChip(page, 'Ловкость')
@@ -404,21 +483,16 @@ async function advance2024To(page, heading) {
       await page.locator('button').filter({ hasText: 'Дварфийский' }).first().click({ timeout: 2500 }).catch(() => {})
       await page.locator('button').filter({ hasText: 'Эльфийский' }).first().click({ timeout: 2500 }).catch(() => {})
       await clickChip(page, 'Набор предыстории')
-      const issues = await page.locator('[data-testid=p24-m03-issues]').innerText().catch(() => '')
+      const issues = await page.locator('[data-testid=p24-m03-issues]').innerText({ timeout: 400 }).catch(() => '')
       if (issues) console.log(`2024 background issues: ${issues}`)
     }
     if (stepText.includes('Класс')) {
-      const fighterCard = page.locator('.create-pipeline__card').filter({ hasText: 'Воин' }).first()
-      if (await fighterCard.count()) await clickCard(page, 'Воин')
-      await page.waitForTimeout(250)
-      const setup = page.locator('button').filter({ hasText: /Настроить класс/ }).first()
-      if (await setup.count()) await setup.click({ timeout: 2500 }).catch(() => {})
-      await clickChip(page, 'Атлетика')
-      await clickChip(page, 'Запугивание')
-      await pickMasteries(page, 3)
-      await clickChip(page, 'Оборона')
-      await clickChip(page, 'Вариант A')
-      await clickChip(page, 'Вариант А')
+      await complete2024Class(page, className)
+    }
+    if (stepText.includes('Характеристики')) {
+      const method = className === 'Волшебник' ? /Массив/ : /Покупка очков|Массив/
+      await page.locator('.create-pipeline__method-card').filter({ hasText: method }).first().click({ timeout: 2500 }).catch(() => {})
+      await page.waitForTimeout(150)
     }
     await clickEnabled(page, /^Готово$/)
     const moved = await clickEnabled(page, /^Далее/)
@@ -444,9 +518,7 @@ try {
       await preparePage(page, theme.theme, theme.bg)
       await installMocks(page, theme.theme, theme.bg)
 
-      await page.goto(`${BASE}/characters/create?v2=1`, { waitUntil: 'domcontentloaded' })
-      await dismissOverlays(page)
-      await waitCreate(page)
+      await openCreate(page, '2014')
       await shot(page, `live-v2-2014-race-${view.label}-${theme.tag}.png`)
 
       await clickCard(page, 'Дварф')
@@ -461,6 +533,16 @@ try {
       await clickChip(page, 'Инструменты кузнеца')
       await page.waitForTimeout(200)
       await dismissToast(page)
+
+      const reachedBackground = await advance2014(page, 'Предыстория')
+      await clickCard(page, 'Солдат')
+      await page.waitForTimeout(250)
+      const onBackground = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+      if (reachedBackground && onBackground.includes('Предыстория')) {
+        await shot(page, `live-v2-2014-background-${view.label}-${theme.tag}.png`)
+      } else {
+        console.log(`skip 2014 background ${view.label} ${theme.tag}: ${JSON.stringify(onBackground)}`)
+      }
 
       const reachedClass = await advance2014(page, 'Класс')
       await complete2014Class(page)
@@ -481,17 +563,63 @@ try {
       } else {
         console.log(`skip 2014 abilities ${view.label} ${theme.tag}: ${JSON.stringify(onAbilities)}`)
       }
+      await advance2014(page, 'Прокачка')
+      const onLeveling = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+      if (onLeveling.includes('Прокачка')) {
+        await shot(page, `live-v2-2014-leveling-${view.label}-${theme.tag}.png`)
+        await shot(page, `live-v2-2014-finish-${view.label}-${theme.tag}.png`)
+      } else {
+        console.log(`skip 2014 leveling ${view.label} ${theme.tag}: ${JSON.stringify(onLeveling)}`)
+      }
 
-      await page.goto(`${BASE}/characters/create?v2=1&edition=2024`, { waitUntil: 'domcontentloaded' })
-      await dismissOverlays(page)
-      await waitCreate(page)
+      await openCreate(page, '2014')
+      await complete2014Race(page)
+      await advance2014(page, 'Класс', 'Волшебник')
+      await clickCard(page, 'Волшебник')
+      await page.waitForTimeout(250)
+      await complete2014Class(page, 'Волшебник')
+      await advance2014(page, 'Прокачка', 'Волшебник')
+      const onWizardLevel = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+      if (onWizardLevel.includes('Прокачка')) {
+        const spellBtn = page.locator('button').filter({ hasText: /Выбрать заклинания|Выбрать…|Гримуар/ }).first()
+        if (await spellBtn.count()) await spellBtn.click({ timeout: 2500 }).catch(() => {})
+        await page.waitForTimeout(300)
+        await dismissToast(page)
+        await shot(page, `live-v2-2014-spells-${view.label}-${theme.tag}.png`)
+        await page.keyboard.press('Escape').catch(() => {})
+      } else {
+        console.log(`skip 2014 spells ${view.label} ${theme.tag}: ${JSON.stringify(onWizardLevel)}`)
+      }
+
+      await openCreate(page, '2024')
       await shot(page, `live-v2-2024-species-${view.label}-${theme.tag}.png`)
 
       await complete2024Species(page)
       await clickChip(page, 'Атлетика')
       await closeDialogs(page)
+      await page.waitForTimeout(120)
       await shot(page, `live-v2-2024-species-human-${view.label}-${theme.tag}.png`)
       await clickEnabled(page, /^Готово$/)
+
+      const reachedFeat = await advance2024To(page, 'Черта')
+      await clickCard(page, 'Бдительный')
+      await page.waitForTimeout(250)
+      const onFeat = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+      if (reachedFeat && onFeat.includes('Черта')) {
+        await shot(page, `live-v2-2024-feat-${view.label}-${theme.tag}.png`)
+      } else {
+        console.log(`skip 2024 feat ${view.label} ${theme.tag}: ${JSON.stringify(onFeat)}`)
+      }
+
+      const reachedBackground2024 = await advance2024To(page, 'Предыстория')
+      await clickCard(page, 'Солдат')
+      await page.waitForTimeout(250)
+      const onBackground2024 = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+      if (reachedBackground2024 && onBackground2024.includes('Предыстория')) {
+        await shot(page, `live-v2-2024-background-${view.label}-${theme.tag}.png`)
+      } else {
+        console.log(`skip 2024 background ${view.label} ${theme.tag}: ${JSON.stringify(onBackground2024)}`)
+      }
 
       const reachedClass2024 = await advance2024To(page, 'Класс')
       await clickCard(page, 'Воин')
@@ -514,11 +642,38 @@ try {
       await advance2024To(page, 'Характеристики')
       await page.locator('.create-pipeline__method-card').filter({ hasText: /Покупка очков/ }).first().click({ timeout: 2500 }).catch(() => {})
       await page.waitForTimeout(200)
+      await dismissToast(page)
       const onAbilities2024 = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
       if (onAbilities2024.includes('Характеристики')) {
         await shot(page, `live-v2-2024-abilities-${view.label}-${theme.tag}.png`)
       } else {
         console.log(`skip 2024 abilities ${view.label} ${theme.tag}: ${JSON.stringify(onAbilities2024)}`)
+      }
+
+      await advance2024To(page, 'Прокачка')
+      const onLeveling2024 = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+      if (onLeveling2024.includes('Прокачка')) {
+        await shot(page, `live-v2-2024-leveling-${view.label}-${theme.tag}.png`)
+        await shot(page, `live-v2-2024-finish-${view.label}-${theme.tag}.png`)
+      } else {
+        console.log(`skip 2024 leveling ${view.label} ${theme.tag}: ${JSON.stringify(onLeveling2024)}`)
+      }
+
+      await openCreate(page, '2024')
+      await complete2024Species(page)
+      await clickChip(page, 'Атлетика')
+      await advance2024To(page, 'Класс', 'Волшебник')
+      await clickCard(page, 'Волшебник')
+      await page.waitForTimeout(250)
+      await complete2024Class(page, 'Волшебник')
+      await advance2024To(page, 'Прокачка', 'Волшебник')
+      const onWizard2024 = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+      const wizardClass = await page.getByText(/Волшебник|Wizard/).count()
+      if (onWizard2024.includes('Прокачка') && wizardClass) {
+        await dismissToast(page)
+        await shot(page, `live-v2-2024-spells-${view.label}-${theme.tag}.png`)
+      } else {
+        console.log(`skip 2024 spells ${view.label} ${theme.tag}: ${JSON.stringify(onWizard2024)} wizard=${wizardClass}`)
       }
 
       await context.close()

@@ -138,7 +138,10 @@ export function catalog2014(): CatalogRow[] {
         Number(b.sort_order ?? i * 10),
       ),
     )
-  return [...races, ...subraces, ...classes, ...backgrounds]
+  const spells = (loadJson('frontend/public/spells-2014.json') as CatalogRow[]).filter(
+    (entry) => entry.kind === 'spell',
+  )
+  return [...races, ...subraces, ...classes, ...backgrounds, ...spells]
 }
 
 type PackFile = {
@@ -189,7 +192,11 @@ export function catalog2024(): CatalogRow[] {
   const weapons = rowsFromPack('frontend/src/shared/dnd/data/edition2024/weapons_srd.json', 'weapon')
   const armor = rowsFromPack('frontend/src/shared/dnd/data/edition2024/armor_srd.json', 'armor')
   const items = rowsFromPack('frontend/src/shared/dnd/data/edition2024/equipment_srd.json', 'item')
-  return [...species, ...classes, ...backgrounds, ...feats, ...weapons, ...armor, ...items]
+  const spells = [
+    ...rowsFromPack('frontend/src/shared/dnd/data/edition2024/spells_srd.json', 'spell'),
+    ...rowsFromPack('frontend/src/shared/dnd/data/edition2024/spells_ph24.json', 'spell'),
+  ]
+  return [...species, ...classes, ...backgrounds, ...feats, ...weapons, ...armor, ...items, ...spells]
 }
 
 export function languages2024() {

@@ -357,7 +357,7 @@ function BackgroundDetail({
   )
 }
 
-function SpeciesDetail({ entry }: { entry: CatalogEntry }) {
+function SpeciesDetail({ entry, hideHeader = false }: { entry: CatalogEntry; hideHeader?: boolean }) {
   const data = entryData(entry)
   const sizes = Array.isArray(data.size_options)
     ? (data.size_options as unknown[]).map((x) => sizeLabelRu(String(x)))
@@ -369,9 +369,11 @@ function SpeciesDetail({ entry }: { entry: CatalogEntry }) {
   if (v2) {
     return (
       <Stack gap={12}>
-        <div className="create-pipeline__detail-head">
-          <Header entry={entry} />
-        </div>
+        {hideHeader ? null : (
+          <div className="create-pipeline__detail-head">
+            <Header entry={entry} />
+          </div>
+        )}
         {traits ? (
           <Text className="create-pipeline__detail-body create-pipeline__species-traits">
             {cleanText(traits, 320)}
@@ -512,7 +514,7 @@ export function Create2024DetailPanel({
         hideHeader={hideHeader}
       />
     )
-  } else if (kind === 'species') body = <SpeciesDetail entry={entry} />
+  } else if (kind === 'species') body = <SpeciesDetail entry={entry} hideHeader={hideHeader} />
   else if (kind === 'spell') body = <SpellDetail entry={entry} classNames={classNames} />
   else body = <FeatDetail entry={entry} hideHeader={hideHeader} />
 

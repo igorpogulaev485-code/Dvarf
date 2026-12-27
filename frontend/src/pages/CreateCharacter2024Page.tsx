@@ -7,7 +7,7 @@
  * «Прокачка» materializes levels 1–20 with per-level forks and multiclass (same engine as sheet).
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LAND_TERRAINS_2024, type LandTerrain2024 } from '../shared/dnd/druid2024Features'
 import {
   isVestigeCompanionType2024,
@@ -881,6 +881,11 @@ export function CreateCharacter2024Page({
     resetCreateDetailScroll()
   }, [v2, step, canNext])
 
+  useLayoutEffect(() => {
+    if (!v2 || step !== 'species' || !state.speciesSlug) return
+    resetCreateDetailScroll()
+  }, [v2, step, state.speciesSlug, state.speciesSize, state.speciesPicks, setupOpen])
+
   const patch = useCallback((partial: Partial<Create2024State>) => {
     setState((prev) => ({ ...prev, ...partial }))
     setError(null)
@@ -1112,7 +1117,7 @@ export function CreateCharacter2024Page({
         items={items}
         backgroundToolId={state.backgroundToolId}
         classToolIds={state.classToolIds}
-        hideHeader={Boolean(v2 && entry && kind !== 'species')}
+        hideHeader={Boolean(v2 && entry && (kind !== 'species' || phone))}
       >
         {withPicks && entry ? (
           <div className="create-2024__setup" data-testid={`${testId}-setup`}>
@@ -1142,7 +1147,13 @@ export function CreateCharacter2024Page({
             <div className="create-pipeline__detail-head">
               {phone ? (
                 <Button variant="ghost" onClick={() => setSetupOpen(false)}>
-                  ← К списку
+                  {kind === 'class'
+                    ? '← К списку классов'
+                    : kind === 'background'
+                      ? '← К списку предысторий'
+                      : kind === 'feat'
+                        ? '← К списку черт'
+                        : '← К списку видов'}
                 </Button>
               ) : null}
               <Text as="h2">{entry.name_ru}</Text>
@@ -1153,9 +1164,11 @@ export function CreateCharacter2024Page({
             </div>
           ) : v2 && phone && entry ? (
             <div className="create-pipeline__detail-head">
-              <Button variant="ghost" onClick={() => setSetupOpen(false)}>
-                ← К списку
-              </Button>
+              <Text as="h2">{entry.name_ru}</Text>
+              {entry.name_en ? <Text tone="muted">{entry.name_en}</Text> : null}
+              {entry.source ? (
+                <Text tone="muted">Источник: {catalogSourceChipLabel(entry.source)}</Text>
+              ) : null}
             </div>
           ) : null}
           {panel(!phoneDialog)}
@@ -1245,6 +1258,11 @@ export function CreateCharacter2024Page({
     cards = built.cards
     detail = isV2Enabled() ? (
       <Stack gap={12}>
+        {phone && speciesEntry ? (
+          <Button variant="ghost" onClick={() => setSetupOpen(false)}>
+            ← К списку видов
+          </Button>
+        ) : null}
         {identityFields}
         {built.detail}
         {!speciesEntry ? issueNode : null}

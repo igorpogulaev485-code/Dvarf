@@ -5,6 +5,7 @@ import type { CatalogEntry } from '../../shared/api/catalog'
 import { ABILITY_LABEL_RU, type AbilityKey } from '../../shared/dnd/pointBuy'
 import { masteryPropertyNameRu } from '../../shared/dnd/weaponMastery'
 import { PickChipGroup } from './PickChipGroup'
+import { resetCreateDetailScroll } from '../createPipeline/resetCreateDetailScroll'
 import { LoreDiscoveriesPicker } from '../characters/LoreDiscoveriesPicker'
 import { LORE_DISCOVERIES_FEATURE_ID_2024 } from '../../shared/dnd/bard2024Features'
 import {
@@ -483,7 +484,7 @@ export function ClassPicks({
       {packs.length ? (
         <PickChipGroup
           label={typeof document !== 'undefined' && document.documentElement.hasAttribute('data-v2') ? 'Стартовое снаряжение' : 'Снаряжение класса'}
-          hint="Набор предметов или золото вместо него."
+          hint={v2 ? undefined : 'Набор предметов или золото вместо него.'}
           options={packs.map((p) => ({
             id: p.id,
             label: p.labelRu,
@@ -504,23 +505,10 @@ export function ClassPicks({
           onChange={(picked) => patch({ classEquipment: picked[0] ?? state.classEquipment })}
         />
       ) : null}
-      {v2 && packs.length
-        ? (() => {
-            const pack = packs.find((p) => p.id === state.classEquipment)
-            if (!pack || pack.isGold) return null
-            const line =
-              formatClassPackPreview({
-                pack,
-                classToolIds: state.classToolIds,
-                items,
-              }) || pack.summaryRu
-            return line ? <Text tone="muted">{line}</Text> : null
-          })()
-        : null}
       {v2 && masteryLimit > 0 ? (
         <PickChipGroup
           label={WEAPON_MASTERY_NAME_RU}
-          hint={`Выберите ${masteryLimit}. Свойство применяется, пока оружие в руках.`}
+          hint={v2 ? undefined : `Выберите ${masteryLimit}. Свойство применяется, пока оружие в руках.`}
           options={masteryOptions.map(({ entry, mastery }) => ({
             id: entry.slug,
             label: `${entry.name_ru} · ${masteryPropertyNameRu(mastery)}`,
@@ -1192,7 +1180,10 @@ export function SpeciesPicks({
           max={1}
           multi={false}
           testIdPrefix="p24-m03-pick-size"
-          onChange={(picked) => patch({ speciesSize: picked[0] ?? null })}
+          onChange={(picked) => {
+            patch({ speciesSize: picked[0] ?? null })
+            resetCreateDetailScroll()
+          }}
         />
       ) : null}
       {speciesNeedsLineage(speciesEntry) && lineages.length ? (
@@ -1226,7 +1217,10 @@ export function SpeciesPicks({
         <FeatPickFields
           fieldsFor={() => speciesFields}
           picks={state.speciesPicks}
-          onChange={(speciesPicks) => patch({ speciesPicks })}
+          onChange={(speciesPicks) => {
+            patch({ speciesPicks })
+            resetCreateDetailScroll()
+          }}
           testIdPrefix="p24-m03-pick-species"
         />
       ) : null}
