@@ -56,6 +56,12 @@ html[data-v2] .v2-create__topbar .onboarding-edition-hint {
 
 html[data-v2] .v2-create__topbar .ui-button--ghost {
   margin-left: auto;
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  padding: 0;
+  min-height: 0;
+  font-weight: 600;
 }
 
 html[data-v2] .v2-create {
@@ -181,6 +187,12 @@ html[data-v2] .v2-create__stage {
   scroll-padding-bottom: 16px;
 }
 
+html[data-v2] .v2-create__stage .ui-button,
+html[data-v2] .v2-create__catalog .ui-button {
+  width: auto;
+  align-self: flex-start;
+}
+
 html[data-v2] .v2-create__catalog .create-pipeline__catalog-list,
 html[data-v2] .v2-create__catalog > [data-testid^='p24-m03-step'],
 html[data-v2] .v2-create__catalog > [data-testid^='p24-m03-step'] > .ui-stack {
@@ -228,6 +240,14 @@ html[data-v2] .v2-create__footer {
 
 html[data-v2] .v2-create__footer-left {
   justify-self: start;
+}
+
+html[data-v2] .v2-create__footer-left .ui-button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  padding-inline: 0;
+  min-height: 0;
 }
 
 html[data-v2] .v2-create__footer-progress {
@@ -283,12 +303,22 @@ html[data-v2] .v2-create__summary-btn {
 
   html[data-v2] .v2-create__body {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(300px, 336px) minmax(0, 1fr);
+    grid-template-rows: minmax(268px, 280px) minmax(0, 1fr);
     gap: 12px;
   }
 
   html[data-v2] .v2-create--detail-primary .v2-create__body {
     grid-template-rows: max-content minmax(0, 1fr);
+  }
+
+  html[data-v2] .v2-create__stage {
+    padding: 12px 12px 16px;
+    scroll-padding-bottom: 16px;
+  }
+
+  html[data-v2] .v2-create__stage .create-2024__identity,
+  html[data-v2] .v2-create__stage .ui-stack {
+    gap: 6px;
   }
 
   html[data-v2] .v2-create__footer {

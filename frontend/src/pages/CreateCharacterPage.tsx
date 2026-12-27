@@ -2198,6 +2198,7 @@ function CreateCharacterPage2014() {
           <Text tone="muted">Пол: {CHARACTER_GENDER_LABELS[state.gender]}</Text>
         ) : null}
         <Button
+          variant={isV2Enabled() ? 'secondary' : 'primary'}
           disabled={!selectedRace}
           onClick={() => {
             if (!selectedRace) return
