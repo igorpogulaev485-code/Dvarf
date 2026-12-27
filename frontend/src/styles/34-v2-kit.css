@@ -484,3 +484,57 @@
   width: var(--control-h-lg);
   min-width: var(--control-h-lg);
 }
+
+/* Figma WizardStepPill 299:487 */
+.ui-wizard-step-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40.4px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  background: var(--bg);
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ui-wizard-step-pill__index {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 14.4px;
+}
+.ui-wizard-step-pill--active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.ui-wizard-step-pill--active .ui-wizard-step-pill__index {
+  background: var(--accent-dark);
+  color: var(--on-accent);
+}
+.ui-wizard-step-pill--done {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  color: var(--accent);
+}
+.ui-wizard-step-pill--done .ui-wizard-step-pill__index {
+  background: color-mix(in srgb, var(--accent) 18%, var(--card-solid));
+  color: var(--accent);
+}
+.ui-wizard-step-pill--locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

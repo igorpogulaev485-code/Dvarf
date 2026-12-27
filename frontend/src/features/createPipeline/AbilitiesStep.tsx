@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Button, Field, NumberInput, Stack, Text } from '../../ui'
+import { Button, Chip, Field, NumberInput, Stack, Stepper, Text } from '../../ui'
+import { isV2Enabled } from '../v2shell/v2Flag'
 import type { AbilityScores } from '../../shared/dnd/multiclassRules'
 import {
   ABILITY_LABEL_RU,
@@ -134,8 +135,10 @@ export function AbilitiesStep({
     onBaseChange(scores)
   }
 
+  const v2 = typeof document !== 'undefined' && isV2Enabled()
+
   return (
-    <Stack gap={14}>
+    <Stack gap={v2 ? 8 : 14}>
       <Text as="h2" className="create-pipeline__section-title">
         Характеристики
       </Text>
@@ -147,6 +150,14 @@ export function AbilitiesStep({
       <div className="create-pipeline__method-cards" role="group" aria-label="Метод характеристик">
         {methodCards.map((card) => {
           const selected = method === card.id
+          const subtitle =
+            typeof document !== 'undefined' && isV2Enabled()
+              ? card.id === 'point_buy'
+                ? `${POINT_BUY_BUDGET} очков, ${POINT_BUY_MIN}–${POINT_BUY_MAX}`
+                : card.id === 'manual'
+                  ? '1–30'
+                  : card.subtitle
+              : card.subtitle
           return (
             <button
               key={card.id}
@@ -160,7 +171,7 @@ export function AbilitiesStep({
               onClick={() => applyMethod(card.id)}
             >
               <span className="create-pipeline__method-card-title">{card.title}</span>
-              <span className="create-pipeline__method-card-sub">{card.subtitle}</span>
+              <span className="create-pipeline__method-card-sub">{subtitle}</span>
             </button>
           )
         })}
@@ -172,8 +183,22 @@ export function AbilitiesStep({
         </Text>
       ) : null}
 
-      {method === 'standard_array' ? (
+      {method === 'standard_array' && !(typeof document !== 'undefined' && isV2Enabled()) ? (
         <Text tone="muted">Массив: {STANDARD_ARRAY.join(', ')}. Каждое число — один раз.</Text>
+      ) : null}
+
+      {classSlug && method !== 'roll' ? (
+        <Button
+          variant="ghost"
+          onClick={() => {
+            if (method === 'point_buy') onBaseChange(applyPointBuyByPriority(classSlug))
+            else if (method === 'standard_array') {
+              onBaseChange(applyStandardArrayByPriority(classSlug))
+            }
+          }}
+        >
+          Разложить по приоритету класса
+        </Button>
       ) : null}
 
       {method === 'roll' ? (
@@ -207,7 +232,29 @@ export function AbilitiesStep({
                   </Text>
                 ) : null}
               </div>
-              {method === 'standard_array' ? (
+              {method === 'standard_array' && typeof document !== 'undefined' && isV2Enabled() ? (
+                <div className="create-pipeline__array-chips" role="group" aria-label={ABILITY_LABEL_RU[key]}>
+                  {STANDARD_ARRAY.map((score) => {
+                    const taken =
+                      usedArrayValues.includes(score) && baseAbilities[key] !== score
+                    const selected = baseAbilities[key] === score
+                    return (
+                      <Chip
+                        key={score}
+                        className={selected ? 'is-on' : ''}
+                        inactive={taken}
+                        labelProps={{
+                          disabled: taken,
+                          onClick: () => assignArrayValue(key, score),
+                          'aria-pressed': selected,
+                        }}
+                      >
+                        {score}
+                      </Chip>
+                    )
+                  })}
+                </div>
+              ) : method === 'standard_array' ? (
                 <select
                   className="create-pipeline__select"
                   value={baseAbilities[key] || ''}
@@ -238,6 +285,14 @@ export function AbilitiesStep({
                     Ещё раз
                   </Button>
                 </div>
+              ) : method === 'point_buy' && typeof document !== 'undefined' && isV2Enabled() ? (
+                <Stepper
+                  value={baseAbilities[key] || POINT_BUY_MIN}
+                  min={POINT_BUY_MIN}
+                  max={POINT_BUY_MAX}
+                  aria-label={ABILITY_LABEL_RU[key]}
+                  onValueChange={(value) => setScore(key, value)}
+                />
               ) : (
                 <Field label="база">
                   <NumberInput
@@ -249,26 +304,23 @@ export function AbilitiesStep({
                 </Field>
               )}
               <Text className="create-pipeline__ability-final">
-                = {finalScore(baseAbilities[key], racialBonuses[key])}
+                {typeof document !== 'undefined' && isV2Enabled()
+                  ? (() => {
+                      const total = finalScore(baseAbilities[key], racialBonuses[key])
+                      const mod = Math.floor((total - 10) / 2)
+                      const modLabel = `${mod >= 0 ? '+' : ''}${mod}`
+                      const bonus = racialBonuses[key] ?? 0
+                      return bonus
+                        ? `+${bonus} ${bonusLabel} = ${total} (${modLabel})`
+                        : `= ${total} (${modLabel})`
+                    })()
+                  : `= ${finalScore(baseAbilities[key], racialBonuses[key])}`}
               </Text>
             </div>
           )
         })}
       </div>
 
-      {classSlug && method !== 'roll' ? (
-        <Button
-          variant="ghost"
-          onClick={() => {
-            if (method === 'point_buy') onBaseChange(applyPointBuyByPriority(classSlug))
-            else if (method === 'standard_array') {
-              onBaseChange(applyStandardArrayByPriority(classSlug))
-            }
-          }}
-        >
-          Разложить по приоритету класса
-        </Button>
-      ) : null}
     </Stack>
   )
 }

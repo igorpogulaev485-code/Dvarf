@@ -4,7 +4,12 @@
  */
 
 import { useEffect, useMemo, useState } from 'react'
-import { Button, Field, Input, Stack, Text, ToggleChip } from '../../ui'
+import { Button } from '../../ui/Button'
+import { Field } from '../../ui/Field'
+import { Input } from '../../ui/Input'
+import { Stack } from '../../ui/Stack'
+import { Text } from '../../ui/Text'
+import { ToggleChip } from '../../ui/ToggleChip'
 import type { CatalogEntry } from '../../shared/api/catalog'
 import {
   CHARACTER_GENDER_LABELS,
@@ -12,6 +17,7 @@ import {
   parseCharacterGender,
 } from '../../shared/dnd/characterGender'
 import { generateRaceName, namingModesFor, preferredNamingModeId } from '../../shared/dnd/raceNaming'
+import { isV2Enabled } from '../v2shell/v2Flag'
 import type { Create2024State } from './createPipeline2024Types'
 
 /**
@@ -60,6 +66,7 @@ export function Create2024IdentityFields({ state, speciesEntry, patch }: Props) 
 
   const gender = parseCharacterGender(state.gender)
   const canGenerate = Boolean(gender && namingContext)
+  const v2 = typeof document !== 'undefined' && isV2Enabled()
 
   function handleGenerateName() {
     if (!gender || !namingContext) return
@@ -92,27 +99,32 @@ export function Create2024IdentityFields({ state, speciesEntry, patch }: Props) 
             title={gender ? 'Сгенерировать имя' : 'Сначала укажите пол'}
             data-testid="p24-m03-name-generate"
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" />
-              <circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none" />
-              <circle cx="15.5" cy="8.5" r="1.1" fill="currentColor" stroke="none" />
-              <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" />
-              <circle cx="8.5" cy="15.5" r="1.1" fill="currentColor" stroke="none" />
-              <circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none" />
-            </svg>
+            {v2 ? (
+              gender ? 'Сгенерировать имя' : 'Сначала укажите пол'
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" />
+                <circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none" />
+                <circle cx="15.5" cy="8.5" r="1.1" fill="currentColor" stroke="none" />
+                <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" />
+                <circle cx="8.5" cy="15.5" r="1.1" fill="currentColor" stroke="none" />
+                <circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none" />
+              </svg>
+            )}
           </Button>
         </div>
       </Field>
+      {v2 ? <Text tone="muted">Пол персонажа</Text> : null}
       <div className="create-2024__gender" role="group" aria-label="Пол персонажа">
         {CHARACTER_GENDERS.map((g) => (
           <ToggleChip
@@ -123,6 +135,12 @@ export function Create2024IdentityFields({ state, speciesEntry, patch }: Props) 
             data-testid={`p24-m03-gender-${g}`}
           />
         ))}
+        <ToggleChip
+          main="Не указан"
+          checked={gender == null}
+          onChange={() => patch({ gender: null })}
+          data-testid="p24-m03-gender-none"
+        />
       </div>
       {namingModes.length > 1 ? (
         <div className="create-2024__gender" role="group" aria-label="Стиль имени">
@@ -137,7 +155,7 @@ export function Create2024IdentityFields({ state, speciesEntry, patch }: Props) 
           ))}
         </div>
       ) : null}
-      {!gender ? (
+      {!gender && !v2 ? (
         <Text tone="muted" className="create-2024__note">
           Имя и пол нужны, чтобы продолжить. Пол задаёт, какие имена предложит кубик.
         </Text>

@@ -49,6 +49,9 @@ import { LANGUAGE_PRESETS } from './languagesTools'
 import { ABILITY_LABELS, SKILL_DEFS } from './sheetTypes'
 import { FeatSetupDialog, type FeatSetupResult } from './FeatSetupDialog'
 import { Button, Dialog, Field, Input, Stack, Text } from '../../ui'
+import { ToggleChip } from '../../ui/ToggleChip'
+import { isV2Enabled } from '../v2shell/v2Flag'
+import { resetCreateDetailScroll } from '../createPipeline/resetCreateDetailScroll'
 
 export type RaceSetupConfirm = {
   entry: CatalogEntry
@@ -101,6 +104,8 @@ type RaceSetupDialogProps = {
   initialPicks?: RaceGrantPicks | null
   /** Pre-select subrace when fixing picks on an existing sheet. */
   initialSubraceId?: string | null
+  /** v2: picks sit in the right panel / phone stage, as in Figma 300:15. */
+  inline?: boolean
   onConfirm: (result: RaceSetupConfirm) => void
   onClose: () => void
 }
@@ -151,9 +156,11 @@ export function RaceSetupDialog({
   enableNameGeneration = false,
   initialPicks = null,
   initialSubraceId = null,
+  inline = false,
   onConfirm,
   onClose,
 }: RaceSetupDialogProps) {
+  const v2Inline = inline && typeof document !== 'undefined' && isV2Enabled()
   const hasSubraceFork = subraces.length > 0
   const [subraceKey, setSubraceKey] = useState<string | null>(null)
   const [characterName, setCharacterName] = useState(characterNameProp)
@@ -623,6 +630,18 @@ export function RaceSetupDialog({
     if (generated) setCharacterName(generated.name)
   }
 
+  const confirmKey = `${effectiveEntry?.id ?? ''}|${characterName.trim()}|${gender ?? ''}|${subraceKey ?? ''}|${tools.join(',')}|${skills.join(',')}|${languages.join(',')}`
+  const lastConfirmKey = useRef('')
+  useEffect(() => {
+    if (!v2Inline || !canConfirm) return
+    if (lastConfirmKey.current === confirmKey) return
+    lastConfirmKey.current = confirmKey
+    confirmRace()
+    resetCreateDetailScroll()
+    // confirmRace closes over the latest picks; key tracks the committed snapshot.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- auto-apply once per complete pick set
+  }, [v2Inline, canConfirm, confirmKey])
+
   if (!root) return null
 
   const fixedAsi = def
@@ -634,50 +653,133 @@ export function RaceSetupDialog({
         .join(', ')
     : ''
 
-  return (
-    <>
-    <Dialog
-      open={open && !featPickerOpen}
-      title={`${root.name_ru}: настройка расы`}
-      primaryLabel="Применить"
-      secondaryLabel="Отмена"
-      size="wide"
-      primaryDisabled={!canConfirm}
-      onPrimary={() => {
-        if (!canConfirm || !def || !effectiveEntry || !gender) return
-        onConfirm({
-          entry: effectiveEntry,
-          def,
-          picks: {
-            abilityBonusModeId:
-              selectedAsiMode?.id ?? abilityBonusModeId,
-            abilityBonusKeys,
-            size: sizeNeed ? sizePick : null,
-            variableTraitId: variableTraitNeed ? variableTraitId : null,
-            variableTraitLevel5Id: level5Choices.length > 0 ? variableTraitLevel5Id : null,
-            appendageKind: grapplingChosen ? appendageKind : null,
-            languages,
-            skills,
-            tools,
-            ancestryId,
-            featCatalogId: deferFeatPick ? null : (featResult?.entry.id ?? null),
-            spellChoiceIds,
-            spellChoiceAbility: spellChoiceAbility as Record<string, AbilityKey>,
-            castingAbility: innateAbilityNeed
-              ? castingAbility
-              : (Object.values(spellChoiceAbility)[0] ?? null),
-            legacyTraitId: legacyTraitNeed ? legacyTraitId : null,
-            revelationId: revelationId,
-            seasonId: seasonNeed ? seasonId : null,
-          },
-          featResult: deferFeatPick ? null : featResult,
-          characterName: characterName.trim(),
-          gender,
-        })
-      }}
-      onSecondary={onClose}
-    >
-      <Stack gap={14}>
+  const confirmRace = () => {
+    if (!canConfirm || !def || !effectiveEntry || !gender) return
+    onConfirm({
+      entry: effectiveEntry,
+      def,
+      picks: {
+        abilityBonusModeId:
+          selectedAsiMode?.id ?? abilityBonusModeId,
+        abilityBonusKeys,
+        size: sizeNeed ? sizePick : null,
+        variableTraitId: variableTraitNeed ? variableTraitId : null,
+        variableTraitLevel5Id: level5Choices.length > 0 ? variableTraitLevel5Id : null,
+        appendageKind: grapplingChosen ? appendageKind : null,
+        languages,
+        skills,
+        tools,
+        ancestryId,
+        featCatalogId: deferFeatPick ? null : (featResult?.entry.id ?? null),
+        spellChoiceIds,
+        spellChoiceAbility: spellChoiceAbility as Record<string, AbilityKey>,
+        castingAbility: innateAbilityNeed
+          ? castingAbility
+          : (Object.values(spellChoiceAbility)[0] ?? null),
+        legacyTraitId: legacyTraitNeed ? legacyTraitId : null,
+        revelationId: revelationId,
+        seasonId: seasonNeed ? seasonId : null,
+      },
+      featResult: deferFeatPick ? null : featResult,
+      characterName: characterName.trim(),
+      gender,
+    })
+  }
+
+  const nameFields = (
+        <Field label={v2Inline ? 'Имя' : 'Имя персонажа'}>
+          <Stack gap={8}>
+            <div className={v2Inline ? 'create-pipeline__name-row' : undefined}>
+            <Input
+              value={characterName}
+              onChange={(event) => setCharacterName(event.target.value)}
+              placeholder={v2Inline ? 'Новый персонаж' : 'Имя героя'}
+              autoComplete="off"
+            />
+            {enableNameGeneration && v2Inline ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={!gender || !namingContext || !subraceOk}
+                  onClick={handleGenerateName}
+                  title={!gender ? 'Сначала укажи пол' : undefined}
+                >
+                  Сгенерировать имя
+                </Button>
+            ) : null}
+            </div>
+            {enableNameGeneration && namingModes.length > 1 ? (
+              <Field label="Стиль имени">
+                <div className="chip-row" role="group" aria-label="Стиль имени">
+                  {namingModes.map((mode) => (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      className={`sheet-chip${namingModeId === mode.id ? ' is-on' : ''}`}
+                      onClick={() => setNamingModeId(mode.id)}
+                    >
+                      {mode.labelRu}
+                    </button>
+                  ))}
+                </div>
+              </Field>
+            ) : null}
+            {enableNameGeneration && !v2Inline ? (
+              <>
+                {!gender ? (
+                  <Text tone="muted" className="race-setup__gender-hint">
+                    Для генератора имени нужен пол — выбери выше.
+                  </Text>
+                ) : null}
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={!gender || !namingContext || !subraceOk}
+                  onClick={handleGenerateName}
+                  title={!gender ? 'Сначала укажи пол' : undefined}
+                >
+                  Сгенерировать имя
+                </Button>
+                {!subraceOk ? (
+                  <Text tone="muted">Сначала выбери разновидность — от неё зависят имена.</Text>
+                ) : !gender ? (
+                  <Text tone="muted">Сначала укажи пол — от него зависят имена.</Text>
+                ) : null}
+              </>
+            ) : null}
+          </Stack>
+        </Field>
+  )
+
+  const genderFields = (
+        <Field label="Пол">
+          <div className="chip-row" role="group" aria-label="Пол персонажа">
+            {CHARACTER_GENDERS.map((key) =>
+              v2Inline ? (
+                <ToggleChip
+                  key={key}
+                  main={CHARACTER_GENDER_LABELS[key]}
+                  checked={gender === key}
+                  onChange={() => setGender(key)}
+                />
+              ) : (
+              <button
+                key={key}
+                type="button"
+                className={`sheet-chip${gender === key ? ' is-on' : ''}`}
+                onClick={() => setGender(key)}
+              >
+                {CHARACTER_GENDER_LABELS[key]}
+              </button>
+              ),
+            )}
+          </div>
+        </Field>
+  )
+
+  const body = (
+      <Stack gap={v2Inline ? 8 : 14}>
+        {v2Inline ? null : (
         <Text tone="muted">
           {hasSubraceFork
             ? bookVersionFork
@@ -685,6 +787,10 @@ export function RaceSetupDialog({
               : `Сначала разновидность${subraceRequired ? ' (обязательно)' : ''} — от неё зависят имена и черты. Затем пол и имя.`
             : 'Укажи пол и имя. Имя можно ввести сам или сгенерировать.'}
         </Text>
+        )}
+
+        {v2Inline ? nameFields : null}
+        {v2Inline ? genderFields : null}
 
         {hasSubraceFork ? (
           <Field
@@ -698,6 +804,29 @@ export function RaceSetupDialog({
                   : 'Разновидности (необязательно)'
             }
           >
+            {v2Inline ? (
+              <div className="chip-row" role="group" aria-label="Разновидности">
+                {!subraceRequired ? (
+                  <ToggleChip
+                    main={
+                      bookVersionFork
+                        ? `${root?.name_ru ?? 'Базовая версия'}`
+                        : 'Без подрасы'
+                    }
+                    checked={subraceKey === SKIP_SUBRACE}
+                    onChange={() => setSubraceKey(SKIP_SUBRACE)}
+                  />
+                ) : null}
+                {subraces.map((row) => (
+                  <ToggleChip
+                    key={row.id}
+                    main={row.name_ru}
+                    checked={subraceKey === row.id}
+                    onChange={() => setSubraceKey(row.id)}
+                  />
+                ))}
+              </div>
+            ) : (
             <Stack gap={8}>
               {!subraceRequired ? (
                 <button
@@ -767,23 +896,12 @@ export function RaceSetupDialog({
                 )
               })}
             </Stack>
+            )}
           </Field>
         ) : null}
 
-        <Field label="Пол">
-          <div className="chip-row" role="group" aria-label="Пол персонажа">
-            {CHARACTER_GENDERS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={`sheet-chip${gender === key ? ' is-on' : ''}`}
-                onClick={() => setGender(key)}
-              >
-                {CHARACTER_GENDER_LABELS[key]}
-              </button>
-            ))}
-          </div>
-        </Field>
+        {v2Inline ? null : genderFields}
+        {v2Inline ? null : (
         <Field label="Имя персонажа">
           <Stack gap={8}>
             <Input
@@ -833,6 +951,7 @@ export function RaceSetupDialog({
             ) : null}
           </Stack>
         </Field>
+        )}
 
         {!def && subraceOk ? (
           <Text tone="muted">Для этой записи пока нет пакета эффектов — закрой и заполни вручную.</Text>
@@ -1173,7 +1292,14 @@ export function RaceSetupDialog({
                 <div className="chip-row">
                   {toolOptions.map((name) => {
                     const on = tools.includes(name)
-                    return (
+                    return v2Inline ? (
+                      <ToggleChip
+                        key={name}
+                        main={name}
+                        checked={on}
+                        onChange={() => toggleTool(name)}
+                      />
+                    ) : (
                       <button
                         key={name}
                         type="button"
@@ -1186,6 +1312,24 @@ export function RaceSetupDialog({
                   })}
                 </div>
               </Field>
+            ) : null}
+
+            {v2Inline && def ? (
+              <div className="create-pipeline__race-facts">
+                <Text className="create-pipeline__section-title">Основные</Text>
+                <div className="create-pipeline__race-facts-row">
+                  <Text tone="muted">Скорость</Text>
+                  <Text>{def.speed} фт</Text>
+                </div>
+                <div className="create-pipeline__race-facts-row">
+                  <Text tone="muted">Размер</Text>
+                  <Text>{RACE_SIZE_LABELS[sizePick ?? def.size] ?? 'Средний'}</Text>
+                </div>
+                <div className="create-pipeline__race-facts-row">
+                  <Text tone="muted">Тёмное зрение</Text>
+                  <Text>{def.darkvision ? `${def.darkvision} фт` : 'нет'}</Text>
+                </div>
+              </div>
             ) : null}
 
             {spellChoices.map((choice) => {
@@ -1310,8 +1454,32 @@ export function RaceSetupDialog({
         ) : null}
 
         {blockingReason ? <Text tone="muted">{blockingReason}</Text> : null}
+        {inline && !v2Inline ? (
+          <Button disabled={!canConfirm} onClick={confirmRace}>
+            Применить
+          </Button>
+        ) : null}
       </Stack>
+  )
+
+  return (
+    <>
+    {inline ? (
+      open ? body : null
+    ) : (
+    <Dialog
+      open={open && !featPickerOpen}
+      title={`${root.name_ru}: настройка расы`}
+      primaryLabel="Применить"
+      secondaryLabel="Отмена"
+      size="wide"
+      primaryDisabled={!canConfirm}
+      onPrimary={confirmRace}
+      onSecondary={onClose}
+    >
+      {body}
     </Dialog>
+    )}
 
     <FeatSetupDialog
       open={featPickerOpen}

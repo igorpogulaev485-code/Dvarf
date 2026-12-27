@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react'
 import { displayDiceNotation } from '../../shared/dnd/diceNotation'
+import { catalogSourceChipLabel } from '../../shared/dnd/catalogSourceLabelRu'
+import { isV2Enabled } from '../v2shell/v2Flag'
 import { Stack, Text } from '../../ui'
 import type { CatalogEntry } from '../../shared/api/catalog'
 import { ABILITY_LABELS, SKILL_DEFS, type AbilityKey } from '../characters/sheetTypes'
@@ -38,6 +40,15 @@ const WEAPON_RU: Record<string, string> = {
 
 function skillLabel(key: string): string {
   return SKILL_DEFS.find((row) => row.key === key)?.label ?? key
+}
+
+function sourceLine(source: string | null | undefined): string | null {
+  if (!source) return null
+  const label =
+    typeof document !== 'undefined' && isV2Enabled()
+      ? catalogSourceChipLabel(source)
+      : source
+  return label ? `Источник: ${label}` : null
 }
 
 function saveLabels(saves: AbilityKey[]): string {
@@ -111,7 +122,7 @@ function RaceDetail({ entry, def }: { entry: CatalogEntry; def: RaceGrantDef }) 
     <Stack gap={12}>
       <Text as="h2">{entry.name_ru}</Text>
       {entry.name_en ? <Text tone="muted">{entry.name_en}</Text> : null}
-      {entry.source ? <Text tone="muted">Источник: {entry.source}</Text> : null}
+      {sourceLine(entry.source) ? <Text tone="muted">{sourceLine(entry.source)}</Text> : null}
       <DetailSection title="Основные">
         <ul className="create-pipeline__detail-list">
           <li>Скорость {def.speed} фт.</li>
@@ -183,7 +194,7 @@ function BackgroundDetail({
     <Stack gap={12}>
       <Text as="h2">{entry.name_ru}</Text>
       {entry.name_en ? <Text tone="muted">{entry.name_en}</Text> : null}
-      {entry.source ? <Text tone="muted">Источник: {entry.source}</Text> : null}
+      {sourceLine(entry.source) ? <Text tone="muted">{sourceLine(entry.source)}</Text> : null}
       <DetailSection title="Владения">
         <ul className="create-pipeline__detail-list">
           {def.skillProficiencies.length ? (
@@ -243,7 +254,7 @@ function ClassDetail({ entry, def }: { entry: CatalogEntry; def: ClassGrantDef }
     <Stack gap={12}>
       <Text as="h2">{entry.name_ru}</Text>
       {entry.name_en ? <Text tone="muted">{entry.name_en}</Text> : null}
-      {entry.source ? <Text tone="muted">Источник: {entry.source}</Text> : null}
+      {sourceLine(entry.source) ? <Text tone="muted">{sourceLine(entry.source)}</Text> : null}
       <DetailSection title="Кость хитов">
         <Text>{def.hitDie}</Text>
       </DetailSection>
@@ -295,7 +306,7 @@ function FeatDetail({ entry }: { entry: CatalogEntry }) {
     <Stack gap={12}>
       <Text as="h2">{entry.name_ru}</Text>
       {entry.name_en ? <Text tone="muted">{entry.name_en}</Text> : null}
-      {entry.source ? <Text tone="muted">Источник: {entry.source}</Text> : null}
+      {sourceLine(entry.source) ? <Text tone="muted">{sourceLine(entry.source)}</Text> : null}
       {prereq ? (
         <DetailSection title="Требование">
           <Text>{prereq}</Text>

@@ -250,6 +250,7 @@ export function ClassPicks({
   const styleFeats = fightingStyleFeats(catalog.feats)
   const toolChoice = classToolChoice(classEntry)
   const packs = classStartingPacks(classEntry)
+  const v2 = typeof document !== 'undefined' && document.documentElement.hasAttribute('data-v2')
   const setOption = (key: string, value: unknown) =>
     patch({ classOptionPicks: { ...state.classOptionPicks, [key]: value } })
   const plannedClassLevel = (slug: 'paladin' | 'ranger') => {
@@ -287,8 +288,8 @@ export function ClassPicks({
     <Stack gap={14}>
       {skills.count > 0 ? (
         <PickChipGroup
-          label="Навыки класса"
-          hint={`Выберите ${skills.count}.`}
+          label={typeof document !== 'undefined' && document.documentElement.hasAttribute('data-v2') ? 'Навыки' : 'Навыки класса'}
+          hint={v2 ? undefined : `Выберите ${skills.count}.`}
           options={skills.from.map((id) => ({ id, label: skillLabelRu(id) }))}
           selected={state.classSkillIds}
           max={skills.count}
@@ -316,7 +317,7 @@ export function ClassPicks({
           onChange={(classToolIds) => patch({ classToolIds })}
         />
       ) : null}
-      {masteryLimit > 0 ? (
+      {!v2 && masteryLimit > 0 ? (
         <PickChipGroup
           label={WEAPON_MASTERY_NAME_RU}
           hint={`Выберите ${masteryLimit}. Свойство применяется, пока оружие в руках.`}
@@ -481,24 +482,53 @@ export function ClassPicks({
       ) : null}
       {packs.length ? (
         <PickChipGroup
-          label="Снаряжение класса"
+          label={typeof document !== 'undefined' && document.documentElement.hasAttribute('data-v2') ? 'Стартовое снаряжение' : 'Снаряжение класса'}
           hint="Набор предметов или золото вместо него."
           options={packs.map((p) => ({
             id: p.id,
             label: p.labelRu,
-            rest: p.isGold
+            rest: v2
               ? undefined
-              : formatClassPackPreview({
-                  pack: p,
-                  classToolIds: state.classToolIds,
-                  items,
-                }) || p.summaryRu,
+              : p.isGold
+                ? undefined
+                : formatClassPackPreview({
+                    pack: p,
+                    classToolIds: state.classToolIds,
+                    items,
+                  }) || p.summaryRu,
           }))}
           selected={packs.some((p) => p.id === state.classEquipment) ? [state.classEquipment] : []}
           max={1}
           multi={false}
           testIdPrefix="p24-m03-pick-class-equipment"
           onChange={(picked) => patch({ classEquipment: picked[0] ?? state.classEquipment })}
+        />
+      ) : null}
+      {v2 && packs.length
+        ? (() => {
+            const pack = packs.find((p) => p.id === state.classEquipment)
+            if (!pack || pack.isGold) return null
+            const line =
+              formatClassPackPreview({
+                pack,
+                classToolIds: state.classToolIds,
+                items,
+              }) || pack.summaryRu
+            return line ? <Text tone="muted">{line}</Text> : null
+          })()
+        : null}
+      {v2 && masteryLimit > 0 ? (
+        <PickChipGroup
+          label={WEAPON_MASTERY_NAME_RU}
+          hint={`Выберите ${masteryLimit}. Свойство применяется, пока оружие в руках.`}
+          options={masteryOptions.map(({ entry, mastery }) => ({
+            id: entry.slug,
+            label: `${entry.name_ru} · ${masteryPropertyNameRu(mastery)}`,
+          }))}
+          selected={state.weaponMasteryIds}
+          max={masteryLimit}
+          testIdPrefix="p24-m03-pick-mastery"
+          onChange={(weaponMasteryIds) => patch({ weaponMasteryIds })}
         />
       ) : null}
     </Stack>

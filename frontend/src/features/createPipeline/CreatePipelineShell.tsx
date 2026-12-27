@@ -5,7 +5,12 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { Button, Dialog, Stack, Text } from '../../ui'
+import { Button } from '../../ui/Button'
+import { Dialog } from '../../ui/Dialog'
+import { Stack } from '../../ui/Stack'
+import { Text } from '../../ui/Text'
+import { WizardStepPill } from '../../ui/WizardStepPill'
+import { isV2Enabled } from '../v2shell/v2Flag'
 import {
   CREATE_PIPELINE_STEP_LABELS,
   CREATE_PIPELINE_STEPS,
@@ -89,6 +94,20 @@ export function CreatePipelineShell({
     setSummaryOpen(false)
   }, [step])
 
+  useEffect(() => {
+    if (!detailPrimary) return
+    const body = document.querySelector('.create-pipeline__body')
+    if (body instanceof HTMLElement) body.scrollTop = 0
+  }, [detailPrimary, step])
+
+  useEffect(() => {
+    if (!isV2Enabled()) return
+    for (const selector of ['.create-pipeline__cards', '.create-pipeline__detail', '.create-pipeline__body']) {
+      const el = document.querySelector(selector)
+      if (el instanceof HTMLElement) el.scrollTop = 0
+    }
+  }, [step])
+
   const updateScrollHints = () => {
     const el = stepsRef.current
     if (!el) return
@@ -129,10 +148,13 @@ export function CreatePipelineShell({
   const summaryBody = detailPrimary ? cards : detail
   const summaryTitle = detailPrimary ? 'Сводка' : 'Сводка выбора'
   const closeSummary = () => setSummaryOpen(false)
+  const v2 = typeof document !== 'undefined' && isV2Enabled()
 
   return (
     <div
-      className={`create-pipeline${detailPrimary ? ' create-pipeline--detail-primary' : ''}`}
+      className={`create-pipeline${detailPrimary ? ' create-pipeline--detail-primary' : ''}${
+        v2 ? ' create-pipeline--v2' : ''
+      }`}
     >
       <header className="create-pipeline__header create-pipeline__steprrail">
         <Stack gap={6} className="create-pipeline__steprrail-intro">
@@ -219,6 +241,23 @@ export function CreatePipelineShell({
               const active = id === step
               const done = index < currentIndex
               const reachable = index <= currentIndex
+              const label =
+                stepLabels?.[id] ??
+                CREATE_PIPELINE_STEP_LABELS[id as CreatePipelineStepId] ??
+                id
+              if (v2) {
+                const pillState = active ? 'active' : done ? 'done' : 'locked'
+                return (
+                  <WizardStepPill
+                    key={id}
+                    index={index + 1}
+                    label={label}
+                    state={reachable ? pillState : 'locked'}
+                    disabled={!reachable || !onStepClick}
+                    onClick={() => onStepClick?.(id)}
+                  />
+                )
+              }
               const className = [
                 'create-pipeline__step',
                 active ? 'create-pipeline__step--active' : '',
@@ -236,11 +275,7 @@ export function CreatePipelineShell({
                   onClick={() => onStepClick?.(id)}
                 >
                   <span className="create-pipeline__step-index">{index + 1}</span>
-                  <span className="create-pipeline__step-label">
-                    {stepLabels?.[id] ??
-                      CREATE_PIPELINE_STEP_LABELS[id as CreatePipelineStepId] ??
-                      id}
-                  </span>
+                  <span className="create-pipeline__step-label">{label}</span>
                 </button>
               )
             })}

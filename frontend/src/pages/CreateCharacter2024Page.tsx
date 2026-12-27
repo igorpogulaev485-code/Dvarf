@@ -169,6 +169,14 @@ import {
 import { maxSpellLevelForClassAlone } from '../shared/dnd/casterProgression'
 import { wizardCreateBookNeed2024 } from '../shared/dnd/wizardSpellbook2024'
 import { useIsPhone } from '../features/createPipeline2024/useIsPhone'
+import {
+  CREATE_2024_STEP_HINTS,
+  CREATE_V2_EDITION_LOCK,
+  createV2EditionLabel,
+} from '../features/createPipeline/createV2Copy'
+import { resetCreateDetailScroll } from '../features/createPipeline/resetCreateDetailScroll'
+import { StepHint } from '../features/onboarding'
+import { isV2Enabled } from '../features/v2shell/v2Flag'
 import { listCatalogEntries, type CatalogEntry, type CatalogKind } from '../shared/api/catalog'
 import {
   createCharacter2024,
@@ -177,9 +185,9 @@ import {
   type CharacterCreate2024ValidateResponse,
 } from '../shared/api/characters'
 import { getAccessToken } from '../shared/api/client'
-import { catalogSourceLabelRu } from '../shared/dnd/catalogSourceLabelRu'
+import { catalogSourceChipLabel, catalogSourceLabelRu } from '../shared/dnd/catalogSourceLabelRu'
 import { CHARACTER_GENDER_LABELS, parseCharacterGender } from '../shared/dnd/characterGender'
-import { ABILITY_LABEL_RU, type AbilityKey } from '../shared/dnd/pointBuy'
+import { ABILITY_LABEL_RU, ABILITY_ORDER, type AbilityKey } from '../shared/dnd/pointBuy'
 import { RULES_EDITION_2024_OPEN } from '../shared/dnd/rulesEdition2024'
 import { Button, Dialog, Stack, Text } from '../ui'
 
@@ -203,6 +211,10 @@ function findBySlug(list: readonly CatalogEntry[], slug: string | null): Catalog
 
 function byNameRu(list: readonly CatalogEntry[]): CatalogEntry[] {
   return [...list].sort((a, b) => a.name_ru.localeCompare(b.name_ru, 'ru'))
+}
+
+function catalogCards(list: readonly CatalogEntry[]): CatalogEntry[] {
+  return isV2Enabled() ? [...list] : byNameRu(list)
 }
 
 function mergeItems(catalog: Create2024CatalogBundle): CatalogEntry[] {
@@ -269,7 +281,7 @@ function CreateShellMessage({
 }) {
   return (
     <main
-      className="page page--app page--create-pipeline"
+      className="page page--app page--create-pipeline page--create-2024"
       data-testid={rootTestId}
     >
       <Stack gap={12}>
@@ -294,6 +306,8 @@ export function CreateCharacter2024Page({
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const phone = useIsPhone()
+  const v2 = isV2Enabled()
+  const phoneDialog = phone && !v2
   const previewQuery = params.get('preview') === '1'
   // Internal e2e: jump to leveling with seeded builds (screenshots / forks).
   const e2eLeveling = params.get('e2eLeveling') === '1'
@@ -862,6 +876,11 @@ export function CreateCharacter2024Page({
     : []
   const canNext = issues.length === 0
 
+  useEffect(() => {
+    if (!v2 || step !== 'class' || !canNext) return
+    resetCreateDetailScroll()
+  }, [v2, step, canNext])
+
   const patch = useCallback((partial: Partial<Create2024State>) => {
     setState((prev) => ({ ...prev, ...partial }))
     setError(null)
@@ -974,9 +993,11 @@ export function CreateCharacter2024Page({
       <Link className="back-link" to="/characters" data-testid="create-2024-back">
         ← К списку
       </Link>
-      <Text tone="muted">Создание · D&D 2024</Text>
+      <Text tone="muted">
+        {isV2Enabled() ? createV2EditionLabel('2024') : 'Создание · D&D 2024'}
+      </Text>
       <p className="onboarding-edition-hint" data-testid="edition-hint-2024">
-        {EDITION_HINT_2024}
+        {isV2Enabled() ? CREATE_V2_EDITION_LOCK : EDITION_HINT_2024}
       </p>
       <Button
         type="button"
@@ -1016,7 +1037,7 @@ export function CreateCharacter2024Page({
 
   if (!catalog || !languages) {
     return (
-      <main className="page page--app page--create-pipeline" data-testid={rootTestId}>
+      <main className="page page--app page--create-pipeline page--create-2024" data-testid={rootTestId}>
         {create2024Topbar}
         <Text tone="muted">Загрузка каталога правил 2024…</Text>
         {diffDialog}
@@ -1033,12 +1054,18 @@ export function CreateCharacter2024Page({
   const issueNode =
     issues.length > 0 ? (
       <div className="create-2024__issues" data-testid="p24-m03-issues" role="status">
-        <Text tone="muted">Осталось выбрать:</Text>
-        <ul className="create-2024__list">
-          {issues.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
+        {isV2Enabled() ? (
+          <Text tone="muted">Осталось выбрать: {issues.join('; ')}.</Text>
+        ) : (
+          <>
+            <Text tone="muted">Осталось выбрать:</Text>
+            <ul className="create-2024__list">
+              {issues.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     ) : null
 
@@ -1085,12 +1112,15 @@ export function CreateCharacter2024Page({
         items={items}
         backgroundToolId={state.backgroundToolId}
         classToolIds={state.classToolIds}
+        hideHeader={Boolean(v2 && entry && kind !== 'species')}
       >
         {withPicks && entry ? (
           <div className="create-2024__setup" data-testid={`${testId}-setup`}>
-            <Text as="h3" className="create-pipeline__section-title">
-              Ваш выбор
-            </Text>
+            {isV2Enabled() ? null : (
+              <Text as="h3" className="create-pipeline__section-title">
+                Ваш выбор
+              </Text>
+            )}
             {picks}
             {issueNode}
           </div>
@@ -1102,14 +1132,38 @@ export function CreateCharacter2024Page({
         <div data-testid={testId}>
           <Stack gap={12}>
             {list}
-            {phone && entry ? phoneSetupBar(setupTitle, entry.name_ru) : null}
+            {phoneDialog && entry ? phoneSetupBar(setupTitle, entry.name_ru) : null}
           </Stack>
         </div>
       ),
-      detail: panel(!phone),
+      detail: (
+        <>
+          {v2 && entry && kind !== 'species' ? (
+            <div className="create-pipeline__detail-head">
+              {phone ? (
+                <Button variant="ghost" onClick={() => setSetupOpen(false)}>
+                  ← К списку
+                </Button>
+              ) : null}
+              <Text as="h2">{entry.name_ru}</Text>
+              {entry.name_en ? <Text tone="muted">{entry.name_en}</Text> : null}
+              {entry.source ? (
+                <Text tone="muted">Источник: {catalogSourceChipLabel(entry.source)}</Text>
+              ) : null}
+            </div>
+          ) : v2 && phone && entry ? (
+            <div className="create-pipeline__detail-head">
+              <Button variant="ghost" onClick={() => setSetupOpen(false)}>
+                ← К списку
+              </Button>
+            </div>
+          ) : null}
+          {panel(!phoneDialog)}
+        </>
+      ),
       setupDialog: (
         <Dialog
-          open={phone && setupOpen && Boolean(entry)}
+          open={phoneDialog && setupOpen && Boolean(entry)}
           title={setupTitle}
           size="wide"
           primaryLabel="Готово"
@@ -1138,7 +1192,7 @@ export function CreateCharacter2024Page({
       setupTitle: 'Настроить вид',
       picks: speciesEntry ? (
         <Stack gap={14}>
-          {identityFields}
+          {isV2Enabled() ? null : identityFields}
           <SpeciesPicks
             state={state}
             patch={patch}
@@ -1150,11 +1204,12 @@ export function CreateCharacter2024Page({
       ) : null,
       list: (
         <CatalogCardList
+          sourcesAlwaysOpen
           resetToken={step}
           selectedId={speciesEntry?.id ?? null}
           cardTestIdPrefix="p24-m03-card"
-          searchPlaceholder="Поиск вида…"
-          items={byNameRu(creatableSpecies(catalogData.species)).map<CatalogCardItem>((e) => {
+          searchPlaceholder={isV2Enabled() ? 'Поиск по имени…' : 'Поиск вида…'}
+          items={catalogCards(creatableSpecies(catalogData.species)).map<CatalogCardItem>((e) => {
             const sizes = speciesSizeOptions(e).map(sizeLabelRu).join(' / ')
             const extra = speciesNeedsLineage(e)
               ? 'родословная'
@@ -1164,6 +1219,7 @@ export function CreateCharacter2024Page({
             return {
               id: e.id,
               title: e.name_ru,
+              subtitle: e.name_en ?? undefined,
               source: catalogSourceLabelRu(e.source),
               meta: [sizes, extra].filter(Boolean).join(' · '),
             }
@@ -1187,7 +1243,15 @@ export function CreateCharacter2024Page({
       ),
     })
     cards = built.cards
-    detail = built.detail
+    detail = isV2Enabled() ? (
+      <Stack gap={12}>
+        {identityFields}
+        {built.detail}
+        {!speciesEntry ? issueNode : null}
+      </Stack>
+    ) : (
+      built.detail
+    )
     setupDialog = built.setupDialog
   }
 
@@ -1211,11 +1275,12 @@ export function CreateCharacter2024Page({
       ) : null,
       list: (
         <CatalogCardList
+          sourcesAlwaysOpen
           resetToken={step}
           selectedId={featEntry?.id ?? null}
           cardTestIdPrefix="p24-m03-card"
           searchPlaceholder="Поиск черты…"
-          items={byNameRu(options).map<CatalogCardItem>((e) => ({
+          items={catalogCards(options).map<CatalogCardItem>((e) => ({
             id: e.id,
             title: e.name_ru,
             source: catalogSourceLabelRu(e.source),
@@ -1253,11 +1318,12 @@ export function CreateCharacter2024Page({
       ) : null,
       list: (
         <CatalogCardList
+          sourcesAlwaysOpen
           resetToken={step}
           selectedId={backgroundEntry?.id ?? null}
           cardTestIdPrefix="p24-m03-card"
           searchPlaceholder="Поиск предыстории…"
-          items={byNameRu(catalogData.backgrounds).map<CatalogCardItem>((e) => {
+          items={catalogCards(catalogData.backgrounds).map<CatalogCardItem>((e) => {
             const featName = originFeatNameOf(e)
             const trio = backgroundAsiTrio(e)
             return {
@@ -1313,11 +1379,13 @@ export function CreateCharacter2024Page({
       ) : null,
       list: (
         <CatalogCardList
+          sourcesAlwaysOpen
+          showCardSource={!isV2Enabled()}
           resetToken={step}
           selectedId={classEntry?.id ?? null}
           cardTestIdPrefix="p24-m03-card"
-          searchPlaceholder="Поиск класса…"
-          items={byNameRu(catalogData.classes).map<CatalogCardItem>((e) => {
+          searchPlaceholder={isV2Enabled() ? 'Поиск по имени…' : 'Поиск класса…'}
+          items={catalogCards(catalogData.classes).map<CatalogCardItem>((e) => {
             const data = entryData(e)
             const primary = Array.isArray(data.primary_abilities)
               ? (data.primary_abilities as string[])
@@ -1325,11 +1393,15 @@ export function CreateCharacter2024Page({
                   .filter(Boolean)
                   .join(' / ')
               : ''
+            const v2 = isV2Enabled()
             return {
               id: e.id,
               title: e.name_ru,
+              subtitle: hitDieLabel(data.hit_die)
+                ? `кость ${hitDieLabel(data.hit_die)}`
+                : (e.name_en ?? undefined),
               source: catalogSourceLabelRu(e.source),
-              meta: [hitDieLabel(data.hit_die), primary].filter(Boolean).join(' · '),
+              meta: v2 ? null : primary || null,
             }
           })}
           onSelect={(id) => {
@@ -1372,25 +1444,41 @@ export function CreateCharacter2024Page({
     setupDialog = built.setupDialog
   }
 
+  if (v2 && phone && setupOpen && step !== 'abilities' && step !== 'leveling') {
+    detailPrimary = true
+  }
+
   if (step === 'abilities') {
     detailPrimary = true
-    const trio = backgroundAsiTrio(backgroundEntry)
     cards = (
       <Stack gap={8}>
         <Text as="h3" className="create-pipeline__section-title">
-          Бонусы предыстории
+          {v2 ? 'Итог с бонусами предыстории' : 'Бонусы предыстории'}
         </Text>
         <Text tone="muted">
           Бонусы даёт предыстория «{backgroundEntry?.name_ru ?? '—'}», вид характеристики не
           меняет. Потолок после бонусов — 20.
         </Text>
-        <ul className="create-2024__list">
-          {trio.map((k) => (
-            <li key={k}>
-              {ABILITY_LABEL_RU[k]}: {bonuses[k] ? `+${bonuses[k]}` : 'без бонуса'}
-            </li>
-          ))}
-        </ul>
+        <div className="create-pipeline__ability-summary">
+          {ABILITY_ORDER.map((key) => {
+            const bonus = bonuses[key] || 0
+            const score = (state.baseAbilities[key] || 0) + bonus
+            return (
+              <div key={key} className="create-pipeline__ability-summary-row">
+                <Text>{ABILITY_LABEL_RU[key]}</Text>
+                <Text>
+                  {score}
+                  {bonus ? (
+                    <span className="create-pipeline__ability-summary-bonus">
+                      {' '}
+                      (+{bonus} предыстория)
+                    </span>
+                  ) : null}
+                </Text>
+              </div>
+            )
+          })}
+        </div>
       </Stack>
     )
     detail = (
@@ -2032,13 +2120,15 @@ export function CreateCharacter2024Page({
         onClick={() => next && goToStep(next)}
         data-testid="p24-m03-next"
       >
-        Далее
+        {isV2Enabled() && next
+          ? `Далее · ${CREATE_2024_STEP_LABELS[next]}`
+          : 'Далее'}
       </Button>
     )
   }
 
   return (
-    <main className="page page--app page--create-pipeline" data-testid={rootTestId}>
+    <main className="page page--app page--create-pipeline page--create-2024" data-testid={rootTestId}>
       {create2024Topbar}
       {error ? (
         <Text tone="danger" data-testid="p24-m03-error">
@@ -2051,6 +2141,11 @@ export function CreateCharacter2024Page({
         stepLabels={CREATE_2024_STEP_LABELS}
         title="Создание персонажа"
         subtitle="Вид → черта* → предыстория → класс → характеристики → прокачка"
+        stepHint={
+          isV2Enabled() ? (
+            <StepHint step={step} hints={CREATE_2024_STEP_HINTS} />
+          ) : null
+        }
         cards={cards}
         detail={detail}
         footer={footer}

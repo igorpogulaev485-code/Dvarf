@@ -26,7 +26,7 @@ import { SubclassSetupDialog } from '../features/characters/SubclassSetupDialog'
 import { SubclassChangeConfirmDialog } from '../features/characters/SubclassChangeConfirmDialog'
 import { GrimoireDialog } from '../features/characters/GrimoireDialog'
 import { PrepareSpellsDialog } from '../features/characters/PrepareSpellsDialog'
-import { ABILITY_LABELS, SKILL_DEFS } from '../features/characters/sheetTypes'
+import { ABILITY_LABELS, ABILITY_NAMES, SKILL_DEFS } from '../features/characters/sheetTypes'
 import {
   emptySubclassPicks,
   resolveSubclassDefFromCatalog,
@@ -40,6 +40,9 @@ import {
 } from '../features/createPipeline/catalogCardMeta'
 import { CatalogDetailPanel } from '../features/createPipeline/CatalogDetailPanel'
 import { CreatePipelineShell } from '../features/createPipeline/CreatePipelineShell'
+import { CREATE_V2_EDITION_LOCK, createV2EditionLabel } from '../features/createPipeline/createV2Copy'
+import { isV2Enabled } from '../features/v2shell/v2Flag'
+import { createPipelinePhoneQuery } from '../features/createPipeline2024/useIsPhone'
 import { EDITION_HINT, StepHint, useOnboardingState } from '../features/onboarding'
 import { getMe } from '../shared/api/auth'
 import { hydratePipelineFromSheet } from '../features/createPipeline/createPipelineSheet'
@@ -160,7 +163,7 @@ import {
   raceSubraceRequired,
   resolveRaceGrantDef,
 } from '../shared/dnd/raceGrants'
-import { catalogSourceLabelRu } from '../shared/dnd/catalogSourceLabelRu'
+import { catalogSourceChipLabel, catalogSourceLabelRu } from '../shared/dnd/catalogSourceLabelRu'
 import {
   raceRequiresFeatPick,
   readFeatGrantLedger,
@@ -652,10 +655,14 @@ function CreateCharacterPage2014() {
       .then((race) => {
         if (!active) return
         setAllRaces(
-          sortByRu(
-            race.filter((row) => isRaceComboboxRoot(row) && row.is_active),
-            (row) => row.name_ru,
-          ),
+          isV2Enabled()
+            ? race
+                .filter((row) => isRaceComboboxRoot(row) && row.is_active)
+                .sort((a, b) => a.sort_order - b.sort_order || a.name_ru.localeCompare(b.name_ru, 'ru'))
+            : sortByRu(
+                race.filter((row) => isRaceComboboxRoot(row) && row.is_active),
+                (row) => row.name_ru,
+              ),
         )
       })
       .catch((err: unknown) => {
@@ -670,7 +677,11 @@ function CreateCharacterPage2014() {
     ])
       .then(([bg, cls, featRows]) => {
         if (!active) return
-        setAllBackgrounds(sortByRu(bg, (row) => row.name_ru))
+        setAllBackgrounds(
+          isV2Enabled()
+            ? [...bg].sort((a, b) => a.sort_order - b.sort_order || a.name_ru.localeCompare(b.name_ru, 'ru'))
+            : sortByRu(bg, (row) => row.name_ru),
+        )
         setAllClasses(
           sortByRu(
             cls.filter((row) => !row.parent_id && row.is_active),
@@ -1216,7 +1227,7 @@ function CreateCharacterPage2014() {
       stepDirty: { ...nextState.stepDirty, class: true, leveling: true },
       ...(options?.advanceToStep ? { step: options.advanceToStep } : {}),
     })
-    setClassSetup(null)
+    if (!isV2Enabled()) setClassSetup(null)
     if (options?.toast) {
       setToast(
         gear.ensuredSpellbook
@@ -1870,7 +1881,8 @@ function CreateCharacterPage2014() {
   ])
   /** Phone create hides detail (Сводка only) — open setup from card/footer. */
   const createPhoneLayout =
-    typeof window !== 'undefined' && window.matchMedia('(max-width: 860px)').matches
+    typeof window !== 'undefined' && window.matchMedia(createPipelinePhoneQuery()).matches
+  const createV2Inline = isV2Enabled()
 
   async function openRaceSetupFor(entry: CatalogEntry) {
     setSelectedRace(entry)
@@ -1900,6 +1912,59 @@ function CreateCharacterPage2014() {
       subraces,
       required: raceSubraceRequired(entry.data) && subraces.length > 0,
     })
+  }
+
+  function applyRaceSetupConfirm(result: RaceSetupConfirm) {
+    setRacialBonuses(
+      mergeAbilityBonuses(
+        result.def.abilityBonuses,
+        result.def.abilityBonusChoices,
+        result.picks.abilityBonusKeys,
+        result.picks.abilityBonusModeId,
+      ),
+    )
+    const isSub = Boolean(result.entry.parent_id)
+    const rootEntry = raceSetup?.root ?? null
+    const nextRaceSetup = {
+      entry: catalogSnapshot(result.entry),
+      rootEntry: rootEntry ? catalogSnapshot(rootEntry) : null,
+      picks: result.picks,
+    }
+    const needsFeat =
+      raceRequiresFeatPick(result.def) ||
+      Boolean(result.def.featNoteRu?.trim())
+    patchState({
+      characterName: result.characterName,
+      gender: result.gender,
+      race: isSub
+        ? state.race ??
+          (rootEntry ? catalogRef(rootEntry) : catalogRef(result.entry))
+        : catalogRef(result.entry),
+      subrace: isSub ? catalogRef(result.entry) : null,
+      raceSetup: nextRaceSetup,
+      feat: null,
+      featSetup: null,
+      featAcknowledged: false,
+      sheetDraft: {
+        ...state.sheetDraft,
+        race_grant: {
+          raceCatalogId: result.entry.id,
+          raceSlug: result.entry.slug,
+          picks: result.picks,
+        },
+      },
+      stepDirty: { ...state.stepDirty, race: true, feat: false },
+      step: createV2Inline ? 'race' : needsFeat ? 'feat' : 'background',
+    })
+    if (!createV2Inline) setRaceSetup(null)
+    setSelectedFeat(null)
+    setFeatSetupOpen(false)
+    if (createV2Inline) return
+    if (needsFeat) {
+      setToast(`Раса «${result.entry.name_ru}». Далее — черта.`)
+    } else {
+      setToast(`Раса «${result.entry.name_ru}». Далее — предыстория.`)
+    }
   }
 
   function openBackgroundSetupFor(entry: CatalogEntry) {
@@ -1940,7 +2005,11 @@ function CreateCharacterPage2014() {
   ) {
     const slugs = grantedFeatSlugsFromCatalog(entry)
     if (!featsAllowed || slugs.length === 0) {
-      setState({ ...base, backgroundFeatSetup: null, step: 'class' })
+      setState({
+        ...base,
+        backgroundFeatSetup: null,
+        step: isV2Enabled() ? 'background' : 'class',
+      })
       setBackgroundFeatPrompt(null)
       setToast(`Предыстория «${entry.name_ru ?? base.background?.nameRu ?? ''}». Далее — класс.`)
       return
@@ -1968,7 +2037,11 @@ function CreateCharacterPage2014() {
         proficientSkills: blockedSkillKeys,
       })
       if (setup) {
-        setState({ ...base, backgroundFeatSetup: setup, step: 'class' })
+        setState({
+          ...base,
+          backgroundFeatSetup: setup,
+          step: isV2Enabled() ? 'background' : 'class',
+        })
         setBackgroundFeatPrompt(null)
         setToast(
           `Предыстория «${entry.name_ru ?? ''}»: черта «${only.name_ru}». Далее — класс.`,
@@ -2054,22 +2127,63 @@ function CreateCharacterPage2014() {
     cards = (
       <CatalogCardList
         resetToken={step}
+        sourcesAlwaysOpen={isV2Enabled() && Boolean(selectedRace)}
         items={races.map((entry) => ({
           id: entry.id,
           title: entry.name_ru,
           subtitle: entry.name_en ?? undefined,
           source: catalogSourceLabelRu(entry.source),
-          meta: raceCardMeta(entry),
+          meta:
+            isV2Enabled() && !selectedRace
+              ? null
+              : raceCardMeta(entry),
         }))}
         selectedId={selectedRace?.id ?? state.race?.id ?? null}
         onSelect={(id) => {
           const entry = races.find((row) => row.id === id) ?? null
           setSelectedRace(entry)
-          if (entry && createPhoneLayout) void openRaceSetupFor(entry)
+          if (entry && (createPhoneLayout || createV2Inline)) void openRaceSetupFor(entry)
         }}
       />
     )
-    detail = (
+    detail =
+      createV2Inline && raceSetup ? (
+        <Stack gap={12}>
+          <div className="create-pipeline__detail-head">
+          {createPhoneLayout ? (
+            <Button variant="ghost" onClick={() => setRaceSetup(null)}>
+              ← К списку рас
+            </Button>
+          ) : null}
+          <Text as="h2">{state.subrace?.nameRu ?? selectedRace?.name_ru ?? 'Раса'}</Text>
+          {selectedRace?.name_en ? <Text tone="muted">{selectedRace.name_en}</Text> : null}
+          {selectedRace?.source ? (
+            <Text tone="muted">Источник: {catalogSourceChipLabel(selectedRace.source)}</Text>
+          ) : null}
+          </div>
+          <RaceSetupDialog
+            inline
+            open
+            edition="2014"
+            root={raceSetup.root}
+            subraces={raceSetup.subraces}
+            subraceRequired={raceSetup.required}
+            abilities={state.baseAbilities as Record<AbilityKey, number>}
+            armor={EMPTY_ARMOR}
+            hasSpellcasting={hasCasterClass}
+            hasAnySpellcasting={hasAnySpellcasting}
+            backgroundSlug={state.backgroundSetup?.entry.slug ?? null}
+            allowedSources={lobbyStart?.allowed_sources ?? null}
+            allowUa={Boolean(lobbyCampaign?.edition_2014.ua_allowed)}
+            characterName={state.characterName}
+            deferFeatPick
+            gender={state.gender}
+            enableNameGeneration
+            onClose={() => setRaceSetup(null)}
+            onConfirm={applyRaceSetupConfirm}
+          />
+        </Stack>
+      ) : (
       <CatalogDetailPanel
         kind="race"
         entry={selectedRace}
@@ -2094,10 +2208,10 @@ function CreateCharacterPage2014() {
         </Button>
         {state.race ? <Text tone="muted">Выбрано: {state.race.nameRu}</Text> : null}
       </CatalogDetailPanel>
-    )
+      )
     footer = (
       <Button
-        disabled={!raceReady && !selectedRace}
+        disabled={isV2Enabled() ? !raceReady : !raceReady && !selectedRace}
         onClick={() => {
           if (raceReady) {
             advanceFrom('race')
@@ -2110,7 +2224,11 @@ function CreateCharacterPage2014() {
           ? raceNeedsFeatStep(state.raceSetup)
             ? 'Далее · Черта'
             : 'Далее · Предыстория'
-          : 'Настроить расу'}
+          : isV2Enabled() && selectedRace
+            ? raceNeedsFeatStep(state.raceSetup)
+              ? 'Далее · Черта'
+              : 'Далее · Предыстория'
+            : 'Настроить расу'}
       </Button>
     )
   }
@@ -2214,6 +2332,7 @@ function CreateCharacterPage2014() {
     cards = (
       <CatalogCardList
         resetToken={step}
+        sourcesAlwaysOpen={isV2Enabled()}
         items={[
           ...(showCustomBackground
             ? [
@@ -2221,7 +2340,7 @@ function CreateCharacterPage2014() {
                   id: CUSTOM_BACKGROUND_CARD_ID,
                   title: 'Своя предыстория',
                   subtitle: 'Custom background',
-                  source: 'phb',
+                  source: catalogSourceLabelRu('phb'),
                   meta: 'Название на листе',
                 },
               ]
@@ -2230,7 +2349,7 @@ function CreateCharacterPage2014() {
             id: entry.id,
             title: entry.name_ru,
             subtitle: entry.name_en ?? undefined,
-            source: entry.source,
+            source: catalogSourceLabelRu(entry.source),
             meta: backgroundCardMeta(entry),
           })),
         ]}
@@ -2249,7 +2368,7 @@ function CreateCharacterPage2014() {
           const entry = backgroundRoots.find((row) => row.id === id) ?? null
           setCustomBackgroundSelected(false)
           setSelectedBackground(entry)
-          if (entry && createPhoneLayout) openBackgroundSetupFor(entry)
+          if (entry && (createPhoneLayout || createV2Inline)) openBackgroundSetupFor(entry)
         }}
       />
     )
@@ -2263,6 +2382,79 @@ function CreateCharacterPage2014() {
         {state.background ? (
           <Text tone="muted">Выбрано: {state.background.nameRu}</Text>
         ) : null}
+      </Stack>
+    ) :       createV2Inline && bgSetup ? (
+      <Stack gap={12}>
+        <div className="create-pipeline__detail-head">
+        {createPhoneLayout ? (
+          <Button variant="ghost" onClick={() => setBgSetup(null)}>
+            ← К списку предысторий
+          </Button>
+        ) : null}
+        <Text as="h2">{selectedBackground?.name_ru ?? 'Предыстория'}</Text>
+        {selectedBackground?.name_en ? (
+          <Text tone="muted">{selectedBackground.name_en}</Text>
+        ) : null}
+        {selectedBackground?.source ? (
+          <Text tone="muted">Источник: {catalogSourceChipLabel(selectedBackground.source)}</Text>
+        ) : null}
+        </div>
+        <BackgroundSetupDialog
+            inline
+            open
+            root={bgSetup.root}
+            variants={bgSetup.variants}
+            blockedLanguageNames={blockedLanguageNames}
+            onClose={() => setBgSetup(null)}
+            onConfirm={(result: BackgroundSetupConfirm) => {
+              const nextState: CreatePipelineState = {
+                ...state,
+                background: catalogRef(result.entry),
+                backgroundSetup: {
+                  entry: catalogSnapshot(result.entry),
+                  picks: result.picks,
+                },
+                backgroundFeatSetup: null,
+              }
+              const classCatalogByEntryId = Object.fromEntries(
+                nextState.classes.map((row) => {
+                  const catalog =
+                    classes.find((item) => item.id === row.catalog_id) ||
+                    classes.find(
+                      (item) =>
+                        item.name_ru.trim().toLowerCase() ===
+                        row.name.trim().toLowerCase(),
+                    ) ||
+                    null
+                  return [row.id, catalog]
+                }),
+              )
+              const gear = materializeCreatePipelineGear({
+                state: nextState,
+                backgroundEntry: result.entry,
+                classCatalogByEntryId,
+                spells,
+                ensureWizardBook: true,
+              })
+              setSpells(gear.spells)
+              const committed: CreatePipelineState = {
+                ...nextState,
+                sheetDraft: {
+                  ...nextState.sheetDraft,
+                  ...gear.sheetDraftPatch,
+                  background_grant: {
+                    backgroundCatalogId: result.entry.id,
+                    backgroundSlug: result.entry.slug,
+                    picks: result.picks,
+                  },
+                },
+                stepDirty: { ...nextState.stepDirty, background: true },
+              }
+              if (!isV2Enabled()) setBgSetup(null)
+              setCustomBackgroundSelected(false)
+              void beginCreateBackgroundFeat(result.entry, committed)
+            }}
+          />
       </Stack>
     ) : (
       <CatalogDetailPanel
@@ -2289,7 +2481,11 @@ function CreateCharacterPage2014() {
     )
     footer = (
       <Button
-        disabled={!state.background && !selectedBackground && !customBackgroundSelected}
+        disabled={
+          isV2Enabled()
+            ? !state.background
+            : !state.background && !selectedBackground && !customBackgroundSelected
+        }
         onClick={() => {
           if (state.background) {
             const needsFeat =
@@ -2311,7 +2507,7 @@ function CreateCharacterPage2014() {
           if (selectedBackground) openBackgroundSetupFor(selectedBackground)
         }}
       >
-        {state.background
+        {state.background || (isV2Enabled() && (selectedBackground || customBackgroundSelected))
           ? 'Далее · Класс'
           : customBackgroundSelected
             ? 'Настроить свою предысторию'
@@ -2324,21 +2520,58 @@ function CreateCharacterPage2014() {
     cards = (
       <CatalogCardList
         resetToken={step}
+        sourcesAlwaysOpen={isV2Enabled()}
         items={classes.map((entry) => ({
           id: entry.id,
           title: entry.name_ru,
           subtitle: entry.name_en ?? undefined,
-          source: entry.source,
+          source: catalogSourceLabelRu(entry.source),
         }))}
         selectedId={selectedClass?.id ?? state.classRef?.id ?? null}
         onSelect={(id) => {
           const entry = classes.find((row) => row.id === id) ?? null
           setSelectedClass(entry)
-          if (entry && createPhoneLayout) openClassSetupFor(entry)
+          if (entry && (createPhoneLayout || createV2Inline)) openClassSetupFor(entry)
         }}
       />
     )
-    detail = (
+    detail =
+      createV2Inline && classSetup ? (
+        <Stack gap={12}>
+          <div className="create-pipeline__detail-head">
+          {createPhoneLayout ? (
+            <Button variant="ghost" onClick={() => setClassSetup(null)}>
+              ← К списку классов
+            </Button>
+          ) : null}
+          <Text as="h2">{selectedClass?.name_ru ?? 'Класс'}</Text>
+          {selectedClass?.name_en ? (
+            <Text tone="muted">{selectedClass.name_en}</Text>
+          ) : null}
+          {selectedClass?.source ? (
+            <Text tone="muted">Источник: {catalogSourceChipLabel(selectedClass.source)}</Text>
+          ) : null}
+          </div>
+          <ClassSetupDialog
+            inline
+            open
+            def={classSetup.def}
+            mode={classSetup.mode}
+            blockedSkillKeys={blockedSkillKeys}
+            blockedToolNames={blockedToolNames}
+            edition="2014"
+            forcedStartingKit={classSetup.mode === 'start' ? forcedKit : null}
+            onClose={() => setClassSetup(null)}
+            onConfirm={(picks: ClassGrantPicks) => {
+              const entryId = classSetup.classEntryId ?? state.classEntryId
+              commitClassGrantPicks(entryId, picks, {
+                openWizardAfter: classSetup.openWizardAfter,
+                toast: 'Класс настроен. Далее — характеристики.',
+              })
+            }}
+          />
+        </Stack>
+      ) : (
       <CatalogDetailPanel
         kind="class"
         entry={selectedClass}
@@ -2367,7 +2600,7 @@ function CreateCharacterPage2014() {
     )
     footer = (
       <Button
-        disabled={!classReady && !selectedClass}
+        disabled={isV2Enabled() ? !classReady : !classReady && !selectedClass}
         onClick={() => {
           if (classReady) {
             advanceFrom('class')
@@ -2376,7 +2609,9 @@ function CreateCharacterPage2014() {
           if (selectedClass) openClassSetupFor(selectedClass)
         }}
       >
-        {classReady ? 'Далее · Характеристики' : 'Настроить класс'}
+        {classReady || (isV2Enabled() && selectedClass)
+          ? 'Далее · Характеристики'
+          : 'Настроить класс'}
       </Button>
     )
   }
@@ -2385,11 +2620,28 @@ function CreateCharacterPage2014() {
     cards = (
       <Stack gap={8}>
         <Text tone="muted">Итог с расовыми бонусами</Text>
-        {Object.entries(finalAbilities).map(([key, score]) => (
-          <Text key={key}>
-            {key.toUpperCase()}: {score}
-          </Text>
-        ))}
+        <div className="create-pipeline__ability-summary">
+          {Object.entries(finalAbilities).map(([key, score]) => {
+            const bonus = racialBonuses[key as keyof typeof racialBonuses] ?? 0
+            const mod = Math.floor((Number(score) - 10) / 2)
+            const modLabel = `${mod >= 0 ? '+' : ''}${mod}`
+            return (
+              <div key={key} className="create-pipeline__ability-summary-row">
+                <Text>{ABILITY_NAMES[key as keyof typeof ABILITY_NAMES] ?? key}</Text>
+                <Text>
+                  {score} ({modLabel})
+                  {bonus ? (
+                    <span className="create-pipeline__ability-summary-bonus">
+                      {' '}
+                      ({bonus > 0 ? '+' : ''}
+                      {bonus} раса)
+                    </span>
+                  ) : null}
+                </Text>
+              </div>
+            )
+          })}
+        </div>
       </Stack>
     )
     detail = (
@@ -2604,11 +2856,15 @@ function CreateCharacterPage2014() {
           ← К списку
         </Link>
         <Text tone="muted">
-          {lobbyStart
-            ? 'Создание для лобби · D&D 2014'
-            : 'Создание · D&D 2014'}
+          {isV2Enabled()
+            ? createV2EditionLabel('2014', Boolean(lobbyStart))
+            : lobbyStart
+              ? 'Создание для лобби · D&D 2014'
+              : 'Создание · D&D 2014'}
         </Text>
-        <p className="onboarding-edition-hint">{EDITION_HINT}</p>
+        <p className="onboarding-edition-hint">
+          {isV2Enabled() ? CREATE_V2_EDITION_LOCK : EDITION_HINT}
+        </p>
       </div>
       {lobbyStartSummary.length ? (
         <ul className="campaign-rules-summary">
@@ -2624,12 +2880,20 @@ function CreateCharacterPage2014() {
         title="Создание персонажа"
         subtitle="Раса → черта* → предыстория → класс → характеристики → прокачка"
         stepHint={
-          <StepHint step={step} visible={onboarding.showCreateHints} />
+          <StepHint step={step} visible={isV2Enabled() || onboarding.showCreateHints} />
         }
         cards={cards}
         detail={detail}
         footer={footer}
-        detailPrimary={step === 'abilities' || step === 'leveling'}
+        detailPrimary={
+          step === 'abilities' ||
+          step === 'leveling' ||
+          (createPhoneLayout &&
+            isV2Enabled() &&
+            ((step === 'race' && Boolean(raceSetup)) ||
+              (step === 'background' && Boolean(bgSetup)) ||
+              (step === 'class' && Boolean(classSetup))))
+        }
         onStepClick={(id) => goToStep(id as CreatePipelineStepId)}
         onBack={
           backTarget
@@ -2639,7 +2903,7 @@ function CreateCharacterPage2014() {
       />
 
       <BackgroundSetupDialog
-        open={Boolean(bgSetup)}
+        open={Boolean(bgSetup) && !createV2Inline}
         root={bgSetup?.root ?? null}
         variants={bgSetup?.variants ?? []}
         blockedLanguageNames={blockedLanguageNames}
@@ -2704,7 +2968,7 @@ function CreateCharacterPage2014() {
       />
 
       <RaceSetupDialog
-        open={Boolean(raceSetup)}
+        open={Boolean(raceSetup) && !createV2Inline}
         edition="2014"
         root={raceSetup?.root ?? null}
         subraces={raceSetup?.subraces ?? []}
@@ -2721,59 +2985,7 @@ function CreateCharacterPage2014() {
         gender={state.gender}
         enableNameGeneration
         onClose={() => setRaceSetup(null)}
-        onConfirm={(result: RaceSetupConfirm) => {
-          setRacialBonuses(
-            mergeAbilityBonuses(
-              result.def.abilityBonuses,
-              result.def.abilityBonusChoices,
-              result.picks.abilityBonusKeys,
-              result.picks.abilityBonusModeId,
-            ),
-          )
-          const isSub = Boolean(result.entry.parent_id)
-          const rootEntry = raceSetup?.root ?? null
-          const nextRaceSetup = {
-            entry: catalogSnapshot(result.entry),
-            rootEntry: rootEntry ? catalogSnapshot(rootEntry) : null,
-            picks: result.picks,
-          }
-          const needsFeat =
-            raceRequiresFeatPick(result.def) ||
-            Boolean(result.def.featNoteRu?.trim())
-          patchState({
-            characterName: result.characterName,
-            gender: result.gender,
-            race: isSub
-              ? state.race ??
-                (rootEntry ? catalogRef(rootEntry) : catalogRef(result.entry))
-              : catalogRef(result.entry),
-            subrace: isSub ? catalogRef(result.entry) : null,
-            raceSetup: nextRaceSetup,
-            // Race popup no longer picks the feat — clear stale picks on race change.
-            feat: null,
-            featSetup: null,
-            featAcknowledged: false,
-            sheetDraft: {
-              ...state.sheetDraft,
-              race_grant: {
-                raceCatalogId: result.entry.id,
-                raceSlug: result.entry.slug,
-                picks: result.picks,
-              },
-            },
-            stepDirty: { ...state.stepDirty, race: true, feat: false },
-            // Auto-advance past feat when race does not grant one.
-            step: needsFeat ? 'feat' : 'background',
-          })
-          setRaceSetup(null)
-          setSelectedFeat(null)
-          setFeatSetupOpen(false)
-          if (needsFeat) {
-            setToast(`Раса «${result.entry.name_ru}». Далее — черта.`)
-          } else {
-            setToast(`Раса «${result.entry.name_ru}». Далее — предыстория.`)
-          }
-        }}
+        onConfirm={applyRaceSetupConfirm}
       />
 
       <FeatSetupDialog
@@ -2915,7 +3127,7 @@ function CreateCharacterPage2014() {
       />
 
       <ClassSetupDialog
-        open={Boolean(classSetup)}
+        open={Boolean(classSetup) && !createV2Inline}
         def={classSetup?.def ?? null}
         mode={classSetup?.mode ?? 'start'}
         blockedSkillKeys={blockedSkillKeys}
@@ -2929,7 +3141,10 @@ function CreateCharacterPage2014() {
           const mode = classSetup?.mode ?? 'start'
           commitClassGrantPicks(entryId, picks, {
             openWizardAfter,
-            advanceToStep: mode === 'start' && !openWizardAfter ? 'abilities' : undefined,
+            advanceToStep:
+              !isV2Enabled() && mode === 'start' && !openWizardAfter
+                ? 'abilities'
+                : undefined,
             toast:
               mode === 'start'
                 ? 'Класс настроен. Далее — характеристики.'
