@@ -19,7 +19,8 @@ export const ARCANE_TRICKSTER_LOCKED_CANTRIP = 'mage-hand'
 
 /**
  * Same shell order as the 2014 pipeline: вид → черта* → предыстория → класс →
- * характеристики → прокачка. «Черта» only shows when the species grants an origin feat.
+ * характеристики → прокачка. «Черта» stays in the chain until a species without
+ * an origin feat is chosen.
  */
 export const CREATE_2024_STEPS = [
   'species',
@@ -326,11 +327,11 @@ export function speciesGrantsOriginFeat(species: CatalogEntry | null | undefined
   return species.slug === 'human' || Boolean(entryData(species).origin_feat_choice)
 }
 
-/** Steps for next/back: the feat step is skipped unless the species grants an origin feat. */
+/** Steps for next/back: hide «Черта» only after a species without an origin feat. */
 export function visibleCreate2024Steps(
   species: CatalogEntry | null | undefined,
 ): Create2024StepId[] {
-  const needsFeat = speciesGrantsOriginFeat(species)
+  const needsFeat = !species || speciesGrantsOriginFeat(species)
   return CREATE_2024_STEPS.filter((id) => id !== 'feat' || needsFeat)
 }
 

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { compareRu } from '../../shared/localeSortRu'
 import { Chip, EmptyState, Field, Input } from '../../ui'
 import { catalogSourceChipLabel } from '../../shared/dnd/catalogSourceLabelRu'
 import { isV2Enabled } from '../v2shell/v2Flag'
+import { useFitWholeListItems } from './useFitWholeListItems'
 
 export type CatalogCardItem = {
   id: string
@@ -63,6 +64,7 @@ export function CatalogCardList({
   const [sourcesOpen, setSourcesOpen] = useState(false)
   const v2 = typeof document !== 'undefined' && isV2Enabled()
   const chipsAlwaysOpen = Boolean(sourcesAlwaysOpen)
+  const listRef = useRef<HTMLUListElement>(null)
 
   useEffect(() => {
     if (resetToken === undefined) return
@@ -73,13 +75,24 @@ export function CatalogCardList({
 
   useEffect(() => {
     if (!v2 || !selectedId) return
-    for (const selector of [
-      '.create-pipeline__detail',
-      '.create-pipeline__body',
-      '.create-pipeline__card-list',
-    ]) {
-      const el = document.querySelector(selector)
-      if (el instanceof HTMLElement) el.scrollTop = 0
+    const resetCatalogChrome = () => {
+      for (const selector of [
+        '.create-pipeline__detail',
+        '.create-pipeline__body',
+        '.create-pipeline__cards',
+        '.create-pipeline__catalog-list',
+        '.create-pipeline__card-list',
+      ]) {
+        const el = document.querySelector(selector)
+        if (el instanceof HTMLElement) el.scrollTop = 0
+      }
+    }
+    resetCatalogChrome()
+    const frame = requestAnimationFrame(resetCatalogChrome)
+    const timer = window.setTimeout(resetCatalogChrome, 60)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
     }
   }, [selectedId, v2])
 
@@ -104,6 +117,12 @@ export function CatalogCardList({
       return normalize(hay).includes(q)
     }).sort((a, b) => (v2 ? 0 : compareRu(a.title, b.title)))
   }, [items, query, sources])
+
+  useFitWholeListItems(
+    listRef,
+    v2,
+    `${resetToken ?? ''}:${filtered.length}:${query}:${sources.join(',')}:${sourcesOpen ? 1 : 0}`,
+  )
 
   function toggleSource(source: string) {
     setSources((prev) =>
@@ -206,7 +225,7 @@ export function CatalogCardList({
       {!filtered.length ? (
         <EmptyState title="Пока пусто" description={emptyText} />
       ) : (
-        <ul className="create-pipeline__card-list">
+        <ul ref={listRef} className="create-pipeline__card-list">
           {filtered.map((item) => {
             const selected = item.id === selectedId || Boolean(selectedIds?.includes(item.id))
             return (

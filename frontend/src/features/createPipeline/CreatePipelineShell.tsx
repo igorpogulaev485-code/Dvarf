@@ -16,6 +16,7 @@ import {
   CREATE_PIPELINE_STEPS,
   type CreatePipelineStepId,
 } from './createPipelineTypes'
+import { useFitWholeDetailViewport } from './useFitWholeListItems'
 
 type CreatePipelineShellProps = {
   step: string
@@ -83,6 +84,7 @@ export function CreatePipelineShell({
 }: CreatePipelineShellProps) {
   const [summaryOpen, setSummaryOpen] = useState(false)
   const stepsRef = useRef<HTMLElement | null>(null)
+  const detailRef = useRef<HTMLElement | null>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
   const currentIndex = steps.indexOf(step)
@@ -151,6 +153,7 @@ export function CreatePipelineShell({
   const summaryTitle = detailPrimary ? 'Сводка' : 'Сводка выбора'
   const closeSummary = () => setSummaryOpen(false)
   const v2 = typeof document !== 'undefined' && isV2Enabled()
+  useFitWholeDetailViewport(detailRef, v2, step)
 
   return (
     <div
@@ -292,7 +295,7 @@ export function CreatePipelineShell({
 
       <div className="create-pipeline__body">
         <aside className="create-pipeline__cards">{cards}</aside>
-        <section className="create-pipeline__detail">{detail}</section>
+        <section ref={detailRef} className="create-pipeline__detail">{detail}</section>
       </div>
 
       <footer className="create-pipeline__footer">

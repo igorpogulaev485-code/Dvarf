@@ -97,7 +97,7 @@ assert.deepEqual(
   ['species', 'feat', 'background', 'class', 'abilities', 'leveling'],
   'human shows the feat step',
 )
-assert.deepEqual(visibleCreate2024Steps(null), ['species', 'background', 'class', 'abilities', 'leveling'])
+assert.deepEqual(visibleCreate2024Steps(null), ['species', 'feat', 'background', 'class', 'abilities', 'leveling'])
 assert.equal(speciesNeedsFeatStep({ speciesSlug: 'human' }, fixtures), true)
 assert.equal(speciesNeedsFeatStep({ speciesSlug: 'dwarf' }, fixtures), false)
 assert.equal(speciesNeedsFeatStep({ speciesSlug: null }, fixtures), false)

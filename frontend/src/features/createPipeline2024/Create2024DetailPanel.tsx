@@ -352,7 +352,9 @@ function BackgroundDetail({
           </ul>
         </DetailSection>
       ) : null}
-      <Text tone="muted">Предыстория не даёт языков — их вы выберете на отдельном шаге.</Text>
+      <Text tone="muted" className="create-2024__bg-languages">
+        Предыстория не даёт языков — их вы выберете на отдельном шаге.
+      </Text>
     </Stack>
   )
 }

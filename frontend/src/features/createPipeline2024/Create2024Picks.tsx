@@ -336,6 +336,7 @@ export function ClassPicks({
       {state.classSlug === 'fighter' ? (
         <PickChipGroup
           label="Боевой стиль"
+          className="create-2024__fighting-style"
           options={styleFeats.map((f) => ({ id: f.slug, label: f.name_ru }))}
           selected={state.fightingStyleSlug ? [state.fightingStyleSlug] : []}
           max={1}

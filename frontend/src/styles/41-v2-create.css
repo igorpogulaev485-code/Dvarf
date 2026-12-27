@@ -462,7 +462,7 @@ html[data-v2] .play-select {
   html[data-v2] .v2-shell--create .create-pipeline__detail {
     overflow-x: hidden;
     overflow-y: auto;
-    padding-bottom: 12px;
+    padding-bottom: 0;
     scroll-padding-bottom: 12px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__detail .ui-toggle-chip,
@@ -485,9 +485,31 @@ html[data-v2] .play-select {
     padding: 6px 10px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__cards {
-    padding: 6px 10px 8px;
-    padding-bottom: 8px;
+    padding: 6px 10px 0;
+    padding-bottom: 0;
     scroll-padding-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__catalog-list,
+  html[data-v2] .v2-shell--create .create-pipeline__cards > [data-testid^='p24-m03-step'],
+  html[data-v2] .v2-shell--create .create-pipeline__cards > [data-testid^='p24-m03-step'] > .ui-stack {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    height: 100%;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__card-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    scroll-snap-type: y proximity;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__card-list > li {
+    scroll-snap-align: start;
   }
   html[data-v2] .v2-shell--create .create-pipeline__filters {
     gap: 4px;
@@ -508,7 +530,7 @@ html[data-v2] .play-select {
   }
   html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card {
     min-height: 0;
-    padding: 2px 8px;
+    padding: 1px 8px;
   }
   html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .ui-input {
     min-height: 32px;
@@ -520,11 +542,11 @@ html[data-v2] .play-select {
   }
   html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-title {
     font-size: 13px;
-    line-height: 1.15;
+    line-height: 1.1;
   }
   html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-sub,
   html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-source {
-    line-height: 1.15;
+    line-height: 1.05;
   }
   html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card {
     padding: 2px 8px;
@@ -537,22 +559,38 @@ html[data-v2] .play-select {
     font-size: 11.5px;
   }
   html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__cards .create-pipeline__card {
-    padding: 1px 8px;
+    padding: 0 8px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has([data-testid='p24-m03-step-species']) .create-pipeline__card {
+    padding: 0 8px;
+    line-height: 1.05;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has([data-testid='p24-m03-step-species']) .create-pipeline__card-sub,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has([data-testid='p24-m03-step-species']) .create-pipeline__card-source,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has([data-testid='p24-m03-step-species']) .create-pipeline__card-meta {
+    line-height: 1.02;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-2024__bg-languages {
+    line-height: 1.15;
+    margin: 0;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has([data-testid='p24-m03-step-background']) .create-pipeline__detail .ui-stack {
+    gap: 1px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has([data-testid='p24-m03-step-background']) .create-pipeline__detail {
+    padding-top: 0;
+  }
+  html[data-v2] .v2-shell--create .page--create-pipeline:not(.page--create-2024) .create-pipeline__card-list {
+    gap: 2px;
+    margin-bottom: 3px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card-list {
     gap: 3px;
     padding-bottom: 10px;
     scroll-padding-bottom: 10px;
   }
-  html[data-v2] .v2-shell--create .create-pipeline__array-chips .ui-chip {
-    min-height: 22px;
-    padding: 0 6px;
-  }
-  html[data-v2] .v2-shell--create .create-pipeline__array-chips {
-    gap: 2px;
-  }
   html[data-v2] .v2-shell--create .create-pipeline__ability-grid {
-    gap: 0;
+    gap: 4px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__method-card {
     padding: 3px 8px;
@@ -564,10 +602,17 @@ html[data-v2] .play-select {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   html[data-v2] .v2-shell--create .create-pipeline__ability-row {
-    grid-template-columns: minmax(108px, 124px) minmax(120px, auto) minmax(0, 1fr);
-    gap: 2px 8px;
+    grid-template-columns: minmax(96px, 118px) minmax(204px, 1fr) auto;
+    gap: 2px 10px;
     align-items: center;
     min-height: 36px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-row:has(.create-pipeline__array-chips) {
+    grid-template-columns: minmax(132px, max-content) minmax(0, 1fr) max-content;
+    gap: 4px 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-label {
+    white-space: nowrap;
   }
   html[data-v2] .v2-shell--create .create-pipeline__ability-bonus {
     display: block;
@@ -577,15 +622,16 @@ html[data-v2] .play-select {
   }
   html[data-v2] .v2-shell--create .create-pipeline__array-chips {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: repeat(6, minmax(28px, 1fr));
+    gap: 6px;
     min-width: 0;
     width: 100%;
     justify-content: stretch;
   }
   html[data-v2] .v2-shell--create .create-pipeline__array-chips .ui-chip {
     justify-content: center;
-    min-width: 0;
+    min-width: 28px;
+    min-height: 28px;
     width: 100%;
     padding: 0;
   }
@@ -1339,6 +1385,9 @@ html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling']:has([data-
   html[data-v2]:has(.v2-shell--create) .ui-dialog--xl {
     max-height: min(876px, calc(100dvh - 16px));
   }
+}
+
+@media (min-width: 1024px) {
   html[data-v2]:has(.v2-shell--create) .ui-dialog__header {
     padding-top: 10px;
     padding-bottom: 8px;
@@ -1373,8 +1422,8 @@ html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling']:has([data-
   html[data-v2]:has(.v2-shell--create) .ui-dialog__body .prepare-row--spell {
     flex-wrap: nowrap;
     align-items: flex-start;
-    padding: 4px 8px;
-    gap: 4px 8px;
+    padding: 2px 8px;
+    gap: 2px 8px;
   }
   html[data-v2]:has(.v2-shell--create) .ui-dialog__body .prepare-row__main .ui-text--muted {
     display: -webkit-box;
