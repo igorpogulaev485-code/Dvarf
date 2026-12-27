@@ -462,11 +462,100 @@ html[data-v2] .play-select {
   html[data-v2] .v2-shell--create .create-pipeline__detail {
     overflow-x: hidden;
     overflow-y: auto;
-    padding-bottom: 16px;
-    scroll-padding-bottom: 16px;
+    padding-bottom: 12px;
+    scroll-padding-bottom: 12px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-toggle-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-chip {
+    min-height: 26px;
+    padding: 2px 7px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__abilities-lead {
+    margin: 0;
+    line-height: 1.3;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-stack,
+  html[data-v2] .v2-shell--create .create-pipeline__ability-grid {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__method-cards {
+    gap: 6px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__card {
+    padding: 6px 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards {
+    padding: 6px 10px 8px;
+    padding-bottom: 8px;
+    scroll-padding-bottom: 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__filters {
+    gap: 4px;
+    padding-bottom: 4px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__species-traits {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-2024__identity {
+    padding-bottom: 4px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__detail .ui-stack,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-2024__setup {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card {
+    min-height: 0;
+    padding: 2px 8px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .ui-input {
+    min-height: 32px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list {
+    gap: 3px;
+    padding-bottom: 10px;
+    scroll-padding-bottom: 10px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-title {
+    font-size: 13px;
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-sub,
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-source {
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card {
+    padding: 2px 8px;
+    gap: 0;
+    min-height: 0;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card-sub,
+  html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card-source {
+    line-height: 1.02;
+    font-size: 11.5px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__cards .create-pipeline__card {
+    padding: 1px 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card-list {
+    gap: 3px;
+    padding-bottom: 10px;
+    scroll-padding-bottom: 10px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__array-chips .ui-chip {
-    min-height: 28px;
+    min-height: 22px;
+    padding: 0 6px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__array-chips {
+    gap: 2px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-grid {
+    gap: 0;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__method-card {
+    padding: 3px 8px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__ability-row {
     min-height: 0;
@@ -481,10 +570,17 @@ html[data-v2] .play-select {
   }
   html[data-v2] .v2-shell--create .create-pipeline__array-chips {
     display: grid;
-    grid-template-columns: repeat(2, max-content);
-    gap: 6px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
     min-width: 0;
-    justify-content: start;
+    width: 100%;
+    justify-content: stretch;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__array-chips .ui-chip {
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+    padding: 0;
   }
   html[data-v2] .v2-shell--create .create-pipeline__ability-final {
     white-space: nowrap;
@@ -506,7 +602,7 @@ html[data-v2] .play-select {
 /* 768 tablet: stack catalog + detail, TabBar, wrap pills, footer flush to TabBar */
 @media (min-width: 768px) and (max-width: 1023px) {
   html[data-v2] .v2-shell--create.v2-shell--mobile .v2-shell__main {
-    padding: 8px 16px 0;
+    padding: 4px 16px 0;
     padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   }
   html[data-v2] .v2-shell--create .create-pipeline {
@@ -518,7 +614,14 @@ html[data-v2] .play-select {
   }
   html[data-v2] .v2-shell--create .onboarding-step-hint {
     margin-top: 0;
-    line-height: 1.25;
+    padding-left: 10px;
+    font-size: 13px;
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create .onboarding-step-hint p,
+  html[data-v2] .v2-shell--create .onboarding-step-hint .ui-text {
+    margin: 0;
+    line-height: 1.15;
   }
   html[data-v2] .v2-shell--create .create-pipeline__progress {
     margin-top: 2px;
@@ -532,8 +635,20 @@ html[data-v2] .play-select {
     margin-inline: auto;
   }
   html[data-v2] .v2-shell--create .create-pipeline__topbar {
+    flex-direction: row;
+    flex-wrap: wrap;
     margin-bottom: 2px;
-    gap: 4px 12px;
+    gap: 2px 12px;
+    align-items: center;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__topbar > * {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 100%;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__topbar .ui-button--ghost {
+    padding: 4px 10px;
+    margin-left: auto;
   }
   html[data-v2] .v2-shell--create .create-pipeline__subtitle,
   html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__subtitle {
@@ -561,9 +676,9 @@ html[data-v2] .play-select {
   }
   html[data-v2] .v2-shell--create .create-pipeline__body {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 263px) minmax(256px, 1fr);
+    grid-template-rows: minmax(256px, 270px) minmax(0, 1fr);
     overflow: hidden;
-    gap: 12px;
+    gap: 10px;
     min-height: 0;
   }
   html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__body {
@@ -611,10 +726,10 @@ html[data-v2] .play-select {
     gap: 4px;
   }
   html[data-v2] .v2-shell--create .create-pipeline:has(.create-pipeline__detail-head) .create-pipeline__body {
-    grid-template-rows: minmax(0, 263px) minmax(256px, 1fr);
+    grid-template-rows: minmax(256px, 270px) minmax(0, 1fr);
   }
   html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has(.create-2024__identity) .create-pipeline__body {
-    grid-template-rows: 228px minmax(300px, 1fr);
+    grid-template-rows: minmax(292px, 302px) minmax(248px, 1fr);
   }
   html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__cards {
     max-height: none;
@@ -650,13 +765,35 @@ html[data-v2] .play-select {
     min-height: 0;
     overflow: auto;
   }
-  html[data-v2] .v2-shell--create .create-pipeline__filters {
-    gap: 4px;
+  html[data-v2] .v2-shell--create .create-pipeline__cards {
+    padding: 6px 10px 4px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__card {
-    padding: 4px 10px;
-    min-height: 0;
+    padding: 3px 10px;
+    min-height: 40px;
     gap: 0;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__card-list {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__filters {
+    gap: 2px;
+    padding-bottom: 2px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__filters .ui-input,
+  html[data-v2] .v2-shell--create .create-pipeline__cards .ui-input {
+    min-height: 34px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__source-toggle,
+  html[data-v2] .v2-shell--create .create-pipeline__filters .ui-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__filters .ui-toggle-chip {
+    min-height: 28px;
+    padding: 4px 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail h2,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-text:is(h2) {
+    font-size: 18px;
+    line-height: 1.15;
   }
   html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card-source {
     display: none;
@@ -671,6 +808,92 @@ html[data-v2] .play-select {
     display: block;
     overflow: auto;
     position: relative;
+    padding: 2px 10px 2px;
+    scroll-padding-bottom: 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-stack,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__detail .ui-stack {
+    gap: 1px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-text--muted {
+    line-height: 1.12;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-toggle-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .sheet-chip {
+    min-height: 24px;
+    padding: 1px 6px;
+    font-size: 12px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-row {
+    min-height: 30px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-grid {
+    gap: 2px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__array-chips .ui-chip {
+    min-height: 24px;
+    padding: 1px 6px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__method-card {
+    padding: 3px 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-summary {
+    gap: 0;
+    padding: 4px 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-summary-row {
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__method-cards {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail {
+    padding-bottom: 8px;
+    scroll-padding-bottom: 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-toggle-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .sheet-chip {
+    min-height: 24px;
+    padding: 1px 6px;
+    font-size: 12px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail h2,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-text:is(h2) {
+    margin: 0;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card {
+    padding: 2px 8px;
+    min-height: 0;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .ui-input {
+    min-height: 32px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__body:has([data-testid='p24-m03-step-spells']) {
+    grid-template-rows: minmax(0, 96px) minmax(0, 1fr);
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-sub,
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-source {
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03c-leveling'] .ui-stack,
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling'] > .ui-stack {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list {
+    padding-bottom: 12px;
+    scroll-padding-bottom: 12px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-title {
+    font-size: 13px;
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03c-leveling'] {
+    padding: 6px 10px;
   }
   html[data-v2] .v2-shell--create .create-pipeline:not(.create-pipeline--detail-primary) .create-pipeline__detail,
   html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__cards {
@@ -685,7 +908,7 @@ html[data-v2] .play-select {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     background: var(--bg);
-    padding: 10px 0 8px;
+    padding: 8px 0 6px;
     margin: 0;
     box-shadow: none;
   }
@@ -749,7 +972,7 @@ html[data-v2] .play-select {
     margin-top: 2px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__detail .ui-stack {
-    gap: 6px;
+    gap: 3px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__detail,
   html[data-v2] .v2-shell--create .create-pipeline__cards {
@@ -895,8 +1118,52 @@ html[data-v2] .play-select {
   html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail .ui-stack {
     gap: 4px;
   }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__identity {
+    padding-bottom: 4px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail {
+    padding-bottom: 12px;
+    scroll-padding-bottom: 12px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__identity .ui-stack,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__name-row {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail h2 {
+    margin: 0;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .ui-input {
+    min-height: 32px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__name-row {
+    flex-direction: row;
+    align-items: center;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail {
+    padding-bottom: 10px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__setup {
+    gap: 2px;
+  }
   html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail-head {
     padding-bottom: 4px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail {
+    padding-bottom: 12px;
+    scroll-padding-bottom: 12px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__setup .ui-input {
+    min-height: 30px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary [data-testid='p24-m03-step-species-setup'] .ui-input {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail-head {
+    padding-bottom: 2px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__identity,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__setup {
+    gap: 2px;
   }
   html[data-v2] .v2-shell--create .create-2024__pick-grid,
   html[data-v2] .v2-shell--create .create-2024__pick-grid--dense {
@@ -1039,6 +1306,62 @@ html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling']:has([data-
 }
 
 /* Create dialogs on 768/390 stop above TabBar so «к20» stays visible */
+@media (min-width: 768px) {
+  html[data-v2]:has(.v2-shell--create) .ui-dialog,
+  html[data-v2]:has(.v2-shell--create) .ui-dialog--wide,
+  html[data-v2]:has(.v2-shell--create) .ui-dialog--xl {
+    max-height: min(876px, calc(100dvh - 16px));
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__header {
+    padding-top: 10px;
+    padding-bottom: 8px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body {
+    padding-bottom: 18px;
+    scroll-padding-bottom: 18px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body > .ui-stack {
+    gap: 8px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body > .ui-stack > .ui-text--muted:first-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .grimoire-toolbar--sticky {
+    padding: 4px 0 6px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .chip-row {
+    margin-bottom: 2px;
+    gap: 4px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .play-desk-compact__spell-body {
+    padding: 4px 8px;
+    gap: 2px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .prepare-list {
+    gap: 4px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .prepare-row--spell {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    padding: 4px 8px;
+    gap: 4px 8px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .prepare-row__main .ui-text--muted {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .grimoire-row__actions {
+    flex-wrap: nowrap;
+    align-self: start;
+    flex: 0 0 auto;
+  }
+}
+
 @media (max-width: 1023px) {
   html[data-v2]:has(.v2-shell--create) .ui-dialog-backdrop {
     bottom: calc(64px + env(safe-area-inset-bottom, 0px));
@@ -1097,3 +1420,4 @@ html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling']:has([data-
     display: none;
   }
 }
+
