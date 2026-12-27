@@ -2165,11 +2165,7 @@ export function CreateCharacter2024Page({
         steps={steps}
         stepLabels={CREATE_2024_STEP_LABELS}
         title="Создание персонажа"
-        subtitle={
-          isV2Enabled()
-            ? undefined
-            : 'Вид → черта* → предыстория → класс → характеристики → прокачка'
-        }
+        subtitle="Вид → черта* → предыстория → класс → характеристики → прокачка"
         stepHint={
           isV2Enabled() ? (
             <StepHint step={step} hints={CREATE_2024_STEP_HINTS} />

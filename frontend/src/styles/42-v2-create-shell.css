@@ -83,6 +83,9 @@ html[data-v2] .v2-create__subtitle {
   display: block;
   color: var(--muted);
   font-size: 14px;
+  line-height: 1.35;
+  overflow: visible;
+  white-space: normal;
 }
 
 html[data-v2] .v2-create .onboarding-step-hint {
@@ -131,6 +134,14 @@ html[data-v2] .v2-create__steps {
 
 html[data-v2] .v2-create__steps .ui-wizard-step-pill {
   flex: 0 0 auto;
+  max-width: none;
+  overflow: visible;
+}
+
+html[data-v2] .v2-create__steps .ui-wizard-step-pill__label {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
 }
 
 html[data-v2] .v2-create__steps-arrow,
@@ -308,7 +319,8 @@ html[data-v2] .v2-create__summary-btn {
   }
 
   html[data-v2] .v2-create__subtitle {
-    display: none;
+    display: block;
+    font-size: 13px;
   }
 
   html[data-v2] .v2-create {
@@ -319,6 +331,15 @@ html[data-v2] .v2-create__summary-btn {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
+    scroll-padding-inline: 36px;
+  }
+
+  html[data-v2] .v2-create__steps-wrap:has(.v2-create__steps-arrow--right) .v2-create__steps {
+    padding-right: 36px;
+  }
+
+  html[data-v2] .v2-create__steps-wrap:has(.v2-create__steps-arrow--left) .v2-create__steps {
+    padding-left: 36px;
   }
 
   html[data-v2] .v2-create__steps-arrow {
