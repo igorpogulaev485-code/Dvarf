@@ -17,8 +17,9 @@ import {
   type CreatePipelineStepId,
 } from './createPipelineTypes'
 import { useFitWholeDetailViewport } from './useFitWholeListItems'
+import { V2CreateWizardShell } from './V2CreateWizardShell'
 
-type CreatePipelineShellProps = {
+export type CreatePipelineShellProps = {
   step: string
   /** Visible steps (feat may be omitted). Defaults to full canonical list. */
   steps?: readonly string[]
@@ -154,6 +155,26 @@ export function CreatePipelineShell({
   const closeSummary = () => setSummaryOpen(false)
   const v2 = typeof document !== 'undefined' && isV2Enabled()
   useFitWholeDetailViewport(detailRef, v2, step)
+
+  if (v2) {
+    return (
+      <V2CreateWizardShell
+        step={step}
+        steps={steps}
+        stepLabels={stepLabels}
+        title={title}
+        subtitle={subtitle}
+        stepHint={stepHint}
+        cards={cards}
+        detail={detail}
+        footer={footer}
+        onStepClick={onStepClick}
+        onBack={onBack}
+        backDisabled={backDisabled}
+        detailPrimary={detailPrimary}
+      />
+    )
+  }
 
   return (
     <div

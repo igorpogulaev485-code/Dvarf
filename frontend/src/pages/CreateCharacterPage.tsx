@@ -2851,7 +2851,7 @@ function CreateCharacterPage2014() {
 
   return (
     <main className="page page--app page--create-pipeline">
-      <div className="create-pipeline__topbar">
+      <div className={isV2Enabled() ? 'v2-create__topbar' : 'create-pipeline__topbar'}>
         <Link className="back-link" to="/characters">
           ← К списку
         </Link>

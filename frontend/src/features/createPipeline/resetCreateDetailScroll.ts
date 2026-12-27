@@ -6,6 +6,9 @@ export function resetCreateDetailScroll() {
       '.create-pipeline__detail',
       '.create-pipeline__body',
       '.create-pipeline__cards',
+      '.v2-create__stage',
+      '.v2-create__body',
+      '.v2-create__catalog',
     ]) {
       const el = document.querySelector(selector)
       if (el instanceof HTMLElement) el.scrollTop = 0

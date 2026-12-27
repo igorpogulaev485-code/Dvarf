@@ -12,6 +12,7 @@ const root = join(here, '../..')
 
 const indexCss = readFileSync(join(root, 'index.css'), 'utf8')
 assert.match(indexCss, /41-v2-create\.css/)
+assert.match(indexCss, /42-v2-create-shell\.css/)
 assert.match(indexCss, /26-lobby-hub-lock\.css/)
 
 const createCss = readFileSync(join(root, 'styles/41-v2-create.css'), 'utf8')
@@ -40,10 +41,19 @@ assert.match(app, /CreateRoute/)
 const appShell = readFileSync(join(here, 'AppShell.tsx'), 'utf8')
 assert.match(appShell, /create && rawMode === 'rail' \? 'wide'/)
 
-const pipeline = readFileSync(join(root, 'features/createPipeline/CreatePipelineShell.tsx'), 'utf8')
+const pipeline = [
+  readFileSync(join(root, 'features/createPipeline/CreatePipelineShell.tsx'), 'utf8'),
+  readFileSync(join(root, 'features/createPipeline/V2CreateWizardShell.tsx'), 'utf8'),
+].join('\n')
 assert.match(pipeline, /WizardStepPill/)
 assert.match(pipeline, /ui-wizard-step-pill--active/)
 assert.match(pipeline, /inline: 'center'/)
+assert.match(pipeline, /V2CreateWizardShell/)
+const shellCss = readFileSync(join(root, 'styles/42-v2-create-shell.css'), 'utf8')
+assert.match(shellCss, /v2-create__footer/)
+assert.match(shellCss, /scroll-padding-bottom/)
+assert.match(shellCss, /padding-bottom:\s*16px/)
+assert.doesNotMatch(shellCss, /!important/)
 
 const copy = readFileSync(join(root, 'features/createPipeline/createV2Copy.ts'), 'utf8')
 assert.match(copy, /Правила \$\{edition\} года/)

@@ -1001,7 +1001,7 @@ export function CreateCharacter2024Page({
 
   // Same back-link as 2014 create (CreateCharacterPage topbar) — also when embedded.
   const create2024Topbar = (
-    <div className="create-pipeline__topbar">
+    <div className={isV2Enabled() ? 'v2-create__topbar' : 'create-pipeline__topbar'}>
       <Link className="back-link" to="/characters" data-testid="create-2024-back">
         ← К списку
       </Link>
@@ -2165,7 +2165,11 @@ export function CreateCharacter2024Page({
         steps={steps}
         stepLabels={CREATE_2024_STEP_LABELS}
         title="Создание персонажа"
-        subtitle="Вид → черта* → предыстория → класс → характеристики → прокачка"
+        subtitle={
+          isV2Enabled()
+            ? undefined
+            : 'Вид → черта* → предыстория → класс → характеристики → прокачка'
+        }
         stepHint={
           isV2Enabled() ? (
             <StepHint step={step} hints={CREATE_2024_STEP_HINTS} />

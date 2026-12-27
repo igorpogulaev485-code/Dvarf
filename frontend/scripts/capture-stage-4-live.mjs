@@ -666,6 +666,12 @@ try {
 
       await openCreate(page, '2014')
       await shot(page, `live-v2-2014-race-${view.label}-${theme.tag}.png`)
+      if (process.env.CAPTURE_SHELL) {
+        await openCreate(page, '2024')
+        await shot(page, `live-v2-2024-species-${view.label}-${theme.tag}.png`)
+        await context.close()
+        continue
+      }
 
       await clickCard(page, 'Дварф')
       await page.waitForTimeout(300)

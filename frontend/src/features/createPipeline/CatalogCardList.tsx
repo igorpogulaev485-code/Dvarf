@@ -80,6 +80,9 @@ export function CatalogCardList({
         '.create-pipeline__detail',
         '.create-pipeline__body',
         '.create-pipeline__cards',
+        '.v2-create__stage',
+        '.v2-create__body',
+        '.v2-create__catalog',
         '.create-pipeline__catalog-list',
         '.create-pipeline__card-list',
       ]) {
