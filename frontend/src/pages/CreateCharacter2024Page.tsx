@@ -971,7 +971,14 @@ export function CreateCharacter2024Page({
         isDraft: asDraft,
       })
       const created = await createCharacter2024(payload)
-      navigate(`/characters/${created.id}`)
+      onboarding.markCreateHintsSeen()
+      onboarding.queueAfterCreate()
+      navigate(`/characters/${created.id}`, {
+        state: {
+          toast: 'Персонаж готов',
+          onboardingReady: true,
+        },
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не удалось создать персонажа')
     } finally {
@@ -2093,7 +2100,7 @@ export function CreateCharacter2024Page({
               ) : null}
             </div>
           ) : null}
-          {model ? <Create2024SheetPreview model={model} /> : null}
+          {model && !isV2Enabled() ? <Create2024SheetPreview model={model} /> : null}
           {validated?.warnings?.length ? (
             <ul className="create-2024__list">
               {validated.warnings.map((w) => (

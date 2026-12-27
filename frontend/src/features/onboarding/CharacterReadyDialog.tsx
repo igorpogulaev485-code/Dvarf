@@ -26,7 +26,7 @@ export function CharacterReadyDialog({
       secondaryLabel={READY_BRIDGE.skipTour}
       onPrimary={onOpenWithTour}
       onSecondary={onOpenSkipTour}
-      size="wide"
+      size="default"
     >
       <Stack gap={10}>
         <Text>{readyBody()}</Text>

@@ -139,10 +139,10 @@ export function AbilitiesStep({
 
   return (
     <Stack gap={v2 ? 8 : 14}>
-      <Text as="h2" className="create-pipeline__section-title">
+      <Text as="h2" className="create-pipeline__section-title create-pipeline__abilities-title">
         Характеристики
       </Text>
-      <Text tone="muted">
+      <Text tone="muted" className="create-pipeline__abilities-lead">
         База без бонусов ({bonusLabel}). Справа в сумме уже с бонусом. Покупка очков —{' '}
         {POINT_BUY_BUDGET} очков, до бонуса максимум {POINT_BUY_MAX}.
       </Text>
@@ -190,6 +190,7 @@ export function AbilitiesStep({
       {classSlug && method !== 'roll' ? (
         <Button
           variant="ghost"
+          className="create-pipeline__abilities-priority"
           onClick={() => {
             if (method === 'point_buy') onBaseChange(applyPointBuyByPriority(classSlug))
             else if (method === 'standard_array') {

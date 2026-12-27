@@ -254,7 +254,7 @@ export function LevelingStep({
     <Stack gap={16}>
       <div>
         <Text as="h2">Прокачка</Text>
-        <Text tone="muted">
+        <Text tone="muted" className="create-pipeline__leveling-lead">
           Уровни, HP (среднее/бросок), развилки (архетип на гейте уровня, умения, ASI), мультикласс и
           заклинания. Стартовые навыки и снаряжение основного класса уже выбраны на шаге «Класс».
         </Text>
@@ -390,7 +390,7 @@ export function LevelingStep({
         {/* Per-class rows are the primary entry (budget + filter).
             Top «Выбрать заклинания» only when there is no class breakdown
             (legacy / no caster budgets) — otherwise it duplicated «Выбрать…». */}
-        {!(spellClassBudgets && spellClassBudgets.length > 0) ? (
+        {hasCasterClass && !(spellClassBudgets && spellClassBudgets.length > 0) ? (
           <div className="create-pipeline__method-row">
             <Button variant="secondary" onClick={onOpenSpells}>
               Выбрать заклинания

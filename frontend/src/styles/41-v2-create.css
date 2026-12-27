@@ -526,14 +526,16 @@ html[data-v2] .play-select {
   }
   html[data-v2] .v2-shell--create .create-pipeline__body {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(240px, 40dvh) minmax(280px, 1fr);
+    grid-template-rows: minmax(320px, 42dvh) minmax(220px, 1fr);
     overflow: hidden;
     gap: 12px;
   }
   html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__body {
-    grid-template-rows: minmax(220px, 34dvh) minmax(300px, 1fr);
+    grid-template-rows: minmax(160px, 22dvh) minmax(320px, 1fr);
   }
-  html[data-v2] .v2-shell--create .create-pipeline:has(.create-pipeline__detail-head) .create-pipeline__body,
+  html[data-v2] .v2-shell--create .create-pipeline:has(.create-pipeline__detail-head) .create-pipeline__body {
+    grid-template-rows: minmax(320px, 42dvh) minmax(220px, 1fr);
+  }
   html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has(.create-2024__identity) .create-pipeline__body {
     grid-template-rows: 228px minmax(300px, 1fr);
   }
@@ -574,7 +576,7 @@ html[data-v2] .play-select {
   html[data-v2] .v2-shell--create .create-pipeline__detail,
   html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__detail {
     max-height: none;
-    min-height: 240px;
+    min-height: 180px;
     display: block;
     overflow: auto;
     position: relative;
@@ -677,9 +679,16 @@ html[data-v2] .play-select {
   html[data-v2] .v2-shell--create .create-pipeline__body {
     grid-template-columns: minmax(0, 1fr);
     overflow: auto;
-    padding-bottom: 112px;
+    padding-bottom: 8px;
     align-content: start;
     grid-auto-rows: max-content;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__abilities-title,
+  html[data-v2] .v2-shell--create .create-pipeline__abilities-lead {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__method-card {
+    padding: 6px 8px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__cards,
   html[data-v2] .v2-shell--create .create-pipeline__detail {
@@ -690,8 +699,28 @@ html[data-v2] .play-select {
   html[data-v2] .create-pipeline__method-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  html[data-v2] .create-pipeline__ability-row {
-    grid-template-columns: minmax(0, 1fr);
+  html[data-v2] .v2-shell--create .create-pipeline__ability-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "label final"
+      "control control";
+    gap: 2px 8px;
+    align-items: center;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-row > :first-child {
+    grid-area: label;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-row > :nth-child(2) {
+    grid-area: control;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-final {
+    grid-area: final;
+    justify-self: end;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-bonus {
+    display: none;
   }
   html[data-v2] .v2-shell--create .create-pipeline:not(.create-pipeline--detail-primary) .create-pipeline__detail {
     display: none;
@@ -717,18 +746,30 @@ html[data-v2] .play-select {
     background: var(--card-solid);
     padding-bottom: 8px;
   }
+  html[data-v2] .v2-shell--create .create-pipeline {
+    overflow: hidden;
+  }
   html[data-v2] .v2-shell--create .create-pipeline__footer {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
     z-index: 40;
     display: grid;
     grid-template-columns: 1fr 1fr 1.2fr;
     gap: 8px;
-    padding: 8px 12px;
-    background: var(--card-solid);
+    padding: 8px 0 6px;
+    background: var(--bg);
     border-top: 1px solid var(--line);
+    flex: 0 0 auto;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-toggle-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-chip {
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__abilities-priority {
+    display: none;
   }
   html[data-v2] .v2-shell--create .create-pipeline__footer-progress {
     display: none;
@@ -835,4 +876,90 @@ html[data-v2][data-theme="leaf-classic"] .ui-button--primary {
 }
 html[data-v2][data-theme="leaf-classic"] .ui-button--primary:disabled {
   color: var(--on-accent);
+}
+
+/* 2024 wizard: spell/cantrip grid in the first viewport, as Figma 300:16 */
+html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__source-block {
+  display: none;
+}
+html[data-v2] .v2-shell--create .create-pipeline__leveling-lead {
+  display: none;
+}
+html[data-v2] .v2-shell--create [data-testid='p24-m03c-leveling'] .ui-stack {
+  gap: 8px;
+}
+html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling'] > .ui-stack {
+  display: flex;
+  flex-direction: column;
+}
+html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] {
+  order: -1;
+}
+html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling']:has([data-testid='p24-m03-step-spells']) [data-testid='p24-m03c-slots'] {
+  display: none;
+}
+
+/* Create dialogs on 768/390 stop above TabBar so «к20» stays visible */
+@media (max-width: 1023px) {
+  html[data-v2]:has(.v2-shell--create) .ui-dialog-backdrop {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    height: auto;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog,
+  html[data-v2]:has(.v2-shell--create) .ui-dialog--wide,
+  html[data-v2]:has(.v2-shell--create) .ui-dialog--xl {
+    max-height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px) - 8px);
+    height: auto;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body > .ui-stack > .ui-text--muted:first-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .grimoire-toolbar {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .grimoire-toolbar > :last-child {
+    grid-column: 1 / -1;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__header {
+    padding-top: 8px;
+    padding-bottom: 6px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .chip-row {
+    margin-bottom: 2px;
+  }
+}
+
+@media (max-width: 1023px) {
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling'] > .ui-stack {
+    display: flex;
+    flex-direction: column;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] {
+    order: -1;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling']:has([data-testid='p24-m03-step-spells']) [data-testid='p24-m03c-leveling'],
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling']:has([data-testid='p24-m03-step-spells']) [data-testid='p24-m03c-slots'] {
+    display: none;
+  }
 }

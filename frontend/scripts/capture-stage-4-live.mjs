@@ -23,11 +23,11 @@ const WIDTHS = [
   { w: 1024, h: 900, label: '1024' },
   { w: 768, h: 1024, label: '768' },
   { w: 390, h: 844, label: '390' },
-]
+].filter((row) => !process.env.CAPTURE_ONLY || process.env.CAPTURE_ONLY.split(',').includes(row.label))
 const THEMES = [
   { theme: 'light-designer3', tag: 'l3', bg: 'parchment' },
   { theme: 'leaf-classic', tag: 'i2', bg: 'ink' },
-]
+].filter((row) => !process.env.CAPTURE_THEME || process.env.CAPTURE_THEME.split(',').includes(row.tag))
 
 const ONBOARDING_DONE = {
   version: 1,
@@ -45,6 +45,33 @@ const ONBOARDING_DONE = {
   lobbyTourSeenSteps: [],
   joinIntroDone: true,
   edition2024DiffDone: true,
+}
+
+const ONBOARDING_BRIDGE = {
+  ...ONBOARDING_DONE,
+  segment: 'product_new',
+  createHintVersion: 1,
+  sheetTourDone: false,
+}
+
+function characterDetail(edition, body = {}) {
+  return {
+    id: 'char-stage4',
+    name: body.name || 'Криган',
+    avatar_url: null,
+    level: body.level || 1,
+    class_name: body.class_name || (edition === '2024' ? 'Воин' : 'Воин'),
+    race_name: body.race_name || (edition === '2024' ? 'Человек' : 'Дварф'),
+    hp_current: body.hp_current ?? 12,
+    hp_max: body.hp_max ?? 12,
+    rules_edition: edition,
+    sheet_version: (body.sheet_version || 1) + (body.sheet ? 1 : 0),
+    is_draft: Boolean(body.is_draft),
+    created_at: '2026-12-27T00:00:00Z',
+    updated_at: '2026-12-27T00:00:00Z',
+    sheet: body.sheet || { rules_edition: edition },
+    can_edit: true,
+  }
 }
 
 function appearancePayload(theme, bg) {
@@ -81,6 +108,7 @@ function apiPathname(pathname) {
 async function installMocks(page, theme, bg) {
   const rows2014 = catalog2014()
   const rows2024 = catalog2024()
+  let lastEdition = '2014'
   await page.route((url) => apiPathname(url.pathname), (route) => {
     if (!isApiRequest(route)) return route.continue()
     const url = new URL(route.request().url())
@@ -136,11 +164,48 @@ async function installMocks(page, theme, bg) {
     if (path === '/characters' && route.request().method() === 'GET') {
       return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
     }
+    if (path === '/characters/create-2024/validate') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          name: 'Криган',
+          level: 1,
+          class_name: 'Воин',
+          race_name: 'Человек',
+          hp_max: 12,
+          sheet: { rules_edition: '2024' },
+          warnings: [],
+        }),
+      })
+    }
+    if (
+      (path === '/characters' && route.request().method() === 'POST') ||
+      path === '/characters/create-2024' ||
+      /^\/characters\/[^/]+$/.test(path)
+    ) {
+      if (path.includes('2024') || route.request().method() === 'POST') {
+        lastEdition = path.includes('2024') ? '2024' : '2014'
+      }
+      const edition = lastEdition
+      let body = {}
+      try {
+        body = route.request().postDataJSON() || {}
+      } catch {
+        body = {}
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(characterDetail(edition, body)),
+      })
+    }
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
   })
 }
 
-async function preparePage(page, theme, bg) {
+async function preparePage(page, theme, bg, onboardingState = ONBOARDING_DONE) {
   const appearance = appearancePayload(theme, bg)
   await page.addInitScript(
     ([onboarding, appearanceJson, dataTheme, dataBg]) => {
@@ -158,7 +223,7 @@ async function preparePage(page, theme, bg) {
       document.documentElement.setAttribute('data-bg', dataBg)
       document.documentElement.setAttribute('data-accent', 'foliage')
     },
-    [JSON.stringify(ONBOARDING_DONE), JSON.stringify(appearance), theme, bg],
+    [JSON.stringify(onboardingState), JSON.stringify(appearance), theme, bg],
   )
 }
 
@@ -390,6 +455,23 @@ async function complete2014Class(page, className = 'Воин') {
   await dismissToast(page)
 }
 
+async function captureFinish(page, edition, view, theme) {
+  const ready = page.locator('.create-pipeline__footer-right button, [data-testid="p24-m03-finish"]').filter({ hasText: /^Готово$/ }).last()
+  if (!(await ready.count()) || !(await ready.isEnabled().catch(() => false))) {
+    console.log(`skip ${edition} finish ${view.label} ${theme.tag}: Готово unavailable`)
+    return
+  }
+  await ready.click({ timeout: 4000 })
+  const bridge = page.getByText('Персонаж готов').first()
+  try {
+    await bridge.waitFor({ timeout: 10000 })
+  } catch {
+    console.log(`skip ${edition} finish ${view.label} ${theme.tag}: bridge missing`)
+    return
+  }
+  await shot(page, `live-v2-${edition}-finish-${view.label}-${theme.tag}.png`)
+}
+
 async function advance2014(page, heading, className = 'Воин') {
   for (let i = 0; i < 8; i += 1) {
     const stepText = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
@@ -515,7 +597,7 @@ try {
       })
       const page = await context.newPage()
       page.setDefaultTimeout(8000)
-      await preparePage(page, theme.theme, theme.bg)
+      await preparePage(page, theme.theme, theme.bg, ONBOARDING_BRIDGE)
       await installMocks(page, theme.theme, theme.bg)
 
       await openCreate(page, '2014')
@@ -567,7 +649,7 @@ try {
       const onLeveling = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
       if (onLeveling.includes('Прокачка')) {
         await shot(page, `live-v2-2014-leveling-${view.label}-${theme.tag}.png`)
-        await shot(page, `live-v2-2014-finish-${view.label}-${theme.tag}.png`)
+        await captureFinish(page, '2014', view, theme)
       } else {
         console.log(`skip 2014 leveling ${view.label} ${theme.tag}: ${JSON.stringify(onLeveling)}`)
       }
@@ -654,7 +736,7 @@ try {
       const onLeveling2024 = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
       if (onLeveling2024.includes('Прокачка')) {
         await shot(page, `live-v2-2024-leveling-${view.label}-${theme.tag}.png`)
-        await shot(page, `live-v2-2024-finish-${view.label}-${theme.tag}.png`)
+        await captureFinish(page, '2024', view, theme)
       } else {
         console.log(`skip 2024 leveling ${view.label} ${theme.tag}: ${JSON.stringify(onLeveling2024)}`)
       }
@@ -671,6 +753,7 @@ try {
       const wizardClass = await page.getByText(/Волшебник|Wizard/).count()
       if (onWizard2024.includes('Прокачка') && wizardClass) {
         await dismissToast(page)
+        await page.locator('[data-testid="p24-m03-step-spells"] .create-pipeline__card').first().waitFor({ timeout: 5000 }).catch(() => {})
         await shot(page, `live-v2-2024-spells-${view.label}-${theme.tag}.png`)
       } else {
         console.log(`skip 2024 spells ${view.label} ${theme.tag}: ${JSON.stringify(onWizard2024)} wizard=${wizardClass}`)
