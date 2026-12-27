@@ -506,8 +506,25 @@ html[data-v2] .play-select {
 /* 768 tablet: stack catalog + detail, TabBar, wrap pills, footer flush to TabBar */
 @media (min-width: 768px) and (max-width: 1023px) {
   html[data-v2] .v2-shell--create.v2-shell--mobile .v2-shell__main {
-    padding: 10px 16px 0;
+    padding: 8px 16px 0;
     padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-v2] .v2-shell--create .create-pipeline {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__title {
+    font-size: 22px;
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create .onboarding-step-hint {
+    margin-top: 0;
+    line-height: 1.25;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__progress {
+    margin-top: 2px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__steps {
+    gap: 6px;
   }
   html[data-v2] .v2-shell--create .page--app,
   html[data-v2] .v2-shell--create .page--create-pipeline {
@@ -515,18 +532,12 @@ html[data-v2] .play-select {
     margin-inline: auto;
   }
   html[data-v2] .v2-shell--create .create-pipeline__topbar {
-    margin-bottom: 6px;
+    margin-bottom: 2px;
     gap: 4px 12px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__subtitle,
   html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__subtitle {
     display: block;
-  }
-  html[data-v2] .v2-shell--create .create-pipeline__title {
-    font-size: 22px;
-  }
-  html[data-v2] .v2-shell--create .onboarding-step-hint {
-    margin-top: 2px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__steprrail,
   html[data-v2] .v2-shell--create .create-pipeline__steprrail-intro {
@@ -550,9 +561,10 @@ html[data-v2] .play-select {
   }
   html[data-v2] .v2-shell--create .create-pipeline__body {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 263px minmax(263px, 1fr);
+    grid-template-rows: minmax(0, 263px) minmax(256px, 1fr);
     overflow: hidden;
     gap: 12px;
+    min-height: 0;
   }
   html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__body {
     grid-template-rows: max-content minmax(0, 1fr);
@@ -569,10 +581,37 @@ html[data-v2] .play-select {
     padding: 4px 8px;
   }
   html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-row {
-    min-height: 36px;
+    min-height: 40px;
+    grid-template-columns: minmax(64px, 7.5rem) max-content minmax(0, 1fr);
+    gap: 6px 8px;
+    align-items: center;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .ui-stepper {
+    max-width: none;
+    flex: 0 0 auto;
+    justify-self: start;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-final {
+    min-width: 0;
+    justify-self: end;
+    text-align: right;
+    white-space: nowrap;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail {
+    padding-bottom: 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-summary {
+    gap: 2px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__method-cards {
+    gap: 6px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail .ui-stack,
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-grid {
+    gap: 4px;
   }
   html[data-v2] .v2-shell--create .create-pipeline:has(.create-pipeline__detail-head) .create-pipeline__body {
-    grid-template-rows: 263px minmax(263px, 1fr);
+    grid-template-rows: minmax(0, 263px) minmax(256px, 1fr);
   }
   html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has(.create-2024__identity) .create-pipeline__body {
     grid-template-rows: 228px minmax(300px, 1fr);
