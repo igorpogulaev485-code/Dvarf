@@ -54,22 +54,70 @@ const ONBOARDING_BRIDGE = {
   sheetTourDone: false,
 }
 
-function characterDetail(edition, body = {}) {
+const ABILITY_KEYS = ['str', 'dex', 'con', 'int', 'wis', 'cha']
+
+function abilityBlocks(scores) {
+  return Object.fromEntries(
+    ABILITY_KEYS.map((key) => [key, { score: Number(scores[key] ?? 10) }]),
+  )
+}
+
+function sheetFrom2024Payload(body = {}) {
+  const base = body.base_abilities && typeof body.base_abilities === 'object' ? body.base_abilities : {}
+  const asi = body.background_asi && typeof body.background_asi === 'object' ? body.background_asi : {}
+  const scores = Object.fromEntries(
+    ABILITY_KEYS.map((key) => [key, Number(base[key] ?? 10) + Number(asi[key] ?? 0)]),
+  )
+  const skills = {}
+  for (const id of body.class_skill_ids || []) {
+    if (typeof id === 'string' && id) skills[id] = { is_proficient: true }
+  }
+  return {
+    rules_edition: '2024',
+    identity: {
+      background: 'Солдат',
+      species: 'Человек',
+    },
+    abilities: abilityBlocks(scores),
+    skills,
+    saves: {
+      str: { is_proficient: true },
+      con: { is_proficient: true },
+    },
+    combat: { hit_die: 'к10', ac: 16 },
+    proficiency: { bonus: 2 },
+  }
+}
+
+function characterDetail(edition, body = {}, previous = null) {
+  const sameEdition = previous?.rules_edition === edition
+  const sheet =
+    body.sheet && typeof body.sheet === 'object'
+      ? body.sheet
+      : edition === '2024' && body.base_abilities
+        ? sheetFrom2024Payload(body)
+        : sameEdition && previous?.sheet && typeof previous.sheet === 'object'
+          ? previous.sheet
+          : { rules_edition: edition }
   return {
     id: 'char-stage4',
-    name: body.name || 'Криган',
+    name: body.name || (sameEdition ? previous?.name : null) || 'Криган',
     avatar_url: null,
-    level: body.level || 1,
-    class_name: body.class_name || (edition === '2024' ? 'Воин' : 'Воин'),
-    race_name: body.race_name || (edition === '2024' ? 'Человек' : 'Дварф'),
-    hp_current: body.hp_current ?? 12,
-    hp_max: body.hp_max ?? 12,
+    level: body.level || (sameEdition ? previous?.level : null) || 1,
+    class_name: body.class_name || (sameEdition ? previous?.class_name : null) || 'Воин',
+    race_name:
+      body.race_name ||
+      (sameEdition ? previous?.race_name : null) ||
+      (edition === '2024' ? 'Человек' : 'Дварф'),
+    hp_current: body.hp_current ?? (sameEdition ? previous?.hp_current : null) ?? 12,
+    hp_max: body.hp_max ?? (sameEdition ? previous?.hp_max : null) ?? 12,
     rules_edition: edition,
-    sheet_version: (body.sheet_version || 1) + (body.sheet ? 1 : 0),
-    is_draft: Boolean(body.is_draft),
+    sheet_version:
+      (body.sheet_version || (sameEdition ? previous?.sheet_version : null) || 1) + (body.sheet ? 1 : 0),
+    is_draft: Boolean(body.is_draft ?? (sameEdition ? previous?.is_draft : false)),
     created_at: '2026-12-27T00:00:00Z',
     updated_at: '2026-12-27T00:00:00Z',
-    sheet: body.sheet || { rules_edition: edition },
+    sheet,
     can_edit: true,
   }
 }
@@ -109,6 +157,7 @@ async function installMocks(page, theme, bg) {
   const rows2014 = catalog2014()
   const rows2024 = catalog2024()
   let lastEdition = '2014'
+  let lastCharacter = null
   await page.route((url) => apiPathname(url.pathname), (route) => {
     if (!isApiRequest(route)) return route.continue()
     const url = new URL(route.request().url())
@@ -175,7 +224,11 @@ async function installMocks(page, theme, bg) {
           class_name: 'Воин',
           race_name: 'Человек',
           hp_max: 12,
-          sheet: { rules_edition: '2024' },
+          sheet: sheetFrom2024Payload({
+            base_abilities: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
+            background_asi: { str: 1, dex: 2 },
+            class_skill_ids: ['athletics', 'intimidation'],
+          }),
           warnings: [],
         }),
       })
@@ -185,20 +238,28 @@ async function installMocks(page, theme, bg) {
       path === '/characters/create-2024' ||
       /^\/characters\/[^/]+$/.test(path)
     ) {
-      if (path.includes('2024') || route.request().method() === 'POST') {
-        lastEdition = path.includes('2024') ? '2024' : '2014'
-      }
+      if (path.includes('2024')) lastEdition = '2024'
+      else if (path === '/characters' && route.request().method() === 'POST') lastEdition = '2014'
       const edition = lastEdition
+      const method = route.request().method()
+      if (method === 'GET' && lastCharacter) {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(lastCharacter),
+        })
+      }
       let body = {}
       try {
         body = route.request().postDataJSON() || {}
       } catch {
         body = {}
       }
+      lastCharacter = characterDetail(edition, body, lastCharacter)
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(characterDetail(edition, body)),
+        body: JSON.stringify(lastCharacter),
       })
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
@@ -477,7 +538,10 @@ async function advance2014(page, heading, className = 'Воин') {
     const stepText = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
     console.log(`2014 walk ${i} ${JSON.stringify(stepText)} -> ${heading}`)
     if (stepText.includes(heading)) return true
-    if (stepText.includes('Раса')) await complete2014Race(page)
+    if (stepText.includes('Раса')) {
+      const next = page.locator('button').filter({ hasText: /Далее/ }).first()
+      if (!(await next.isEnabled().catch(() => false))) await complete2014Race(page)
+    }
     if (stepText.includes('Предыстория')) await complete2014Background(page)
     if (stepText.includes('Класс')) await complete2014Class(page, className)
     if (stepText.includes('Характеристики')) {

@@ -70,6 +70,7 @@ html[data-v2] .create-pipeline {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 html[data-v2] .create-pipeline__header {
   flex: 0 0 auto;
@@ -120,6 +121,7 @@ html[data-v2] .create-pipeline__body {
   gap: 16px;
   min-height: 0;
   flex: 1 1 auto;
+  overflow: hidden;
 }
 html[data-v2] .create-pipeline__cards,
 html[data-v2] .create-pipeline__detail {
@@ -231,7 +233,7 @@ html[data-v2] .create-pipeline__card-meta {
 html[data-v2] .create-pipeline__ability-summary {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 html[data-v2] .create-pipeline__ability-summary-row {
   display: flex;
@@ -390,12 +392,18 @@ html[data-v2] .create-pipeline__race-facts .create-pipeline__section-title {
   margin-bottom: 2px;
 }
 
-html[data-v2] .create-pipeline__footer {
+html[data-v2] .v2-shell--create .create-pipeline__footer {
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
   flex: 0 0 auto;
-  border-top-color: color-mix(in srgb, var(--accent) 20%, transparent);
-  background: transparent;
-  padding-top: 6px;
-  padding-bottom: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  background: var(--bg);
+  padding: 8px 0 6px;
+  margin: 0;
+  box-shadow: none;
 }
 html[data-v2] .create-pipeline__footer-progress {
   color: var(--muted);
@@ -443,9 +451,25 @@ html[data-v2] .play-select {
   html[data-v2] .v2-shell--create .create-pipeline__body {
     grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
   }
+  html[data-v2] .v2-shell--create .create-pipeline__cards,
+  html[data-v2] .v2-shell--create .create-pipeline__detail {
+    min-height: 0;
+    height: 100%;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__method-card {
+    padding: 4px 8px;
+  }
   html[data-v2] .v2-shell--create .create-pipeline__detail {
     overflow-x: hidden;
     overflow-y: auto;
+    padding-bottom: 16px;
+    scroll-padding-bottom: 16px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__array-chips .ui-chip {
+    min-height: 28px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-row {
+    min-height: 0;
   }
   html[data-v2] .create-pipeline__method-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -526,15 +550,29 @@ html[data-v2] .play-select {
   }
   html[data-v2] .v2-shell--create .create-pipeline__body {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(320px, 42dvh) minmax(220px, 1fr);
+    grid-template-rows: 263px minmax(263px, 1fr);
     overflow: hidden;
     gap: 12px;
   }
   html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__body {
-    grid-template-rows: minmax(160px, 22dvh) minmax(320px, 1fr);
+    grid-template-rows: max-content minmax(0, 1fr);
+    overflow: auto;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__cards .ui-text--muted {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail .ui-text--muted,
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__abilities-lead {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__method-card {
+    padding: 4px 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-row {
+    min-height: 36px;
   }
   html[data-v2] .v2-shell--create .create-pipeline:has(.create-pipeline__detail-head) .create-pipeline__body {
-    grid-template-rows: minmax(320px, 42dvh) minmax(220px, 1fr);
+    grid-template-rows: 263px minmax(263px, 1fr);
   }
   html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has(.create-2024__identity) .create-pipeline__body {
     grid-template-rows: 228px minmax(300px, 1fr);
@@ -573,10 +611,24 @@ html[data-v2] .play-select {
     min-height: 0;
     overflow: auto;
   }
+  html[data-v2] .v2-shell--create .create-pipeline__filters {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__card {
+    padding: 4px 10px;
+    min-height: 0;
+    gap: 0;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card-source {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card-sub {
+    font-size: 12.5px;
+  }
   html[data-v2] .v2-shell--create .create-pipeline__detail,
   html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__detail {
     max-height: none;
-    min-height: 180px;
+    min-height: 0;
     display: block;
     overflow: auto;
     position: relative;
@@ -586,9 +638,11 @@ html[data-v2] .play-select {
     display: block;
   }
   html[data-v2] .v2-shell--create .create-pipeline__footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 35;
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     background: var(--bg);
@@ -642,6 +696,13 @@ html[data-v2] .play-select {
     font-size: 12px;
     line-height: 1.25;
   }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail-head h2,
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail .ui-text--muted {
+    margin: 0;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail {
+    overflow: auto;
+  }
   html[data-v2] .v2-shell--create .create-pipeline {
     gap: 4px;
   }
@@ -682,6 +743,20 @@ html[data-v2] .play-select {
     padding-bottom: 8px;
     align-content: start;
     grid-auto-rows: max-content;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__array-chips {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__array-chips .ui-chip {
+    justify-content: center;
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+    padding: 0;
   }
   html[data-v2] .v2-shell--create .create-pipeline__abilities-title,
   html[data-v2] .v2-shell--create .create-pipeline__abilities-lead {
@@ -737,7 +812,8 @@ html[data-v2] .play-select {
   }
   html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail {
     flex: 1 1 auto;
-    min-height: 280px;
+    min-height: 0;
+    overflow: auto;
   }
   html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail-head {
     position: sticky;
@@ -750,11 +826,11 @@ html[data-v2] .play-select {
     overflow: hidden;
   }
   html[data-v2] .v2-shell--create .create-pipeline__footer {
-    position: static !important;
-    left: auto !important;
-    right: auto !important;
-    bottom: auto !important;
-    z-index: 40;
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
     display: grid;
     grid-template-columns: 1fr 1fr 1.2fr;
     gap: 8px;
@@ -767,6 +843,25 @@ html[data-v2] .play-select {
   html[data-v2] .v2-shell--create .create-pipeline__detail .ui-chip {
     padding: 3px 7px;
     font-size: 12px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail {
+    padding: 6px 8px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024.create-pipeline--detail-primary .create-pipeline__detail .ui-toggle-chip,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .ui-toggle-chip {
+    min-height: 28px;
+    padding: 2px 7px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__setup,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail .ui-stack {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail-head {
+    padding-bottom: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-2024__pick-grid,
+  html[data-v2] .v2-shell--create .create-2024__pick-grid--dense {
+    gap: 4px;
   }
   html[data-v2] .v2-shell--create .create-pipeline__abilities-priority {
     display: none;
