@@ -598,6 +598,13 @@ html[data-v2] .play-select {
     flex: 0 0 auto;
     justify-self: start;
   }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__detail:has(.create-2024__mastery) {
+    padding-bottom: 16px;
+    scroll-padding-bottom: 16px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-2024__mastery {
+    margin-top: 48px;
+  }
 }
 
 @media (min-width: 1024px) {

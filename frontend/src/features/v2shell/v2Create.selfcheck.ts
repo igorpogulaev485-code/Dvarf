@@ -73,6 +73,7 @@ assert.match(createCss, /min-width:\s*1024px[\s\S]*create-pipeline__array-chips[
 assert.match(createCss, /minmax\(120px,\s*auto\)/)
 assert.match(createCss, /minmax\(108px,\s*124px\) minmax\(120px,\s*auto\) minmax\(0,\s*1fr\)/)
 assert.match(createCss, /create-pipeline__ability-bonus \{\s*display:\s*block;\s*white-space:\s*nowrap/)
+assert.match(createCss, /create-2024__mastery \{\s*margin-top:\s*48px/)
 assert.match(createCss, /:has\(\.create-2024__identity\)[\s\S]*grid-template-rows:\s*minmax\(292px,\s*302px\) minmax\(248px,\s*1fr\)/)
 assert.match(createCss, /create-pipeline__name-row/)
 assert.match(createCss, /sheet-chip\.is-on/)

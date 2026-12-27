@@ -516,6 +516,7 @@ export function ClassPicks({
           selected={state.weaponMasteryIds}
           max={masteryLimit}
           testIdPrefix="p24-m03-pick-mastery"
+          className="create-2024__mastery"
           onChange={(weaponMasteryIds) => patch({ weaponMasteryIds })}
         />
       ) : null}
