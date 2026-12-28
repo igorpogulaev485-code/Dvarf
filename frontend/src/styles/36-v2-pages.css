@@ -77,6 +77,18 @@ html[data-v2][data-ability-colors='theme'] .v2-shell [data-abil] { --abil: var(-
 .v2-shell--rail .v2-chars__grid--compact { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .v2-shell--phone .v2-chars__grid { gap: 12px; }
 .v2-shell--phone .v2-chars__toolbar > .v2-row { flex: 1 0 100%; }
+/* «+» в свободном нижнем правом углу под карточками, рядом с правовой строкой (Figma 390). */
+.v2-shell--mobile .v2-shell__legal--create {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding-bottom: 4px;
+}
+.v2-shell__legal--create > .ui-legal { min-width: 0; }
+.v2-shell__legal--create > .ui-fab-create { flex: 0 0 auto; }
+.v2-shell--phone .v2-shell__legal--create > .ui-legal { max-width: 180px; }
 
 .v2-fork__lead { margin: 0 0 14px; font-weight: 500; font-size: 14px; line-height: 1.3; color: var(--ink); }
 .v2-fork__card {

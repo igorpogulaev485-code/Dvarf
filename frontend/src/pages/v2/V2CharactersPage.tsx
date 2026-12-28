@@ -125,6 +125,7 @@ export function V2CharactersPage() {
     <V2ShellLayout
       title={`Мои персонажи${loading ? '' : ` (${characters.length})`}`}
       subtitle={subtitle}
+      inlineCreate
       onCreate={() => {
         if (!RULES_EDITION_2024_OPEN) startCreate('2014')
         else setCreateOpen(true)
@@ -334,7 +335,6 @@ function V2CharacterCard({
   const subtitle = [
     character.race_name,
     formatClassLevelLabel(character.class_name, character.level) || null,
-    `Редакция ${character.rules_edition}`,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -396,7 +396,8 @@ function V2CharacterCard({
         size={size}
         className="ui-character-tile--list"
         name={character.name}
-        subtitle={subtitle || (isDraft ? 'Создание не завершено' : 'Без расы/класса')}
+        subtitle={subtitle}
+        subtitleTail={String(character.rules_edition)}
         hpLine={hp}
         hpRatio={hpRatio}
         avatarUrl={character.avatar_url}

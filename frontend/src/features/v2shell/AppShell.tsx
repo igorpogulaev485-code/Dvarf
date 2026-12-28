@@ -18,6 +18,8 @@ export type AppShellProps = {
   /** Скрыть шапку и правовую строку (опрос оформления). */
   bare?: boolean
   showCreate?: boolean
+  /** На 768 и 390 «+» стоит в потоке рядом с правовой строкой, под содержимым. */
+  inlineCreate?: boolean
   diceOpen?: boolean
   forceMode?: ShellMode
   children: ReactNode
@@ -41,6 +43,7 @@ export function AppShell({
   phoneHelp = false,
   bare = false,
   showCreate = true,
+  inlineCreate = false,
   diceOpen = false,
   forceMode,
   children,
@@ -77,6 +80,8 @@ export function AppShell({
     document.documentElement.setAttribute('data-width', width)
   }, [mode])
 
+  const createVisible = showCreate && !guest && !bare
+  const createInFlow = createVisible && mobile && inlineCreate
   const initials = `${(userName ?? 'Г').trim().slice(0, 1).toUpperCase() || 'Г'}.`
 
   return (
@@ -104,12 +109,13 @@ export function AppShell({
         )}
         <div className={`v2-shell__content${bare ? ' v2-shell__content--bare' : ''}`}>{children}</div>
         {bare ? null : (
-          <div className="v2-shell__legal">
+          <div className={`v2-shell__legal${createInFlow ? ' v2-shell__legal--create' : ''}`}>
             <LegalLine />
+            {createInFlow ? <FabCreate onClick={onCreate} /> : null}
           </div>
         )}
       </div>
-      {showCreate && !guest && !bare ? <FabCreate onClick={onCreate} /> : null}
+      {createVisible && !createInFlow ? <FabCreate onClick={onCreate} /> : null}
       {!mobile ? (
         bare ? null : (
           <DiceFab placement="float" active={diceOpen} onClick={onDice} />

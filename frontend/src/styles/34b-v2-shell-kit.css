@@ -322,16 +322,15 @@ span.ui-shell-tag { cursor: default; }
 .ui-character-tile--list .ui-character-tile__art.plaque-art { right: 52px; width: 100px; height: 100px; }
 .ui-character-tile--list .ui-character-tile__art .ui-class-art { left: 6px; }
 .ui-character-tile--list .ui-character-tile__art .ui-class-art__svg { width: 88px; height: 88px; }
-.ui-character-tile--list .ui-character-tile__name,
-.ui-character-tile--list .ui-character-tile__sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+.ui-character-tile--list .ui-character-tile__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
 .ui-character-tile--list.ui-character-tile--compact .ui-character-tile__header { min-height: 62px; }
 .ui-character-tile--list.ui-character-tile--compact .ui-character-tile__art.plaque-art { top: 44px; right: 8px; width: 36px; height: 28px; }
 .ui-character-tile--list.ui-character-tile--compact .ui-character-tile__art .ui-class-art { left: 4px; }
 .ui-character-tile--list.ui-character-tile--compact .ui-character-tile__art .ui-class-art__svg { width: 28px; height: 28px; }
 .ui-character-tile--list .ui-character-tile__hp { align-self: stretch; }
 .ui-character-tile--list .ui-character-tile__hp-track { flex: 1 1 auto; width: auto; min-width: 32px; }
-.ui-character-tile--list .ui-character-tile__action { min-height: 40px; margin-top: auto; border-color: var(--accent); border-radius: 12px; }
-.ui-character-tile--list.ui-character-tile--compact .ui-character-tile__action { min-height: 34px; padding: 6px; }
+.ui-character-tile--list .ui-character-tile__action { min-height: 40px; margin-top: auto; font-size: 14px; line-height: 1.2; }
+.ui-character-tile--list.ui-character-tile--compact .ui-character-tile__action { min-height: 34px; padding: 6px; font-size: 13px; line-height: 18.9px; }
 .ui-character-tile__tags { display: flex; flex-wrap: wrap; gap: 4px; max-width: 100%; margin-top: 3px; }
 .ui-character-tile__more {
   appearance: none;

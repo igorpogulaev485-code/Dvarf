@@ -29,6 +29,7 @@ export type V2ShellLayoutProps = {
   subtitle?: string
   activeNav?: ShellNavId | 'cabinet' | 'none'
   showCreate?: boolean
+  inlineCreate?: boolean
   forceGuest?: boolean
   children: ReactNode
   onCreate?: () => void
@@ -40,6 +41,7 @@ export function V2ShellLayout({
   subtitle,
   activeNav = 'characters',
   showCreate = true,
+  inlineCreate = false,
   forceGuest = false,
   children,
   onCreate,
@@ -143,6 +145,7 @@ export function V2ShellLayout({
         phoneHelp
         bare={surveyOpen && surveyBare}
         showCreate={showCreate && !guest}
+        inlineCreate={inlineCreate}
         diceOpen={diceOpen}
         onNavigate={go}
         onCreate={onCreate}
