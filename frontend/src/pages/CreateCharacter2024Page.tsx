@@ -2129,8 +2129,16 @@ export function CreateCharacter2024Page({
           disabled={busy || !canNext}
           onClick={() => void onFinish(true)}
           data-testid="p24-m03-draft"
+          aria-label="Сохранить черновик"
         >
-          Сохранить черновик
+          {isV2Enabled() ? (
+            <>
+              <span className="v2-create__draft-label v2-create__draft-label--full">Сохранить черновик</span>
+              <span className="v2-create__draft-label v2-create__draft-label--short">Черновик</span>
+            </>
+          ) : (
+            'Сохранить черновик'
+          )}
         </Button>
         <Button
           disabled={busy || !canNext}

@@ -102,6 +102,7 @@ import {
   type AppliedClassAsi,
 } from '../shared/dnd/classAsi'
 import {
+  proficiencyBonusForTotalLevel,
   resolveSubclassFeatureSlug,
   unlockFeaturesForClasses,
 } from '../shared/dnd/classFeatures'
@@ -116,8 +117,10 @@ import {
   resolveClassGrantDef,
   type ClassGrantPicks,
 } from '../shared/dnd/classGrants'
-import { resolveClassSlug } from '../shared/dnd/multiclassRules'
+import { hitDieForClass, resolveClassSlug } from '../shared/dnd/multiclassRules'
+import { hitDieSides, type HitDie } from '../shared/dnd/hitDice'
 import { createClassLevel, totalCharacterLevel } from '../shared/dnd/classLevels'
+import { fightingStyleById } from '../shared/dnd/fightingStyles'
 import { emptyPicks as emptyClassGrantPicks } from '../features/characters/classEffects'
 import {
   syncSkillsExpertiseFromPicks,
@@ -247,6 +250,59 @@ const CUSTOM_BACKGROUND_CARD_ID = 'custom-background'
 
 function catalogRef(entry: CatalogEntry) {
   return { id: entry.id, slug: entry.slug, nameRu: entry.name_ru }
+}
+
+function averageHitFace(die: HitDie): number {
+  return Math.floor(hitDieSides(die) / 2) + 1
+}
+
+function formatCreateSlotBrief(slots: Record<string, { max?: number } | undefined>): string {
+  const parts: string[] = []
+  for (let level = 1; level <= 9; level += 1) {
+    const max = slots[String(level)]?.max ?? 0
+    if (max > 0) parts.push(`${level}×${max}`)
+  }
+  return parts.length ? parts.join(' · ') : 'нет ячеек'
+}
+
+function formatCreateHpBrief(input: {
+  classes: CreatePipelineState['classes']
+  primaryClassEntryId: string
+  hpChoices: CreatePipelineState['hpChoices']
+  constitutionScore: number
+}): string {
+  const conMod = abilityModifier(input.constitutionScore)
+  const choices = ensureHpChoices(input.classes, input.hpChoices, input.primaryClassEntryId)
+  let total = 0
+  const faces: number[] = []
+  for (const choice of choices) {
+    const classRow = input.classes.find((row) => row.id === choice.classEntryId)
+    if (!classRow) continue
+    const die = hitDieForClass({ className: classRow.name }) ?? 'd8'
+    const isOriginFirst =
+      choice.classLevel === 1 && choice.classEntryId === input.primaryClassEntryId
+    let face: number
+    if (isOriginFirst) face = hitDieSides(die)
+    else if (choice.mode === 'roll' && typeof choice.rolled === 'number') face = choice.rolled
+    else face = averageHitFace(die)
+    faces.push(face)
+    total += Math.max(1, face + conMod)
+  }
+  const conLabel = `${conMod >= 0 ? '+' : ''}${conMod}`
+  if (faces.length <= 1) {
+    const die = hitDieForClass({ className: input.classes[0]?.name ?? '' }) ?? 'd8'
+    return `${Math.max(1, total)} (кость ${hitDieSides(die)} ${conLabel})`
+  }
+  return `${Math.max(1, total)} (кости ${faces.join(' + ')} ${conLabel})`
+}
+
+function CreateDraftButtonLabel() {
+  return (
+    <>
+      <span className="v2-create__draft-label v2-create__draft-label--full">Сохранить черновик</span>
+      <span className="v2-create__draft-label v2-create__draft-label--short">Черновик</span>
+    </>
+  )
 }
 
 function emptyWizardSkills(): SkillExpertiseState {
@@ -2718,6 +2774,57 @@ function CreateCharacterPage2014() {
               : `${row.name || '—'} ${row.level}`}
           </Text>
         ))}
+        {isV2Enabled() ? (
+          <div className="v2-create__level-summary">
+            <div className="v2-create__level-summary-row">
+              <Text tone="muted">Мастерство</Text>
+              <Text>{`+${proficiencyBonusForTotalLevel(totalCharacterLevel(state.classes))}`}</Text>
+            </div>
+            <div className="v2-create__level-summary-row">
+              <Text tone="muted">Хиты</Text>
+              <Text>
+                {formatCreateHpBrief({
+                  classes: state.classes,
+                  primaryClassEntryId: state.classEntryId,
+                  hpChoices: state.hpChoices,
+                  constitutionScore: wizardAbilities.con ?? 10,
+                })}
+              </Text>
+            </div>
+            <div className="v2-create__level-summary-row">
+              <Text tone="muted">Ячейки</Text>
+              <Text>
+                {spellcastingSuggestion && spellcastingSuggestion.progression !== 'none'
+                  ? formatCreateSlotBrief(spellcastingSuggestion.slots)
+                  : 'нет ячеек'}
+              </Text>
+            </div>
+            <div className="v2-create__level-summary-row v2-create__level-summary-row--skills">
+              <Text tone="muted">Умения</Text>
+              <Text>
+                {(() => {
+                  const skillLabels = SKILL_DEFS.filter(
+                    (skill) => wizardProficiencies.skills[skill.key]?.is_proficient,
+                  ).map((skill) => skill.label)
+                  const styles = listFightingStyleIds(state.featurePicks ?? emptyFeaturePicks())
+                    .map((id) => fightingStyleById(id)?.nameRu)
+                    .filter((name): name is string => Boolean(name))
+                  const subclassNames = Object.values(state.subclassSetups ?? {})
+                    .map((setup) => setup.entry.name_ru)
+                    .filter(Boolean)
+                  const featName = state.featSetup?.entry.name_ru
+                  const parts = [
+                    ...styles.map((name) => `Боевой стиль: ${name}`),
+                    ...subclassNames.map((name) => `Архетип: ${name}`),
+                    featName ? `Черта: ${featName}` : null,
+                    skillLabels.length ? skillLabels.join(', ') : null,
+                  ].filter((part): part is string => Boolean(part))
+                  return parts.length ? parts.join(' · ') : '—'
+                })()}
+              </Text>
+            </div>
+          </div>
+        ) : null}
         {spellcastingSuggestion && spellcastingSuggestion.progression !== 'none' ? (
           <Text tone="muted">
             {spellcastingSuggestion.max_prepared == null
@@ -2874,8 +2981,13 @@ function CreateCharacterPage2014() {
     )
     footer = (
       <div className="create-pipeline__footer-actions">
-        <Button variant="secondary" disabled={busy} onClick={() => void persist({ asDraft: true })}>
-          Сохранить черновик
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onClick={() => void persist({ asDraft: true })}
+          aria-label="Сохранить черновик"
+        >
+          {isV2Enabled() ? <CreateDraftButtonLabel /> : 'Сохранить черновик'}
         </Button>
         <Button disabled={busy} onClick={requestFinish}>
           Готово
