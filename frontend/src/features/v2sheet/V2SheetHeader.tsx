@@ -707,7 +707,7 @@ function PhoneHeader({
   const rest = [
     view.alignmentLabel,
     view.alignmentHint ? 'уточните мировоззрение' : null,
-    `ур. ${view.level}`,
+    `ур.\u00a0${view.level}`,
     view.editionLabel,
   ]
   const metaLines = multi

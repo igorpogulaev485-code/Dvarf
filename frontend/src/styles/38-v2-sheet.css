@@ -221,7 +221,7 @@
     height: 72px;
   }
   .v2-sheet-head .ui-sheet-xp--desktop {
-    width: 100%;
+    max-width: calc(100% - 12px);
   }
   .v2-sheet-head__vitals {
     gap: 4px;
@@ -317,6 +317,7 @@
   letter-spacing: -0.28px;
 }
 .v2-sheet-phead--collapsed .v2-sheet-phead__name button {
+  letter-spacing: inherit;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
