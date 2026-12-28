@@ -23,6 +23,8 @@ export { FabCreate } from './FabCreate'
 export { NavItem } from './NavItem'
 export { TabItem } from './TabItem'
 export { LegalLine } from './LegalLine'
+export { WizardStepPill } from './WizardStepPill'
+export type { WizardStepPillState } from './WizardStepPill'
 export { BarChart } from './BarChart'
 export type { BarChartItem } from './BarChart'
 export {

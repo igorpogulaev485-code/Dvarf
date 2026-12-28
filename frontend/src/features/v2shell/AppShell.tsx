@@ -21,6 +21,10 @@ export type AppShellProps = {
   desk?: boolean
   /** Скрыть правовую строку (лист крутится в main). */
   hideLegal?: boolean
+  /** Мастер создания: без PageHeader, как в Фигме 300:15 / 300:16. */
+  hideHeader?: boolean
+  /** Мастер создания: свой отступ main, без правовой строки. */
+  create?: boolean
   forceMode?: ShellMode
   children: ReactNode
   onNavigate?: (id: TabBarNavId) => void
@@ -45,6 +49,8 @@ export function AppShell({
   diceOpen = false,
   desk = false,
   hideLegal = false,
+  hideHeader = false,
+  create = false,
   forceMode,
   children,
   onNavigate,
@@ -53,7 +59,9 @@ export function AppShell({
   onHelp,
   onUser,
 }: AppShellProps) {
-  const mode = useShellMode(forceMode, { desk })
+  const rawMode = useShellMode(forceMode, { desk })
+  /** Фигма 300:15 / 300:16: на 1024 мастер держит широкий сайдбар с подписями. */
+  const mode = create && rawMode === 'rail' ? 'wide' : rawMode
   const [sidebarExpanded, setSidebarExpanded] = useState(false)
   const mobile = mode === 'phone' || mode === 'tablet'
   const tabActive: TabBarNavId = activeNav
@@ -98,7 +106,7 @@ export function AppShell({
         mode === 'tablet' ? ' v2-shell--tablet' : ''
       }${desk ? ' v2-shell--desk' : ''}${
         desk && sidebarExpanded && !mobile ? ' v2-shell--sidebar-expanded' : ''
-      }`}
+      }${create ? ' v2-shell--create' : ''}`}
     >
       {!mobile ? (
         <>
@@ -112,15 +120,17 @@ export function AppShell({
         </>
       ) : null}
       <div className="v2-shell__main">
-        <PageHeader
-          title={title}
-          subtitle={subtitle}
-          userName={guest ? 'Войти' : userName}
-          showUserChip={!mobile}
-          showHelp={mode !== 'phone'}
-          onHelp={onHelp}
-          onUser={onUser}
-        />
+        {hideHeader ? null : (
+          <PageHeader
+            title={title}
+            subtitle={subtitle}
+            userName={guest ? 'Войти' : userName}
+            showUserChip={!mobile}
+            showHelp={mode !== 'phone'}
+            onHelp={onHelp}
+            onUser={onUser}
+          />
+        )}
         <div className="v2-shell__content">{children}</div>
         {hideLegal ? null : (
           <div className="v2-shell__legal">
@@ -130,7 +140,7 @@ export function AppShell({
       </div>
       {showCreate && !guest ? <FabCreate onClick={onCreate} /> : null}
       {!mobile ? (
-        showDice ? (
+        showDice && !create ? (
           <button
             type="button"
             className={`fab-dice${diceOpen ? ' is-on' : ''}`}

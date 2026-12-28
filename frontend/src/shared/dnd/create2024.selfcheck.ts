@@ -97,7 +97,7 @@ assert.deepEqual(
   ['species', 'feat', 'background', 'class', 'abilities', 'leveling'],
   'human shows the feat step',
 )
-assert.deepEqual(visibleCreate2024Steps(null), ['species', 'background', 'class', 'abilities', 'leveling'])
+assert.deepEqual(visibleCreate2024Steps(null), ['species', 'feat', 'background', 'class', 'abilities', 'leveling'])
 assert.equal(speciesNeedsFeatStep({ speciesSlug: 'human' }, fixtures), true)
 assert.equal(speciesNeedsFeatStep({ speciesSlug: 'dwarf' }, fixtures), false)
 assert.equal(speciesNeedsFeatStep({ speciesSlug: null }, fixtures), false)
@@ -307,7 +307,8 @@ assert.match(picksSrc, /p24-m03-pick-language/, 'languages live in background pi
 assert.match(picksSrc, /p24-m03-pick-bg-equipment/, 'background equipment in background picks')
 assert.match(picksSrc, /p24-m03-pick-class-equipment/, 'class equipment in class picks')
 assert.match(wizardSrc, /createCharacter2024\(payload\)/, 'finish creates the character')
-assert.match(wizardSrc, /navigate\(`\/characters\/\$\{created\.id\}`\)/, 'finish opens the real sheet')
+assert.match(wizardSrc, /navigate\(`\/characters\/\$\{created\.id\}`/, 'finish opens the real sheet')
+assert.match(wizardSrc, /onboardingReady: true/, 'finish queues the ready bridge')
 assert.doesNotMatch(wizardSrc, /useFixtures|buildCreate2024Fixtures/, 'live wizard has no fixture fallback')
 assert.doesNotMatch(wizardSrc, /createPipeline2024Fixtures/, 'live wizard never imports fixtures')
 assert.match(wizardSrc, /Create2024DetailPanel/, 'rich detail panel')

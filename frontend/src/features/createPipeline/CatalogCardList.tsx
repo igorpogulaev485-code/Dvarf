@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { compareRu } from '../../shared/localeSortRu'
-import { EmptyState, Field, Input } from '../../ui'
+import { Chip, EmptyState, Field, Input } from '../../ui'
+import { catalogSourceChipLabel } from '../../shared/dnd/catalogSourceLabelRu'
+import { isV2Enabled } from '../v2shell/v2Flag'
+import { useFitWholeListItems } from './useFitWholeListItems'
 
 export type CatalogCardItem = {
   id: string
@@ -31,6 +34,10 @@ type CatalogCardListProps = {
    * Prefer passing the pipeline step id from the parent.
    */
   resetToken?: string | number
+  /** 2024 PH24 catalogs: Figma keeps source chips open. */
+  sourcesAlwaysOpen?: boolean
+  /** 2024 class cards in Figma omit the source line; filters still use `source`. */
+  showCardSource?: boolean
 }
 
 function normalize(value: string): string {
@@ -48,11 +55,16 @@ export function CatalogCardList({
   enableFilters = true,
   searchPlaceholder = 'Поиск по имени…',
   resetToken,
+  sourcesAlwaysOpen = false,
+  showCardSource = true,
 }: CatalogCardListProps) {
   const [query, setQuery] = useState('')
   const [sources, setSources] = useState<string[]>([])
   /** Phone: source chips collapsed until opened (MOB-FIX create race density). */
   const [sourcesOpen, setSourcesOpen] = useState(false)
+  const v2 = typeof document !== 'undefined' && isV2Enabled()
+  const chipsAlwaysOpen = Boolean(sourcesAlwaysOpen)
+  const listRef = useRef<HTMLUListElement>(null)
 
   useEffect(() => {
     if (resetToken === undefined) return
@@ -60,6 +72,33 @@ export function CatalogCardList({
     setSources([])
     setSourcesOpen(false)
   }, [resetToken])
+
+  useEffect(() => {
+    if (!v2 || !selectedId) return
+    const resetCatalogChrome = () => {
+      for (const selector of [
+        '.create-pipeline__detail',
+        '.create-pipeline__body',
+        '.create-pipeline__cards',
+        '.v2-create__stage',
+        '.v2-create__stage-scroll',
+        '.v2-create__body',
+        '.v2-create__catalog',
+        '.create-pipeline__catalog-list',
+        '.create-pipeline__card-list',
+      ]) {
+        const el = document.querySelector(selector)
+        if (el instanceof HTMLElement) el.scrollTop = 0
+      }
+    }
+    resetCatalogChrome()
+    const frame = requestAnimationFrame(resetCatalogChrome)
+    const timer = window.setTimeout(resetCatalogChrome, 60)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+    }
+  }, [selectedId, v2])
 
   const sourceOptions = useMemo(() => {
     const set = new Set<string>()
@@ -80,8 +119,14 @@ export function CatalogCardList({
       if (!q) return true
       const hay = `${item.title} ${item.subtitle ?? ''} ${item.source ?? ''} ${item.meta ?? ''}`
       return normalize(hay).includes(q)
-    }).sort((a, b) => compareRu(a.title, b.title))
+    }).sort((a, b) => (v2 ? 0 : compareRu(a.title, b.title)))
   }, [items, query, sources])
+
+  useFitWholeListItems(
+    listRef,
+    v2,
+    `${resetToken ?? ''}:${filtered.length}:${query}:${sources.join(',')}:${sourcesOpen ? 1 : 0}`,
+  )
 
   function toggleSource(source: string) {
     setSources((prev) =>
@@ -103,20 +148,49 @@ export function CatalogCardList({
           </Field>
           {sourceOptions.length > 0 ? (
             <div className="create-pipeline__source-block">
-              <button
-                type="button"
-                className={`create-pipeline__source-toggle${sourcesOpen || sources.length ? ' is-open' : ''}`}
-                aria-expanded={sourcesOpen || sources.length > 0}
-                onClick={() => setSourcesOpen((v) => !v)}
-              >
-                Источники
-                {sources.length ? ` (${sources.length})` : ''}
-                <span aria-hidden="true">{sourcesOpen || sources.length ? '▴' : '▾'}</span>
-              </button>
-              {sourcesOpen || sources.length > 0 ? (
+              {chipsAlwaysOpen ? (
+                <p className="create-pipeline__source-label">Источники</p>
+              ) : (
+                <button
+                  type="button"
+                  className={`create-pipeline__source-toggle${sourcesOpen || sources.length ? ' is-open' : ''}`}
+                  aria-expanded={sourcesOpen || sources.length > 0}
+                  onClick={() => setSourcesOpen((v) => !v)}
+                >
+                  Источники
+                  {sources.length ? ` (${sources.length})` : ''}
+                  <span aria-hidden="true">{sourcesOpen || sources.length ? '▴' : '▾'}</span>
+                </button>
+              )}
+              {chipsAlwaysOpen || sourcesOpen || sources.length > 0 ? (
                 <div className="create-pipeline__source-chips" role="group" aria-label="Источники">
+                  {chipsAlwaysOpen ? (
+                    <Chip
+                      className={sources.length === 0 ? 'is-on' : ''}
+                      labelProps={{
+                        onClick: () => setSources([]),
+                        'aria-pressed': sources.length === 0,
+                      }}
+                    >
+                      Все
+                    </Chip>
+                  ) : null}
                   {sourceOptions.map((source) => {
                     const active = sources.includes(source)
+                    if (v2) {
+                      return (
+                        <Chip
+                          key={source}
+                          className={active ? 'is-on' : ''}
+                          labelProps={{
+                            onClick: () => toggleSource(source),
+                            'aria-pressed': active,
+                          }}
+                        >
+                          {catalogSourceChipLabel(source) ?? source}
+                        </Chip>
+                      )
+                    }
                     return (
                       <button
                         key={source}
@@ -132,14 +206,18 @@ export function CatalogCardList({
                       </button>
                     )
                   })}
-                  {sources.length > 0 ? (
-                    <button
-                      type="button"
-                      className="create-pipeline__chip create-pipeline__chip--clear"
-                      onClick={() => setSources([])}
-                    >
-                      Все
-                    </button>
+                  {!chipsAlwaysOpen && sources.length > 0 ? (
+                    v2 ? (
+                      <Chip labelProps={{ onClick: () => setSources([]) }}>Все</Chip>
+                    ) : (
+                      <button
+                        type="button"
+                        className="create-pipeline__chip create-pipeline__chip--clear"
+                        onClick={() => setSources([])}
+                      >
+                        Все
+                      </button>
+                    )
                   ) : null}
                 </div>
               ) : null}
@@ -151,7 +229,7 @@ export function CatalogCardList({
       {!filtered.length ? (
         <EmptyState title="Пока пусто" description={emptyText} />
       ) : (
-        <ul className="create-pipeline__card-list">
+        <ul ref={listRef} className="create-pipeline__card-list">
           {filtered.map((item) => {
             const selected = item.id === selectedId || Boolean(selectedIds?.includes(item.id))
             return (
@@ -175,8 +253,10 @@ export function CatalogCardList({
                   {item.meta ? (
                     <span className="create-pipeline__card-meta">{item.meta}</span>
                   ) : null}
-                  {item.source ? (
-                    <span className="create-pipeline__card-source">{item.source}</span>
+                  {item.source && showCardSource ? (
+                    <span className="create-pipeline__card-source">
+                      {v2 ? catalogSourceChipLabel(item.source) : item.source}
+                    </span>
                   ) : null}
                 </button>
               </li>

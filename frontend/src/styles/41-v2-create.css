@@ -1,0 +1,1499 @@
+/* Этап 4: мастер создания 2014/2024 внутри оболочки v2. Только html[data-v2]. */
+
+html[data-v2] .v2-shell--create {
+  min-height: 100dvh;
+  height: 100dvh;
+}
+html[data-v2] .v2-shell--create .v2-shell__content {
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+html[data-v2] .v2-shell--create .v2-shell__main {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  padding: 12px 32px 8px;
+}
+html[data-v2] .v2-shell--create.v2-shell--rail .v2-shell__main {
+  padding: 20px 20px 12px;
+}
+html[data-v2] .v2-shell--create.v2-shell--mobile .v2-shell__main {
+  padding: 8px 12px 0;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+html[data-v2]:has(.v2-shell--create.v2-shell--mobile) .ui-toast {
+  bottom: calc(64px + 76px + 12px + env(safe-area-inset-bottom, 0px));
+}
+
+html[data-v2] .v2-shell--create .page--app,
+html[data-v2] .v2-shell--create .page--create-pipeline {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-v2] .create-pipeline__topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-bottom: 6px;
+  flex: 0 0 auto;
+}
+html[data-v2] .create-pipeline__topbar .back-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+html[data-v2] .create-pipeline__topbar .ui-text,
+html[data-v2] .create-pipeline__topbar .onboarding-edition-hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+html[data-v2] .create-pipeline__topbar .ui-button--ghost {
+  margin-left: auto;
+}
+
+html[data-v2] .create-pipeline {
+  gap: 6px;
+  min-height: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html[data-v2] .create-pipeline__header {
+  flex: 0 0 auto;
+}
+html[data-v2] .create-pipeline__title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--heading, var(--ink));
+}
+html[data-v2] .create-pipeline__subtitle {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+html[data-v2] .onboarding-step-hint {
+  margin-top: 2px;
+  padding: 0 0 0 12px;
+  border: 0;
+  border-left: 3px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+}
+html[data-v2] .v2-shell--create .create-pipeline__progress {
+  margin-top: 4px;
+}
+
+html[data-v2] .create-pipeline__progress-bar {
+  height: 8px;
+  background: color-mix(in srgb, var(--line) 70%, var(--bg));
+  border-color: var(--line);
+}
+html[data-v2] .create-pipeline__progress-fill {
+  background: var(--accent);
+}
+
+html[data-v2] .create-pipeline__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html[data-v2] .create-pipeline__body {
+  display: grid;
+  grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
+  gap: 16px;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+html[data-v2] .create-pipeline__cards,
+html[data-v2] .create-pipeline__detail {
+  background: var(--card-solid);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 16px;
+  padding: 14px;
+  max-height: none;
+  min-height: 0;
+  overflow: auto;
+  color: var(--ink);
+  position: relative;
+}
+html[data-v2] .v2-shell--create .create-pipeline__detail {
+  padding: 0;
+  scroll-padding-top: 88px;
+}
+html[data-v2] .v2-shell--create .create-pipeline__detail > * {
+  padding: 8px 12px;
+}
+html[data-v2] .v2-shell--create .create-pipeline__card {
+  padding: 6px 10px;
+}
+html[data-v2] .v2-shell--create .create-2024__setup {
+  gap: 4px;
+  padding-top: 4px;
+}
+html[data-v2] .v2-shell--create .create-2024__pick-grid {
+  gap: 6px;
+}
+html[data-v2] .v2-shell--create .create-pipeline__detail-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--card-solid);
+  margin: 0 -12px;
+  padding: 6px 12px 4px;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 18%, transparent);
+}
+html[data-v2] .v2-shell--create .create-2024__identity {
+  position: static;
+  background: var(--card-solid);
+  margin: 0;
+  padding: 0 0 8px;
+  box-shadow: none;
+}
+html[data-v2] .v2-shell--create .create-pipeline__detail:has(.create-2024__identity) .create-pipeline__detail-head {
+  position: static;
+  z-index: auto;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+}
+html[data-v2] .page--create-2024 .create-pipeline__subtitle {
+  display: none;
+}
+html[data-v2] .v2-shell--create .create-2024__pick-grid,
+html[data-v2] .v2-shell--create .create-2024__pick-grid--dense {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-v2] .v2-shell--create .ui-toggle-chip {
+  max-width: 100%;
+}
+html[data-v2] .v2-shell--create .create-pipeline__steps .ui-wizard-step-pill {
+  flex: 0 0 auto;
+}
+html[data-v2] .create-pipeline__filters {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--card-solid);
+  padding-bottom: 8px;
+}
+
+html[data-v2] .create-pipeline__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 12px;
+  background: var(--card-solid);
+  color: var(--ink);
+}
+html[data-v2] .create-pipeline__card--selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+html[data-v2] .create-pipeline__card-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-body, var(--ink));
+}
+html[data-v2] .create-pipeline__card-sub {
+  font-size: 14.4px;
+  color: var(--ink);
+}
+html[data-v2] .create-pipeline__card-source,
+html[data-v2] .create-pipeline__card-meta {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+html[data-v2] .create-pipeline__ability-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+html[data-v2] .create-pipeline__ability-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+html[data-v2] .create-pipeline__ability-summary-bonus {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+html[data-v2] .create-pipeline__source-toggle,
+html[data-v2] .create-pipeline__source-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 10px;
+  background: var(--card-solid);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13.6px;
+}
+html[data-v2] .create-pipeline__source-label {
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+html[data-v2] .create-pipeline__section-title,
+html[data-v2] .create-pipeline__detail h2,
+html[data-v2] .create-pipeline__detail .ui-text:is(h2) {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--heading, var(--ink));
+}
+
+html[data-v2] .create-pipeline__detail .ui-button {
+  width: auto;
+  align-self: flex-start;
+}
+
+html[data-v2] .create-pipeline__method-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+html[data-v2] .create-pipeline__method-card,
+html[data-v2] .create-pipeline__spell-class-row,
+html[data-v2] .create-2024__setup-bar,
+html[data-v2] .create-2024__issues {
+  background: var(--card-solid);
+  color: var(--ink);
+  border-color: var(--line);
+}
+html[data-v2] .create-2024__name-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+html[data-v2] .create-2024__name-row .ui-input {
+  flex: 1 1 auto;
+}
+html[data-v2] .create-pipeline__footer .ui-button:disabled,
+html[data-v2] .create-pipeline__detail .ui-button:disabled {
+  opacity: 0.55;
+}
+html[data-v2] .create-pipeline__method-card--selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+html[data-v2] .create-pipeline__method-chips,
+html[data-v2] .create-pipeline__array-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+html[data-v2] .create-pipeline__name-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+html[data-v2] .create-pipeline__name-row .ui-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+html[data-v2] .create-pipeline__name-row .ui-button,
+html[data-v2] .create-2024__name-row .ui-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  html[data-v2] .create-pipeline__name-row,
+  html[data-v2] .create-2024__name-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+html[data-v2] .create-pipeline__ability-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: center;
+}
+html[data-v2] .create-pipeline__method-card {
+  padding: 6px 10px;
+  border-radius: 12px;
+}
+html[data-v2] .create-pipeline__method-card-title {
+  font-size: 14px;
+}
+html[data-v2] .create-pipeline__method-card-sub {
+  font-size: 12px;
+}
+html[data-v2] .create-pipeline__ability-grid {
+  gap: 2px;
+}
+html[data-v2] .create-pipeline__ability-row {
+  min-height: 24px;
+}
+html[data-v2] .v2-shell--create .create-pipeline__cards {
+  padding: 10px 12px;
+}
+html[data-v2] .v2-shell--create .create-2024__pick-grid,
+html[data-v2] .v2-shell--create .create-2024__pick-grid--dense,
+html[data-v2] .v2-shell--create .create-2024__setup {
+  max-height: none;
+  overflow: visible;
+}
+html[data-v2] .v2-shell--create .create-pipeline__section-title {
+  font-size: 18px;
+  margin: 0;
+}
+html[data-v2] .v2-shell--create .create-2024__setup .ui-stack,
+html[data-v2] .v2-shell--create .create-pipeline__detail .ui-stack {
+  gap: 6px;
+}
+html[data-v2] .create-pipeline__race-facts {
+  display: grid;
+  gap: 6px;
+}
+html[data-v2] .v2-shell--create .create-pipeline__detail .ui-stack {
+  gap: 6px;
+}
+html[data-v2] .create-pipeline__race-facts-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+html[data-v2] .create-pipeline__race-facts .create-pipeline__section-title {
+  margin-bottom: 2px;
+}
+
+html[data-v2] .v2-shell--create .create-pipeline__footer {
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  flex: 0 0 auto;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  background: var(--bg);
+  padding: 8px 0 6px;
+  margin: 0;
+  box-shadow: none;
+}
+html[data-v2] .create-pipeline__footer-progress {
+  color: var(--muted);
+}
+
+html[data-v2] .create-pipeline__choice,
+html[data-v2] .create-pipeline__skill,
+html[data-v2] .create-2024__pick,
+html[data-v2] .create-pipeline__chip,
+html[data-v2] .sheet-chip,
+html[data-v2] .ui-chip,
+html[data-v2] .ui-toggle-chip {
+  background: var(--card-solid);
+  color: var(--ink);
+  border-color: var(--line);
+}
+html[data-v2] .v2-shell--create .create-pipeline__choice.is-on,
+html[data-v2] .v2-shell--create .create-pipeline__skill.is-on,
+html[data-v2] .v2-shell--create .create-2024__pick.is-on,
+html[data-v2] .v2-shell--create .create-pipeline__chip--active,
+html[data-v2] .v2-shell--create .sheet-chip.is-on,
+html[data-v2] .v2-shell--create .ui-chip.is-on,
+html[data-v2] .v2-shell--create .ui-toggle-chip.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+html[data-v2] .create-pipeline__steprrail {
+  background: transparent;
+}
+
+html[data-v2] .create-pipeline__select,
+html[data-v2] .ui-input,
+html[data-v2] .ui-select,
+html[data-v2] .ui-textarea,
+html[data-v2] .play-select {
+  background: var(--card-solid);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+/* 1024 rail: two columns stay, no overflow */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  html[data-v2] .v2-shell--create .create-pipeline__body {
+    grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards,
+  html[data-v2] .v2-shell--create .create-pipeline__detail {
+    min-height: 0;
+    height: 100%;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__method-card {
+    padding: 4px 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail {
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-bottom: 0;
+    scroll-padding-bottom: 12px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-toggle-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-chip {
+    min-height: 26px;
+    padding: 2px 7px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__abilities-lead {
+    margin: 0;
+    line-height: 1.3;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-stack,
+  html[data-v2] .v2-shell--create .create-pipeline__ability-grid {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__method-cards {
+    gap: 6px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__card {
+    padding: 6px 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards {
+    padding: 6px 10px 0;
+    padding-bottom: 0;
+    scroll-padding-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__catalog-list,
+  html[data-v2] .v2-shell--create .create-pipeline__cards > [data-testid^='p24-m03-step'],
+  html[data-v2] .v2-shell--create .create-pipeline__cards > [data-testid^='p24-m03-step'] > .ui-stack {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    height: 100%;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__card-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    scroll-snap-type: y proximity;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__card-list > li {
+    scroll-snap-align: start;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__filters {
+    gap: 4px;
+    padding-bottom: 4px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__species-traits {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-2024__identity {
+    padding-bottom: 4px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__detail .ui-stack,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-2024__setup {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card {
+    min-height: 0;
+    padding: 1px 8px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .ui-input {
+    min-height: 32px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list {
+    gap: 3px;
+    padding-bottom: 10px;
+    scroll-padding-bottom: 10px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-title {
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-sub,
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-source {
+    line-height: 1.05;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card {
+    padding: 2px 8px;
+    gap: 0;
+    min-height: 0;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card-sub,
+  html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card-source {
+    line-height: 1.02;
+    font-size: 11.5px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__cards .create-pipeline__card {
+    padding: 0 8px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has([data-testid='p24-m03-step-species']) .create-pipeline__card {
+    padding: 0 8px;
+    line-height: 1.05;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has([data-testid='p24-m03-step-species']) .create-pipeline__card-sub,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has([data-testid='p24-m03-step-species']) .create-pipeline__card-source,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has([data-testid='p24-m03-step-species']) .create-pipeline__card-meta {
+    line-height: 1.02;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-2024__bg-languages {
+    line-height: 1.15;
+    margin: 0;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has([data-testid='p24-m03-step-background']) .create-pipeline__detail .ui-stack {
+    gap: 1px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has([data-testid='p24-m03-step-background']) .create-pipeline__detail {
+    padding-top: 0;
+  }
+  html[data-v2] .v2-shell--create .page--create-pipeline:not(.page--create-2024) .create-pipeline__card-list {
+    gap: 2px;
+    margin-bottom: 3px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card-list {
+    gap: 3px;
+    padding-bottom: 10px;
+    scroll-padding-bottom: 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-grid {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__method-card {
+    padding: 3px 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-row {
+    min-height: 0;
+  }
+  html[data-v2] .create-pipeline__method-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-row {
+    grid-template-columns: minmax(96px, 118px) minmax(204px, 1fr) auto;
+    gap: 2px 10px;
+    align-items: center;
+    min-height: 36px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-row:has(.create-pipeline__array-chips) {
+    grid-template-columns: minmax(132px, max-content) minmax(0, 1fr) max-content;
+    gap: 4px 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-label {
+    white-space: nowrap;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-bonus {
+    display: block;
+    white-space: nowrap;
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__array-chips {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(28px, 1fr));
+    gap: 6px;
+    min-width: 0;
+    width: 100%;
+    justify-content: stretch;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__array-chips .ui-chip {
+    justify-content: center;
+    min-width: 28px;
+    min-height: 28px;
+    width: 100%;
+    padding: 0;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-final {
+    white-space: nowrap;
+    justify-self: end;
+    font-size: 12px;
+  }
+  html[data-v2] .v2-shell--create .ui-stepper {
+    flex: 0 0 auto;
+    justify-self: start;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__detail:has(.create-2024__mastery) {
+    padding-bottom: 16px;
+    scroll-padding-bottom: 16px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-2024__mastery {
+    margin-top: 48px;
+  }
+}
+
+@media (min-width: 1024px) {
+  html[data-v2] .v2-shell--create .create-pipeline__topbar {
+    flex-wrap: nowrap;
+  }
+}
+
+/* 768 tablet: stack catalog + detail, TabBar, wrap pills, footer flush to TabBar */
+@media (min-width: 768px) and (max-width: 1023px) {
+  html[data-v2] .v2-shell--create.v2-shell--mobile .v2-shell__main {
+    padding: 4px 16px 0;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-v2] .v2-shell--create .create-pipeline {
+    gap: 2px;
+  }
+  html[data-v2] .v2-shell--create .page--create-pipeline:not(.page--create-2024) .create-pipeline {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__title {
+    font-size: 22px;
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create .onboarding-step-hint {
+    margin-top: 0;
+    padding-left: 10px;
+    font-size: 13px;
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create .onboarding-step-hint p,
+  html[data-v2] .v2-shell--create .onboarding-step-hint .ui-text {
+    margin: 0;
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__progress {
+    margin-top: 2px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__steps {
+    gap: 6px;
+  }
+  html[data-v2] .v2-shell--create .page--app,
+  html[data-v2] .v2-shell--create .page--create-pipeline {
+    max-width: 492px;
+    margin-inline: auto;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__topbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 2px;
+    gap: 2px 12px;
+    align-items: center;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__topbar > * {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 100%;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__topbar .ui-button--ghost {
+    padding: 4px 10px;
+    margin-left: auto;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__subtitle,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__subtitle {
+    display: block;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__steprrail,
+  html[data-v2] .v2-shell--create .create-pipeline__steprrail-intro {
+    display: flex;
+    position: static;
+    background: transparent;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__steprrail-intro {
+    display: grid;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__steps {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__steps-fade,
+  html[data-v2] .v2-shell--create .create-pipeline__steps-arrow {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(256px, 270px) minmax(0, 1fr);
+    overflow: hidden;
+    gap: 8px;
+    min-height: 0;
+  }
+  html[data-v2] .v2-shell--create .page--create-pipeline:not(.page--create-2024) .create-pipeline__body {
+    gap: 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__body {
+    grid-template-rows: max-content minmax(0, 1fr);
+    overflow: auto;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__cards .ui-text--muted {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail .ui-text--muted,
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__abilities-lead {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__method-card {
+    padding: 4px 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-row {
+    min-height: 40px;
+    grid-template-columns: minmax(64px, 7.5rem) max-content minmax(0, 1fr);
+    gap: 6px 8px;
+    align-items: center;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .ui-stepper {
+    max-width: none;
+    flex: 0 0 auto;
+    justify-self: start;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-final {
+    min-width: 0;
+    justify-self: end;
+    text-align: right;
+    white-space: nowrap;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail {
+    padding-bottom: 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-summary {
+    gap: 2px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__method-cards {
+    gap: 6px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail .ui-stack,
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-grid {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline:has(.create-pipeline__detail-head) .create-pipeline__body {
+    grid-template-rows: minmax(256px, 270px) minmax(0, 1fr);
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline:has(.create-2024__identity) .create-pipeline__body {
+    grid-template-rows: minmax(292px, 302px) minmax(248px, 1fr);
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__cards {
+    max-height: none;
+  }
+  html[data-v2] .create-pipeline__method-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__cards {
+    max-height: none;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__catalog-list,
+  html[data-v2] .v2-shell--create .create-pipeline__cards > [data-testid^='p24-m03-step'],
+  html[data-v2] .v2-shell--create .create-pipeline__cards > [data-testid^='p24-m03-step'] > .ui-stack {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    height: 100%;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__filters {
+    position: static;
+    flex: 0 0 auto;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__card-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards {
+    padding: 6px 10px 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__card {
+    padding: 3px 10px;
+    min-height: 40px;
+    gap: 0;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__card-list {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__filters {
+    gap: 2px;
+    padding-bottom: 2px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__filters .ui-input,
+  html[data-v2] .v2-shell--create .create-pipeline__cards .ui-input {
+    min-height: 34px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__source-toggle,
+  html[data-v2] .v2-shell--create .create-pipeline__filters .ui-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__filters .ui-toggle-chip {
+    min-height: 28px;
+    padding: 4px 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail h2,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-text:is(h2) {
+    font-size: 18px;
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card-source {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards .create-pipeline__card-sub {
+    font-size: 12.5px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__detail {
+    max-height: none;
+    min-height: 0;
+    display: block;
+    overflow: auto;
+    position: relative;
+    padding: 2px 10px 10px;
+    scroll-padding-bottom: 10px;
+  }
+  html[data-v2] .v2-shell--create .page--create-pipeline:not(.page--create-2024) .create-pipeline__detail {
+    padding: 2px 10px 2px;
+    scroll-padding-bottom: 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-stack,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline__detail .ui-stack {
+    gap: 1px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-text--muted {
+    line-height: 1.12;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-toggle-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .sheet-chip {
+    min-height: 24px;
+    padding: 1px 6px;
+    font-size: 12px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-row {
+    min-height: 30px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-grid {
+    gap: 2px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__array-chips .ui-chip {
+    min-height: 24px;
+    padding: 1px 6px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__method-card {
+    padding: 3px 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-summary {
+    gap: 0;
+    padding: 4px 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__ability-summary-row {
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__method-cards {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail {
+    padding-bottom: 8px;
+    scroll-padding-bottom: 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-toggle-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .sheet-chip {
+    min-height: 24px;
+    padding: 1px 6px;
+    font-size: 12px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail h2,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-text:is(h2) {
+    margin: 0;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card {
+    padding: 2px 8px;
+    min-height: 0;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .ui-input {
+    min-height: 32px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__body:has([data-testid='p24-m03-step-spells']) {
+    grid-template-rows: minmax(0, 96px) minmax(0, 1fr);
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-sub,
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-source {
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03c-leveling'] .ui-stack,
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling'] > .ui-stack {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list {
+    padding-bottom: 12px;
+    scroll-padding-bottom: 12px;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-title {
+    font-size: 13px;
+    line-height: 1.15;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03c-leveling'] {
+    padding: 6px 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline:not(.create-pipeline--detail-primary) .create-pipeline__detail,
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__cards {
+    display: block;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__footer {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    background: var(--bg);
+    padding: 6px 0 4px;
+    margin: 0;
+    box-shadow: none;
+  }
+  html[data-v2] .v2-shell--create .page--create-pipeline:not(.page--create-2024) .create-pipeline__footer {
+    padding: 8px 0 6px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__footer-right {
+    justify-self: end;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__footer-mid {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .page--create-pipeline {
+    padding-bottom: 0;
+  }
+}
+
+/* 390 phone: catalog on stage, detail in Сводка, footer above TabBar */
+@media (max-width: 767px) {
+  html[data-v2] .v2-shell--create .create-pipeline__topbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__subtitle {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__topbar .onboarding-edition-hint {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__steprrail-intro {
+    display: grid;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__steps {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__steps-wrap {
+    position: relative;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__steps-arrow {
+    display: inline-flex;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__title {
+    font-size: 20px;
+  }
+  html[data-v2] .v2-shell--create .onboarding-step-hint {
+    margin-top: 0;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail-head h2,
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail .ui-text--muted {
+    margin: 0;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail {
+    overflow: auto;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__progress {
+    margin-top: 2px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-stack {
+    gap: 3px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail,
+  html[data-v2] .v2-shell--create .create-pipeline__cards {
+    padding: 8px;
+  }
+  html[data-v2] .v2-shell--create .create-2024__pick-grid {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .ui-toggle-chip {
+    padding: 4px 8px;
+  }
+  html[data-v2] .v2-shell--create.v2-shell--mobile .v2-shell__main {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail-head {
+    padding: 4px 8px 2px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail-head .ui-button {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail-head h2,
+  html[data-v2] .v2-shell--create .create-pipeline__detail-head .ui-text:is(h2) {
+    font-size: 18px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__body {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: auto;
+    padding-bottom: 8px;
+    align-content: start;
+    grid-auto-rows: max-content;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__array-chips {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__array-chips .ui-chip {
+    justify-content: center;
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+    padding: 0;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__abilities-title,
+  html[data-v2] .v2-shell--create .create-pipeline__abilities-lead {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__method-card {
+    padding: 6px 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__cards,
+  html[data-v2] .v2-shell--create .create-pipeline__detail {
+    min-height: min-content;
+    height: auto;
+    overflow: visible;
+  }
+  html[data-v2] .create-pipeline__method-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "label final"
+      "control control";
+    gap: 2px 8px;
+    align-items: center;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-row > :first-child {
+    grid-area: label;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-row > :nth-child(2) {
+    grid-area: control;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-final {
+    grid-area: final;
+    justify-self: end;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__ability-bonus {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline:not(.create-pipeline--detail-primary) .create-pipeline__detail {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__cards {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__body {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail-head {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: var(--card-solid);
+    padding-bottom: 8px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline {
+    overflow: hidden;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__footer {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    gap: 8px;
+    padding: 8px 0 6px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    flex: 0 0 auto;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-toggle-chip,
+  html[data-v2] .v2-shell--create .create-pipeline__detail .ui-chip {
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline--detail-primary .create-pipeline__detail {
+    padding: 6px 8px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024.create-pipeline--detail-primary .create-pipeline__detail .ui-toggle-chip,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .ui-toggle-chip {
+    min-height: 28px;
+    padding: 2px 7px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__setup,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail .ui-stack {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__identity {
+    padding-bottom: 4px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail {
+    padding-bottom: 12px;
+    scroll-padding-bottom: 12px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__identity .ui-stack,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__name-row {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail h2 {
+    margin: 0;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .ui-input {
+    min-height: 32px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__name-row {
+    flex-direction: row;
+    align-items: center;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail {
+    padding-bottom: 10px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__setup {
+    gap: 2px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail-head {
+    padding-bottom: 4px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail {
+    padding-bottom: 12px;
+    scroll-padding-bottom: 12px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__setup .ui-input {
+    min-height: 30px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary [data-testid='p24-m03-step-species-setup'] .ui-input {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-pipeline__detail-head {
+    padding-bottom: 2px;
+  }
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__identity,
+  html[data-v2] .v2-shell--create .page--create-2024 .create-pipeline--detail-primary .create-2024__setup {
+    gap: 2px;
+  }
+  html[data-v2] .v2-shell--create .create-2024__pick-grid,
+  html[data-v2] .v2-shell--create .create-2024__pick-grid--dense {
+    gap: 4px;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__abilities-priority {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__footer-progress {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__footer .ui-button {
+    white-space: nowrap;
+  }
+  html[data-v2] .v2-shell--create .page--create-pipeline {
+    padding-bottom: 0;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__steprrail {
+    position: static;
+    background: transparent;
+  }
+}
+
+/* Override prod phone chrome at 768–860 so v2 tablet keeps stacked catalog+detail. */
+@media (max-width: 860px) {
+  html[data-v2] .v2-shell--create .create-pipeline__steprrail-intro {
+    display: grid;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__footer {
+    background: var(--bg);
+  }
+}
+@media (max-width: 767px) {
+  html[data-v2] .v2-shell--create .create-pipeline__subtitle {
+    display: none;
+  }
+  html[data-v2] .v2-shell--create .create-pipeline__species-traits {
+    display: none;
+  }
+}
+
+/* I2: no light leftover plates */
+html[data-v2][data-theme="leaf-classic"] .create-pipeline__cards,
+html[data-v2][data-theme="leaf-classic"] .create-pipeline__detail,
+html[data-v2][data-theme="leaf-classic"] .create-pipeline__card,
+html[data-v2][data-theme="leaf-classic"] .create-pipeline__method-card,
+html[data-v2][data-theme="leaf-classic"] .create-pipeline__source-toggle,
+html[data-v2][data-theme="leaf-classic"] .create-pipeline__footer,
+html[data-v2][data-theme="leaf-classic"] .ui-wizard-step-pill,
+html[data-v2][data-theme="leaf-classic"] .ui-wizard-step-pill__index,
+html[data-v2][data-theme="leaf-classic"] .ui-input,
+html[data-v2][data-theme="leaf-classic"] .ui-select,
+html[data-v2][data-theme="leaf-classic"] .ui-textarea,
+html[data-v2][data-theme="leaf-classic"] .ui-dialog,
+html[data-v2][data-theme="leaf-classic"] .ui-bottom-sheet,
+html[data-v2][data-theme="leaf-classic"] .ui-stepper,
+html[data-v2][data-theme="leaf-classic"] .ui-chip,
+html[data-v2][data-theme="leaf-classic"] .ui-toggle-chip,
+html[data-v2][data-theme="leaf-classic"] .create-2024__setup-bar,
+html[data-v2][data-theme="leaf-classic"] .sheet-chip,
+html[data-v2][data-theme="leaf-classic"] .ui-dialog__panel,
+html[data-v2][data-theme="leaf-classic"] .create-pipeline__select,
+html[data-v2][data-theme="leaf-classic"] .play-select,
+html[data-v2][data-theme="leaf-classic"] .onboarding-step-hint {
+  background: var(--card-solid);
+  color: var(--ink);
+  border-color: var(--line);
+}
+html[data-v2][data-theme="leaf-classic"] .onboarding-step-hint {
+  background: transparent;
+}
+html[data-v2][data-theme="leaf-classic"] .ui-wizard-step-pill--active {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+html[data-v2][data-theme="leaf-classic"] .ui-wizard-step-pill--done,
+html[data-v2][data-theme="leaf-classic"] .create-pipeline__card--selected,
+html[data-v2][data-theme="leaf-classic"] .create-pipeline__method-card--selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+html[data-v2][data-theme="leaf-classic"] .v2-shell--create .create-pipeline__choice.is-on,
+html[data-v2][data-theme="leaf-classic"] .v2-shell--create .create-pipeline__skill.is-on,
+html[data-v2][data-theme="leaf-classic"] .v2-shell--create .create-2024__pick.is-on,
+html[data-v2][data-theme="leaf-classic"] .v2-shell--create .create-pipeline__chip--active,
+html[data-v2][data-theme="leaf-classic"] .v2-shell--create .sheet-chip.is-on,
+html[data-v2][data-theme="leaf-classic"] .v2-shell--create .ui-chip.is-on,
+html[data-v2][data-theme="leaf-classic"] .v2-shell--create .ui-toggle-chip.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+html[data-v2][data-theme="leaf-classic"] .create-pipeline__progress-bar {
+  background: #1a1a1a;
+}
+html[data-v2][data-theme="leaf-classic"] .create-pipeline__steprrail {
+  background: transparent;
+}
+html[data-v2][data-theme="leaf-classic"] .play-select {
+  color-scheme: dark;
+}
+html[data-v2][data-theme="leaf-classic"] .ui-button--secondary,
+html[data-v2][data-theme="leaf-classic"] .ui-button--ghost {
+  color: var(--ink);
+}
+html[data-v2][data-theme="leaf-classic"] .ui-button--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+html[data-v2][data-theme="leaf-classic"] .ui-button--primary:disabled {
+  color: var(--on-accent);
+}
+
+/* 2024 wizard: spell/cantrip grid in the first viewport, as Figma 300:16 */
+html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__source-block {
+  display: none;
+}
+html[data-v2] .v2-shell--create .create-pipeline__leveling-lead {
+  display: none;
+}
+html[data-v2] .v2-shell--create [data-testid='p24-m03c-leveling'] .ui-stack {
+  gap: 8px;
+}
+html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling'] > .ui-stack {
+  display: flex;
+  flex-direction: column;
+}
+html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] {
+  order: -1;
+}
+html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling']:has([data-testid='p24-m03-step-spells']) [data-testid='p24-m03c-slots'] {
+  display: none;
+}
+
+/* Create dialogs on 768/390 stop above TabBar so «к20» stays visible */
+@media (min-width: 768px) {
+  html[data-v2]:has(.v2-shell--create) .ui-dialog,
+  html[data-v2]:has(.v2-shell--create) .ui-dialog--wide,
+  html[data-v2]:has(.v2-shell--create) .ui-dialog--xl {
+    max-height: min(876px, calc(100dvh - 16px));
+  }
+}
+
+@media (min-width: 1024px) {
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__header {
+    padding-top: 10px;
+    padding-bottom: 8px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body {
+    padding-bottom: 18px;
+    scroll-padding-bottom: 18px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body > .ui-stack {
+    gap: 8px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body > .ui-stack > .ui-text--muted:first-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .grimoire-toolbar--sticky {
+    padding: 4px 0 6px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .chip-row {
+    margin-bottom: 2px;
+    gap: 4px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .play-desk-compact__spell-body {
+    padding: 4px 8px;
+    gap: 2px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .prepare-list {
+    gap: 4px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .prepare-row--spell {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    padding: 2px 8px;
+    gap: 2px 8px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .prepare-row__main .ui-text--muted {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .grimoire-row__actions {
+    flex-wrap: nowrap;
+    align-self: start;
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 1023px) {
+  html[data-v2]:has(.v2-shell--create) .ui-dialog-backdrop {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    height: auto;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog,
+  html[data-v2]:has(.v2-shell--create) .ui-dialog--wide,
+  html[data-v2]:has(.v2-shell--create) .ui-dialog--xl {
+    max-height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px) - 8px);
+    height: auto;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body > .ui-stack > .ui-text--muted:first-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .grimoire-toolbar {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .grimoire-toolbar > :last-child {
+    grid-column: 1 / -1;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__header {
+    padding-top: 8px;
+    padding-bottom: 6px;
+  }
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body .chip-row {
+    margin-bottom: 2px;
+  }
+}
+
+@media (max-width: 1023px) {
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling'] > .ui-stack {
+    display: flex;
+    flex-direction: column;
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] {
+    order: -1;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling']:has([data-testid='p24-m03-step-spells']) [data-testid='p24-m03c-leveling'],
+  html[data-v2] .v2-shell--create [data-testid='p24-m03-step-leveling']:has([data-testid='p24-m03-step-spells']) [data-testid='p24-m03c-slots'] {
+    display: none;
+  }
+}
+

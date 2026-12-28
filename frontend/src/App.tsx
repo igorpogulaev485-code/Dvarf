@@ -25,6 +25,7 @@ import { V2GuestLobbiesPage } from './pages/v2/V2GuestLobbiesPage'
 import { V2LegalPage } from './pages/v2/V2LegalPage'
 import { V2SitePage } from './pages/v2/V2SitePage'
 import { isV2Enabled } from './features/v2shell/v2Flag'
+import { V2CreateShell } from './features/v2shell/V2CreateShell'
 import { Wapi11PreviewPage } from './pages/Wapi11PreviewPage'
 import { Wapi13PreviewPage } from './pages/Wapi13PreviewPage'
 import { P24EditionPreviewPage } from './pages/P24EditionPreviewPage'
@@ -124,6 +125,17 @@ function AuthLazy({ children }: { children: ReactNode }) {
       <LazyPage>{children}</LazyPage>
     </RequireAuth>
   )
+}
+
+function CreateRoute() {
+  useLocation()
+  const page = (
+    <AuthLazy>
+      <LazyCreateCharacterPage />
+    </AuthLazy>
+  )
+  if (!isV2Enabled()) return page
+  return <V2CreateShell>{page}</V2CreateShell>
 }
 
 export default function App() {
@@ -236,11 +248,7 @@ export default function App() {
         />
         <Route
           path="/characters/create"
-          element={
-            <AuthLazy>
-              <LazyCreateCharacterPage />
-            </AuthLazy>
-          }
+          element={<CreateRoute />}
         />
         <Route
           path="/characters/create-2024"
@@ -250,11 +258,7 @@ export default function App() {
         />
         <Route
           path="/characters/create/:characterId"
-          element={
-            <AuthLazy>
-              <LazyCreateCharacterPage />
-            </AuthLazy>
-          }
+          element={<CreateRoute />}
         />
         {/* classic BEFORE :characterId — explicit path must win over the interactive sheet */}
         <Route

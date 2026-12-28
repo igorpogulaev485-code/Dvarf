@@ -423,7 +423,12 @@ export function speciesNeedsFeatStep(
 function speciesIssues(state: Create2024State, ctx: StepIssueCtx): string[] {
   const { speciesEntry } = ctx
   const issues: string[] = []
-  if (!state.speciesSlug || !speciesEntry) return ['Выберите вид']
+  if (!state.speciesSlug || !speciesEntry) {
+    const empty = ['Выберите вид']
+    if (!state.characterName.trim()) empty.push('Введите имя персонажа')
+    if (!parseCharacterGender(state.gender)) empty.push('Выберите пол персонажа')
+    return empty
+  }
   if (!state.characterName.trim()) issues.push('Введите имя персонажа')
   if (!parseCharacterGender(state.gender)) issues.push('Выберите пол персонажа')
   const sizes = speciesSizeOptions(speciesEntry)

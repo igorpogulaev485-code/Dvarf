@@ -11,6 +11,7 @@ type PickChipGroupProps = {
   multi?: boolean
   /** Prefix for data-testid on each chip: `p24-m03-pick-<id>`. */
   testIdPrefix?: string
+  className?: string
 }
 
 const SEARCH_FROM = 12
@@ -25,6 +26,7 @@ export function PickChipGroup({
   onChange,
   multi = true,
   testIdPrefix = 'p24-m03-pick',
+  className = '',
 }: PickChipGroupProps) {
   const [query, setQuery] = useState('')
   const searchable = options.length >= SEARCH_FROM
@@ -51,7 +53,7 @@ export function PickChipGroup({
   }
 
   return (
-    <Stack gap={8}>
+    <Stack gap={8} className={className}>
       <Text
         as="h3"
         className="create-pipeline__section-title"

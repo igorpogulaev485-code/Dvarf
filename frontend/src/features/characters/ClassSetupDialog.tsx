@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   buildItemsFromEquipmentLines,
   equipmentLineBlockingReasons,
@@ -19,6 +19,9 @@ import type { RulesEdition } from '../../shared/api/characters'
 import { compareRu, sortStringsRu } from '../../shared/localeSortRu'
 import { SKILL_DEFS } from './sheetTypes'
 import { Dialog, Field, Input, Stack, Text } from '../../ui'
+import { ToggleChip } from '../../ui/ToggleChip'
+import { isV2Enabled } from '../v2shell/v2Flag'
+import { resetCreateDetailScroll } from '../createPipeline/resetCreateDetailScroll'
 import { EquipmentLinesField } from './EquipmentLinesField'
 import { FocusCatalogSelect } from './FocusCatalogSelect'
 import {
@@ -39,6 +42,8 @@ type ClassSetupDialogProps = {
   onClose: () => void
   /** L-16: принудительный стартовый набор (снаряжение / золото). */
   forcedStartingKit?: 'class_equipment' | 'class_gold' | 'fixed_gold' | null
+  /** v2 desktop: picks sit in the right panel, as in Figma 300:15. */
+  inline?: boolean
 }
 
 function skillLabel(key: string): string {
@@ -66,6 +71,7 @@ export function ClassSetupDialog({
   onConfirm,
   onClose,
   forcedStartingKit = null,
+  inline = false,
 }: ClassSetupDialogProps) {
   const pkg = def ? packageForMode(def, mode) : null
   const skillNeed = pkg?.skillChoices?.count ?? 0
@@ -254,32 +260,35 @@ export function ClassSetupDialog({
   })()
 
   const canConfirm = blockingReasons.length === 0
+  const lastConfirmKey = useRef('')
+  const confirmKey = `${skills.join(',')}|${tools.join(',')}|${equipmentPackageId ?? ''}|${JSON.stringify(linePicks)}|${focusSelection?.name ?? ''}`
+
+  const confirmPicks = () => {
+    if (!canConfirm) return
+    onConfirm({
+      skills,
+      tools,
+      equipmentPackageId: mode === 'start' ? equipmentPackageId : null,
+      equipmentFocusPick: focusSelection ? toPick(focusSelection) : null,
+      equipmentLinePicks:
+        mode === 'start' && equipmentPackageId === PHB_LINES_PACKAGE_ID
+          ? linePicks
+          : {},
+    })
+  }
+
+  useEffect(() => {
+    if (!inline || !canConfirm) return
+    if (lastConfirmKey.current === confirmKey) return
+    lastConfirmKey.current = confirmKey
+    confirmPicks()
+    resetCreateDetailScroll()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- auto-apply complete class picks in the v2 panel
+  }, [inline, canConfirm, confirmKey])
 
   if (!def || !pkg) return null
 
-  return (
-    <Dialog
-      open={open}
-      title={`${def.labelRu}: настройка класса`}
-      primaryLabel="Применить"
-      secondaryLabel="Отмена"
-      size="wide"
-      primaryDisabled={!canConfirm}
-      onPrimary={() => {
-        if (!canConfirm) return
-        onConfirm({
-          skills,
-          tools,
-          equipmentPackageId: mode === 'start' ? equipmentPackageId : null,
-          equipmentFocusPick: focusSelection ? toPick(focusSelection) : null,
-          equipmentLinePicks:
-            mode === 'start' && equipmentPackageId === PHB_LINES_PACKAGE_ID
-              ? linePicks
-              : {},
-        })
-      }}
-      onSecondary={onClose}
-    >
+  const body = (
       <Stack gap={14}>
         <Text tone="muted">
           {mode === 'start'
@@ -295,6 +304,18 @@ export function ClassSetupDialog({
               {skillOptions.map((key) => {
                 const blocked = blockedSkills.has(key)
                 const on = !blocked && skills.includes(key)
+                if (inline && typeof document !== 'undefined' && isV2Enabled()) {
+                  return (
+                    <ToggleChip
+                      key={key}
+                      main={`${skillLabel(key)}${blocked ? ' · уже есть' : ''}`}
+                      checked={on}
+                      disabled={blocked}
+                      title={blocked ? 'Уже есть (раса / предыстория)' : undefined}
+                      onChange={() => toggleSkill(key)}
+                    />
+                  )
+                }
                 return (
                   <button
                     key={key}
@@ -319,6 +340,18 @@ export function ClassSetupDialog({
               {toolOptions.map((name) => {
                 const blocked = blockedTools.has(name.trim().toLowerCase())
                 const on = !blocked && tools.includes(name)
+                if (inline && typeof document !== 'undefined' && isV2Enabled()) {
+                  return (
+                    <ToggleChip
+                      key={name}
+                      main={`${name}${blocked ? ' · уже есть' : ''}`}
+                      checked={on}
+                      disabled={blocked}
+                      title={blocked ? 'Уже есть (раса / предыстория)' : undefined}
+                      onChange={() => toggleTool(name)}
+                    />
+                  )
+                }
                 return (
                   <button
                     key={name}
@@ -346,6 +379,7 @@ export function ClassSetupDialog({
             onSelectOption={setLineOption}
             onSelectWeapon={setLineWeapon}
             onSelectPackage={setEquipmentPackageId}
+            compactWeapons={inline && typeof document !== 'undefined' && isV2Enabled()}
           />
         ) : null}
 
@@ -399,6 +433,25 @@ export function ClassSetupDialog({
           </Stack>
         ) : null}
       </Stack>
+  )
+
+  if (inline) {
+    if (!open) return null
+    return body
+  }
+
+  return (
+    <Dialog
+      open={open}
+      title={`${def.labelRu}: настройка класса`}
+      primaryLabel="Применить"
+      secondaryLabel="Отмена"
+      size="wide"
+      primaryDisabled={!canConfirm}
+      onPrimary={confirmPicks}
+      onSecondary={onClose}
+    >
+      {body}
     </Dialog>
   )
 }

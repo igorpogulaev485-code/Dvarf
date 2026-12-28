@@ -43,6 +43,20 @@ export function catalogSourceLabelRu(source: string | null | undefined): string 
   return hasCyrillic(raw) ? raw : FALLBACK_LABEL_RU
 }
 
+/**
+ * Chip label for v2 create cards — Figma 300:15 / 300:16 shows PHB / PH24 / TCE.
+ * Falls back to the Russian book name when the id is unknown.
+ */
+export function catalogSourceChipLabel(source: string | null | undefined): string | null {
+  const raw = (source ?? '').trim()
+  if (!raw) return null
+  const key = raw.toLowerCase()
+  if (key === 'phb' || key === 'книга игрока') return 'PHB'
+  if (key === 'ph24' || key === 'книга игрока 2024') return 'PH24'
+  if (/^[a-z0-9._-]+$/i.test(raw) && raw.length <= 12) return raw.toUpperCase()
+  return catalogSourceLabelRu(raw)
+}
+
 export const CATALOG_SOURCE_FALLBACK_RU = FALLBACK_LABEL_RU
 
 /** Ids with an explicit 2024 label (selfcheck / docs). */

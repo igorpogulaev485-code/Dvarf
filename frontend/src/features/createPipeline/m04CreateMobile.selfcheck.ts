@@ -9,7 +9,10 @@ import { fileURLToPath } from 'node:url'
 import { createPipelineStepsScrollEdges } from './CreatePipelineShell'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const shellSrc = readFileSync(join(here, 'CreatePipelineShell.tsx'), 'utf8')
+const shellSrc = [
+  readFileSync(join(here, 'CreatePipelineShell.tsx'), 'utf8'),
+  readFileSync(join(here, 'V2CreateWizardShell.tsx'), 'utf8'),
+].join('\n')
 const css14 = readFileSync(
   join(here, '../../styles/14-create-pipeline.css'),
   'utf8',
@@ -49,8 +52,8 @@ assert.deepEqual(
   'end → left only',
 )
 
-assert.match(shellSrc, /create-pipeline__steps-arrow/, 'shell renders step arrows')
-assert.match(shellSrc, /create-pipeline__steps-fade/, 'shell renders step fades')
+assert.match(shellSrc, /create-pipeline__steps-arrow|v2-create__steps-arrow/, 'shell renders step arrows')
+assert.match(shellSrc, /create-pipeline__steps-fade|v2-create__steps-fade/, 'shell renders step fades')
 assert.match(css14, /create-pipeline__steps-fade--right/, 'mobile CSS has right fade')
 assert.match(css14, /create-pipeline__step-label/, 'step label class kept full word')
 assert.match(css14, /white-space:\s*nowrap/, 'step chips do not wrap/clip mid-word')

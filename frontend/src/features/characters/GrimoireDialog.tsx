@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import {
   is2024Edition,
   overlayLearnBudgets2024,
@@ -115,7 +115,8 @@ import {
   sorcerer2014GrimoireAddBlocked,
   sorcerer2014GrimoireManualBlocked,
 } from './sorcerer2014Grimoire'
-import { Dialog, Field, Input, Stack, Text } from '../../ui'
+import { Chip, Dialog, Field, Input, Stack, Text } from '../../ui'
+import { isV2Enabled } from '../v2shell/v2Flag'
 import {
   syncWizardSpellbookWithInventory,
   wizardHasUsableSpellbook,
@@ -408,6 +409,63 @@ export function GrimoireDialog({
       classes.find((row) => row.level > 0 && resolveClassFeatureSlug(row.name) === 'bard') ?? null
     )
   }, [classes, edition])
+  useLayoutEffect(() => {
+    if (!open) return
+    if (!document.documentElement.hasAttribute('data-v2')) return
+    if (!document.querySelector('.v2-shell--create')) return
+
+    const fitWholeSpellRows = () => {
+      const dialog = document.querySelector('[role=dialog]')
+      const body = dialog?.querySelector('.ui-dialog__body')
+      if (!(dialog instanceof HTMLElement) || !(body instanceof HTMLElement)) return
+      body.style.maxHeight = ''
+      const bodyBox = body.getBoundingClientRect()
+      const actions = dialog.querySelector('.ui-dialog__actions')
+      const clipBottom = Math.min(
+        bodyBox.bottom,
+        actions instanceof HTMLElement ? actions.getBoundingClientRect().top : bodyBox.bottom,
+      )
+      const available = clipBottom - bodyBox.top
+      const rows = [...body.querySelectorAll('.prepare-row--spell')]
+      if (!rows.length || available <= 0) return
+      const bodyTop = bodyBox.top
+      let lastWhole = 0
+      for (const row of rows) {
+        if (!(row instanceof HTMLElement)) continue
+        const bottom = row.getBoundingClientRect().bottom - bodyTop + body.scrollTop
+        if (bottom <= available + 0.5) lastWhole = bottom
+        else break
+      }
+      if (lastWhole > 0 && lastWhole + 0.5 < available) {
+        body.style.maxHeight = `${Math.ceil(lastWhole)}px`
+      }
+    }
+
+    fitWholeSpellRows()
+    const frame = requestAnimationFrame(fitWholeSpellRows)
+    const timer = window.setTimeout(fitWholeSpellRows, 80)
+    const later = window.setTimeout(fitWholeSpellRows, 240)
+    const dialog = document.querySelector('[role=dialog]')
+    const body = dialog?.querySelector('.ui-dialog__body')
+    const observer = new ResizeObserver(() => fitWholeSpellRows())
+    const mutations = new MutationObserver(() => fitWholeSpellRows())
+    if (body instanceof HTMLElement) {
+      observer.observe(body)
+      mutations.observe(body, { childList: true, subtree: true })
+    }
+    window.addEventListener('resize', fitWholeSpellRows)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+      window.clearTimeout(later)
+      observer.disconnect()
+      mutations.disconnect()
+      window.removeEventListener('resize', fitWholeSpellRows)
+      const nextBody = document.querySelector('.ui-dialog__body')
+      if (nextBody instanceof HTMLElement) nextBody.style.maxHeight = ''
+    }
+  }, [open])
+
   useEffect(() => {
     if (!open || !bardRow2024) return undefined
     let alive = true
@@ -1715,20 +1773,42 @@ export function GrimoireDialog({
               onChange={(event) => setQuery(event.target.value)}
             />
           </Field>
-          <Field label="Книга-источник">
-            <select
-              className="play-select"
-              value={bookFilter}
-              onChange={(event) => setBookFilter(event.target.value)}
-              aria-label="Фильтр по книге-источнику"
-            >
-              {bookOptions.map((book) => (
-                <option key={book} value={book}>
-                  {book === 'all' ? 'Все книги' : book}
-                </option>
-              ))}
-            </select>
-          </Field>
+          {typeof document !== 'undefined' && isV2Enabled() ? (
+            <Field label="Книга-источник">
+              <div className="grimoire-book-chips" role="group" aria-label="Фильтр по книге-источнику">
+                {bookOptions.map((book) => {
+                  const selected = bookFilter === book
+                  return (
+                    <Chip
+                      key={book}
+                      className={selected ? 'is-on' : ''}
+                      labelProps={{
+                        onClick: () => setBookFilter(book),
+                        'aria-pressed': selected,
+                      }}
+                    >
+                      {book === 'all' ? 'Все книги' : book}
+                    </Chip>
+                  )
+                })}
+              </div>
+            </Field>
+          ) : (
+            <Field label="Книга-источник">
+              <select
+                className="play-select"
+                value={bookFilter}
+                onChange={(event) => setBookFilter(event.target.value)}
+                aria-label="Фильтр по книге-источнику"
+              >
+                {bookOptions.map((book) => (
+                  <option key={book} value={book}>
+                    {book === 'all' ? 'Все книги' : book}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           <button
             type="button"
             className="sheet-chip"

@@ -82,6 +82,11 @@ for (const lang of FIXTURE_LANGUAGES.languages) {
   assert.ok(/[А-Яа-яЁё]/.test(lang.name_ru), `language ${lang.id} must be Russian`)
 }
 
+const pickGroup = readFileSync(join(here, 'PickChipGroup.tsx'), 'utf8')
+assert.match(pickGroup, /p24-m03-pick-mastery/)
+const classPicks = readFileSync(join(here, 'Create2024Picks.tsx'), 'utf8')
+assert.match(classPicks, /name_ru\} · \$\{masteryPropertyNameRu/)
+
 const items = buildItemNameIndex([...fixtures.items, ...fixtures.weapons])
 for (const cls of fixtures.classes) {
   for (const pack of classStartingPacks(cls)) {

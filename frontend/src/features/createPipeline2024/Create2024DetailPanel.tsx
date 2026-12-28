@@ -3,7 +3,8 @@
 import type { ReactNode } from 'react'
 import { Stack, Text } from '../../ui'
 import type { CatalogEntry } from '../../shared/api/catalog'
-import { catalogSourceLabelRu } from '../../shared/dnd/catalogSourceLabelRu'
+import { catalogSourceChipLabel, catalogSourceLabelRu } from '../../shared/dnd/catalogSourceLabelRu'
+import { isV2Enabled } from '../v2shell/v2Flag'
 import { ABILITY_LABEL_RU, type AbilityKey } from '../../shared/dnd/pointBuy'
 import {
   castingTimeLabelRu,
@@ -68,6 +69,8 @@ type Create2024DetailPanelProps = {
   classNames?: ReadonlyMap<string, string>
   /** Picks / CTAs rendered below the description. */
   children?: ReactNode
+  /** v2: title sits in the sticky detail head outside this panel. */
+  hideHeader?: boolean
 }
 
 function DetailSection({ title, children }: { title: string; children: ReactNode }) {
@@ -86,10 +89,12 @@ function cleanText(text: string, limit = 900): string {
 }
 
 function Header({ entry }: { entry: CatalogEntry }) {
-  const source = catalogSourceLabelRu(entry.source)
+  const v2 = typeof document !== 'undefined' && isV2Enabled()
+  const source = v2 ? catalogSourceChipLabel(entry.source) : catalogSourceLabelRu(entry.source)
   return (
     <>
       <Text as="h2">{entry.name_ru}</Text>
+      {v2 && entry.name_en ? <Text tone="muted">{entry.name_en}</Text> : null}
       {source ? <Text tone="muted">Источник: {source}</Text> : null}
     </>
   )
@@ -107,10 +112,12 @@ function ClassDetail({
   entry,
   items,
   classToolIds = [],
+  hideHeader = false,
 }: {
   entry: CatalogEntry
   items: ItemNameIndex | undefined
   classToolIds?: readonly string[]
+  hideHeader?: boolean
 }) {
   const data = entryData(entry)
   const armor = Array.isArray(data.armor)
@@ -143,10 +150,24 @@ function ClassDetail({
   ) as { features?: Array<{ name_ru?: string; summary_ru?: string }> } | undefined
   const packs = classStartingPacks(entry)
   const summary = typeof data.summary_ru === 'string' ? data.summary_ru : null
+  const v2 = typeof document !== 'undefined' && isV2Enabled()
   const slots =
     sc && l1 && (l1 as { spellcasting?: { slots?: Record<string, number> } }).spellcasting?.slots
       ? (l1 as { spellcasting: { slots: Record<string, number> } }).spellcasting.slots
       : null
+
+  if (v2) {
+    return (
+      <Stack gap={12}>
+        {hideHeader ? null : (
+          <div className="create-pipeline__detail-head">
+            <Header entry={entry} />
+          </div>
+        )}
+        {summary ? <Text className="create-pipeline__detail-body">{cleanText(ruDice(summary))}</Text> : null}
+      </Stack>
+    )
+  }
 
   return (
     <Stack gap={12}>
@@ -243,11 +264,13 @@ function BackgroundDetail({
   feats,
   items,
   backgroundToolId = null,
+  hideHeader = false,
 }: {
   entry: CatalogEntry
   feats: readonly CatalogEntry[]
   items: ItemNameIndex | undefined
   backgroundToolId?: string | null
+  hideHeader?: boolean
 }) {
   const data = entryData(entry)
   const trio = backgroundAsiTrio(entry)
@@ -276,10 +299,31 @@ function BackgroundDetail({
   const gear = data.equipment_or_gold as
     | { pack_summary_ru?: string; gold_alternative_gp?: number }
     | undefined
+  const v2 = typeof document !== 'undefined' && isV2Enabled()
+
+  if (v2) {
+    return (
+      <Stack gap={8}>
+        {hideHeader ? null : (
+          <div className="create-pipeline__detail-head">
+            <Header entry={entry} />
+          </div>
+        )}
+        <Text tone="muted">
+          Черта происхождения, увеличение характеристик и снаряжение — из этой предыстории. Смена
+          предыстории отзовёт пакет.
+        </Text>
+      </Stack>
+    )
+  }
 
   return (
     <Stack gap={12}>
-      <Header entry={entry} />
+      {hideHeader ? null : (
+        <div className="create-pipeline__detail-head">
+          <Header entry={entry} />
+        </div>
+      )}
       <DetailSection title="Увеличение характеристик">
         {trio.length === 3 ? (
           <ul className="create-pipeline__detail-list">
@@ -325,12 +369,14 @@ function BackgroundDetail({
           </ul>
         </DetailSection>
       ) : null}
-      <Text tone="muted">Предыстория не даёт языков — их вы выберете на отдельном шаге.</Text>
+      <Text tone="muted" className="create-2024__bg-languages">
+        Предыстория не даёт языков — их вы выберете на отдельном шаге.
+      </Text>
     </Stack>
   )
 }
 
-function SpeciesDetail({ entry }: { entry: CatalogEntry }) {
+function SpeciesDetail({ entry, hideHeader = false }: { entry: CatalogEntry; hideHeader?: boolean }) {
   const data = entryData(entry)
   const sizes = Array.isArray(data.size_options)
     ? (data.size_options as unknown[]).map((x) => sizeLabelRu(String(x)))
@@ -338,6 +384,23 @@ function SpeciesDetail({ entry }: { entry: CatalogEntry }) {
   const lineages = speciesLineages(entry)
   const traits = typeof data.traits_text === 'string' ? data.traits_text : ''
   const dv = Number(data.darkvision || 0)
+  const v2 = typeof document !== 'undefined' && isV2Enabled()
+  if (v2) {
+    return (
+      <Stack gap={12}>
+        {hideHeader ? null : (
+          <div className="create-pipeline__detail-head">
+            <Header entry={entry} />
+          </div>
+        )}
+        {traits ? (
+          <Text className="create-pipeline__detail-body create-pipeline__species-traits">
+            {cleanText(traits, 320)}
+          </Text>
+        ) : null}
+      </Stack>
+    )
+  }
   return (
     <Stack gap={12}>
       <Header entry={entry} />
@@ -372,13 +435,17 @@ function SpeciesDetail({ entry }: { entry: CatalogEntry }) {
   )
 }
 
-function FeatDetail({ entry }: { entry: CatalogEntry }) {
+function FeatDetail({ entry, hideHeader = false }: { entry: CatalogEntry; hideHeader?: boolean }) {
   const data = entryData(entry)
   const category = FEAT_CATEGORY_RU[String(data.category || '')] ?? 'Черта'
   const text = featTraitsText(entry)
   return (
     <Stack gap={12}>
-      <Header entry={entry} />
+      {hideHeader ? null : (
+        <div className="create-pipeline__detail-head">
+          <Header entry={entry} />
+        </div>
+      )}
       <Text tone="muted">{category}</Text>
       {text ? (
         <Text className="create-pipeline__detail-body">{cleanText(text, 1200)}</Text>
@@ -440,19 +507,22 @@ export function Create2024DetailPanel({
   classToolIds = [],
   classNames,
   children,
+  hideHeader = false,
 }: Create2024DetailPanelProps) {
+  const v2 = typeof document !== 'undefined' && isV2Enabled()
   if (!entry) {
     return (
       <Stack gap={12}>
+        {v2 && kind === 'species' ? children : null}
         <Text as="h2">{emptyTitle}</Text>
         <Text tone="muted">{emptyHint}</Text>
-        {children}
+        {v2 && kind === 'species' ? null : children}
       </Stack>
     )
   }
   let body: ReactNode
   if (kind === 'class') {
-    body = <ClassDetail entry={entry} items={items} classToolIds={classToolIds} />
+    body = <ClassDetail entry={entry} items={items} classToolIds={classToolIds} hideHeader={hideHeader} />
   } else if (kind === 'background') {
     body = (
       <BackgroundDetail
@@ -460,11 +530,12 @@ export function Create2024DetailPanel({
         feats={feats}
         items={items}
         backgroundToolId={backgroundToolId}
+        hideHeader={hideHeader}
       />
     )
-  } else if (kind === 'species') body = <SpeciesDetail entry={entry} />
+  } else if (kind === 'species') body = <SpeciesDetail entry={entry} hideHeader={hideHeader} />
   else if (kind === 'spell') body = <SpellDetail entry={entry} classNames={classNames} />
-  else body = <FeatDetail entry={entry} />
+  else body = <FeatDetail entry={entry} hideHeader={hideHeader} />
 
   return (
     <Stack gap={16}>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CatalogEntry } from '../../shared/api/catalog'
 import {
   EXTRA_LANGUAGE,
@@ -25,7 +25,10 @@ import { canonicalLanguageName } from '../../shared/dnd/languages'
 import { compareRu, sortStringsRu } from '../../shared/localeSortRu'
 import { LANGUAGE_PRESETS } from './languagesTools'
 import { SKILL_DEFS } from './sheetTypes'
-import { Dialog, Field, Input, Stack, Text } from '../../ui'
+import { Button, Dialog, Field, Input, Stack, Text } from '../../ui'
+import { ToggleChip } from '../../ui/ToggleChip'
+import { isV2Enabled } from '../v2shell/v2Flag'
+import { resetCreateDetailScroll } from '../createPipeline/resetCreateDetailScroll'
 
 export type BackgroundSetupConfirm = {
   entry: CatalogEntry
@@ -45,6 +48,8 @@ type BackgroundSetupDialogProps = {
   blockedLanguageNames?: string[]
   onConfirm: (result: BackgroundSetupConfirm) => void
   onClose: () => void
+  /** v2 desktop: picks sit in the right panel, as in Figma 300:15. */
+  inline?: boolean
 }
 
 const KEEP_ROOT = '__root__'
@@ -74,6 +79,16 @@ function ChipList({
     <div className="chip-row">
       {options.map((name) => {
         const on = selected.includes(name)
+        if (typeof document !== 'undefined' && isV2Enabled()) {
+          return (
+            <ToggleChip
+              key={name}
+              main={name}
+              checked={on}
+              onChange={() => onToggle(name)}
+            />
+          )
+        }
         return (
           <button
             key={name}
@@ -106,6 +121,7 @@ export function BackgroundSetupDialog({
   blockedLanguageNames = [],
   onConfirm,
   onClose,
+  inline = false,
 }: BackgroundSetupDialogProps) {
   const hasVariantFork = variants.length > 0
   const [variantKey, setVariantKey] = useState<string | null>(null)
@@ -277,6 +293,27 @@ export function BackgroundSetupDialog({
   // When variant not yet chosen, helper returns only the variant line (def is null).
   // After variant, list every open fork (languages + gear + OR + partial traits…).
   const canConfirm = Boolean(effectiveEntry) && blockingReasons.length === 0
+  const v2Inline = inline && typeof document !== 'undefined' && isV2Enabled()
+  const confirmKey = `${effectiveEntry?.id ?? ''}|${variantKey ?? ''}|${JSON.stringify(picksDraft)}`
+  const lastConfirmKey = useRef('')
+
+  const confirmBackground = () => {
+    if (!canConfirm || !def || !effectiveEntry) return
+    onConfirm({
+      entry: effectiveEntry,
+      def,
+      picks: picksForValidation,
+    })
+  }
+
+  useEffect(() => {
+    if (!v2Inline || !canConfirm) return
+    if (lastConfirmKey.current === confirmKey) return
+    lastConfirmKey.current = confirmKey
+    confirmBackground()
+    resetCreateDetailScroll()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- auto-apply complete background picks in the v2 panel
+  }, [v2Inline, canConfirm, confirmKey])
 
   if (!root) return null
 
@@ -286,24 +323,7 @@ export function BackgroundSetupDialog({
   const fixedTools = (def?.toolProficiencies ?? []).join(', ')
   const fixedLangs = (def?.languages ?? []).join(', ')
 
-  return (
-    <Dialog
-      open={open}
-      title={`${(effectiveEntry ?? root).name_ru}: настройка предыстории`}
-      primaryLabel="Применить"
-      secondaryLabel="Отмена"
-      size="wide"
-      primaryDisabled={!canConfirm}
-      onPrimary={() => {
-        if (!canConfirm || !def || !effectiveEntry) return
-        onConfirm({
-          entry: effectiveEntry,
-          def,
-          picks: picksForValidation,
-        })
-      }}
-      onSecondary={onClose}
-    >
+  const body = (
       <Stack gap={14}>
         <Text tone="muted">
           Сначала вариант (если есть), затем механика и таблицы из книги. Черты/идеалы можно
@@ -379,6 +399,16 @@ export function BackgroundSetupDialog({
                 <div className="chip-row">
                   {skillOptions.map((key) => {
                     const on = skills.includes(key)
+                    if (inline && typeof document !== 'undefined' && isV2Enabled()) {
+                      return (
+                        <ToggleChip
+                          key={key}
+                          main={skillLabel(key)}
+                          checked={on}
+                          onChange={() => toggleSkill(key)}
+                        />
+                      )
+                    }
                     return (
                       <button
                         key={key}
@@ -462,6 +492,16 @@ export function BackgroundSetupDialog({
                 <div className="chip-row">
                   {toolOptions.map((name) => {
                     const on = tools.includes(name)
+                    if (inline && typeof document !== 'undefined' && isV2Enabled()) {
+                      return (
+                        <ToggleChip
+                          key={name}
+                          main={name}
+                          checked={on}
+                          onChange={() => toggleTool(name)}
+                        />
+                      )
+                    }
                     return (
                       <button
                         key={name}
@@ -491,6 +531,18 @@ export function BackgroundSetupDialog({
                   {languageOptions.map((name) => {
                     const blocked = blockedLanguages.has(normLang(name))
                     const on = !blocked && languages.includes(name)
+                    if (inline && typeof document !== 'undefined' && isV2Enabled()) {
+                      return (
+                        <ToggleChip
+                          key={name}
+                          main={`${name}${blocked ? ' · уже есть' : ''}`}
+                          checked={on}
+                          disabled={blocked}
+                          title={blocked ? 'Уже есть с расы' : undefined}
+                          onChange={() => toggleLanguage(name)}
+                        />
+                      )
+                    }
                     return (
                       <button
                         key={name}
@@ -645,7 +697,31 @@ export function BackgroundSetupDialog({
             ))}
           </Stack>
         ) : null}
+        {inline && !v2Inline ? (
+          <Button disabled={!canConfirm} onClick={confirmBackground}>
+            Применить
+          </Button>
+        ) : null}
       </Stack>
+  )
+
+  if (inline) {
+    if (!open) return null
+    return body
+  }
+
+  return (
+    <Dialog
+      open={open}
+      title={`${(effectiveEntry ?? root).name_ru}: настройка предыстории`}
+      primaryLabel="Применить"
+      secondaryLabel="Отмена"
+      size="wide"
+      primaryDisabled={!canConfirm}
+      onPrimary={confirmBackground}
+      onSecondary={onClose}
+    >
+      {body}
     </Dialog>
   )
 }

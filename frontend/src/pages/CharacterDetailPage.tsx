@@ -71,7 +71,7 @@ export function CharacterDetailPage() {
   const moreRef = useRef<HTMLDivElement | null>(null)
   const initialState = location.state as LocationState | null
   const [toast, setToastState] = useState<ToastPayload | null>(
-    initialState?.toast ? { message: initialState.toast } : null,
+    initialState?.toast && !initialState?.onboardingReady ? { message: initialState.toast } : null,
   )
   const setToast = useCallback((input: ToastInput | null) => {
     setToastState(input == null ? null : normalizeToast(input))
@@ -628,21 +628,23 @@ export function CharacterDetailPage() {
         </Stack>
       </Dialog>
 
-      <Toast
-        message={toastMessageOf(toast)}
-        durationMs={toast?.durationMs}
-        actionLabel={toast?.actionLabel}
-        onAction={
-          toast?.onAction
-            ? () => {
-                const action = toast.onAction
-                closeToast()
-                action?.()
-              }
-            : undefined
-        }
-        onClose={closeToast}
-      />
+      {onboarding.showReadyBridge ? null : (
+        <Toast
+          message={toastMessageOf(toast)}
+          durationMs={toast?.durationMs}
+          actionLabel={toast?.actionLabel}
+          onAction={
+            toast?.onAction
+              ? () => {
+                  const action = toast.onAction
+                  closeToast()
+                  action?.()
+                }
+              : undefined
+          }
+          onClose={closeToast}
+        />
+      )}
     </>
   )
 }
