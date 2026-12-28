@@ -10,7 +10,7 @@ type DangerZoneProps = {
   onDeleted: () => void
 }
 
-export function DangerZone({ user, onDeleted }: DangerZoneProps) {
+export function useDangerZone({ user, onDeleted }: DangerZoneProps) {
   const [confirmEmail, setConfirmEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -45,6 +45,22 @@ export function DangerZone({ user, onDeleted }: DangerZoneProps) {
       setPending(false)
     }
   }
+
+  return {
+    confirmEmail,
+    setConfirmEmail,
+    password,
+    setPassword,
+    error,
+    pending,
+    hasPassword,
+    handleSubmit,
+  }
+}
+
+export function DangerZone(props: DangerZoneProps) {
+  const { user } = props
+  const { confirmEmail, setConfirmEmail, password, setPassword, error, pending, hasPassword, handleSubmit } = useDangerZone(props)
 
   return (
     <form onSubmit={handleSubmit} noValidate>

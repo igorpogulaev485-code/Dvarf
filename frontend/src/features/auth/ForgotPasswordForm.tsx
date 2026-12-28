@@ -9,7 +9,7 @@ type ForgotPasswordFormProps = {
   onBackToLogin: () => void
 }
 
-export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
+export function useForgotPasswordForm(_props: ForgotPasswordFormProps) {
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -61,6 +61,23 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
       setPending(false)
     }
   }
+
+  return {
+    email,
+    setEmail,
+    emailError,
+    error,
+    message,
+    debugResetUrl,
+    pending,
+    validateEmailField,
+    handleSubmit,
+  }
+}
+
+export function ForgotPasswordForm(props: ForgotPasswordFormProps) {
+  const { onBackToLogin } = props
+  const { email, setEmail, emailError, error, message, debugResetUrl, pending, validateEmailField, handleSubmit } = useForgotPasswordForm(props)
 
   return (
     <form onSubmit={handleSubmit} noValidate>

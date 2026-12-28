@@ -9,13 +9,13 @@ type AvatarEditorProps = {
   onChanged: (user: User) => void
 }
 
-const ACCEPT = 'image/jpeg,image/png,image/webp'
+export const ACCEPT = 'image/jpeg,image/png,image/webp'
 
-function isUploadedAvatar(url: string | null): boolean {
+export function isUploadedAvatar(url: string | null): boolean {
   return Boolean(url && url.startsWith('/uploads/avatars/'))
 }
 
-export function AvatarEditor({ user, onChanged }: AvatarEditorProps) {
+export function useAvatarEditor({ onChanged }: AvatarEditorProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -51,6 +51,19 @@ export function AvatarEditor({ user, onChanged }: AvatarEditorProps) {
       setPending(false)
     }
   }
+
+  return {
+    inputRef,
+    error,
+    pending,
+    handleFile,
+    handleDelete,
+  }
+}
+
+export function AvatarEditor(props: AvatarEditorProps) {
+  const { user } = props
+  const { inputRef, error, pending, handleFile, handleDelete } = useAvatarEditor(props)
 
   return (
     <div className="cabinet-avatar-block">

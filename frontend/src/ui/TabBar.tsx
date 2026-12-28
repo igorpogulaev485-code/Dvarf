@@ -8,7 +8,7 @@ export type TabBarNavId = ShellNavId | 'cabinet'
 
 type TabBarProps = {
   device: TabBarDevice
-  active: TabBarNavId
+  active: TabBarNavId | 'none'
   diceOpen?: boolean
   cabinetInitials?: string
   onNavigate: (id: TabBarNavId) => void

@@ -56,7 +56,7 @@ assert.match(appearance, /persistV2AppearanceToAccount/)
 
 const pagesCss = readFileSync(join(here, '../../styles/36-v2-pages.css'), 'utf8')
 assert.match(pagesCss, /data-font="tablichnaya"/)
-assert.match(pagesCss, /v2-char-card__hp-track/)
+assert.match(pagesCss, /\.v2-bg-row \{[^}]*repeat\(6,/)
 assert.match(pagesCss, /v2-survey-preview__name/)
 assert.doesNotMatch(pagesCss, /\.ui-button[^{]*\{[^}]*width:\s*100%/)
 
@@ -65,9 +65,8 @@ assert.match(surveySrc, /v2-survey-preview__name/)
 assert.match(surveySrc, /v2-survey-preview__meta/)
 
 const shellCss = readFileSync(join(here, '../../styles/35-v2-shell.css'), 'utf8')
-assert.match(shellCss, /\.v2-shell--mobile \{[\s\S]*padding-bottom:\s*calc\(80px \+ 56px \+ 16px/)
+assert.match(shellCss, /\.v2-shell--mobile \{[\s\S]*grid-template-rows:\s*minmax\(0, 1fr\) auto/)
 assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__main \{[\s\S]*overflow-y:\s*auto/)
-assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__content \{[\s\S]*flex:\s*0 0 auto/)
 
 const app = readFileSync(join(here, '../../App.tsx'), 'utf8')
 assert.match(app, /path="\/register"/)
@@ -76,7 +75,7 @@ assert.match(app, /isV2Enabled/)
 
 const read = (rel: string) => readFileSync(join(here, '../..', rel), 'utf8')
 
-for (const file of ['32-v2-foundations', '33-v2-approved', '34-v2-kit', '35-v2-shell']) {
+for (const file of ['32-v2-foundations', '33-v2-approved', '34-v2-kit', '34b-v2-shell-kit', '35-v2-shell', '36-v2-pages']) {
   assert.doesNotMatch(read(`styles/${file}.css`), /!important/, file)
 }
 
@@ -111,5 +110,13 @@ for (const swatch of BG_SWATCHES) {
 const preview = read('pages/V2KitPreviewPage.tsx')
 assert.doesNotMatch(preview, /Сетка каркаса/)
 assert.match(preview, /variant="secondary" size="sm">\s*Добавить/)
+
+assert.match(read('pages/v2/V2CharactersPage.tsx'), /<CharacterTile/)
+assert.match(read('pages/v2/V2CharactersPage.tsx'), /classNameForArt=\{character\.class_name\}/)
+assert.match(read('features/v2shell/V2AuthOverlay.tsx'), /<OAuthButton provider="yandex"/)
+assert.match(read('features/v2shell/V2AuthOverlay.tsx'), /правовой информации/)
+assert.match(read('pages/v2/V2SitePage.tsx'), /Пока куются врата/)
+assert.match(app, /LazyV2LobbiesPage/)
+assert.match(app, /path="\*" element=\{<V2Switch v2=\{<V2NotFoundPage \/>/)
 
 console.log('v2Shell.selfcheck: ok')

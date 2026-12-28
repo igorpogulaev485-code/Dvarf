@@ -38,6 +38,8 @@ type AppearanceBgSwatchProps = {
   name?: string
   preview?: string
   selected?: boolean
+  /** Растягивается по колонке сетки. */
+  fluid?: boolean
   onSelect?: (id: AppearanceBgId) => void
 }
 
@@ -47,12 +49,13 @@ export function AppearanceBgSwatch({
   name,
   preview,
   selected = false,
+  fluid = false,
   onSelect,
 }: AppearanceBgSwatchProps) {
   return (
     <button
       type="button"
-      className={`ui-bg-swatch${selected ? ' is-selected' : ''}`}
+      className={`ui-bg-swatch${fluid ? ' ui-bg-swatch--fluid' : ''}${selected ? ' is-selected' : ''}`}
       aria-pressed={selected}
       onClick={() => onSelect?.(id)}
     >

@@ -3,7 +3,7 @@ import { DiceFab } from '../../ui/DiceFab'
 import { FabCreate } from '../../ui/FabCreate'
 import { LegalLine } from '../../ui/LegalLine'
 import { PageHeader } from '../../ui/PageHeader'
-import { Sidebar, type ShellNavId } from '../../ui/Sidebar'
+import { Sidebar } from '../../ui/Sidebar'
 import { TabBar, type TabBarNavId } from '../../ui/TabBar'
 import { useShellMode, type ShellMode } from './useShellMode'
 
@@ -12,7 +12,11 @@ export type AppShellProps = {
   subtitle?: string
   userName?: string | null
   guest?: boolean
-  activeNav?: ShellNavId
+  activeNav?: TabBarNavId | 'none'
+  /** Показывать справку и в телефонной шапке. */
+  phoneHelp?: boolean
+  /** Скрыть шапку и правовую строку (опрос оформления). */
+  bare?: boolean
   showCreate?: boolean
   diceOpen?: boolean
   forceMode?: ShellMode
@@ -34,6 +38,8 @@ export function AppShell({
   userName,
   guest = false,
   activeNav = 'characters',
+  phoneHelp = false,
+  bare = false,
   showCreate = true,
   diceOpen = false,
   forceMode,
@@ -46,7 +52,6 @@ export function AppShell({
 }: AppShellProps) {
   const mode = useShellMode(forceMode)
   const mobile = mode === 'phone' || mode === 'tablet'
-  const tabActive: TabBarNavId = activeNav
 
   useEffect(() => {
     const root = document.documentElement
@@ -86,27 +91,33 @@ export function AppShell({
         />
       ) : null}
       <div className="v2-shell__main">
-        <PageHeader
-          title={title}
-          subtitle={subtitle}
-          userName={guest ? 'Войти' : userName}
-          showUserChip={!mobile}
-          showHelp={mode !== 'phone'}
-          onHelp={onHelp}
-          onUser={onUser}
-        />
-        <div className="v2-shell__content">{children}</div>
-        <div className="v2-shell__legal">
-          <LegalLine />
-        </div>
+        {bare ? null : (
+          <PageHeader
+            title={title}
+            subtitle={subtitle}
+            userName={guest ? 'Войти' : userName}
+            showUserChip={!mobile}
+            showHelp={phoneHelp || mode !== 'phone'}
+            onHelp={onHelp}
+            onUser={onUser}
+          />
+        )}
+        <div className={`v2-shell__content${bare ? ' v2-shell__content--bare' : ''}`}>{children}</div>
+        {bare ? null : (
+          <div className="v2-shell__legal">
+            <LegalLine />
+          </div>
+        )}
       </div>
-      {showCreate && !guest ? <FabCreate onClick={onCreate} /> : null}
+      {showCreate && !guest && !bare ? <FabCreate onClick={onCreate} /> : null}
       {!mobile ? (
-        <DiceFab placement="float" active={diceOpen} onClick={onDice} />
+        bare ? null : (
+          <DiceFab placement="float" active={diceOpen} onClick={onDice} />
+        )
       ) : (
         <TabBar
           device={mode === 'tablet' ? 'tablet' : 'phone'}
-          active={tabActive}
+          active={activeNav}
           diceOpen={diceOpen}
           cabinetInitials={guest ? '·' : initials}
           onNavigate={(id) => onNavigate?.(id)}

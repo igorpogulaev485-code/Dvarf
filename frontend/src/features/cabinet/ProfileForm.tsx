@@ -11,7 +11,7 @@ type ProfileFormProps = {
   onSaved: (user: User) => void
 }
 
-export function ProfileForm({ user, onSaved }: ProfileFormProps) {
+export function useProfileForm({ user, onSaved }: ProfileFormProps) {
   const [displayName, setDisplayName] = useState(user.display_name ?? '')
   const [fullName, setFullName] = useState(user.full_name ?? '')
   const [phone, setPhone] = useState(phoneFromApi(user.phone))
@@ -58,6 +58,24 @@ export function ProfileForm({ user, onSaved }: ProfileFormProps) {
       setPending(false)
     }
   }
+
+  return {
+    displayName,
+    setDisplayName,
+    fullName,
+    setFullName,
+    phone,
+    setPhone,
+    error,
+    success,
+    pending,
+    handleSubmit,
+  }
+}
+
+export function ProfileForm(props: ProfileFormProps) {
+  const { user, onSaved } = props
+  const { displayName, setDisplayName, fullName, setFullName, phone, setPhone, error, success, pending, handleSubmit } = useProfileForm(props)
 
   return (
     <form onSubmit={handleSubmit}>

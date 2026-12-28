@@ -28,7 +28,7 @@ function VkMark() {
   )
 }
 
-export function OAuthButtons({ onMessage }: OAuthButtonsProps) {
+export function useOAuthStart({ onMessage }: OAuthButtonsProps) {
   const [pendingProvider, setPendingProvider] = useState<'yandex' | 'vk' | null>(null)
 
   async function handleStart(provider: 'yandex' | 'vk') {
@@ -53,6 +53,15 @@ export function OAuthButtons({ onMessage }: OAuthButtonsProps) {
       setPendingProvider(null)
     }
   }
+
+  return {
+    pendingProvider,
+    handleStart,
+  }
+}
+
+export function OAuthButtons(props: OAuthButtonsProps) {
+  const { pendingProvider, handleStart } = useOAuthStart(props)
 
   return (
     <div className="oauth-icons">

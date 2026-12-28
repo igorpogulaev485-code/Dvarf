@@ -99,6 +99,9 @@ export const loadJoinLobbyPage = () =>
 export const loadLobbiesPage = () =>
   import('../../pages/LobbiesPage').then((m) => ({ default: m.LobbiesPage }))
 
+export const loadV2LobbiesPage = () =>
+  import('../../pages/v2/V2LobbiesPage').then((m) => ({ default: m.V2LobbiesPage }))
+
 export const loadLobbyDetailPage = () =>
   import('../../pages/LobbyDetailPage').then((m) => ({ default: m.LobbyDetailPage }))
 
@@ -122,6 +125,7 @@ export const LazyClassicSheetPage = lazyWithRetry(loadClassicSheetPage)
 export const LazyConfirmEmailPage = lazyWithRetry(loadConfirmEmailPage)
 export const LazyJoinLobbyPage = lazyWithRetry(loadJoinLobbyPage)
 export const LazyLobbiesPage = lazyWithRetry(loadLobbiesPage)
+export const LazyV2LobbiesPage = lazyWithRetry(loadV2LobbiesPage)
 export const LazyLobbyDetailPage = lazyWithRetry(loadLobbyDetailPage)
 export const LazyResetPasswordPage = lazyWithRetry(loadResetPasswordPage)
 export const LazySessionDetailPage = lazyWithRetry(loadSessionDetailPage)
