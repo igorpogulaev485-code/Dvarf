@@ -540,6 +540,11 @@
 }
 .ui-class-art__svg {
   display: block;
+  overflow: visible;
+}
+/* В Фигме обводка остаётся 1.7 px и на 64, и на 26 px. */
+.ui-class-art__svg * {
+  vector-effect: non-scaling-stroke;
 }
 .ui-character-tile__header {
   position: relative;
@@ -547,6 +552,9 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
+}
+.ui-character-tile--compact .ui-character-tile__header {
+  min-height: 40px;
 }
 .ui-character-tile__avatar {
   box-sizing: border-box;
@@ -588,11 +596,20 @@
 .ui-character-tile__name,
 .ui-character-tile__sub,
 .ui-character-tile__hp {
-  margin: 0;
-  max-width: 100%;
+  /* Отступ с отрицательным полем оставляет место ореолу при обрезке строки. */
+  box-sizing: border-box;
+  max-width: calc(100% + 8px);
+  margin: -4px;
+  padding: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* Гравюра лежит под текстом, как в Фигме; ореол цвета карточки держит читаемость. */
+  text-shadow:
+    0 0 1px var(--card-solid, var(--card)),
+    0 0 2px var(--card-solid, var(--card)),
+    0 0 3px var(--card-solid, var(--card)),
+    0 0 5px var(--card-solid, var(--card));
 }
 .ui-character-tile__name {
   font-family: var(--font-display);
@@ -611,7 +628,11 @@
   font-weight: 400;
   font-size: 12px;
   line-height: 16.2px;
-  color: var(--text-body);
+  /* Тот же тон, что --text-body на карточке, но непрозрачный: гравюра не просвечивает сквозь буквы. */
+  color: color-mix(in srgb, var(--ink) 78%, var(--card-solid, var(--card)));
+}
+html[data-v2][data-theme='leaf-classic'] .ui-character-tile__sub {
+  color: color-mix(in srgb, #ffffff 60%, var(--card-solid, var(--card)));
 }
 .ui-character-tile__hp {
   display: flex;
@@ -664,6 +685,9 @@
   line-height: 18.9px;
   white-space: nowrap;
   cursor: pointer;
+}
+.ui-character-tile--compact .ui-character-tile__action {
+  margin-top: 0;
 }
 
 /* Варианты базовых атомов из Фигмы. */

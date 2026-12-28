@@ -68,6 +68,8 @@ for (const art of CLASS_ARTS) {
   assert.equal(resolveClassSymbolId(art.id.replace('cls-', '')), art.id)
 }
 
+assert.match(read('styles/34-v2-kit.css'), /\.ui-class-art__svg \* \{\s*vector-effect: non-scaling-stroke/)
+
 assert.equal(BG_SWATCHES.length, 12)
 for (const swatch of BG_SWATCHES) {
   assert.equal(swatch.token, `var(--swatch-bg-${swatch.id})`)
