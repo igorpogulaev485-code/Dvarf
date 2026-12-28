@@ -84,7 +84,7 @@ assert.match(progressCss, /create-pipeline__abilities-priority \{\s*display:\s*i
 assert.match(progressCss, /create-pipeline__hp-row:has\(\.ui-button\) \{\s*padding:\s*8px 10px 10px;\s*flex-direction:\s*column/)
 assert.match(progressCss, /v2-create__draft-label/)
 assert.match(progressCss, /character-ready-dialog/)
-assert.match(progressCss, /grid-template-columns:\s*7\.5rem 5\.75rem minmax\(0,\s*1fr\)/)
+assert.match(progressCss, /grid-template-columns:\s*7\.25rem max-content minmax\(0,\s*1fr\)/)
 assert.doesNotMatch(progressCss, /Черновик/)
 assert.match(progressCss, /v2-create__level-summary/)
 assert.match(progressCss, /minmax\(36px,\s*1fr\)/)
