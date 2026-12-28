@@ -2661,7 +2661,7 @@ function CreateCharacterPage2014() {
                 <Text>{ABILITY_NAMES[key as keyof typeof ABILITY_NAMES] ?? key}</Text>
                 <Text>
                   {isV2Enabled()
-                    ? `${score} (${modLabel})${bonus ? `(${bonus > 0 ? '+' : ''}${bonus} раса)` : ''}`
+                    ? `${score} (${modLabel})${bonus ? ` · ${bonus > 0 ? '+' : ''}${bonus} раса` : ''}`
                     : `${score} (${modLabel})`}
                   {!isV2Enabled() && bonus ? (
                     <span className="create-pipeline__ability-summary-bonus">

@@ -1,6 +1,12 @@
 /* Этап 4.3: характеристики, заклинания, прокачка, финал и сводка.
    Не патчит 41-v2-create.css и 42-v2-create-shell.css. */
 
+html[data-v2] .v2-create .v2-create__stage-scroll {
+  padding-top: 15px;
+  padding-right: 16px;
+  scroll-padding-top: 15px;
+}
+
 html[data-v2] .v2-create .create-pipeline__abilities-lead {
   color: var(--muted);
 }
@@ -98,13 +104,77 @@ html[data-v2] .v2-create [data-testid='p24-m03-step-spells'] .create-pipeline__c
   min-height: 64px;
 }
 
+html[data-v2] .v2-create .ui-stepper,
+html[data-v2] .v2-create .create-pipeline__ability-row .ui-stepper {
+  max-width: none;
+  overflow: visible;
+  flex: 0 0 auto;
+}
+
 html[data-v2] .v2-create .grimoire-book-chips,
 html[data-v2]:has(.v2-create) .grimoire-book-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  max-height: 68px;
-  overflow: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+html[data-v2]:has(.v2-create) .ui-dialog .grimoire-toolbar,
+html[data-v2]:has(.v2-create) .ui-dialog .grimoire-toolbar--sticky {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) max-content;
+  gap: 10px 12px;
+  align-items: end;
+  padding: 12px;
+  margin: 0;
+  background: var(--card-solid);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+html[data-v2]:has(.v2-create) .ui-dialog .grimoire-toolbar .ui-field__label {
+  color: var(--muted);
+}
+
+html[data-v2]:has(.v2-create) .ui-dialog .grimoire-toolbar > .sheet-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card-solid);
+  color: var(--ink);
+  font: inherit;
+  white-space: nowrap;
+  align-self: end;
+}
+
+html[data-v2]:has(.v2-create) .ui-dialog .chip-row .sheet-chip,
+html[data-v2]:has(.v2-create) .ui-dialog .grimoire-level-chips .sheet-chip {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card-solid);
+  color: var(--ink);
+}
+
+html[data-v2]:has(.v2-create) .ui-dialog .chip-row .sheet-chip.is-on,
+html[data-v2]:has(.v2-create) .ui-dialog .grimoire-level-chips .sheet-chip.is-on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+html[data-v2]:has(.v2-create) .ui-dialog__body {
+  padding-bottom: 16px;
+  scroll-padding-bottom: 16px;
+}
+
+html[data-v2]:has(.v2-create) .ui-dialog .prepare-list {
+  padding-bottom: 8px;
 }
 
 html[data-v2]:has(.v2-create) .ui-dialog .prepare-list {
@@ -173,6 +243,32 @@ html[data-v2][data-theme='leaf-classic']:has(.v2-shell--create) .ui-dialog__acti
     min-height: 28px;
   }
 
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.ui-stepper) {
+    grid-template-columns: minmax(88px, max-content) max-content minmax(0, 1fr);
+    grid-template-areas: none;
+    min-height: 28px;
+    gap: 2px 8px;
+    align-items: center;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.ui-stepper) > :first-child,
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.ui-stepper) > :nth-child(2),
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.ui-stepper) .create-pipeline__ability-final {
+    grid-area: auto;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.ui-stepper) .ui-stepper {
+    min-width: max-content;
+    justify-self: start;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.ui-stepper) .create-pipeline__ability-final {
+    justify-self: end;
+    text-align: right;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+
   html[data-v2] .v2-create .create-pipeline__ability-row:has(.create-pipeline__array-chips) {
     grid-template-columns: minmax(0, 1fr) max-content;
     grid-template-areas:
@@ -204,6 +300,18 @@ html[data-v2][data-theme='leaf-classic']:has(.v2-shell--create) .ui-dialog__acti
     font-size: 11px;
   }
 
+  html[data-v2] .v2-create[data-create-step='leveling'] .v2-create__stage-scroll {
+    padding-top: 10px;
+    padding-bottom: 8px;
+    scroll-padding-top: 10px;
+    scroll-padding-bottom: 8px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .create-pipeline__level-block {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
   html[data-v2] .v2-create .create-pipeline__abilities-lead {
     display: none;
   }
@@ -227,7 +335,27 @@ html[data-v2][data-theme='leaf-classic']:has(.v2-shell--create) .ui-dialog__acti
   }
 
   html[data-v2] .v2-create .ui-stepper {
-    min-height: 32px;
+    min-height: 28px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='abilities'] .v2-create__stage-scroll {
+    padding-top: 10px;
+    padding-bottom: 8px;
+    scroll-padding-top: 10px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='abilities'] .v2-create__stage h2,
+  html[data-v2] .v2-create[data-create-step='abilities'] .v2-create__stage .ui-text:is(h2) {
+    margin: 0;
+  }
+
+  html[data-v2] .v2-create[data-create-step='abilities'] .create-pipeline__ability-row:has(.ui-stepper) {
+    min-height: 26px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='abilities'] .create-pipeline__abilities-priority {
+    min-height: 28px;
+    padding-block: 2px;
   }
 
   html[data-v2]:has(.v2-create) .ui-dialog .prepare-row--spell {
@@ -241,9 +369,88 @@ html[data-v2][data-theme='leaf-classic']:has(.v2-shell--create) .ui-dialog__acti
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
+  html[data-v2] .v2-create .v2-create__stage-scroll {
+    padding-top: 12px;
+    scroll-padding-top: 12px;
+  }
+
+  html[data-v2] .v2-create--detail-primary[data-create-step='abilities'] .v2-create__catalog,
+  html[data-v2] .v2-create--detail-primary[data-create-step='leveling'] .v2-create__catalog {
+    display: none;
+  }
+
+  html[data-v2] .v2-create--detail-primary[data-create-step='abilities'] .v2-create__body,
+  html[data-v2] .v2-create--detail-primary[data-create-step='leveling'] .v2-create__body {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
   html[data-v2] .v2-create[data-create-step='abilities'] .v2-create__catalog {
     max-height: none;
     height: max-content;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.ui-stepper) {
+    grid-template-columns: minmax(88px, max-content) max-content minmax(0, 1fr);
+    grid-template-areas: none;
+    min-height: 32px;
+    gap: 2px 8px;
+    align-items: center;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.ui-stepper) > :first-child,
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.ui-stepper) > :nth-child(2),
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.ui-stepper) .create-pipeline__ability-final {
+    grid-area: auto;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.ui-stepper) .ui-stepper {
+    min-width: max-content;
+    justify-self: start;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.ui-stepper) .create-pipeline__ability-final {
+    justify-self: end;
+    text-align: right;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .v2-create__catalog {
+    max-height: none;
+    height: max-content;
+    padding: 8px 12px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .v2-create__catalog .ui-stack,
+  html[data-v2] .v2-create[data-create-step='leveling'] .v2-create__catalog ul {
+    gap: 2px;
+    margin: 0;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .v2-create__stage-scroll {
+    padding-top: 10px;
+    padding-bottom: 8px;
+    scroll-padding-top: 10px;
+    scroll-padding-bottom: 8px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .create-pipeline__level-block {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .v2-create__catalog {
+    overflow: visible;
+  }
+
+  html[data-v2]:has(.v2-shell--create) .ui-dialog-backdrop {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 0;
+  }
+
+  html[data-v2]:has(.v2-shell--create) .ui-dialog:not(:has(.v2-create__summary-sheet)) {
+    max-height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px));
+    margin-bottom: 0;
   }
 
   html[data-v2] .v2-create[data-create-step='abilities'] .v2-create__ability-summary-hint {
@@ -357,6 +564,11 @@ html[data-v2][data-theme='leaf-classic']:has(.v2-shell--create) .ui-dialog__acti
 }
 
 @media (max-width: 767px) {
+  html[data-v2] .v2-create .v2-create__stage-scroll {
+    padding-top: 12px;
+    scroll-padding-top: 12px;
+  }
+
   html[data-v2] .v2-create .create-pipeline__abilities-lead {
     display: none;
   }
@@ -365,6 +577,56 @@ html[data-v2][data-theme='leaf-classic']:has(.v2-shell--create) .ui-dialog__acti
     display: flex;
     align-items: center;
     gap: 6px;
+    padding-inline: 8px 12px;
+  }
+
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__header {
+    padding: 8px 12px 6px;
+  }
+
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__body > .ui-stack > .ui-text--muted:first-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog__body > .ui-stack {
+    gap: 8px;
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog .grimoire-toolbar,
+  html[data-v2]:has(.v2-create) .ui-dialog .grimoire-toolbar--sticky {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 6px 8px;
+    padding: 8px;
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog .grimoire-book-chips .sheet-chip,
+  html[data-v2]:has(.v2-create) .ui-dialog .chip-row .sheet-chip,
+  html[data-v2]:has(.v2-create) .ui-dialog .grimoire-level-chips .sheet-chip {
+    min-height: 28px;
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog .prepare-row--spell {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+
+  html[data-v2]:has(.v2-shell--create) .ui-dialog__actions {
+    padding: 8px 12px 10px;
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog .grimoire-toolbar > :nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog .grimoire-toolbar > :last-child {
+    grid-column: 2;
+    width: auto;
+    justify-self: end;
   }
 
   html[data-v2] .v2-create__footer-left,
@@ -446,5 +708,72 @@ html[data-v2][data-theme='leaf-classic']:has(.v2-shell--create) .ui-dialog__acti
 
   html[data-v2]:has(.v2-create) .ui-dialog .prepare-list {
     grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 12px;
+  }
+
+  html[data-v2]:has(.v2-shell--create) .ui-dialog:not(:has(.v2-create__summary-sheet)) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px) - 8px);
+    max-height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px) - 8px);
+  }
+
+  html[data-v2]:has(.v2-shell--create) .ui-dialog:not(:has(.v2-create__summary-sheet)) .ui-dialog__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 12px;
+    scroll-padding-bottom: 12px;
+  }
+
+  html[data-v2]:has(.v2-shell--create) .ui-dialog:not(:has(.v2-create__summary-sheet)) .ui-dialog__actions {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .create-pipeline__level-block {
+    padding: 6px 8px 8px;
+    gap: 4px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .create-pipeline__level-row,
+  html[data-v2] .v2-create[data-create-step='leveling'] .create-pipeline__hp-row {
+    padding: 6px 8px;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .create-pipeline__hp-row > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .create-pipeline__hp-row .ui-button {
+    flex: 0 0 auto;
+    font-size: 12px;
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .v2-create__stage-scroll {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    scroll-padding-top: 8px;
+    scroll-padding-bottom: 8px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .create-pipeline__level-forks,
+  html[data-v2] .v2-create[data-create-step='leveling'] .ui-stack {
+    gap: 6px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .create-pipeline__level-head {
+    gap: 4px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='leveling'] .create-pipeline__level-title {
+    font-size: 16px;
   }
 }

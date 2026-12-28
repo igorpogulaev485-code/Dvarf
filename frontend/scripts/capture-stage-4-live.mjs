@@ -588,7 +588,6 @@ async function capture43Frames(page, view, theme) {
   const onAbilities = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
   if (onAbilities.includes('Характеристики')) {
     await shot(page, `live-v2-2014-abilities-${view.label}-${theme.tag}.png`)
-    await captureSummary(page, '2014', view, theme)
   } else {
     console.log(`skip 2014 abilities ${view.label} ${theme.tag}: ${JSON.stringify(onAbilities)}`)
   }
@@ -596,6 +595,7 @@ async function capture43Frames(page, view, theme) {
   const onLeveling = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
   if (onLeveling.includes('Прокачка')) {
     await shot(page, `live-v2-2014-leveling-${view.label}-${theme.tag}.png`)
+    await captureSummary(page, '2014', view, theme)
     await captureFinish(page, '2014', view, theme)
   } else {
     console.log(`skip 2014 leveling ${view.label} ${theme.tag}: ${JSON.stringify(onLeveling)}`)
@@ -626,7 +626,6 @@ async function capture43Frames(page, view, theme) {
   const onAbilities2024 = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
   if (onAbilities2024.includes('Характеристики')) {
     await shot(page, `live-v2-2024-abilities-${view.label}-${theme.tag}.png`)
-    await captureSummary(page, '2024', view, theme)
   } else {
     console.log(`skip 2024 abilities ${view.label} ${theme.tag}: ${JSON.stringify(onAbilities2024)}`)
   }
@@ -634,6 +633,7 @@ async function capture43Frames(page, view, theme) {
   const onLeveling2024 = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
   if (onLeveling2024.includes('Прокачка')) {
     await shot(page, `live-v2-2024-leveling-${view.label}-${theme.tag}.png`)
+    await captureSummary(page, '2024', view, theme)
     await captureFinish(page, '2024', view, theme)
   } else {
     console.log(`skip 2024 leveling ${view.label} ${theme.tag}: ${JSON.stringify(onLeveling2024)}`)
