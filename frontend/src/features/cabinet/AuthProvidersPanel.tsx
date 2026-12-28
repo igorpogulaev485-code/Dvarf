@@ -7,7 +7,7 @@ import {
 import { ApiRequestError } from '../../shared/api/client'
 import { Button, Stack, Text } from '../../ui'
 
-const PROVIDERS = [
+export const PROVIDERS = [
   { id: 'password', label: 'Пароль (email)' },
   { id: 'yandex', label: 'Яндекс ID' },
   { id: 'vk', label: 'VK ID' },
@@ -21,7 +21,7 @@ type AuthProvidersPanelProps = {
   onMessage?: (message: string) => void
 }
 
-export function AuthProvidersPanel({
+export function useAuthProviders({
   providers,
   onUserChange,
   onMessage,
@@ -72,6 +72,17 @@ export function AuthProvidersPanel({
       setPending(null)
     }
   }
+
+  return {
+    linked,
+    pending,
+    handleLink,
+    handleUnlink,
+  }
+}
+
+export function AuthProvidersPanel(props: AuthProvidersPanelProps) {
+  const { linked, pending, handleLink, handleUnlink } = useAuthProviders(props)
 
   return (
     <Stack gap={12}>

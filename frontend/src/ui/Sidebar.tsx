@@ -7,7 +7,7 @@ export type ShellNavId = 'characters' | 'lobbies' | 'site'
 
 type SidebarProps = {
   mode: SidebarMode
-  active: ShellNavId
+  active: ShellNavId | 'cabinet' | 'none'
   onNavigate: (id: ShellNavId) => void
 }
 

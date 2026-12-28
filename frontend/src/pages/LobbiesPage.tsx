@@ -21,7 +21,7 @@ function sortLobbiesLiveFirst(items: LobbySummary[]): LobbySummary[] {
   })
 }
 
-export function LobbiesPage() {
+export function useLobbiesPage() {
   const navigate = useNavigate()
   const [items, setItems] = useState<LobbySummary[]>([])
   const [loading, setLoading] = useState(true)
@@ -70,6 +70,12 @@ export function LobbiesPage() {
       setCreating(false)
     }
   }
+
+  return { navigate, loading, creating, createOpen, setCreateOpen, name, setName, rulesEdition, setRulesEdition, error, sortedItems, onCreate }
+}
+
+export function LobbiesPage() {
+  const { loading, creating, createOpen, setCreateOpen, name, setName, rulesEdition, setRulesEdition, error, sortedItems, onCreate } = useLobbiesPage()
 
   return (
     <main className="page page--app">

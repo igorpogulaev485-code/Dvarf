@@ -32,7 +32,7 @@ def test_alembic_single_head_is_b14text01_after_names_slice():
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["b14text01"]
+    assert script.get_heads() == ["v2appear01"]
 
 
 def test_bard_pack_has_expertise_skills_only():

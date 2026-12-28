@@ -17,7 +17,7 @@ import {
   ToggleChip,
 } from '../../ui'
 
-const TOPIC_OPTIONS: { id: FeedbackTopic; label: string }[] = [
+export const TOPIC_OPTIONS: { id: FeedbackTopic; label: string }[] = [
   { id: 'bug', label: 'Ошибка' },
   { id: 'question', label: 'Вопрос' },
   { id: 'idea', label: 'Идея' },
@@ -28,7 +28,7 @@ type Props = {
   onToast: (message: string) => void
 }
 
-export function FeedbackForm({ onToast }: Props) {
+export function useFeedbackForm({ onToast }: Props) {
   const [topic, setTopic] = useState<FeedbackTopic>('bug')
   const [body, setBody] = useState('')
   const [anonymous, setAnonymous] = useState(false)
@@ -94,6 +94,29 @@ export function FeedbackForm({ onToast }: Props) {
       setBusy(false)
     }
   }
+
+  return {
+    topic,
+    setTopic,
+    body,
+    setBody,
+    anonymous,
+    setAnonymous,
+    characterId,
+    setCharacterId,
+    lobbyId,
+    setLobbyId,
+    characters,
+    lobbies,
+    busy,
+    sent,
+    error,
+    onSubmit,
+  }
+}
+
+export function FeedbackForm(props: Props) {
+  const { topic, setTopic, body, setBody, anonymous, setAnonymous, characterId, setCharacterId, lobbyId, setLobbyId, characters, lobbies, busy, sent, error, onSubmit } = useFeedbackForm(props)
 
   return (
     <Stack gap={12}>

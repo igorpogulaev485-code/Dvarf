@@ -16,7 +16,7 @@ type EmailAuthFormProps = {
   onForgotPassword?: () => void
 }
 
-export function EmailAuthForm({ mode, onSuccess, onForgotPassword }: EmailAuthFormProps) {
+export function useEmailAuthForm({ mode, onSuccess }: EmailAuthFormProps) {
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -118,6 +118,30 @@ export function EmailAuthForm({ mode, onSuccess, onForgotPassword }: EmailAuthFo
       setResendPending(false)
     }
   }
+
+  return {
+    displayName,
+    setDisplayName,
+    email,
+    setEmail,
+    password,
+    setPassword,
+    emailError,
+    error,
+    registerMessage,
+    debugVerifyUrl,
+    needsVerification,
+    pending,
+    resendPending,
+    validateEmailField,
+    handleSubmit,
+    handleResend,
+  }
+}
+
+export function EmailAuthForm(props: EmailAuthFormProps) {
+  const { mode, onForgotPassword } = props
+  const { displayName, setDisplayName, email, setEmail, password, setPassword, emailError, error, registerMessage, debugVerifyUrl, needsVerification, pending, resendPending, validateEmailField, handleSubmit, handleResend } = useEmailAuthForm(props)
 
   return (
     <form onSubmit={handleSubmit} noValidate>

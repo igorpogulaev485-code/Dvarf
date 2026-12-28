@@ -28,6 +28,8 @@ type AppearanceAccentSwatchProps = {
   hex: string
   color: string
   selected?: boolean
+  /** Растягивается по колонке сетки. */
+  fluid?: boolean
   onSelect?: (id: AppearanceAccentId) => void
 }
 
@@ -39,12 +41,13 @@ export function AppearanceAccentSwatch({
   hex,
   color,
   selected = false,
+  fluid = false,
   onSelect,
 }: AppearanceAccentSwatchProps) {
   return (
     <button
       type="button"
-      className={`ui-accent-swatch${selected ? ' is-selected' : ''}`}
+      className={`ui-accent-swatch${fluid ? ' ui-accent-swatch--fluid' : ''}${selected ? ' is-selected' : ''}`}
       aria-pressed={selected}
       onClick={() => onSelect?.(id)}
     >

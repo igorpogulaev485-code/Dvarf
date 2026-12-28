@@ -9,6 +9,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 ThemeId = Literal["str", "dex", "con", "int", "wis", "cha"]
 AbilityColorsMode = Literal["identity", "theme"]
 OnboardingSegment = Literal["dnd_new", "product_new", "skip"]
+AppearanceTheme = Literal["light-designer3", "leaf-classic"]
+AppearanceBgLight = Literal["parchment", "ivory", "linen", "stone", "moss", "azure"]
+AppearanceBgDark = Literal["ink", "graphite", "night", "oak", "tar", "slate"]
+AppearanceFont = Literal["antiqua", "grotesk", "ustav", "pischaya", "rukopis", "tablichnaya"]
+AppearanceSurvey = Literal["pending", "later", "done"]
 
 
 class OnboardingStatePayload(BaseModel):
@@ -64,6 +69,11 @@ class UserResponse(BaseModel):
     avatar_url: str | None = None
     theme_id: ThemeId = "wis"
     ability_colors: AbilityColorsMode = "identity"
+    appearance_theme: AppearanceTheme = "light-designer3"
+    appearance_bg_light: AppearanceBgLight = "parchment"
+    appearance_bg_dark: AppearanceBgDark = "ink"
+    appearance_font: AppearanceFont = "antiqua"
+    appearance_survey: AppearanceSurvey = "pending"
     onboarding: OnboardingStatePayload | None = None
     email_verified_at: datetime | None = None
     created_at: datetime
@@ -79,6 +89,11 @@ class UserUpdateRequest(BaseModel):
     phone: str | None = Field(default=None, max_length=32)
     theme_id: ThemeId | None = None
     ability_colors: AbilityColorsMode | None = None
+    appearance_theme: AppearanceTheme | None = None
+    appearance_bg_light: AppearanceBgLight | None = None
+    appearance_bg_dark: AppearanceBgDark | None = None
+    appearance_font: AppearanceFont | None = None
+    appearance_survey: AppearanceSurvey | None = None
     onboarding: OnboardingStatePayload | None = None
 
     @field_validator("display_name", "full_name", mode="before")

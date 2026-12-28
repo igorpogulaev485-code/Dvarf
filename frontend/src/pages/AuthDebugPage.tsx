@@ -24,7 +24,9 @@ export function AuthDebugPage({ nextPath = null }: AuthDebugPageProps) {
   const navigate = useNavigate()
   const [user, setUser] = useState<User | null>(null)
   const [oauthMessage, setOauthMessage] = useState<string | null>(null)
-  const [view, setView] = useState<AuthView>('login')
+  const [view, setView] = useState<AuthView>(
+    typeof window !== 'undefined' && window.location.pathname === '/register' ? 'register' : 'login',
+  )
   const afterAuth = nextPath || '/characters'
 
   useEffect(() => {

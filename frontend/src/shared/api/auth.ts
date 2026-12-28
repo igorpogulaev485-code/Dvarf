@@ -7,6 +7,7 @@ import {
   type AbilityColorsMode,
   type ThemeId,
 } from '../theme/accountAppearance'
+import type { AppearanceBgId } from '../../ui/AppearanceBgSwatch'
 
 export type User = {
   id: string
@@ -19,6 +20,11 @@ export type User = {
   /** Required on /auth/me — preflight guards schema; optional only if API regressed. */
   theme_id?: ThemeId
   ability_colors?: AbilityColorsMode
+  appearance_theme?: 'light-designer3' | 'leaf-classic'
+  appearance_bg_light?: AppearanceBgId
+  appearance_bg_dark?: AppearanceBgId
+  appearance_font?: 'antiqua' | 'grotesk' | 'ustav' | 'pischaya' | 'rukopis' | 'tablichnaya'
+  appearance_survey?: 'pending' | 'later' | 'done'
   /** ONB-03 — durable tip progress; null/omit = never synced on server. */
   onboarding?: OnboardingServerPayload | null
   email_verified_at: string | null
@@ -35,6 +41,11 @@ export type UserUpdatePayload = {
   phone?: string | null
   theme_id?: ThemeId
   ability_colors?: AbilityColorsMode
+  appearance_theme?: 'light-designer3' | 'leaf-classic'
+  appearance_bg_light?: AppearanceBgId
+  appearance_bg_dark?: AppearanceBgId
+  appearance_font?: 'antiqua' | 'grotesk' | 'ustav' | 'pischaya' | 'rukopis' | 'tablichnaya'
+  appearance_survey?: 'pending' | 'later' | 'done'
   onboarding?: OnboardingServerPayload | null
 }
 

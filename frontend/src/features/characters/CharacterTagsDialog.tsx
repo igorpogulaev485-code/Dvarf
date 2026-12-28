@@ -16,13 +16,7 @@ type CharacterTagsDialogProps = {
   onChange: (next: CharacterListPrefs) => void
 }
 
-export function CharacterTagsDialog({
-  open,
-  characters,
-  prefs,
-  onClose,
-  onChange,
-}: CharacterTagsDialogProps) {
+export function useCharacterTags({ characters, prefs, onChange }: Omit<CharacterTagsDialogProps, 'open' | 'onClose'>) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [color, setColor] = useState<string>(TAG_COLOR_OPTIONS[0])
@@ -106,6 +100,18 @@ export function CharacterTagsDialog({
     onChange({ ...prefs, tags, assignments })
     if (editingId === tagId) resetForm()
   }
+
+  return { editingId, name, setName, color, setColor, selectedCharacterIds, formError, editingTag, resetForm, startCreate, startEdit, toggleCharacter, saveTag, deleteTag }
+}
+
+export function CharacterTagsDialog({
+  open,
+  characters,
+  prefs,
+  onClose,
+  onChange,
+}: CharacterTagsDialogProps) {
+  const { editingId, name, setName, color, setColor, selectedCharacterIds, formError, editingTag, resetForm, startCreate, startEdit, toggleCharacter, saveTag, deleteTag } = useCharacterTags({ characters, prefs, onChange })
 
   return (
     <Dialog

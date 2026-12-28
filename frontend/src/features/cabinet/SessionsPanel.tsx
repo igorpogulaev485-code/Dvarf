@@ -14,7 +14,7 @@ type SessionsPanelProps = {
   onLoggedOut: () => void
 }
 
-function formatWhen(value: string): string {
+export function formatWhen(value: string): string {
   try {
     return new Date(value).toLocaleString('ru-RU', {
       day: '2-digit',
@@ -27,7 +27,7 @@ function formatWhen(value: string): string {
   }
 }
 
-function shortAgent(value: string | null): string {
+export function shortAgent(value: string | null): string {
   if (!value) {
     return 'Неизвестное устройство'
   }
@@ -40,7 +40,7 @@ function shortAgent(value: string | null): string {
   return value.slice(0, 48)
 }
 
-export function SessionsPanel({ onLoggedOut }: SessionsPanelProps) {
+export function useSessions({ onLoggedOut }: SessionsPanelProps) {
   const [items, setItems] = useState<AuthSession[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -119,6 +119,21 @@ export function SessionsPanel({ onLoggedOut }: SessionsPanelProps) {
       setPendingId(null)
     }
   }
+
+  return {
+    items,
+    loading,
+    error,
+    pendingId,
+    handleLogout,
+    handleRevoke,
+    handleRevokeOthers,
+    handleRevokeAll,
+  }
+}
+
+export function SessionsPanel(props: SessionsPanelProps) {
+  const { items, loading, error, pendingId, handleLogout, handleRevoke, handleRevokeOthers, handleRevokeAll } = useSessions(props)
 
   return (
     <Stack gap={14}>

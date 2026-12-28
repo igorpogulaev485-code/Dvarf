@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ResetPasswordForm } from '../features/auth'
+import { isV2Enabled } from '../features/v2shell/v2Flag'
+import { V2AuthStatusPage } from './v2/V2AuthStatusPage'
 import { Button, Panel, Stack, Text } from '../ui'
 
 export function ResetPasswordPage() {
@@ -8,16 +10,8 @@ export function ResetPasswordPage() {
   const navigate = useNavigate()
   const token = useMemo(() => params.get('token')?.trim() || '', [params])
   const [done, setDone] = useState(false)
-
-  return (
-    <main className="page page--auth-debug">
-      <Stack gap={20}>
-        <Stack gap={6}>
-          <Text as="h1">Новый пароль</Text>
-          <Text tone="muted">Вы перешли по ссылке восстановления доступа.</Text>
-        </Stack>
-
-        <Panel title="Смена пароля">
+  const body = (
+          <>
           {!token ? (
             <Stack gap={12}>
               <Text tone="danger">В ссылке нет токена восстановления. Запросите новую ссылку.</Text>
@@ -41,7 +35,26 @@ export function ResetPasswordPage() {
               )}
             </Stack>
           )}
-        </Panel>
+          </>
+  )
+
+  if (isV2Enabled()) {
+    return (
+      <V2AuthStatusPage title="Новый пароль" subtitle="Вы перешли по ссылке восстановления доступа.">
+        {body}
+      </V2AuthStatusPage>
+    )
+  }
+
+  return (
+    <main className="page page--auth-debug">
+      <Stack gap={20}>
+        <Stack gap={6}>
+          <Text as="h1">Новый пароль</Text>
+          <Text tone="muted">Вы перешли по ссылке восстановления доступа.</Text>
+        </Stack>
+
+        <Panel title="Смена пароля">{body}</Panel>
       </Stack>
     </main>
   )

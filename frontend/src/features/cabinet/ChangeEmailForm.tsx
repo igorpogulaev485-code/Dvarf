@@ -9,22 +9,14 @@ type ChangeEmailFormProps = {
   currentEmail: string | null
 }
 
-export function ChangeEmailForm({ currentEmail }: ChangeEmailFormProps) {
+export function useChangeEmailForm({ currentEmail }: ChangeEmailFormProps) {
   const [newEmail, setNewEmail] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [debugUrl, setDebugUrl] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
-  if (!currentEmail) {
-    return (
-      <Text tone="muted">
-        У аккаунта нет текущей почты — смена email недоступна.
-      </Text>
-    )
-  }
-
-  const emailNow = currentEmail
+  const emailNow = currentEmail ?? ''
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -58,6 +50,22 @@ export function ChangeEmailForm({ currentEmail }: ChangeEmailFormProps) {
       setPending(false)
     }
   }
+
+  return { newEmail, setNewEmail, error, message, debugUrl, pending, handleSubmit }
+}
+
+export function ChangeEmailForm({ currentEmail }: ChangeEmailFormProps) {
+  const { newEmail, setNewEmail, error, message, debugUrl, pending, handleSubmit } = useChangeEmailForm({ currentEmail })
+
+  if (!currentEmail) {
+    return (
+      <Text tone="muted">
+        У аккаунта нет текущей почты — смена email недоступна.
+      </Text>
+    )
+  }
+
+  const emailNow = currentEmail
 
   return (
     <form onSubmit={handleSubmit} noValidate>
