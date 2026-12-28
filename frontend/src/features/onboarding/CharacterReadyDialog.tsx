@@ -28,6 +28,7 @@ export function CharacterReadyDialog({
       onPrimary={onOpenWithTour}
       onSecondary={onOpenSkipTour}
       size="default"
+      className="character-ready-dialog"
     >
       <Stack gap={10}>
         <Text>{readyBody()}</Text>

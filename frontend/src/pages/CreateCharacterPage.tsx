@@ -297,12 +297,7 @@ function formatCreateHpBrief(input: {
 }
 
 function CreateDraftButtonLabel() {
-  return (
-    <>
-      <span className="v2-create__draft-label v2-create__draft-label--full">Сохранить черновик</span>
-      <span className="v2-create__draft-label v2-create__draft-label--short">Черновик</span>
-    </>
-  )
+  return <span className="v2-create__draft-label">Сохранить черновик</span>
 }
 
 function emptyWizardSkills(): SkillExpertiseState {

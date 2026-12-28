@@ -2132,10 +2132,7 @@ export function CreateCharacter2024Page({
           aria-label="Сохранить черновик"
         >
           {isV2Enabled() ? (
-            <>
-              <span className="v2-create__draft-label v2-create__draft-label--full">Сохранить черновик</span>
-              <span className="v2-create__draft-label v2-create__draft-label--short">Черновик</span>
-            </>
+            <span className="v2-create__draft-label">Сохранить черновик</span>
           ) : (
             'Сохранить черновик'
           )}
