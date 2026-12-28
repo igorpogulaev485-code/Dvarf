@@ -552,6 +552,111 @@ async function complete2014Class(page, className = 'Воин') {
   await dismissToast(page)
 }
 
+async function captureSummary(page, edition, view, theme) {
+  if (view.w > 768) return
+  const btn = page.locator('.v2-create__summary-btn').first()
+  if (!(await btn.count()) || !(await btn.isVisible().catch(() => false))) {
+    console.log(`skip ${edition} summary ${view.label} ${theme.tag}: Сводка hidden`)
+    return
+  }
+  await btn.click({ timeout: 2500 }).catch(() => {})
+  const sheet = page.getByText('Сводка выбора').first()
+  try {
+    await sheet.waitFor({ timeout: 4000 })
+  } catch {
+    console.log(`skip ${edition} summary ${view.label} ${theme.tag}: sheet missing`)
+    return
+  }
+  await page.waitForTimeout(200)
+  await page.screenshot({
+    path: join(OUT, `live-v2-${edition}-summary-${view.label}-${theme.tag}.png`),
+    fullPage: false,
+  })
+  console.log(`shot live-v2-${edition}-summary-${view.label}-${theme.tag}.png`)
+  await page.keyboard.press('Escape').catch(() => {})
+  const close = page.locator('[role=dialog] button').filter({ hasText: /^Закрыть$/ }).first()
+  if (await close.count()) await close.click({ timeout: 1500 }).catch(() => {})
+  await page.waitForTimeout(150)
+}
+
+async function capture43Frames(page, view, theme) {
+  await openCreate(page, '2014')
+  await complete2014Race(page)
+  await advance2014(page, 'Характеристики')
+  await page.locator('.create-pipeline__method-card').filter({ hasText: /Массив/ }).first().click({ timeout: 2500 }).catch(() => {})
+  await dismissToast(page)
+  const onAbilities = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+  if (onAbilities.includes('Характеристики')) {
+    await shot(page, `live-v2-2014-abilities-${view.label}-${theme.tag}.png`)
+    await captureSummary(page, '2014', view, theme)
+  } else {
+    console.log(`skip 2014 abilities ${view.label} ${theme.tag}: ${JSON.stringify(onAbilities)}`)
+  }
+  await advance2014(page, 'Прокачка')
+  const onLeveling = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+  if (onLeveling.includes('Прокачка')) {
+    await shot(page, `live-v2-2014-leveling-${view.label}-${theme.tag}.png`)
+    await captureFinish(page, '2014', view, theme)
+  } else {
+    console.log(`skip 2014 leveling ${view.label} ${theme.tag}: ${JSON.stringify(onLeveling)}`)
+  }
+
+  await openCreate(page, '2014')
+  await complete2014Race(page)
+  await advance2014(page, 'Прокачка', 'Волшебник')
+  const onWizardLevel = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+  if (onWizardLevel.includes('Прокачка')) {
+    const spellBtn = page.locator('button').filter({ hasText: /Выбрать заклинания|Выбрать…|Гримуар/ }).first()
+    if (await spellBtn.count()) await spellBtn.click({ timeout: 2500 }).catch(() => {})
+    await page.waitForTimeout(300)
+    await dismissToast(page)
+    await shot(page, `live-v2-2014-spells-${view.label}-${theme.tag}.png`)
+    await page.keyboard.press('Escape').catch(() => {})
+  } else {
+    console.log(`skip 2014 spells ${view.label} ${theme.tag}: ${JSON.stringify(onWizardLevel)}`)
+  }
+
+  await openCreate(page, '2024')
+  await complete2024Species(page)
+  await clickChip(page, 'Атлетика')
+  await advance2024To(page, 'Характеристики')
+  await page.locator('.create-pipeline__method-card').filter({ hasText: /Покупка очков/ }).first().click({ timeout: 2500 }).catch(() => {})
+  await page.waitForTimeout(200)
+  await dismissToast(page)
+  const onAbilities2024 = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+  if (onAbilities2024.includes('Характеристики')) {
+    await shot(page, `live-v2-2024-abilities-${view.label}-${theme.tag}.png`)
+    await captureSummary(page, '2024', view, theme)
+  } else {
+    console.log(`skip 2024 abilities ${view.label} ${theme.tag}: ${JSON.stringify(onAbilities2024)}`)
+  }
+  await advance2024To(page, 'Прокачка')
+  const onLeveling2024 = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+  if (onLeveling2024.includes('Прокачка')) {
+    await shot(page, `live-v2-2024-leveling-${view.label}-${theme.tag}.png`)
+    await captureFinish(page, '2024', view, theme)
+  } else {
+    console.log(`skip 2024 leveling ${view.label} ${theme.tag}: ${JSON.stringify(onLeveling2024)}`)
+  }
+
+  await openCreate(page, '2024')
+  await complete2024Species(page)
+  await clickChip(page, 'Атлетика')
+  await advance2024To(page, 'Прокачка', 'Волшебник')
+  const onWizard2024 = await page.locator('.ui-wizard-step-pill--active').innerText().catch(() => '')
+  const wizardClass = await page.getByText(/Волшебник|Wizard/).count()
+  if (onWizard2024.includes('Прокачка') && wizardClass) {
+    await dismissToast(page)
+    await page.locator('[data-testid="p24-m03-step-spells"] .create-pipeline__card').first().waitFor({ timeout: 5000 }).catch(() => {})
+    const bookTab = page.locator('[data-testid="p24-m03-spell-tab-book"]').first()
+    if (await bookTab.count()) await bookTab.click({ timeout: 2500 }).catch(() => {})
+    await page.waitForTimeout(200)
+    await shot(page, `live-v2-2024-spells-${view.label}-${theme.tag}.png`)
+  } else {
+    console.log(`skip 2024 spells ${view.label} ${theme.tag}: ${JSON.stringify(onWizard2024)} wizard=${wizardClass}`)
+  }
+}
+
 async function captureFinish(page, edition, view, theme) {
   const ready = page.locator('.create-pipeline__footer-right button, .v2-create__footer-right button, [data-testid="p24-m03-finish"]').filter({ hasText: /^Готово$/ }).last()
   if (!(await ready.count()) || !(await ready.isEnabled().catch(() => false))) {
@@ -699,6 +804,12 @@ try {
       page.setDefaultTimeout(8000)
       await preparePage(page, theme.theme, theme.bg, ONBOARDING_BRIDGE)
       await installMocks(page, theme.theme, theme.bg)
+
+      if (process.env.CAPTURE_43) {
+        await capture43Frames(page, view, theme)
+        await context.close()
+        continue
+      }
 
       await openCreate(page, '2014')
       if (!process.env.CAPTURE_NITS) {

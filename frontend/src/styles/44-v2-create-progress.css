@@ -1,0 +1,450 @@
+/* Этап 4.3: характеристики, заклинания, прокачка, финал и сводка.
+   Не патчит 41-v2-create.css и 42-v2-create-shell.css. */
+
+html[data-v2] .v2-create .create-pipeline__abilities-lead {
+  color: var(--muted);
+}
+
+html[data-v2] .v2-create .create-pipeline__ability-bonus {
+  display: none;
+}
+
+html[data-v2] .v2-create .create-pipeline__ability-final {
+  white-space: nowrap;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-v2] .v2-create .create-pipeline__ability-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+
+html[data-v2] .v2-create .create-pipeline__method-card {
+  background: var(--card-solid);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+html[data-v2] .v2-create .create-pipeline__method-card--selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+html[data-v2] .v2-create .create-pipeline__leveling-lead,
+html[data-v2] .v2-create .create-pipeline__mc-warn {
+  display: none;
+}
+
+html[data-v2] .v2-create .create-pipeline__level-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-solid);
+}
+
+html[data-v2] .v2-create .create-pipeline__level-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+html[data-v2] .v2-create .create-pipeline__level-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--ink);
+}
+
+html[data-v2] .v2-create .create-pipeline__level-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-v2] .v2-create .create-pipeline__hp-row,
+html[data-v2] .v2-create .create-pipeline__level-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card-solid);
+}
+
+html[data-v2] .v2-create .create-pipeline__level-ready {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+html[data-v2] .v2-create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list,
+html[data-v2] .v2-create .v2-create__spell-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html[data-v2] .v2-create [data-testid='p24-m03-step-spells'] .create-pipeline__card {
+  min-height: 64px;
+}
+
+html[data-v2] .v2-create .grimoire-book-chips,
+html[data-v2]:has(.v2-create) .grimoire-book-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 68px;
+  overflow: auto;
+}
+
+html[data-v2]:has(.v2-create) .ui-dialog .prepare-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html[data-v2]:has(.v2-create) .ui-dialog .prepare-row--spell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-solid);
+  color: var(--ink);
+}
+
+html[data-v2]:has(.v2-create) .ui-dialog .grimoire-row__actions {
+  justify-content: flex-start;
+}
+
+html[data-v2][data-theme='leaf-classic'] .v2-create .create-pipeline__method-card,
+html[data-v2][data-theme='leaf-classic'] .v2-create .create-pipeline__level-block,
+html[data-v2][data-theme='leaf-classic'] .v2-create .create-pipeline__hp-row,
+html[data-v2][data-theme='leaf-classic'] .v2-create .create-pipeline__level-row,
+html[data-v2][data-theme='leaf-classic'] .v2-create [data-testid='p24-m03-step-spells'] .create-pipeline__card {
+  background: var(--card-solid);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+html[data-v2][data-theme='leaf-classic']:has(.v2-shell--create) .ui-dialog,
+html[data-v2][data-theme='leaf-classic']:has(.v2-shell--create) .ui-dialog__header,
+html[data-v2][data-theme='leaf-classic']:has(.v2-shell--create) .ui-dialog__body,
+html[data-v2][data-theme='leaf-classic']:has(.v2-shell--create) .ui-dialog__actions {
+  background: var(--card-solid);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+@media (min-width: 1024px) {
+  html[data-v2] .v2-create .create-pipeline__array-chips {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(28px, 1fr));
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__array-chips .ui-chip {
+    justify-content: center;
+    min-width: 28px;
+    width: 100%;
+    padding: 0;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+  html[data-v2] .v2-create .create-pipeline__ability-row {
+    grid-template-columns: minmax(118px, max-content) minmax(0, 1fr) max-content;
+    gap: 2px 8px;
+    align-items: center;
+    min-height: 28px;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.create-pipeline__array-chips) {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas:
+      'label final'
+      'control control';
+    min-height: 0;
+    gap: 2px 8px;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.create-pipeline__array-chips) > :first-child {
+    grid-area: label;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.create-pipeline__array-chips) > :nth-child(2) {
+    grid-area: control;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-row:has(.create-pipeline__array-chips) .create-pipeline__ability-final {
+    grid-area: final;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-label {
+    white-space: nowrap;
+    overflow: visible;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-final {
+    justify-self: end;
+    font-size: 11px;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__abilities-lead {
+    display: none;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__array-chips .ui-chip {
+    min-height: 24px;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__abilities-lead,
+  html[data-v2] .v2-create .create-pipeline__method-card-sub {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__method-card {
+    padding: 4px 8px;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-grid {
+    gap: 2px;
+  }
+
+  html[data-v2] .v2-create .ui-stepper {
+    min-height: 32px;
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog .prepare-row--spell {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog .prepare-row__main .ui-text--muted {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  html[data-v2] .v2-create[data-create-step='abilities'] .v2-create__catalog {
+    max-height: none;
+    height: max-content;
+  }
+
+  html[data-v2] .v2-create[data-create-step='abilities'] .v2-create__ability-summary-hint {
+    display: none;
+  }
+
+  html[data-v2] .v2-create[data-create-step='abilities'] .create-pipeline__method-card {
+    padding: 4px 8px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='abilities'] .create-pipeline__ability-row {
+    min-height: 0;
+  }
+
+  html[data-v2] .v2-create[data-create-step='abilities'] .create-pipeline__abilities-lead {
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__array-chips {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__array-chips .ui-chip {
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  html[data-v2] .v2-create__footer-mid {
+    display: block;
+  }
+
+  html[data-v2] .v2-create__summary-btn {
+    display: inline-flex;
+  }
+
+  html[data-v2] .v2-create__footer-progress {
+    display: none;
+  }
+
+  html[data-v2] .v2-create__footer-right .create-pipeline__footer-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  html[data-v2] .v2-create__footer-right .ui-button,
+  html[data-v2] .v2-create__footer-right .create-pipeline__footer-actions .ui-button {
+    width: auto;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  html[data-v2] .v2-create__footer {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  html[data-v2] .v2-create__footer-right {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  html[data-v2] .v2-create__footer-right .ui-button {
+    white-space: nowrap;
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog:has(.v2-create__summary-sheet) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    top: auto;
+    width: 100%;
+    max-width: none;
+    max-height: min(72dvh, 560px);
+    margin: 0;
+    border-radius: 16px 16px 0 0;
+    background: var(--card-solid);
+    color: var(--ink);
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog:has(.v2-create__summary-sheet)::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 999px;
+    background: var(--line);
+  }
+
+  html[data-v2] .v2-create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list,
+  html[data-v2] .v2-create .v2-create__spell-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog .prepare-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-v2] .v2-create .create-pipeline__abilities-lead {
+    display: none;
+  }
+
+  html[data-v2] .v2-create__footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  html[data-v2] .v2-create__footer-left,
+  html[data-v2] .v2-create__footer-mid {
+    flex: 0 0 auto;
+  }
+
+  html[data-v2] .v2-create__footer-right {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  html[data-v2] .v2-create__footer-right .create-pipeline__footer-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  html[data-v2] .v2-create__footer-right .ui-button,
+  html[data-v2] .v2-create__footer-right .create-pipeline__footer-actions .ui-button {
+    width: auto;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog__actions,
+  html[data-v2] .ui-dialog__actions {
+    flex-wrap: nowrap;
+  }
+
+  html[data-v2] .ui-dialog__actions .ui-button {
+    white-space: nowrap;
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__method-card {
+    padding: 4px 8px;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-grid {
+    gap: 2px;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__array-chips .ui-chip {
+    min-height: 26px;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__method-card-sub {
+    font-size: 11px;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__abilities-priority {
+    display: inline-flex;
+    min-height: 32px;
+    padding-block: 4px;
+  }
+
+  html[data-v2] .v2-create .create-pipeline__ability-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'label final'
+      'control control';
+  }
+
+  html[data-v2] .v2-create .create-pipeline__array-chips {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  html[data-v2] .v2-create [data-testid='p24-m03-step-spells'] .create-pipeline__card-list,
+  html[data-v2] .v2-create .v2-create__spell-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-v2]:has(.v2-create) .ui-dialog .prepare-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

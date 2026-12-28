@@ -143,8 +143,9 @@ export function AbilitiesStep({
         Характеристики
       </Text>
       <Text tone="muted" className="create-pipeline__abilities-lead">
-        База без бонусов ({bonusLabel}). Справа в сумме уже с бонусом. Покупка очков —{' '}
-        {POINT_BUY_BUDGET} очков, до бонуса максимум {POINT_BUY_MAX}.
+        {v2
+          ? `База без бонусов (${bonusLabel}). Итог уже с бонусом. Покупка очков — ${POINT_BUY_BUDGET} очков, до бонуса максимум ${POINT_BUY_MAX}.`
+          : `База без бонусов (${bonusLabel}). Справа в сумме уже с бонусом. Покупка очков — ${POINT_BUY_BUDGET} очков, до бонуса максимум ${POINT_BUY_MAX}.`}
       </Text>
 
       <div className="create-pipeline__method-cards" role="group" aria-label="Метод характеристик">
@@ -222,7 +223,7 @@ export function AbilitiesStep({
             <div key={key} className="create-pipeline__ability-row">
               <div>
                 <Text className="create-pipeline__ability-label">{ABILITY_LABEL_RU[key]}</Text>
-                {bonus ? (
+                {bonus && !v2 ? (
                   <Text tone="muted" className="create-pipeline__ability-bonus">
                     {bonusLabel} {bonus > 0 ? `+${bonus}` : bonus}
                   </Text>

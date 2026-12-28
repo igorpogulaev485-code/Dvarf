@@ -1,4 +1,5 @@
 import { Dialog, Stack, Text } from '../../ui'
+import { isV2Enabled } from '../v2shell/v2Flag'
 import { READY_BRIDGE } from './copy.ru'
 
 type CharacterReadyDialogProps = {
@@ -22,7 +23,7 @@ export function CharacterReadyDialog({
     <Dialog
       open={open}
       title={READY_BRIDGE.title}
-      primaryLabel={READY_BRIDGE.withTour}
+      primaryLabel={isV2Enabled() ? 'Как читать лист (2 мин)' : READY_BRIDGE.withTour}
       secondaryLabel={READY_BRIDGE.skipTour}
       onPrimary={onOpenWithTour}
       onSecondary={onOpenSkipTour}

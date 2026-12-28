@@ -129,7 +129,7 @@ export function V2CreateWizardShell({
   }, [stepTotal])
 
   const summaryBody = detailPrimary ? cards : detail
-  const summaryTitle = detailPrimary ? 'Сводка' : 'Сводка выбора'
+  const summaryTitle = 'Сводка выбора'
   const closeSummary = () => setSummaryOpen(false)
   useFitWholeDetailViewport(stageRef, true, `${step}:${detailPrimary ? '1' : '0'}`)
 
@@ -283,7 +283,9 @@ export function V2CreateWizardShell({
         primaryLabel="Закрыть"
         onPrimary={closeSummary}
         onSecondary={closeSummary}
+        onDismiss={closeSummary}
         closeOnBackdrop
+        showClose
       >
         <div className="v2-create__summary-sheet">{summaryBody}</div>
       </Dialog>

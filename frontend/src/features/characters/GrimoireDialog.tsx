@@ -115,7 +115,8 @@ import {
   sorcerer2014GrimoireAddBlocked,
   sorcerer2014GrimoireManualBlocked,
 } from './sorcerer2014Grimoire'
-import { Dialog, Field, Input, Stack, Text } from '../../ui'
+import { Chip, Dialog, Field, Input, Stack, Text } from '../../ui'
+import { isV2Enabled } from '../v2shell/v2Flag'
 import {
   syncWizardSpellbookWithInventory,
   wizardHasUsableSpellbook,
@@ -1772,20 +1773,42 @@ export function GrimoireDialog({
               onChange={(event) => setQuery(event.target.value)}
             />
           </Field>
-          <Field label="Книга-источник">
-            <select
-              className="play-select"
-              value={bookFilter}
-              onChange={(event) => setBookFilter(event.target.value)}
-              aria-label="Фильтр по книге-источнику"
-            >
-              {bookOptions.map((book) => (
-                <option key={book} value={book}>
-                  {book === 'all' ? 'Все книги' : book}
-                </option>
-              ))}
-            </select>
-          </Field>
+          {typeof document !== 'undefined' && isV2Enabled() ? (
+            <Field label="Книга-источник">
+              <div className="grimoire-book-chips" role="group" aria-label="Фильтр по книге-источнику">
+                {bookOptions.map((book) => {
+                  const selected = bookFilter === book
+                  return (
+                    <Chip
+                      key={book}
+                      className={selected ? 'is-on' : ''}
+                      labelProps={{
+                        onClick: () => setBookFilter(book),
+                        'aria-pressed': selected,
+                      }}
+                    >
+                      {book === 'all' ? 'Все книги' : book}
+                    </Chip>
+                  )
+                })}
+              </div>
+            </Field>
+          ) : (
+            <Field label="Книга-источник">
+              <select
+                className="play-select"
+                value={bookFilter}
+                onChange={(event) => setBookFilter(event.target.value)}
+                aria-label="Фильтр по книге-источнику"
+              >
+                {bookOptions.map((book) => (
+                  <option key={book} value={book}>
+                    {book === 'all' ? 'Все книги' : book}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           <button
             type="button"
             className="sheet-chip"

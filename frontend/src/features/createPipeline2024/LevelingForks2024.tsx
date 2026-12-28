@@ -4,7 +4,8 @@
  */
 
 import { useMemo, useState } from 'react'
-import { Button, Field, NumberInput, SegmentedControl, Stack, Text } from '../../ui'
+import { Button, Field, NumberInput, SegmentedControl, Stack, Stepper, Text } from '../../ui'
+import { isV2Enabled } from '../v2shell/v2Flag'
 import type { CatalogEntry } from '../../shared/api/catalog'
 import {
   addMulticlassLevel,
@@ -182,6 +183,7 @@ export function LevelingForks2024({
   } | null>(null)
 
   const totalLevel = totalCharacterLevel(classes)
+  const v2 = typeof document !== 'undefined' && isV2Enabled()
 
   const progression = useMemo(() => {
     return computeProgression2024({
@@ -511,15 +513,17 @@ export function LevelingForks2024({
     <div data-testid="p24-m03c-leveling">
     <Stack gap={16}>
       <div>
-        <Text as="h2">Прокачка</Text>
+        {v2 ? null : <Text as="h2">Прокачка</Text>}
         <Text tone="muted" className="create-pipeline__leveling-lead">
           Уровни 1–20, хиты (среднее/бросок), развилки по уровням (подкласс, увеличение характеристик
           или черта, эпический дар, умения класса), мультикласс по требованиям 2024 и заклинания.
           Стартовые навыки и снаряжение основного класса уже выбраны на шаге «Класс».
         </Text>
-        <Text tone="muted">
-          Общий уровень: {totalLevel} · бонус мастерства +{Math.floor((Math.max(1, totalLevel) - 1) / 4) + 2}
-        </Text>
+        {v2 ? null : (
+          <Text tone="muted">
+            Общий уровень: {totalLevel} · бонус мастерства +{Math.floor((Math.max(1, totalLevel) - 1) / 4) + 2}
+          </Text>
+        )}
       </div>
 
       {classes.map((row, index) => {
@@ -531,18 +535,36 @@ export function LevelingForks2024({
         return (
           <div key={row.id} className="create-pipeline__level-block" data-testid={`p24-m03c-class-${slug || row.id}`}>
             <div className="create-pipeline__level-head">
-              <Text>
-                {row.name || 'Класс'} {isPrimary ? '(основной)' : '(мультикласс)'}
+              <Text className={v2 ? 'create-pipeline__level-title' : undefined}>
+                {v2
+                  ? `${row.name || 'Класс'} ${isPrimary ? 'основной' : 'мультикласс'} · кость к${hitDieSides(die)}`
+                  : `${row.name || 'Класс'} ${isPrimary ? '(основной)' : '(мультикласс)'}`}
               </Text>
-              <Field label="Уровень">
-                <NumberInput
-                  value={row.level}
-                  min={1}
-                  max={20}
-                  onValueChange={(value) => setClassLevel(row.id, value ?? 1)}
+              {v2 ? (
+                <div
+                  className="create-pipeline__level-stepper"
                   data-testid={`p24-m03c-level-${slug || row.id}`}
-                />
-              </Field>
+                >
+                  <Text tone="muted">Уровень</Text>
+                  <Stepper
+                    value={row.level}
+                    min={1}
+                    max={20}
+                    aria-label={`Уровень ${row.name || 'класса'}`}
+                    onValueChange={(value) => setClassLevel(row.id, value)}
+                  />
+                </div>
+              ) : (
+                <Field label="Уровень">
+                  <NumberInput
+                    value={row.level}
+                    min={1}
+                    max={20}
+                    onValueChange={(value) => setClassLevel(row.id, value ?? 1)}
+                    data-testid={`p24-m03c-level-${slug || row.id}`}
+                  />
+                </Field>
+              )}
             </div>
 
             {!isPrimary ? (
@@ -602,10 +624,16 @@ export function LevelingForks2024({
                   return (
                     <div key={choice.key} className="create-pipeline__hp-row">
                       <Text>
-                        {row.name} {choice.classLevel} · {die}
+                        {v2
+                          ? `Ур. ${choice.classLevel} · хиты ${originMax ? 'макс.' : choice.mode === 'roll' && choice.rolled != null ? `бросок (${choice.rolled})` : `среднее (${averageFace(die)})`}`
+                          : `${row.name} ${choice.classLevel} · ${die}`}
                       </Text>
                       {originMax ? (
-                        <Text tone="muted">макс. кости</Text>
+                        v2 ? (
+                          <span className="create-pipeline__level-ready">готово</span>
+                        ) : (
+                          <Text tone="muted">макс. кости</Text>
+                        )
                       ) : (
                         <div className="create-pipeline__method-row">
                           <Button
@@ -901,7 +929,7 @@ export function LevelingForks2024({
           data-testid="p24-m03c-mc-open"
           variant={mcOpen ? 'primary' : 'secondary'}
         >
-          {mcOpen ? 'Скрыть мультикласс' : 'Добавить мультикласс'}
+          {mcOpen ? 'Скрыть мультикласс' : v2 ? 'Добавить класс' : 'Добавить мультикласс'}
         </Button>
         {mcOpen ? (
           <ul className="create-pipeline__card-list" data-testid="p24-m03c-mc-list">

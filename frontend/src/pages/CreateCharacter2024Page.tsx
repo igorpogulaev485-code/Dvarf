@@ -1480,7 +1480,7 @@ export function CreateCharacter2024Page({
         <Text as="h3" className="create-pipeline__section-title">
           {v2 ? 'Итог с бонусами предыстории' : 'Бонусы предыстории'}
         </Text>
-        <Text tone="muted">
+        <Text tone="muted" className="v2-create__ability-summary-hint">
           Бонусы даёт предыстория «{backgroundEntry?.name_ru ?? '—'}», вид характеристики не
           меняет. Потолок после бонусов — 20.
         </Text>
@@ -1492,8 +1492,10 @@ export function CreateCharacter2024Page({
               <div key={key} className="create-pipeline__ability-summary-row">
                 <Text>{ABILITY_LABEL_RU[key]}</Text>
                 <Text>
-                  {score}
-                  {bonus ? (
+                  {v2
+                    ? `${score}${bonus ? ` (+${bonus} предыстория)` : ''}`
+                    : score}
+                  {!v2 && bonus ? (
                     <span className="create-pipeline__ability-summary-bonus">
                       {' '}
                       (+{bonus} предыстория)
@@ -1673,7 +1675,7 @@ export function CreateCharacter2024Page({
     cards = (
       <Stack gap={8}>
         <Text as="h3" className="create-pipeline__section-title">
-          Ваш выбор
+          {v2 ? 'Итог' : 'Ваш выбор'}
         </Text>
         <ul className="create-2024__list">
           {choices.map(([label, value]) => (
@@ -1973,6 +1975,7 @@ export function CreateCharacter2024Page({
                 selectedIds={selected}
                 cardTestIdPrefix="p24-m03-card"
                 searchPlaceholder="Поиск заклинания…"
+                showCardSource={!isV2Enabled()}
                 items={spellList.map<CatalogCardItem>((row) => {
                   const circle = catalogSpellLevel(row)
                   const circleLabel =
@@ -1981,7 +1984,9 @@ export function CreateCharacter2024Page({
                     id: row.slug,
                     title: row.name_ru,
                     source: catalogSourceLabelRu(row.source),
-                    meta: `${circleLabel} · ${spellSchoolLabelRu(row)} · ${castingTimeLabelRu(row)}`,
+                    meta: isV2Enabled()
+                      ? `${circleLabel} · ${spellSchoolLabelRu(row)}`
+                      : `${circleLabel} · ${spellSchoolLabelRu(row)} · ${castingTimeLabelRu(row)}`,
                   }
                 })}
                 headerSlot={

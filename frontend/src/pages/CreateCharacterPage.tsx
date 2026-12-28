@@ -2660,8 +2660,10 @@ function CreateCharacterPage2014() {
               <div key={key} className="create-pipeline__ability-summary-row">
                 <Text>{ABILITY_NAMES[key as keyof typeof ABILITY_NAMES] ?? key}</Text>
                 <Text>
-                  {score} ({modLabel})
-                  {bonus ? (
+                  {isV2Enabled()
+                    ? `${score} (${modLabel})${bonus ? `(${bonus > 0 ? '+' : ''}${bonus} раса)` : ''}`
+                    : `${score} (${modLabel})`}
+                  {!isV2Enabled() && bonus ? (
                     <span className="create-pipeline__ability-summary-bonus">
                       {' '}
                       ({bonus > 0 ? '+' : ''}
@@ -2706,10 +2708,14 @@ function CreateCharacterPage2014() {
   if (step === 'leveling') {
     cards = (
       <Stack gap={8}>
-        <Text>Уровень персонажа: {totalCharacterLevel(state.classes)}</Text>
+        <Text as={isV2Enabled() ? 'h3' : undefined} className={isV2Enabled() ? 'create-pipeline__section-title' : undefined}>
+          {isV2Enabled() ? 'Итог' : `Уровень персонажа: ${totalCharacterLevel(state.classes)}`}
+        </Text>
         {state.classes.map((row) => (
           <Text key={row.id} tone="muted">
-            {row.name || '—'} {row.level}
+            {isV2Enabled()
+              ? `${row.name || '—'} ${row.level} · всего ${totalCharacterLevel(state.classes)}`
+              : `${row.name || '—'} ${row.level}`}
           </Text>
         ))}
         {spellcastingSuggestion && spellcastingSuggestion.progression !== 'none' ? (

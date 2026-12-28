@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Button, Field, NumberInput, Stack, Text } from '../../ui'
+import { Button, Field, NumberInput, Stack, Stepper, Text } from '../../ui'
+import { isV2Enabled } from '../v2shell/v2Flag'
 import type { CatalogEntry } from '../../shared/api/catalog'
 import type { PactSlotState, SpellSlotState } from '../../shared/dnd/spells'
 import {
@@ -160,6 +161,7 @@ export function LevelingStep({
     reasons: string[]
   } | null>(null)
   const totalLevel = totalCharacterLevel(classes)
+  const v2 = typeof document !== 'undefined' && isV2Enabled()
 
   function commitClasses(next: ClassLevelEntry[]): boolean {
     const pruned = pruneInvalidMulticlassRows({
@@ -253,7 +255,7 @@ export function LevelingStep({
   return (
     <Stack gap={16}>
       <div>
-        <Text as="h2">Прокачка</Text>
+        {v2 ? null : <Text as="h2">Прокачка</Text>}
         <Text tone="muted" className="create-pipeline__leveling-lead">
           Уровни, HP (среднее/бросок), развилки (архетип на гейте уровня, умения, ASI), мультикласс и
           заклинания. Стартовые навыки и снаряжение основного класса уже выбраны на шаге «Класс».
@@ -274,17 +276,32 @@ export function LevelingStep({
         return (
           <div key={row.id} className="create-pipeline__level-block">
             <div className="create-pipeline__level-head">
-              <Text>
-                {row.name || 'Класс'} {isPrimary ? '(основной)' : '(мультикласс)'}
+              <Text className={v2 ? 'create-pipeline__level-title' : undefined}>
+                {v2
+                  ? `${row.name || 'Класс'} ${isPrimary ? 'основной' : 'мультикласс'} · кость к${hitDieSides(die)}`
+                  : `${row.name || 'Класс'} ${isPrimary ? '(основной)' : '(мультикласс)'}`}
               </Text>
-              <Field label="Уровень">
-                <NumberInput
-                  value={row.level}
-                  min={1}
-                  max={20}
-                  onValueChange={(value) => setClassLevel(row.id, value ?? 1)}
-                />
-              </Field>
+              {v2 ? (
+                <div className="create-pipeline__level-stepper">
+                  <Text tone="muted">Уровень</Text>
+                  <Stepper
+                    value={row.level}
+                    min={1}
+                    max={20}
+                    aria-label={`Уровень ${row.name || 'класса'}`}
+                    onValueChange={(value) => setClassLevel(row.id, value)}
+                  />
+                </div>
+              ) : (
+                <Field label="Уровень">
+                  <NumberInput
+                    value={row.level}
+                    min={1}
+                    max={20}
+                    onValueChange={(value) => setClassLevel(row.id, value ?? 1)}
+                  />
+                </Field>
+              )}
             </div>
             <div className="create-pipeline__level-actions">
               <Button variant="secondary" onClick={() => onOpenChoices(row.id)}>
@@ -324,10 +341,16 @@ export function LevelingStep({
                   return (
                     <div key={choice.key} className="create-pipeline__hp-row">
                       <Text>
-                        {row.name} {choice.classLevel} · {die}
+                        {v2
+                          ? `Ур. ${choice.classLevel} · хиты ${originMax ? 'макс.' : choice.mode === 'roll' && choice.rolled != null ? `бросок (${choice.rolled})` : `среднее (${averageFace(die)})`}`
+                          : `${row.name} ${choice.classLevel} · ${die}`}
                       </Text>
                       {originMax ? (
-                        <Text tone="muted">макс. кости</Text>
+                        v2 ? (
+                          <span className="create-pipeline__level-ready">готово</span>
+                        ) : (
+                          <Text tone="muted">макс. кости</Text>
+                        )
                       ) : (
                         <div className="create-pipeline__method-row">
                           <Button
@@ -356,7 +379,9 @@ export function LevelingStep({
       })}
 
       <div className="create-pipeline__mc">
-        <Button onClick={() => setMcOpen((open) => !open)}>Добавить мультикласс</Button>
+        <Button onClick={() => setMcOpen((open) => !open)}>
+          {mcOpen ? 'Скрыть мультикласс' : v2 ? 'Добавить класс' : 'Добавить мультикласс'}
+        </Button>
         {mcOpen ? (
           <ul className="create-pipeline__card-list">
             {mcOptions.map(({ entry, ok, detail, prereq }) => (
@@ -540,7 +565,7 @@ export function LevelingStep({
         )}
       </div>
 
-      <Text tone="muted">
+      <Text tone="muted" className="create-pipeline__mc-warn">
         Если мультикласс перестанет проходить по характеристикам — покажем предупреждение и снимем
         лишние классы после подтверждения.
       </Text>
