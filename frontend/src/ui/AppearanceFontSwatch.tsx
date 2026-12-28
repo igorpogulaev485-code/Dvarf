@@ -37,7 +37,7 @@ export function AppearanceFontSwatch({
       </span>
       <span className="ui-font-swatch__name">{name}</span>
       <span className="ui-font-swatch__meta">
-        {display} · {ui}
+        {display.replace('IBM ', '')} + {ui.replace('IBM ', '')}
       </span>
     </button>
   )

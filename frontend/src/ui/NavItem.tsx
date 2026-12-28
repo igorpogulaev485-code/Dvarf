@@ -23,12 +23,10 @@ export function NavItem({
         active ? ' is-active' : ''
       } ${className}`.trim()}
       aria-current={active ? 'page' : undefined}
-      aria-label={layout === 'rail' ? label : undefined}
-      title={layout === 'rail' ? label : undefined}
       {...props}
     >
       {icon}
-      {layout === 'rail' ? <span className="visually-hidden">{label}</span> : <span>{label}</span>}
+      <span>{label}</span>
     </button>
   )
 }

@@ -5,7 +5,7 @@ export type ButtonEdge = 'end'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'link'
   /** Kit control rhythm (Ilya usability): sm 32 / md 36 / lg 44. */
   size?: ButtonSize
   /** Dock to the trailing edge of a card/row (matches --radius-card). */

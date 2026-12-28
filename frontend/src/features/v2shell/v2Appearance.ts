@@ -34,9 +34,9 @@ export const FONT_PAIRS: {
   { id: 'antiqua', name: 'Антиква', display: 'Source Serif 4', ui: 'IBM Plex Sans' },
   { id: 'grotesk', name: 'Гротеск', display: 'Source Sans 3', ui: 'IBM Plex Sans' },
   { id: 'ustav', name: 'Устав', display: 'Yeseva One', ui: 'IBM Plex Sans' },
-  { id: 'pischaya', name: 'Писчая', display: 'Literata', ui: 'Literata' },
+  { id: 'pischaya', name: 'Писчая', display: 'Literata', ui: 'IBM Plex Sans' },
   { id: 'rukopis', name: 'Рукописная', display: 'Caveat', ui: 'IBM Plex Sans' },
-  { id: 'tablichnaya', name: 'Табличная', display: 'IBM Plex Sans', ui: 'IBM Plex Sans' },
+  { id: 'tablichnaya', name: 'Табличная', display: 'IBM Plex Sans', ui: 'IBM Plex Mono' },
 ]
 
 export const DEFAULT_V2_APPEARANCE: V2Appearance = {
@@ -123,7 +123,7 @@ export function currentBg(appearance: V2Appearance): AppearanceBgId {
 }
 
 const FONT_HREF =
-  'https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Literata:opsz,wght@7..72,600;7..72,700&family=Source+Sans+3:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Yeseva+One&display=swap'
+  'https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Literata:opsz,wght@7..72,600;7..72,700&family=Source+Sans+3:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Yeseva+One&display=swap'
 
 export function ensureV2Fonts(): void {
   if (typeof document === 'undefined') return

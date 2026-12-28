@@ -2,51 +2,40 @@ import { useEffect, useState } from 'react'
 
 export type ShellMode = 'wide' | 'rail' | 'tablet' | 'phone'
 
+/** Единые брейкпоинты каркаса v2 (утверждены 28.12.2026). */
+export const SHELL_BREAKPOINTS = {
+  wide: 1440,
+  rail: 1024,
+  tablet: 768,
+  phone: 390,
+} as const
+
 function modeFromWidth(width: number): ShellMode {
-  if (width >= 1440) return 'wide'
-  if (width >= 1024) return 'rail'
-  if (width >= 768) return 'tablet'
+  if (width >= SHELL_BREAKPOINTS.wide) return 'wide'
+  if (width >= SHELL_BREAKPOINTS.rail) return 'rail'
+  if (width >= SHELL_BREAKPOINTS.tablet) return 'tablet'
   return 'phone'
 }
 
-export type UseShellModeOptions = {
-  /** Play Desk: компактный rail 72px по умолчанию даже на ≥1440 (Фигма листа). */
-  desk?: boolean
-}
-
-function resolveMode(width: number, forced?: ShellMode, desk?: boolean): ShellMode {
-  let mode = forced ?? modeFromWidth(width)
-  if (desk && mode === 'wide') mode = 'rail'
-  return mode
-}
-
-/** 1440 wide (список) / лист desk → rail / 1024 rail / 768 tablet / 390 phone. */
-export function useShellMode(forced?: ShellMode, options?: UseShellModeOptions): ShellMode {
-  const desk = options?.desk === true
+/** 1440 сайдбар 260 / 1024 рельс 72 / 768 и 390 мобильный каркас с TabBar. */
+export function useShellMode(forced?: ShellMode): ShellMode {
   const [mode, setMode] = useState<ShellMode>(() =>
-    forced ?? resolveMode(typeof window === 'undefined' ? 1440 : window.innerWidth, undefined, desk),
+    forced ?? (typeof window === 'undefined' ? 'wide' : modeFromWidth(window.innerWidth)),
   )
 
   useEffect(() => {
-    if (forced) {
-      setMode(resolveMode(window.innerWidth, forced, desk))
-      return
-    }
+    if (forced) return
     function onResize() {
-      setMode(resolveMode(window.innerWidth, undefined, desk))
+      setMode(modeFromWidth(window.innerWidth))
     }
     onResize()
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
-  }, [forced, desk])
+  }, [forced])
 
-  return mode
+  return forced ?? mode
 }
 
 export function shellModeFromWidth(width: number): ShellMode {
   return modeFromWidth(width)
-}
-
-export function shellModeFromWidthForDesk(width: number): ShellMode {
-  return resolveMode(width, undefined, true)
 }

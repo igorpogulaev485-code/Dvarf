@@ -14,7 +14,7 @@ export function V2LegalPage() {
       forceGuest={!getAccessToken()}
       showCreate={false}
     >
-      <Stack gap={12}>
+      <Stack gap={12} className="v2-legal">
         <Text>
           Вопросы и замечания по сервису или материалам:{' '}
           <a href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a>

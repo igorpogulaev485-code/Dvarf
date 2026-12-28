@@ -25,7 +25,7 @@ import type { PlayDeskPanelId } from '../characters/playDeskUi'
 import { usePlayDeskRailCap } from '../characters/minimalSheet/usePlayDeskRailCap'
 
 export function V2PlayDeskLayout({ model }: { model: SheetModel }) {
-  const shell = useShellMode(undefined, { desk: true })
+  const shell = useShellMode()
   const showRail = shell === 'wide' || shell === 'rail'
   const { leftRef, stageRef } = usePlayDeskRailCap(showRail)
   const [abilitiesSheetOpen, setAbilitiesSheetOpen] = useState(false)
@@ -187,7 +187,7 @@ function V2SheetStage({
   skillMode: 'combat' | 'explore' | 'social' | null
   onOpenAbilities: () => void
 }) {
-  const shell = useShellMode(undefined, { desk: true })
+  const shell = useShellMode()
   /** Phone: one column + Атаки|Заклинания. Tablet 768+: two columns via deskSplit (brief). */
   const combatMobile = shell === 'phone' && model.draft.sheetUi.deskMode === 'combat'
   return (
@@ -306,7 +306,7 @@ function V2SheetStage({
 }
 
 function V2InnerPlayDesk({ model }: { model: SheetModel }) {
-  const shell = useShellMode(undefined, { desk: true })
+  const shell = useShellMode()
   const playDeskClass = [
     'play-desk',
     'v2-inner-play-desk',

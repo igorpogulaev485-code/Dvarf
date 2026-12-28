@@ -1,49 +1,47 @@
 import { getClassSymbolInner } from './classSpriteSymbols'
 
-/** Маппинг RU/EN названий класса → symbol id в classes-sprite.svg */
-const CLASS_SYMBOL: Array<{ test: RegExp; id: string }> = [
-  { test: /artificer|изобретател/i, id: 'cls-artificer' },
-  { test: /barbarian|варвар/i, id: 'cls-barbarian' },
-  { test: /bard|бард/i, id: 'cls-bard' },
-  { test: /cleric|жрец/i, id: 'cls-cleric' },
-  { test: /druid|друид/i, id: 'cls-druid' },
-  { test: /fighter|воин/i, id: 'cls-fighter' },
-  { test: /monk|монах/i, id: 'cls-monk' },
-  { test: /paladin|паладин/i, id: 'cls-paladin' },
-  { test: /ranger|следопыт/i, id: 'cls-ranger' },
-  { test: /rogue|плут/i, id: 'cls-rogue' },
-  { test: /sorcerer|чародей/i, id: 'cls-sorcerer' },
-  { test: /warlock|колдун/i, id: 'cls-warlock' },
-  { test: /wizard|волшебник/i, id: 'cls-wizard' },
-]
+/** 13 гравюр классов: RU/EN название → symbol id в classes-sprite.svg. */
+export const CLASS_ARTS = [
+  { id: 'cls-barbarian', name: 'Варвар', test: /barbarian|варвар/i },
+  { id: 'cls-bard', name: 'Бард', test: /bard|бард/i },
+  { id: 'cls-cleric', name: 'Жрец', test: /cleric|жрец/i },
+  { id: 'cls-druid', name: 'Друид', test: /druid|друид/i },
+  { id: 'cls-fighter', name: 'Воин', test: /fighter|воин/i },
+  { id: 'cls-monk', name: 'Монах', test: /monk|монах/i },
+  { id: 'cls-paladin', name: 'Паладин', test: /paladin|паладин/i },
+  { id: 'cls-ranger', name: 'Следопыт', test: /ranger|следопыт/i },
+  { id: 'cls-rogue', name: 'Плут', test: /rogue|плут/i },
+  { id: 'cls-sorcerer', name: 'Чародей', test: /sorcerer|чародей/i },
+  { id: 'cls-warlock', name: 'Колдун', test: /warlock|колдун/i },
+  { id: 'cls-wizard', name: 'Волшебник', test: /wizard|волшебник/i },
+  { id: 'cls-artificer', name: 'Изобретатель', test: /artificer|изобретател/i },
+] as const
 
 export function resolveClassSymbolId(className?: string | null): string | null {
   const raw = (className ?? '').trim()
   if (!raw) return null
-  const hit = CLASS_SYMBOL.find((row) => row.test.test(raw))
-  return hit?.id ?? null
+  return CLASS_ARTS.find((row) => row.test.test(raw))?.id ?? null
 }
 
 type ClassArtProps = {
   className?: string | null
-  /** Large tile ~64px; compact ~28px; medium uses large art height. */
+  /** Large — 64 px, compact — 26 px (Figma CharacterTile 289:732). */
   size?: 'large' | 'compact'
   classNameWrap?: string
 }
 
-/** Гравюра класса: stroke currentColor, цвет accent; маска на .plaque-art в CSS. */
+/** Гравюра класса из classes-sprite.svg: viewBox 96, обводка 1.7, цвет accent. */
 export function ClassArt({ className, size = 'large', classNameWrap = '' }: ClassArtProps) {
   const symbolId = resolveClassSymbolId(className)
   if (!symbolId) return null
-
   const inner = getClassSymbolInner(symbolId)
   if (!inner) return null
-
-  const dim = size === 'compact' ? 28 : 64
+  const dim = size === 'compact' ? 26 : 64
 
   return (
     <span
       className={`ui-class-art ui-class-art--${size} ${classNameWrap}`.trim()}
+      data-class-art={symbolId}
       aria-hidden="true"
     >
       <svg

@@ -6,11 +6,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { shellModeFromWidth, shellModeFromWidthForDesk } from './useShellMode'
+import { shellModeFromWidth } from './useShellMode'
+import { CLASS_ARTS, resolveClassSymbolId } from '../../ui/ClassArt'
+import { getClassSymbolInner } from '../../ui/classSpriteSymbols'
+import { BG_SWATCHES } from '../../ui/AppearanceBgSwatch'
 
 assert.equal(shellModeFromWidth(1440), 'wide')
-assert.equal(shellModeFromWidthForDesk(1440), 'rail')
-assert.equal(shellModeFromWidthForDesk(1024), 'rail')
 assert.equal(shellModeFromWidth(1280), 'rail')
 assert.equal(shellModeFromWidth(1024), 'rail')
 assert.equal(shellModeFromWidth(1023), 'tablet')
@@ -55,7 +56,7 @@ assert.match(appearance, /persistV2AppearanceToAccount/)
 
 const pagesCss = readFileSync(join(here, '../../styles/36-v2-pages.css'), 'utf8')
 assert.match(pagesCss, /data-font="tablichnaya"/)
-assert.match(pagesCss, /v2-char-card__hp-track/)
+assert.match(pagesCss, /\.v2-bg-row \{[^}]*repeat\(6,/)
 assert.match(pagesCss, /v2-survey-preview__name/)
 assert.doesNotMatch(pagesCss, /\.ui-button[^{]*\{[^}]*width:\s*100%/)
 
@@ -64,19 +65,58 @@ assert.match(surveySrc, /v2-survey-preview__name/)
 assert.match(surveySrc, /v2-survey-preview__meta/)
 
 const shellCss = readFileSync(join(here, '../../styles/35-v2-shell.css'), 'utf8')
-assert.match(shellCss, /\.v2-shell--mobile \{[\s\S]*padding-bottom:\s*0/)
-assert.match(
-  shellCss,
-  /\.v2-shell--mobile \.v2-shell__main \{[\s\S]*padding-bottom:\s*calc\(\s*64px/,
-)
+assert.match(shellCss, /\.v2-shell--mobile \{[\s\S]*grid-template-rows:\s*minmax\(0, 1fr\) auto/)
 assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__main \{[\s\S]*overflow-y:\s*auto/)
-assert.match(shellCss, /\.v2-shell--mobile \.v2-shell__content \{[\s\S]*flex:\s*1 1 auto/)
-assert.match(shellCss, /\.v2-shell--mobile \.v2-chars-stack \{[\s\S]*flex:\s*1 1 auto/)
-assert.match(shellCss, /\.v2-shell--rail\.v2-shell--sidebar-expanded/)
 
 const app = readFileSync(join(here, '../../App.tsx'), 'utf8')
 assert.match(app, /path="\/register"/)
 assert.match(app, /V2CharactersPage/)
 assert.match(app, /isV2Enabled/)
+
+const read = (rel: string) => readFileSync(join(here, '../..', rel), 'utf8')
+
+for (const file of ['32-v2-foundations', '33-v2-approved', '34-v2-kit', '34b-v2-shell-kit', '35-v2-shell', '36-v2-pages']) {
+  assert.doesNotMatch(read(`styles/${file}.css`), /!important/, file)
+}
+
+const shell = read('styles/35-v2-shell.css')
+assert.match(shell, /\.v2-shell--rail \{\s*grid-template-columns: var\(--sidebar-rail, 72px\)/)
+assert.match(shell, /\.v2-shell--phone \.v2-shell__grid/)
+assert.match(shell, /\.v2-shell--tablet \.v2-shell__grid[\s\S]*?repeat\(2,/)
+assert.doesNotMatch(read('ui/Brand.tsx'), /К20/)
+assert.match(read('features/v2shell/AppShell.tsx'), /<DiceFab placement="float"/)
+assert.match(read('ui/TabBar.tsx'), /<DiceFab placement="tab"/)
+
+const sprite = read('assets/classes-sprite.svg')
+const symbols = [...sprite.matchAll(/<symbol id="([^"]+)"[^>]*>([\s\S]*?)<\/symbol>/g)]
+assert.equal(symbols.length, 13)
+assert.equal(CLASS_ARTS.length, 13)
+for (const [, id, body] of symbols) {
+  assert.equal(getClassSymbolInner(id), body.trim(), id)
+}
+for (const art of CLASS_ARTS) {
+  assert.equal(resolveClassSymbolId(art.name), art.id)
+  assert.equal(resolveClassSymbolId(art.id.replace('cls-', '')), art.id)
+}
+
+assert.match(read('styles/34-v2-kit.css'), /\.ui-class-art__svg \* \{\s*vector-effect: non-scaling-stroke/)
+
+assert.equal(BG_SWATCHES.length, 12)
+for (const swatch of BG_SWATCHES) {
+  assert.equal(swatch.token, `var(--swatch-bg-${swatch.id})`)
+  assert.match(tokens, new RegExp(`--swatch-bg-${swatch.id}: #`))
+}
+
+const preview = read('pages/V2KitPreviewPage.tsx')
+assert.doesNotMatch(preview, /Сетка каркаса/)
+assert.match(preview, /variant="secondary" size="sm">\s*Добавить/)
+
+assert.match(read('pages/v2/V2CharactersPage.tsx'), /<CharacterTile/)
+assert.match(read('pages/v2/V2CharactersPage.tsx'), /classNameForArt=\{character\.class_name\}/)
+assert.match(read('features/v2shell/V2AuthOverlay.tsx'), /<OAuthButton provider="yandex"/)
+assert.match(read('features/v2shell/V2AuthOverlay.tsx'), /правовой информации/)
+assert.match(read('pages/v2/V2SitePage.tsx'), /Пока куются врата/)
+assert.match(app, /LazyV2LobbiesPage/)
+assert.match(app, /path="\*" element=\{<V2Switch v2=\{<V2NotFoundPage \/>/)
 
 console.log('v2Shell.selfcheck: ok')

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { ClassArt } from './ClassArt'
-import { LobbyAvatar } from './LobbyAvatar'
+import { ClassArt, resolveClassSymbolId } from './ClassArt'
 
 export type CharacterTileSize = 'large' | 'medium' | 'compact'
 
@@ -8,6 +7,8 @@ type CharacterTileProps = {
   size?: CharacterTileSize
   name: string
   subtitle: string
+  /** Короткий хвост мета-строки (год редакции): остаётся видимым, когда начало обрезается. */
+  subtitleTail?: string | null
   hpLine?: string | null
   hpRatio?: number | null
   avatarUrl?: string | null
@@ -22,13 +23,12 @@ type CharacterTileProps = {
   showClassArt?: boolean
 }
 
-/**
- * Плитка «Мои персонажи» v2 — Figma 289:732 / CharacterTile.
- */
+/** Плитка персонажа — Figma CharacterTile 289:732 (Large / Compact). */
 export function CharacterTile({
   size = 'large',
   name,
   subtitle,
+  subtitleTail = null,
   hpLine = null,
   hpRatio = null,
   avatarUrl = null,
@@ -42,51 +42,57 @@ export function CharacterTile({
   showClassArt = true,
 }: CharacterTileProps) {
   const compact = size === 'compact'
-  const avatarPx: 36 | 64 = compact ? 36 : 64
+  const art = showClassArt && resolveClassSymbolId(classNameForArt)
 
   return (
-    <article
-      className={`ui-character-tile ui-character-tile--${size} v2-char-card ${className}`.trim()}
-    >
-      {showClassArt && classNameForArt ? (
+    <article className={`ui-character-tile ui-character-tile--${size} ${className}`.trim()}>
+      {art ? (
         <div className="ui-character-tile__art plaque-art" aria-hidden="true">
           <ClassArt className={classNameForArt} size={compact ? 'compact' : 'large'} />
         </div>
       ) : null}
-      <div className="ui-character-tile__header v2-char-card__top">
-        {avatarUrl ? (
-          <img
-            className="v2-char-card__photo"
-            src={avatarUrl}
-            alt=""
-            width={avatarPx}
-            height={avatarPx}
-          />
-        ) : (
-          <LobbyAvatar initial={name.slice(0, 1).toUpperCase() || '?'} size={avatarPx} />
-        )}
-        <div className="v2-char-card__copy">
-          <h3>
+      <div className="ui-character-tile__header">
+        <span className="ui-character-tile__avatar" aria-hidden="true">
+          {avatarUrl ? (
+            <img src={avatarUrl} alt="" />
+          ) : (
+            name.trim().slice(0, 1).toUpperCase() || '?'
+          )}
+        </span>
+        <div className="ui-character-tile__info">
+          <h3 className="ui-character-tile__name" title={name}>
             {name}
-            {draft ? <span className="v2-char-card__draft">Черновик</span> : null}
           </h3>
-          <p>{subtitle}</p>
-          {hpLine ? (
-            <div className="v2-char-card__hp-row">
-              <span className="v2-char-card__hp">{hpLine}</span>
+          {subtitleTail ? (
+            <p
+              className="ui-character-tile__sub ui-character-tile__sub--tail"
+              title={subtitle ? `${subtitle} · ${subtitleTail}` : subtitleTail}
+            >
+              {subtitle ? <span className="ui-character-tile__sub-main">{subtitle}</span> : null}
+              <span className="ui-character-tile__sub-tail">
+                {subtitle ? ' · ' : ''}
+                {subtitleTail}
+              </span>
+            </p>
+          ) : (
+            <p className="ui-character-tile__sub" title={subtitle}>
+              {subtitle}
+            </p>
+          )}
+          {!compact && hpLine ? (
+            <p className="ui-character-tile__hp">
+              {hpLine}
               {hpRatio != null ? (
-                <span className="v2-char-card__hp-track" aria-hidden="true">
-                  <span
-                    className="v2-char-card__hp-fill"
-                    style={{ width: `${Math.round(hpRatio * 100)}%` }}
-                  />
+                <span className="ui-character-tile__hp-track" aria-hidden="true">
+                  <span style={{ width: `${Math.round(Math.min(1, Math.max(0, hpRatio)) * 100)}%` }} />
                 </span>
               ) : null}
-            </div>
+            </p>
           ) : null}
+          {draft ? <span className="ui-character-tile__draft">Черновик</span> : null}
           {badge}
         </div>
-        {menu}
+        {menu ? <div className="ui-character-tile__menu">{menu}</div> : null}
       </div>
       <button type="button" className="ui-character-tile__action" onClick={onAction}>
         {actionLabel}

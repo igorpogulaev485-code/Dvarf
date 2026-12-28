@@ -1,10 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
+import { DiceFab } from '../../ui/DiceFab'
 import { FabCreate } from '../../ui/FabCreate'
 import { LegalLine } from '../../ui/LegalLine'
 import { PageHeader } from '../../ui/PageHeader'
-import { Sidebar, type ShellNavId } from '../../ui/Sidebar'
+import { Sidebar } from '../../ui/Sidebar'
 import { TabBar, type TabBarNavId } from '../../ui/TabBar'
-import { K20Glyph } from '../../ui/v2/k20Glyph'
 import { useShellMode, type ShellMode } from './useShellMode'
 
 export type AppShellProps = {
@@ -12,15 +12,15 @@ export type AppShellProps = {
   subtitle?: string
   userName?: string | null
   guest?: boolean
-  activeNav?: ShellNavId
+  activeNav?: TabBarNavId | 'none'
+  /** Показывать справку и в телефонной шапке. */
+  phoneHelp?: boolean
+  /** Скрыть шапку и правовую строку (опрос оформления). */
+  bare?: boolean
   showCreate?: boolean
-  /** Плавающий к20 оболочки (на листе — журнал DiceRollerHost). */
-  showDice?: boolean
+  /** На 768 и 390 «+» стоит в потоке рядом с правовой строкой, под содержимым. */
+  inlineCreate?: boolean
   diceOpen?: boolean
-  /** Полноэкранный Play Desk внутри оболочки. */
-  desk?: boolean
-  /** Скрыть правовую строку (лист крутится в main). */
-  hideLegal?: boolean
   forceMode?: ShellMode
   children: ReactNode
   onNavigate?: (id: TabBarNavId) => void
@@ -40,11 +40,11 @@ export function AppShell({
   userName,
   guest = false,
   activeNav = 'characters',
+  phoneHelp = false,
+  bare = false,
   showCreate = true,
-  showDice = true,
+  inlineCreate = false,
   diceOpen = false,
-  desk = false,
-  hideLegal = false,
   forceMode,
   children,
   onNavigate,
@@ -53,18 +53,8 @@ export function AppShell({
   onHelp,
   onUser,
 }: AppShellProps) {
-  const mode = useShellMode(forceMode, { desk })
-  const [sidebarExpanded, setSidebarExpanded] = useState(false)
+  const mode = useShellMode(forceMode)
   const mobile = mode === 'phone' || mode === 'tablet'
-  const tabActive: TabBarNavId = activeNav
-  const sidebarMode =
-    mobile || !desk
-      ? mode === 'rail'
-        ? 'rail'
-        : 'wide'
-      : sidebarExpanded
-        ? 'wide'
-        : 'rail'
 
   useEffect(() => {
     const root = document.documentElement
@@ -90,66 +80,54 @@ export function AppShell({
     document.documentElement.setAttribute('data-width', width)
   }, [mode])
 
-  const initials = (userName ?? 'Г').trim().slice(0, 1).toUpperCase() || 'Г'
+  const createVisible = showCreate && !guest && !bare
+  const createInFlow = createVisible && mobile && inlineCreate
+  const initials = `${(userName ?? 'Г').trim().slice(0, 1).toUpperCase() || 'Г'}.`
 
   return (
     <div
-      className={`v2-shell v2-shell--${mode}${mobile ? ' v2-shell--mobile' : ''}${
-        mode === 'tablet' ? ' v2-shell--tablet' : ''
-      }${desk ? ' v2-shell--desk' : ''}${
-        desk && sidebarExpanded && !mobile ? ' v2-shell--sidebar-expanded' : ''
-      }`}
+      className={`v2-shell v2-shell--${mode}${mobile ? ' v2-shell--mobile' : ''}`}
     >
       {!mobile ? (
-        <>
-          <Sidebar
-            mode={sidebarMode}
-            active={activeNav}
-            onNavigate={(id) => onNavigate?.(id)}
-            onToggleWidth={desk ? () => setSidebarExpanded((open) => !open) : undefined}
-            sidebarExpanded={desk ? sidebarExpanded : undefined}
-          />
-        </>
+        <Sidebar
+          mode={mode === 'rail' ? 'rail' : 'wide'}
+          active={activeNav}
+          onNavigate={(id) => onNavigate?.(id)}
+        />
       ) : null}
       <div className="v2-shell__main">
-        <PageHeader
-          title={title}
-          subtitle={subtitle}
-          userName={guest ? 'Войти' : userName}
-          showUserChip={!mobile}
-          showHelp={mode !== 'phone'}
-          onHelp={onHelp}
-          onUser={onUser}
-        />
-        <div className="v2-shell__content">{children}</div>
-        {hideLegal ? null : (
-          <div className="v2-shell__legal">
+        {bare ? null : (
+          <PageHeader
+            title={title}
+            subtitle={subtitle}
+            userName={guest ? 'Войти' : userName}
+            showUserChip={!mobile}
+            showHelp={phoneHelp || mode !== 'phone'}
+            onHelp={onHelp}
+            onUser={onUser}
+          />
+        )}
+        <div className={`v2-shell__content${bare ? ' v2-shell__content--bare' : ''}`}>{children}</div>
+        {bare ? null : (
+          <div className={`v2-shell__legal${createInFlow ? ' v2-shell__legal--create' : ''}`}>
             <LegalLine />
+            {createInFlow ? <FabCreate onClick={onCreate} /> : null}
           </div>
         )}
       </div>
-      {showCreate && !guest ? <FabCreate onClick={onCreate} /> : null}
+      {createVisible && !createInFlow ? <FabCreate onClick={onCreate} /> : null}
       {!mobile ? (
-        showDice ? (
-          <button
-            type="button"
-            className={`fab-dice${diceOpen ? ' is-on' : ''}`}
-            aria-label="к20"
-            aria-pressed={diceOpen}
-            onClick={onDice}
-          >
-            <K20Glyph />
-          </button>
-        ) : null
+        bare ? null : (
+          <DiceFab placement="float" active={diceOpen} onClick={onDice} />
+        )
       ) : (
         <TabBar
           device={mode === 'tablet' ? 'tablet' : 'phone'}
-          active={tabActive}
-          diceOpen={showDice ? diceOpen : false}
+          active={activeNav}
+          diceOpen={diceOpen}
           cabinetInitials={guest ? '·' : initials}
           onNavigate={(id) => onNavigate?.(id)}
-          onDice={showDice ? () => onDice?.() : undefined}
-          hideDice={!showDice}
+          onDice={() => onDice?.()}
         />
       )}
     </div>

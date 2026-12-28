@@ -18,7 +18,7 @@ type Props = {
 export function V2SheetSceneToolbar({ model }: Props) {
   const mode = model.draft.sheetUi.deskMode as PlayDeskMode
   const edition = model.baseCharacter?.rules_edition ?? model.rulesEdition
-  const shell = useShellMode(undefined, { desk: true })
+  const shell = useShellMode()
   const sceneLabel = (id: (typeof MODE_LABELS)[number]['id'], full: string) => {
     if (shell !== 'phone') return full
     if (id === 'features') return 'Черты'

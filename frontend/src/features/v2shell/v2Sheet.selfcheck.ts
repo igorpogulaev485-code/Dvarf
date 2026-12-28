@@ -31,15 +31,7 @@ const v2col = readFileSync(join(here, '../v2sheet/V2AbilitySkillsColumn.tsx'), '
 assert.match(v2col, /v2-sheet-ability-rail/)
 
 const shell = readFileSync(join(here, 'V2SheetShell.tsx'), 'utf8')
-assert.match(shell, /showDice/)
-assert.match(shell, /desk/)
-
-const appShell = readFileSync(join(here, 'AppShell.tsx'), 'utf8')
-assert.match(appShell, /v2-shell--desk/)
-assert.match(appShell, /showDice/)
-
-const tabBar = readFileSync(join(root, 'ui/TabBar.tsx'), 'utf8')
-assert.match(tabBar, /hideDice/)
+assert.match(shell, /AppShell/)
 
 const sheetUi = readFileSync(join(root, 'ui/sheet/AbilityStatTile.tsx'), 'utf8')
 assert.match(sheetUi, /ui-sheet-ability/)

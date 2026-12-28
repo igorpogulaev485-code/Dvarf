@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import guestIcon from '../../assets/v2/guest.svg'
 import { useOnboardingState } from '../onboarding'
 import { getMe, type User } from '../../shared/api/auth'
 import { getAccessToken } from '../../shared/api/client'
-import { Button, ClassArtDefs } from '../../ui'
+import { ShellButton, ShellGlyph } from '../../ui/v2/ShellKit'
 import type { TabBarNavId } from '../../ui/TabBar'
 import { AppShell } from './AppShell'
 import { V2AppearanceSurvey } from './V2AppearanceSurvey'
@@ -21,14 +22,18 @@ import {
 } from './v2Appearance'
 import type { ShellNavId } from '../../ui/Sidebar'
 
+export const V2_SURVEY_EVENT = 'dvarf:v2-survey'
+
 export type V2ShellLayoutProps = {
   title: string
   subtitle?: string
-  activeNav?: ShellNavId | 'cabinet'
+  activeNav?: ShellNavId | 'cabinet' | 'none'
   showCreate?: boolean
+  inlineCreate?: boolean
   forceGuest?: boolean
   children: ReactNode
   onCreate?: () => void
+  onSurveyClose?: (appearance: V2Appearance) => void
 }
 
 export function V2ShellLayout({
@@ -36,15 +41,18 @@ export function V2ShellLayout({
   subtitle,
   activeNav = 'characters',
   showCreate = true,
+  inlineCreate = false,
   forceGuest = false,
   children,
   onCreate,
+  onSurveyClose,
 }: V2ShellLayoutProps) {
   const navigate = useNavigate()
   const [user, setUser] = useState<User | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
   const [diceOpen, setDiceOpen] = useState(false)
   const [surveyOpen, setSurveyOpen] = useState(false)
+  const [surveyBare, setSurveyBare] = useState(false)
   const [tourOpen, setTourOpen] = useState(false)
   const [tourStep, setTourStep] = useState(0)
   const [appearance, setAppearance] = useState<V2Appearance>(() => readV2Appearance())
@@ -88,6 +96,15 @@ export function V2ShellLayout({
     else if (!readShellTourDone()) setTourOpen(true)
   }, [authed, accountReady])
 
+  useEffect(() => {
+    function onRetake() {
+      setAppearance(readV2Appearance())
+      setSurveyOpen(true)
+    }
+    window.addEventListener(V2_SURVEY_EVENT, onRetake)
+    return () => window.removeEventListener(V2_SURVEY_EVENT, onRetake)
+  }, [])
+
   const userName = useMemo(() => {
     if (guest) return null
     return user?.display_name || user?.login || user?.email || 'Кабинет'
@@ -110,16 +127,25 @@ export function V2ShellLayout({
     setTourOpen(true)
   }
 
+  function closeSurvey() {
+    setSurveyOpen(false)
+    setSurveyBare(false)
+    onSurveyClose?.(appearance)
+    if (!readShellTourDone()) setTourOpen(true)
+  }
+
   return (
     <>
-      <ClassArtDefs />
       <AppShell
         title={title}
         subtitle={subtitle}
         userName={userName}
         guest={guest}
-        activeNav={activeNav === 'cabinet' ? 'characters' : activeNav}
+        activeNav={activeNav}
+        phoneHelp
+        bare={surveyOpen && surveyBare}
         showCreate={showCreate && !guest}
+        inlineCreate={inlineCreate}
         diceOpen={diceOpen}
         onNavigate={go}
         onCreate={onCreate}
@@ -127,25 +153,26 @@ export function V2ShellLayout({
         onHelp={() => setHelpOpen(true)}
         onUser={() => navigate(guest ? '/login' : '/cabinet')}
       >
-        {children}
+        {surveyOpen ? (
+          <V2AppearanceSurvey
+            open
+            appearance={appearance}
+            onChange={setAppearance}
+            onBareChange={setSurveyBare}
+            onClose={closeSurvey}
+          />
+        ) : null}
+        {surveyOpen && surveyBare ? null : children}
       </AppShell>
       <V2HelpPanel
         open={helpOpen}
+        page={activeNav}
         onClose={() => setHelpOpen(false)}
         onRestartTips={authed ? restartTips : undefined}
       />
       <V2DiceDialog
         open={diceOpen}
         onClose={() => setDiceOpen(false)}
-      />
-      <V2AppearanceSurvey
-        open={surveyOpen}
-        appearance={appearance}
-        onChange={setAppearance}
-        onClose={() => {
-          setSurveyOpen(false)
-          if (!readShellTourDone()) setTourOpen(true)
-        }}
       />
       <V2ShellTour
         open={tourOpen && !surveyOpen}
@@ -173,16 +200,16 @@ export function V2GuestInvite({
 }) {
   return (
     <section className="v2-guest-invite">
-      <div className="v2-guest-invite__mark" aria-hidden="true">
-        З
-      </div>
-      <h2>{title}</h2>
-      <p>{body}</p>
+      <span className="v2-guest-invite__icon" aria-hidden="true">
+        <ShellGlyph src={guestIcon} width={24} />
+      </span>
+      <h2 className="v2-guest-invite__title">{title}</h2>
+      <p className="v2-guest-invite__body">{body}</p>
       <div className="v2-guest-invite__actions">
-        <Button onClick={onLogin}>Войти</Button>
-        <Button variant="secondary" onClick={onRegister}>
+        <ShellButton onClick={onLogin}>Войти</ShellButton>
+        <ShellButton tone="outline" onClick={onRegister}>
           Создать аккаунт
-        </Button>
+        </ShellButton>
       </div>
     </section>
   )

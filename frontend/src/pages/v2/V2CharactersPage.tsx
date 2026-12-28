@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CharacterTagsDialog } from '../../features/characters/CharacterTagsDialog'
+import cardMenuIcon from '../../assets/v2/card-menu.svg'
+import { V2TagsDialog } from '../../features/v2shell/V2TagsDialog'
 import {
   CARD_SIZE_OPTIONS,
   characterMatchesTagFilter,
@@ -9,9 +10,9 @@ import {
   tagsForCharacter,
   type CharacterListPrefs,
   type CharacterListTag,
-  type CharacterCardSize,
 } from '../../features/characters/characterListPrefs'
-import { WelcomeDialog, useOnboardingState } from '../../features/onboarding'
+import { useOnboardingState } from '../../features/onboarding'
+import { WELCOME } from '../../features/onboarding/copy.ru'
 import { readShellTourDone, readSurveyState } from '../../features/v2shell/v2Appearance'
 import { V2GuestInvite, V2ShellLayout } from '../../features/v2shell/V2ShellLayout'
 import { getMe, type User } from '../../shared/api/auth'
@@ -27,18 +28,8 @@ import { ApiRequestError, getAccessToken } from '../../shared/api/client'
 import { RULES_EDITION_2024_OPEN } from '../../shared/dnd/rulesEdition2024'
 import { formatClassLevelLabel } from '../../shared/dnd/classLevels'
 import { prefetchSheetRoutes } from '../../shared/lazy/routes'
-import {
-  Button,
-  Chip,
-  Dialog,
-  EmptyState,
-  Input,
-  Stack,
-  Text,
-  Toast,
-  CharacterTile,
-  type CharacterTileSize,
-} from '../../ui'
+import { CharacterTile, Dialog, EmptyState, Stack, Text, Toast } from '../../ui'
+import { ShellButton, ShellGlyph, ShellLayer, ShellNote, ShellPill, ShellTag } from '../../ui/v2/ShellKit'
 
 export function V2CharactersPage() {
   const navigate = useNavigate()
@@ -51,7 +42,6 @@ export function V2CharactersPage() {
   const [reloadKey, setReloadKey] = useState(0)
   const [prefs, setPrefs] = useState<CharacterListPrefs>(() => loadCharacterListPrefs())
   const [filterTagIds, setFilterTagIds] = useState<string[]>([])
-  const [query, setQuery] = useState('')
   const [tagsOpen, setTagsOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
   const [welcomeSessionHide, setWelcomeSessionHide] = useState(false)
@@ -98,18 +88,10 @@ export function V2CharactersPage() {
     }
   }, [authed, navigate, reloadKey])
 
-  const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    return characters.filter((character) => {
-      if (!characterMatchesTagFilter(prefs, character.id, filterTagIds)) return false
-      if (!needle) return true
-      const hay = [character.name, character.race_name, character.class_name, character.rules_edition]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase()
-      return hay.includes(needle)
-    })
-  }, [characters, filterTagIds, prefs, query])
+  const visible = useMemo(
+    () => characters.filter((character) => characterMatchesTagFilter(prefs, character.id, filterTagIds)),
+    [characters, filterTagIds, prefs],
+  )
 
   function startCreate(edition: '2014' | '2024') {
     if (edition === '2024') navigate('/characters/create?edition=2024')
@@ -143,112 +125,94 @@ export function V2CharactersPage() {
     <V2ShellLayout
       title={`Мои персонажи${loading ? '' : ` (${characters.length})`}`}
       subtitle={subtitle}
+      inlineCreate
       onCreate={() => {
         if (!RULES_EDITION_2024_OPEN) startCreate('2014')
         else setCreateOpen(true)
       }}
     >
-      <Stack gap={16} className="v2-chars-stack">
-        <div className="v2-chars-toolbar">
-          <div className="v2-chars-sizes" role="group" aria-label="Размер карточек">
+      <div className="v2-chars">
+        <div className="v2-chars__toolbar">
+          <div className="v2-row" role="group" aria-label="Размер карточек">
             {CARD_SIZE_OPTIONS.map((option) => (
-              <Chip
+              <ShellPill
                 key={option.id}
-                className={prefs.cardSize === option.id ? 'is-on' : undefined}
-                labelProps={{
-                  onClick: () => updatePrefs({ ...prefs, cardSize: option.id }),
-                  'aria-pressed': prefs.cardSize === option.id,
-                }}
+                shape="seg"
+                selected={prefs.cardSize === option.id}
+                onClick={() => updatePrefs({ ...prefs, cardSize: option.id })}
               >
                 {option.label}
-              </Chip>
+              </ShellPill>
             ))}
           </div>
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Поиск по имени, расе, классу"
-            aria-label="Поиск персонажей"
-          />
-          <Button variant="secondary" onClick={() => setTagsOpen(true)}>
+          <ShellPill shape="seg" className="v2-chars__tags-btn" onClick={() => setTagsOpen(true)}>
             Теги{prefs.tags.length ? ` (${prefs.tags.length})` : ''}
-          </Button>
+          </ShellPill>
         </div>
         {prefs.tags.length ? (
-          <div className="v2-chars-tags" aria-label="Фильтр по тегам">
-            {prefs.tags.map((tag) => {
-              const on = filterTagIds.includes(tag.id)
-              return (
-                <button
-                  key={tag.id}
-                  type="button"
-                  className={`character-list-tag${on ? ' is-on' : ''}`}
-                  style={{ ['--tag-color' as string]: tag.color }}
-                  aria-pressed={on}
-                  onClick={() =>
-                    setFilterTagIds((prev) =>
-                      prev.includes(tag.id) ? prev.filter((id) => id !== tag.id) : [...prev, tag.id],
-                    )
-                  }
-                >
-                  {tag.name}
-                </button>
-              )
-            })}
+          <div className="v2-row v2-chars__tags" role="group" aria-label="Фильтр по тегам">
+            {prefs.tags.map((tag) => (
+              <ShellTag
+                key={tag.id}
+                color={tag.color}
+                selected={filterTagIds.includes(tag.id)}
+                onClick={() =>
+                  setFilterTagIds((prev) =>
+                    prev.includes(tag.id) ? prev.filter((id) => id !== tag.id) : [...prev, tag.id],
+                  )
+                }
+              >
+                {tag.name}
+              </ShellTag>
+            ))}
             {filterTagIds.length ? (
-              <Button variant="ghost" onClick={() => setFilterTagIds([])}>
+              <ShellPill size="sm" onClick={() => setFilterTagIds([])}>
                 Сбросить
-              </Button>
+              </ShellPill>
             ) : null}
           </div>
         ) : null}
 
         {error ? (
-          <Stack gap={8}>
-            <Text tone="danger">{error}</Text>
-            <Button variant="secondary" onClick={() => setReloadKey((key) => key + 1)}>
+          <div className="v2-row">
+            <ShellNote tone="error">{error}</ShellNote>
+            <ShellButton tone="soft" size="sm" onClick={() => setReloadKey((key) => key + 1)}>
               Повторить загрузку
-            </Button>
-          </Stack>
+            </ShellButton>
+          </div>
         ) : null}
 
-        {loading ? <Text tone="muted">Загружаем персонажей…</Text> : null}
+        {loading ? <ShellNote>Загружаем персонажей…</ShellNote> : null}
 
         {!loading && !visible.length ? (
           <EmptyState
             title={characters.length ? 'Нет совпадений' : 'Пока нет персонажей'}
             description={
               characters.length
-                ? 'Сбросьте поиск или фильтр тегов.'
+                ? 'Сбросьте фильтр тегов.'
                 : 'Список — твои герои в облаке. Создай первого: раса → черта → предыстория → класс → характеристики → прокачка, потом откроем лист.'
             }
             action={
               characters.length ? (
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setQuery('')
-                    setFilterTagIds([])
-                  }}
-                >
+                <ShellButton tone="soft" onClick={() => setFilterTagIds([])}>
                   Сбросить фильтр
-                </Button>
+                </ShellButton>
               ) : (
-                <Button onClick={() => (RULES_EDITION_2024_OPEN ? setCreateOpen(true) : startCreate('2014'))}>
+                <ShellButton onClick={() => (RULES_EDITION_2024_OPEN ? setCreateOpen(true) : startCreate('2014'))}>
                   Создать персонажа
-                </Button>
+                </ShellButton>
               )
             }
           />
         ) : null}
 
         {!loading && visible.length ? (
-          <div className={`v2-char-grid v2-char-grid--${prefs.cardSize}`}>
+          <div className={`v2-shell__grid v2-chars__grid v2-chars__grid--${prefs.cardSize}`}>
             {visible.map((character) => (
               <V2CharacterCard
                 key={character.id}
                 character={character}
-                tileSize={prefs.cardSize}
+                size={prefs.cardSize}
                 tags={tagsForCharacter(prefs, character.id)}
                 onDeleted={(id) => {
                   setCharacters((prev) => prev.filter((item) => item.id !== id))
@@ -266,44 +230,54 @@ export function V2CharactersPage() {
             ))}
           </div>
         ) : null}
-      </Stack>
+      </div>
 
-      <CharacterTagsDialog
+      <V2TagsDialog
         open={tagsOpen}
         characters={characters}
         prefs={prefs}
         onClose={() => setTagsOpen(false)}
         onChange={updatePrefs}
       />
-      <Dialog
+      <ShellLayer
         open={createOpen}
-        title="Новый персонаж"
-        primaryLabel="Правила 2014"
-        secondaryLabel="Отмена"
-        onPrimary={() => {
-          setCreateOpen(false)
-          startCreate('2014')
-        }}
-        onSecondary={() => setCreateOpen(false)}
-        showClose
-        onDismiss={() => setCreateOpen(false)}
+        placement="corner"
+        kicker="Зал летописей"
+        title="Какие правила берём?"
+        className="v2-fork"
+        onClose={() => setCreateOpen(false)}
       >
-        <Stack gap={10}>
-          <Text>Выберите редакцию правил.</Text>
-          {RULES_EDITION_2024_OPEN ? (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setCreateOpen(false)
-                startCreate('2024')
-              }}
-            >
-              Редакция 2024
-            </Button>
-          ) : null}
-        </Stack>
-      </Dialog>
-      <WelcomeDialog
+        <p className="v2-fork__lead">
+          Редакция фиксируется при создании. Когда 2024 доработаем, этот же шаг сразу поведёт в нужную форму.
+        </p>
+        <button
+          type="button"
+          className="v2-fork__card"
+          onClick={() => {
+            setCreateOpen(false)
+            startCreate('2014')
+          }}
+        >
+          <span className="v2-fork__name">Правила 2014</span>
+          <span className="v2-fork__hint">Классика большинства столов в СНГ. Готово: создание, лист и стол.</span>
+        </button>
+        {RULES_EDITION_2024_OPEN ? (
+          <button
+            type="button"
+            className="v2-fork__card"
+            onClick={() => {
+              setCreateOpen(false)
+              startCreate('2024')
+            }}
+          >
+            <span className="v2-fork__name">
+              Правила 2024 <span className="v2-fork__badge">бета</span>
+            </span>
+            <span className="v2-fork__hint">Новая редакция правил. Здесь же откроется создание персонажа 2024.</span>
+          </button>
+        ) : null}
+      </ShellLayer>
+      <ShellLayer
         open={
           Boolean(user) &&
           !loading &&
@@ -312,30 +286,40 @@ export function V2CharactersPage() {
           readSurveyState() !== 'pending' &&
           readShellTourDone()
         }
-        onChoose={onboarding.completeWelcome}
-        onDismiss={() => setWelcomeSessionHide(true)}
-      />
+        placement="center"
+        title={WELCOME.title}
+        className="v2-offer"
+        onClose={() => setWelcomeSessionHide(true)}
+      >
+        <p className="v2-offer__body">{WELCOME.body}</p>
+        <p className="v2-offer__note">{WELCOME.question}</p>
+        <div className="v2-menu" role="group" aria-label={WELCOME.question}>
+          <ShellButton size="lg" block onClick={() => onboarding.completeWelcome('dnd_new')}>
+            {WELCOME.dndNew}
+          </ShellButton>
+          <ShellButton size="lg" tone="soft" block onClick={() => onboarding.completeWelcome('product_new')}>
+            {WELCOME.productNew}
+          </ShellButton>
+          <ShellButton size="lg" tone="outline" block onClick={() => onboarding.completeWelcome('skip')}>
+            {WELCOME.skip}
+          </ShellButton>
+        </div>
+      </ShellLayer>
       <Toast message={toast} onClose={closeToast} />
     </V2ShellLayout>
   )
 }
 
-function mapTileSize(size: CharacterCardSize): CharacterTileSize {
-  if (size === 'compact') return 'compact'
-  if (size === 'medium') return 'medium'
-  return 'large'
-}
-
 function V2CharacterCard({
   character,
-  tileSize,
+  size,
   tags,
   onDeleted,
   onDuplicated,
   onError,
 }: {
   character: CharacterSummary
-  tileSize: CharacterCardSize
+  size: CharacterListPrefs['cardSize']
   tags: CharacterListTag[]
   onDeleted: (id: string) => void
   onDuplicated: (copy: CharacterSummary) => void
@@ -351,13 +335,12 @@ function V2CharacterCard({
   const subtitle = [
     character.race_name,
     formatClassLevelLabel(character.class_name, character.level) || null,
-    `Редакция ${character.rules_edition}`,
   ]
     .filter(Boolean)
     .join(' · ')
   const hp =
     character.hp_current == null && character.hp_max == null
-      ? 'HP —'
+      ? 'Хиты —'
       : `${character.hp_current ?? '—'}/${character.hp_max ?? '—'}`
   const hpRatio =
     character.hp_current != null && character.hp_max != null && character.hp_max > 0
@@ -407,72 +390,65 @@ function V2CharacterCard({
     }
   }
 
-  const hpLabel = hp.includes('хит') ? hp : `${hp} хитов`
-
   return (
     <>
       <CharacterTile
-        size={mapTileSize(tileSize)}
+        size={size}
+        className="ui-character-tile--list"
         name={character.name}
-        subtitle={subtitle || (isDraft ? 'Создание не завершено' : 'Без расы/класса')}
-        hpLine={hpLabel}
+        subtitle={subtitle}
+        subtitleTail={String(character.rules_edition)}
+        hpLine={hp}
         hpRatio={hpRatio}
         avatarUrl={character.avatar_url}
         draft={isDraft}
         classNameForArt={character.class_name}
-        actionLabel={isDraft ? 'Продолжить' : 'Открыть'}
-        onAction={() => navigate(href)}
-        menu={
-          <Button
-            icon
-            variant="ghost"
-            aria-label="Действия с персонажем"
-            onClick={() => setMenuOpen(true)}
-          >
-            ⋯
-          </Button>
-        }
         badge={
-          tags.length ? (
-            <div className="v2-char-card__tags">
+          tags.length && size !== 'compact' ? (
+            <span className="ui-character-tile__tags">
               {tags.map((tag) => (
-                <span
-                  key={tag.id}
-                  className="character-list-tag character-list-tag--sm"
-                  style={{ ['--tag-color' as string]: tag.color }}
-                >
+                <ShellTag key={tag.id} color={tag.color} small>
                   {tag.name}
-                </span>
+                </ShellTag>
               ))}
-            </div>
+            </span>
           ) : null
         }
+        menu={
+          <button
+            type="button"
+            className="ui-character-tile__more"
+            aria-label={`Действия с персонажем ${character.name}`}
+            onClick={() => setMenuOpen(true)}
+          >
+            <ShellGlyph src={cardMenuIcon} width={18} />
+          </button>
+        }
+        actionLabel={isDraft ? 'Продолжить' : 'Открыть'}
+        onAction={() => navigate(href)}
       />
-      <Dialog
-        open={menuOpen}
-        title={character.name}
-        primaryLabel="Закрыть"
-        onPrimary={() => setMenuOpen(false)}
-        onSecondary={() => setMenuOpen(false)}
-        closeOnBackdrop
-      >
-        <div className="v2-char-card__menu">
-          <Button variant="secondary" onClick={() => navigate(href)}>
+      <ShellLayer open={menuOpen} placement="float" title={character.name} onClose={() => setMenuOpen(false)}>
+        <div className="v2-menu">
+          <ShellButton size="card" tone="soft" block onClick={() => navigate(href)}>
             {isDraft ? 'Продолжить создание' : 'Открыть лист'}
-          </Button>
+          </ShellButton>
           {!isDraft ? (
-            <Button
-              variant="secondary"
+            <ShellButton
+              size="card"
+              tone="outline"
+              block
               onClick={() => navigate(`/characters/${character.id}/classic`)}
             >
               Классический бланк и печать
-            </Button>
+            </ShellButton>
           ) : null}
-          <Button variant="secondary" disabled={busy} onClick={() => void duplicate()}>
+          <ShellButton size="card" tone="outline" block disabled={busy} onClick={() => void duplicate()}>
             {busy ? 'Копируем…' : 'Дублировать'}
-          </Button>
-          <Button
-            variant="danger"
+          </ShellButton>
+          <ShellButton
+            size="card"
+            tone="danger"
+            block
             onClick={() => {
               setMenuOpen(false)
               setDeleteError(null)
@@ -480,9 +456,9 @@ function V2CharacterCard({
             }}
           >
             Удалить
-          </Button>
+          </ShellButton>
         </div>
-      </Dialog>
+      </ShellLayer>
       <Dialog
         open={confirmOpen}
         title="Удалить персонажа?"

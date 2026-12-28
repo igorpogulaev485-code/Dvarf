@@ -12,6 +12,8 @@ import {
 } from '../features/onboarding'
 import { getMe } from '../shared/api/auth'
 import { getCharacter, type CharacterDetail } from '../shared/api/characters'
+import { isV2Enabled } from '../features/v2shell/v2Flag'
+import { V2NotFoundPage } from './v2/V2NotFoundPage'
 import { parseCharacterInOtherLobby } from '../features/lobby/joinConflict'
 import { parseStartRulesMismatch } from '../features/lobby/joinStartMismatch'
 import { ApiRequestError } from '../shared/api/client'
@@ -36,7 +38,6 @@ import {
   type ToastPayload,
 } from '../ui'
 import { forceReleaseBodyScrollLock } from '../ui/bodyScrollLock'
-import { isV2Enabled } from '../features/v2shell/v2Flag'
 import { V2SheetShell } from '../features/v2shell/V2SheetShell'
 import { V2SheetChromeActions } from '../features/v2shell/V2SheetChromeActions'
 
@@ -56,6 +57,7 @@ export function CharacterDetailPage() {
   const location = useLocation()
   const [character, setCharacter] = useState<CharacterDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [missing, setMissing] = useState(false)
   const [loading, setLoading] = useState(true)
   const [remoteNotice, setRemoteNotice] = useState<number | null>(null)
   const [refreshing, setRefreshing] = useState(false)
@@ -135,6 +137,7 @@ export function CharacterDetailPage() {
   useEffect(() => {
     let active = true
     setLoading(true)
+    setMissing(false)
     setRemoteNotice(null)
     getCharacter(characterId)
       .then((item) => {
@@ -150,6 +153,7 @@ export function CharacterDetailPage() {
           navigate('/login', { replace: true })
           return
         }
+        if (err instanceof ApiRequestError && (err.status === 404 || err.status === 422)) setMissing(true)
         setError(err instanceof ApiRequestError ? err.message : 'Не удалось открыть персонажа')
       })
       .finally(() => {
@@ -297,6 +301,8 @@ export function CharacterDetailPage() {
     ? `Редакция ${character.rules_edition === '2024' ? '2024' : '2014'}`
     : undefined
   const sheetTitle = character?.name ?? 'Лист персонажа'
+
+  if (missing && v2) return <V2NotFoundPage />
 
   const sheetBody = (
       <Stack gap={4} className={`sheet-play-stack${v2 ? ' sheet-play-stack--v2' : ''}`}>

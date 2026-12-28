@@ -5,6 +5,8 @@ export type SegmentedOption<T extends string = string> = {
   label: ReactNode
   /** Optional `data-testid` on the option button (e2e). */
   testId?: string
+  /** Статичный показ наведения (витрина кита). */
+  previewHover?: boolean
 }
 
 type Props<T extends string> = {
@@ -13,7 +15,7 @@ type Props<T extends string> = {
   onChange: (id: T) => void
   /** Accessible name for the tablist / radiogroup. */
   'aria-label': string
-  size?: 'sm' | 'md'
+  size?: 'sm' | 'md' | 'toolbar' | 'phone'
   className?: string
 }
 
@@ -29,7 +31,7 @@ export function SegmentedControl<T extends string>({
   size = 'md',
   className = '',
 }: Props<T>) {
-  const sizeClass = size === 'sm' ? ' ui-segmented--sm' : ''
+  const sizeClass = size === 'md' ? '' : ` ui-segmented--${size}`
   return (
     <div
       className={`ui-segmented${sizeClass} ${className}`.trim()}
@@ -45,6 +47,7 @@ export function SegmentedControl<T extends string>({
             role="tab"
             aria-selected={on}
             data-testid={opt.testId}
+            data-state={opt.previewHover ? 'hover' : undefined}
             className={`ui-segmented__item${on ? ' is-on' : ''}`}
             onClick={() => onChange(opt.id)}
           >

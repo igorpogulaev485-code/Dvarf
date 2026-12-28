@@ -1,26 +1,26 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import {
-  AuthProvidersPanel,
-  ChangeEmailForm,
-  ChangePasswordForm,
-  DangerZone,
-  FeedbackForm,
-  ProfileForm,
-  SessionsPanel,
-} from '../../features/cabinet'
 import { V2AppearancePanel } from '../../features/v2shell/V2AppearancePanel'
-import { V2AppearanceSurvey } from '../../features/v2shell/V2AppearanceSurvey'
-import { V2GuestInvite, V2ShellLayout } from '../../features/v2shell/V2ShellLayout'
+import {
+  V2AccountCard,
+  V2DangerCard,
+  V2FeedbackCard,
+  V2ProfileCard,
+  V2SecurityCard,
+  V2SessionsCard,
+} from '../../features/v2shell/V2CabinetForms'
+import { V2_SURVEY_EVENT, V2GuestInvite, V2ShellLayout } from '../../features/v2shell/V2ShellLayout'
 import {
   applyV2Appearance,
   hydrateV2AppearanceFromUser,
   readV2Appearance,
+  saveV2Appearance,
   type V2Appearance,
 } from '../../features/v2shell/v2Appearance'
 import { getMe, type User } from '../../shared/api/auth'
 import { ApiRequestError, getAccessToken } from '../../shared/api/client'
-import { Panel, Stack, Text, Toast } from '../../ui'
+import { Toast } from '../../ui'
+import { ShellNote } from '../../ui/v2/ShellKit'
 
 export function V2CabinetPage() {
   const navigate = useNavigate()
@@ -30,7 +30,6 @@ export function V2CabinetPage() {
   const [error, setError] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [appearance, setAppearance] = useState<V2Appearance>(() => readV2Appearance())
-  const [surveyOpen, setSurveyOpen] = useState(false)
   const closeToast = useCallback(() => setToast(null), [])
 
   const handleUser = useCallback((next: User) => {
@@ -86,18 +85,19 @@ export function V2CabinetPage() {
       subtitle="Профиль, безопасность и оформление"
       activeNav="cabinet"
       showCreate={false}
+      onSurveyClose={setAppearance}
     >
-      <Stack gap={16}>
+      <div className="v2-cabinet">
         {user?.is_admin ? (
-          <Link className="back-link" to="/admin">
+          <Link className="v2-link v2-cabinet__admin" to="/admin">
             Админка
           </Link>
         ) : null}
-        {loading ? <Text tone="muted">Загружаем профиль…</Text> : null}
-        {error ? <Text tone="danger">{error}</Text> : null}
+        {loading ? <ShellNote>Загружаем профиль…</ShellNote> : null}
+        {error ? <ShellNote tone="error">{error}</ShellNote> : null}
         {user ? (
           <>
-            <Panel title="Оформление">
+            <V2AccountCard title="Оформление">
               <V2AppearancePanel
                 appearance={appearance}
                 user={user}
@@ -107,62 +107,34 @@ export function V2CabinetPage() {
                   setAppearance(saved)
                   setToast('Оформление сохранено')
                 }}
-                onRetakeSurvey={() => setSurveyOpen(true)}
-              />
-            </Panel>
-            <div className="v2-cabinet-grid">
-              <Panel title="Профиль">
-                <ProfileForm
-                  user={user}
-                  onSaved={(next) => {
-                    handleUser(next)
-                    setToast('Профиль сохранён')
-                  }}
-                />
-              </Panel>
-              <Panel title="Вход и безопасность">
-                <Stack gap={16}>
-                  <AuthProvidersPanel
-                    providers={user.providers}
-                    onUserChange={handleUser}
-                    onMessage={setToast}
-                  />
-                  <ChangeEmailForm currentEmail={user.email} />
-                  {user.providers.includes('password') ? (
-                    <ChangePasswordForm onChanged={() => setToast('Пароль изменён')} />
-                  ) : (
-                    <Text tone="muted">
-                      У аккаунта нет пароля email — смена пароля недоступна. Позже можно будет задать
-                      пароль после привязки email.
-                    </Text>
-                  )}
-                </Stack>
-              </Panel>
-              <Panel title="Сессии">
-                <SessionsPanel onLoggedOut={() => navigate('/login', { replace: true })} />
-              </Panel>
-              <Panel title="Написать нам">
-                <FeedbackForm onToast={setToast} />
-              </Panel>
-            </div>
-            <Panel title="Опасная зона" className="ui-panel--danger">
-              <DangerZone
-                user={user}
-                onDeleted={() => {
-                  setToast('Аккаунт удалён')
-                  navigate('/login', { replace: true })
+                onRetakeSurvey={() => {
+                  saveV2Appearance(appearance)
+                  window.dispatchEvent(new Event(V2_SURVEY_EVENT))
                 }}
               />
-            </Panel>
+            </V2AccountCard>
+            <div className="v2-cabinet__pair">
+              <V2ProfileCard
+                user={user}
+                onSaved={(next) => {
+                  handleUser(next)
+                  setToast('Профиль сохранён')
+                }}
+              />
+              <V2SecurityCard user={user} onUserChange={handleUser} onMessage={setToast} />
+            </div>
+            <V2SessionsCard onLoggedOut={() => navigate('/login', { replace: true })} />
+            <V2FeedbackCard onToast={setToast} />
+            <V2DangerCard
+              user={user}
+              onDeleted={() => {
+                setToast('Аккаунт удалён')
+                navigate('/login', { replace: true })
+              }}
+            />
           </>
         ) : null}
-      </Stack>
-      <V2AppearanceSurvey
-        open={surveyOpen}
-        appearance={appearance}
-        onChange={setAppearance}
-        onClose={() => setSurveyOpen(false)}
-      />
+      </div>
       <Toast message={toast} onClose={closeToast} />
     </V2ShellLayout>
   )

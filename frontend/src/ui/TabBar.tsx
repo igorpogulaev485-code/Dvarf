@@ -1,6 +1,6 @@
 import { TabItem } from './TabItem'
 import { IconNavCharacters, IconNavLobby, IconNavSite } from './v2/navIcons'
-import { K20Glyph } from './v2/k20Glyph'
+import { DiceFab } from './DiceFab'
 import type { ShellNavId } from './Sidebar'
 
 export type TabBarDevice = 'phone' | 'tablet'
@@ -8,13 +8,11 @@ export type TabBarNavId = ShellNavId | 'cabinet'
 
 type TabBarProps = {
   device: TabBarDevice
-  active: TabBarNavId
+  active: TabBarNavId | 'none'
   diceOpen?: boolean
   cabinetInitials?: string
   onNavigate: (id: TabBarNavId) => void
-  onDice?: () => void
-  /** На листе к20 — журнал DiceRollerHost, не дублируем в TabBar. */
-  hideDice?: boolean
+  onDice: () => void
 }
 
 /** Нижняя панель 64 px с к20 по центру. */
@@ -25,7 +23,6 @@ export function TabBar({
   cabinetInitials = 'И',
   onNavigate,
   onDice,
-  hideDice = false,
 }: TabBarProps) {
   return (
     <nav
@@ -44,19 +41,7 @@ export function TabBar({
         active={active === 'lobbies'}
         onClick={() => onNavigate('lobbies')}
       />
-      {hideDice ? (
-        <span className="tab-fab tab-fab--placeholder" aria-hidden="true" />
-      ) : (
-        <button
-          type="button"
-          className={`tab-fab${diceOpen ? ' is-on' : ''}`}
-          aria-label="к20"
-          aria-pressed={diceOpen}
-          onClick={() => onDice?.()}
-        >
-          <K20Glyph />
-        </button>
-      )}
+      <DiceFab placement="tab" active={diceOpen} onClick={onDice} />
       <TabItem
         label="Кабинет"
         kind="avatar"

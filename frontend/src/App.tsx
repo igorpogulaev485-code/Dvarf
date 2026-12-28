@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { AuthDebugPage } from './pages/AuthDebugPage'
 import { CharactersPage } from './pages/CharactersPage'
 import { ConsumablesTapGuardPreviewPage } from './pages/ConsumablesTapGuardPreviewPage'
@@ -23,6 +23,7 @@ import { V2CabinetPage } from './pages/v2/V2CabinetPage'
 import { V2CharactersPage } from './pages/v2/V2CharactersPage'
 import { V2GuestLobbiesPage } from './pages/v2/V2GuestLobbiesPage'
 import { V2LegalPage } from './pages/v2/V2LegalPage'
+import { V2NotFoundPage } from './pages/v2/V2NotFoundPage'
 import { V2SitePage } from './pages/v2/V2SitePage'
 import { isV2Enabled } from './features/v2shell/v2Flag'
 import { Wapi11PreviewPage } from './pages/Wapi11PreviewPage'
@@ -53,6 +54,7 @@ import {
   LazyRouteErrorBoundary,
   LazySessionDetailPage,
   LazySettingDetailPage,
+  LazyV2LobbiesPage,
   LazyVerifyEmailPage,
 } from './shared/lazy/routes'
 import { AccountAppearanceSync } from './shared/theme/AccountAppearanceSync'
@@ -61,6 +63,15 @@ import { SessionTableSkeleton } from './features/lobby/SessionTableSkeleton'
 function V2Switch({ v2, prod }: { v2: ReactNode; prod: ReactNode }) {
   useLocation()
   return isV2Enabled() ? v2 : prod
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** В v2 адрес персонажа с неверным id открывает «Страница не найдена». */
+function CharacterRoute({ children }: { children: ReactNode }) {
+  const { characterId = '' } = useParams<{ characterId: string }>()
+  if (isV2Enabled() && !UUID_RE.test(characterId)) return <V2NotFoundPage />
+  return <AuthLazy>{children}</AuthLazy>
 }
 
 function HomeRedirect() {
@@ -251,26 +262,26 @@ export default function App() {
         <Route
           path="/characters/create/:characterId"
           element={
-            <AuthLazy>
+            <CharacterRoute>
               <LazyCreateCharacterPage />
-            </AuthLazy>
+            </CharacterRoute>
           }
         />
         {/* classic BEFORE :characterId — explicit path must win over the interactive sheet */}
         <Route
           path="/characters/:characterId/classic"
           element={
-            <AuthLazy>
+            <CharacterRoute>
               <LazyClassicSheetPage />
-            </AuthLazy>
+            </CharacterRoute>
           }
         />
         <Route
           path="/characters/:characterId"
           element={
-            <AuthLazy>
+            <CharacterRoute>
               <LazyCharacterDetailPage />
-            </AuthLazy>
+            </CharacterRoute>
           }
         />
         <Route
@@ -280,7 +291,7 @@ export default function App() {
               v2={
                 getAccessToken() ? (
                   <AuthLazy>
-                    <LazyLobbiesPage />
+                    <LazyV2LobbiesPage />
                   </AuthLazy>
                 ) : (
                   <V2GuestLobbiesPage />
@@ -357,7 +368,7 @@ export default function App() {
             </RequireAuth>
           }
         />
-        <Route path="*" element={<HomeRedirect />} />
+        <Route path="*" element={<V2Switch v2={<V2NotFoundPage />} prod={<HomeRedirect />} />} />
       </Routes>
     </BrowserRouter>
   )

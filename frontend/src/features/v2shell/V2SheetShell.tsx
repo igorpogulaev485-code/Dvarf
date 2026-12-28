@@ -83,10 +83,7 @@ export function V2SheetShell({
         userName={userName}
         activeNav={activeNav}
         showCreate={false}
-        showDice
         diceOpen={diceOpen}
-        hideLegal
-        desk
         forceMode={forceMode}
         onNavigate={go}
         onDice={onDice}

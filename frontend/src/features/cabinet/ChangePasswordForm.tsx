@@ -8,7 +8,7 @@ type ChangePasswordFormProps = {
   onChanged?: () => void
 }
 
-export function ChangePasswordForm({ onChanged }: ChangePasswordFormProps) {
+export function useChangePasswordForm({ onChanged }: ChangePasswordFormProps) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -48,6 +48,23 @@ export function ChangePasswordForm({ onChanged }: ChangePasswordFormProps) {
       setPending(false)
     }
   }
+
+  return {
+    currentPassword,
+    setCurrentPassword,
+    newPassword,
+    setNewPassword,
+    confirmPassword,
+    setConfirmPassword,
+    error,
+    success,
+    pending,
+    handleSubmit,
+  }
+}
+
+export function ChangePasswordForm(props: ChangePasswordFormProps) {
+  const { currentPassword, setCurrentPassword, newPassword, setNewPassword, confirmPassword, setConfirmPassword, error, success, pending, handleSubmit } = useChangePasswordForm(props)
 
   return (
     <form onSubmit={handleSubmit} noValidate>
