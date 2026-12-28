@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import guestIcon from '../../assets/v2/guest.svg'
 import { useOnboardingState } from '../onboarding'
@@ -24,6 +24,13 @@ import type { ShellNavId } from '../../ui/Sidebar'
 
 export const V2_SURVEY_EVENT = 'dvarf:v2-survey'
 
+const V2ShellUserContext = createContext<string | null>(null)
+
+/** Имя пользователя оболочки для страниц со своей шапкой. */
+export function useV2ShellUser(): string | null {
+  return useContext(V2ShellUserContext)
+}
+
 export type V2ShellLayoutProps = {
   title: string
   subtitle?: string
@@ -34,6 +41,8 @@ export type V2ShellLayoutProps = {
   children: ReactNode
   onCreate?: () => void
   onSurveyClose?: (appearance: V2Appearance) => void
+  /** Лист персонажа: к20 оболочки открывает журнал листа. */
+  sheetDice?: { open: boolean; onToggle: () => void }
 }
 
 export function V2ShellLayout({
@@ -46,6 +55,7 @@ export function V2ShellLayout({
   children,
   onCreate,
   onSurveyClose,
+  sheetDice,
 }: V2ShellLayoutProps) {
   const navigate = useNavigate()
   const [user, setUser] = useState<User | null>(null)
@@ -90,11 +100,13 @@ export function V2ShellLayout({
     }
   }, [forceGuest])
 
+  const isSheet = Boolean(sheetDice)
+
   useEffect(() => {
     if (!authed || !accountReady) return
     if (readSurveyState() === 'pending') setSurveyOpen(true)
-    else if (!readShellTourDone()) setTourOpen(true)
-  }, [authed, accountReady])
+    else if (!isSheet && !readShellTourDone()) setTourOpen(true)
+  }, [authed, accountReady, isSheet])
 
   useEffect(() => {
     function onRetake() {
@@ -131,7 +143,7 @@ export function V2ShellLayout({
     setSurveyOpen(false)
     setSurveyBare(false)
     onSurveyClose?.(appearance)
-    if (!readShellTourDone()) setTourOpen(true)
+    if (!isSheet && !readShellTourDone()) setTourOpen(true)
   }
 
   return (
@@ -146,10 +158,11 @@ export function V2ShellLayout({
         bare={surveyOpen && surveyBare}
         showCreate={showCreate && !guest}
         inlineCreate={inlineCreate}
-        diceOpen={diceOpen}
+        sheet={isSheet && !(surveyOpen && surveyBare)}
+        diceOpen={sheetDice ? sheetDice.open : diceOpen}
         onNavigate={go}
         onCreate={onCreate}
-        onDice={() => setDiceOpen((value) => !value)}
+        onDice={sheetDice ? sheetDice.onToggle : () => setDiceOpen((value) => !value)}
         onHelp={() => setHelpOpen(true)}
         onUser={() => navigate(guest ? '/login' : '/cabinet')}
       >
@@ -162,7 +175,9 @@ export function V2ShellLayout({
             onClose={closeSurvey}
           />
         ) : null}
-        {surveyOpen && surveyBare ? null : children}
+        {surveyOpen && surveyBare ? null : (
+          <V2ShellUserContext.Provider value={userName}>{children}</V2ShellUserContext.Provider>
+        )}
       </AppShell>
       <V2HelpPanel
         open={helpOpen}

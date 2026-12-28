@@ -47,6 +47,8 @@ type PlayDeskHotBarProps = {
    * for resources (same as skills).
    */
   mobileMoreOverflow?: boolean
+  /** v2: «Состояния» живут в шапке листа. */
+  hideConditions?: boolean
 }
 
 /** One-line ellipsis title; full name in native tooltip (HOT-01). */
@@ -390,6 +392,7 @@ export function PlayDeskHotBar({
   onClearConcentration,
   onResourceUsedChange,
   mobileMoreOverflow = false,
+  hideConditions = false,
 }: PlayDeskHotBarProps) {
   // Face chips: short exhaustion label (full stage stays in dialog / title).
   const exhaustionStage =
@@ -427,6 +430,8 @@ export function PlayDeskHotBar({
     overflowResources.length,
   ].join('|')
 
+  if (hideConditions && !concOn && hotResources.length === 0) return null
+
   return (
     <PlayDeskHotScrollWrap
       ariaLabel="Боевая полоса"
@@ -434,12 +439,14 @@ export function PlayDeskHotBar({
       watchKey={watchKey}
       dataOnboarding="hot-bar"
     >
+      {hideConditions ? null : (
       <ConditionsHotCard
         parts={parts}
         titleParts={partsTitle}
         emptyChrome={emptyChrome}
         onOpenConditions={onOpenConditions}
       />
+      )}
       {concentration ? (
         <div className="play-desk__hot-item play-desk__hot-item--wide is-on">
           <IconConcentration className="play-desk__hot-icon" />

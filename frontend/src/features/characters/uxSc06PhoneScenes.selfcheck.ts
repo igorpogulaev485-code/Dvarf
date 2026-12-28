@@ -81,7 +81,7 @@ assert.match(
 // Телефон держит полоску навыков боя; десктоп — нет
 assert.match(
   layout,
-  /!model\.isPlayDesk && model\.draft\.sheetUi\.deskMode === 'combat'/,
+  /!model\.isPlayDesk && !chrome && model\.draft\.sheetUi\.deskMode === 'combat'/,
 )
 
 // 2024 не возвращать
