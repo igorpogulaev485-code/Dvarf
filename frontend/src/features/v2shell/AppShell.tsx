@@ -1,10 +1,10 @@
 import { useEffect, type ReactNode } from 'react'
+import { DiceFab } from '../../ui/DiceFab'
 import { FabCreate } from '../../ui/FabCreate'
 import { LegalLine } from '../../ui/LegalLine'
 import { PageHeader } from '../../ui/PageHeader'
 import { Sidebar, type ShellNavId } from '../../ui/Sidebar'
 import { TabBar, type TabBarNavId } from '../../ui/TabBar'
-import { K20Glyph } from '../../ui/v2/k20Glyph'
 import { useShellMode, type ShellMode } from './useShellMode'
 
 export type AppShellProps = {
@@ -72,13 +72,11 @@ export function AppShell({
     document.documentElement.setAttribute('data-width', width)
   }, [mode])
 
-  const initials = (userName ?? 'Г').trim().slice(0, 1).toUpperCase() || 'Г'
+  const initials = `${(userName ?? 'Г').trim().slice(0, 1).toUpperCase() || 'Г'}.`
 
   return (
     <div
-      className={`v2-shell v2-shell--${mode}${mobile ? ' v2-shell--mobile' : ''}${
-        mode === 'tablet' ? ' v2-shell--tablet' : ''
-      }`}
+      className={`v2-shell v2-shell--${mode}${mobile ? ' v2-shell--mobile' : ''}`}
     >
       {!mobile ? (
         <Sidebar
@@ -104,15 +102,7 @@ export function AppShell({
       </div>
       {showCreate && !guest ? <FabCreate onClick={onCreate} /> : null}
       {!mobile ? (
-        <button
-          type="button"
-          className={`fab-dice${diceOpen ? ' is-on' : ''}`}
-          aria-label="к20"
-          aria-pressed={diceOpen}
-          onClick={onDice}
-        >
-          <K20Glyph />
-        </button>
+        <DiceFab placement="float" active={diceOpen} onClick={onDice} />
       ) : (
         <TabBar
           device={mode === 'tablet' ? 'tablet' : 'phone'}

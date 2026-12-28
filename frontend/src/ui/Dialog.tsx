@@ -1,7 +1,7 @@
 import { useEffect, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { acquireBodyScrollLock } from './bodyScrollLock'
-import { Button } from './Button'
+import { Button, type ButtonSize } from './Button'
 
 type DialogProps = {
   open: boolean
@@ -16,6 +16,8 @@ type DialogProps = {
   primaryDisabled?: boolean
   /** Primary button style; use `danger` for destructive confirms. */
   primaryVariant?: 'primary' | 'secondary' | 'ghost' | 'danger'
+  /** Размер главной кнопки. Figma Dialog 7:74 — md. */
+  primarySize?: ButtonSize
   size?: 'default' | 'wide' | 'xl'
   /** Close when clicking the dimmed backdrop. Default: true if onSecondary or onDismiss is set. */
   closeOnBackdrop?: boolean
@@ -41,6 +43,7 @@ export function Dialog({
   busy = false,
   primaryDisabled = false,
   primaryVariant = 'primary',
+  primarySize = 'lg',
   size = 'default',
   closeOnBackdrop,
   onDismiss,
@@ -136,7 +139,7 @@ export function Dialog({
             ) : null}
             <Button
               variant={primaryVariant}
-              size="lg"
+              size={primarySize}
               onClick={onPrimary}
               disabled={busy || primaryDisabled}
             >

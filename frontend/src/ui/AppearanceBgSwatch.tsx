@@ -22,23 +22,26 @@ export const LIGHT_BG_SWATCHES: { id: AppearanceBgId; name: string; token: strin
 ]
 
 export const DARK_BG_SWATCHES: { id: AppearanceBgId; name: string; token: string }[] = [
-  { id: 'ink', name: 'Чернила', token: '#0A0A0A' },
-  { id: 'graphite', name: 'Графит', token: '#161618' },
-  { id: 'night', name: 'Ночь', token: '#0d1119' },
-  { id: 'oak', name: 'Дуб', token: '#17130f' },
-  { id: 'tar', name: 'Смола', token: '#110e0c' },
-  { id: 'slate', name: 'Сланец', token: '#14171c' },
+  { id: 'ink', name: 'Чернила', token: 'var(--swatch-bg-ink)' },
+  { id: 'graphite', name: 'Графит', token: 'var(--swatch-bg-graphite)' },
+  { id: 'night', name: 'Ночь', token: 'var(--swatch-bg-night)' },
+  { id: 'oak', name: 'Дуб', token: 'var(--swatch-bg-oak)' },
+  { id: 'tar', name: 'Смола', token: 'var(--swatch-bg-tar)' },
+  { id: 'slate', name: 'Сланец', token: 'var(--swatch-bg-slate)' },
 ]
+
+/** Все 12 подложек Figma AppearanceBgSwatch 347:822 (swatch/bg-* коллекции Color). */
+export const BG_SWATCHES = [...LIGHT_BG_SWATCHES, ...DARK_BG_SWATCHES]
 
 type AppearanceBgSwatchProps = {
   id: AppearanceBgId
-  name: string
-  preview: string
+  name?: string
+  preview?: string
   selected?: boolean
   onSelect?: (id: AppearanceBgId) => void
 }
 
-/** Плитка превью подложки. */
+/** Плитка превью подложки — Figma 347:822. */
 export function AppearanceBgSwatch({
   id,
   name,
@@ -55,13 +58,13 @@ export function AppearanceBgSwatch({
     >
       <span
         className="ui-bg-swatch__preview"
-        style={{ background: preview }}
+        style={{ background: preview ?? `var(--swatch-bg-${id})` }}
         data-bg={id}
       >
         <span className="ui-bg-swatch__line ui-bg-swatch__line--long" />
         <span className="ui-bg-swatch__line ui-bg-swatch__line--short" />
       </span>
-      <span className="ui-bg-swatch__label">{name}</span>
+      <span className="ui-bg-swatch__label">{name ?? BG_SWATCHES.find((item) => item.id === id)?.name}</span>
     </button>
   )
 }
