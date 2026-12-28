@@ -12,6 +12,8 @@ import {
 type SkillState = { is_proficient: boolean; is_expertise: boolean }
 
 export type AbilitySkillsColumnProps = {
+  /** v2: «Свернуть все» и «?» перенесены в строку инструментов листа. */
+  hideToolbar?: boolean
   abilityOrder: AbilityKey[]
   collapsedAbilities: AbilityKey[]
   /** Base scores shown in inputs. */
@@ -69,7 +71,7 @@ function skillProfHint(state: SkillState): string {
   return 'без владения'
 }
 
-const RAIL_USAGE_HINT =
+export const RAIL_USAGE_HINT =
   'Число → бросок · кружок → владение / компетентность · название → разборка'
 
 export { cycleSkill }
@@ -98,6 +100,7 @@ export function AbilitySkillsColumn({
   onRollSave,
   onRollSkill,
   showValueTips = false,
+  hideToolbar = false,
 }: AbilitySkillsColumnProps) {
   const order = abilityOrder.length === ABILITY_KEYS.length ? abilityOrder : [...ABILITY_KEYS]
   const collapsed = new Set(collapsedAbilities)
@@ -125,6 +128,7 @@ export function AbilitySkillsColumn({
 
   return (
     <div className="abil-column" data-onboarding="abilities">
+      {hideToolbar ? null : (
       <div className="abil-column__toolbar">
         <div className="play-desk-compact__collapse-actions">
           <button
@@ -153,6 +157,7 @@ export function AbilitySkillsColumn({
           ?
         </button>
       </div>
+      )}
       <div
         className="abil-column__list play-desk-compact__list play-desk-compact__list--scroll"
         id="abil-column-list"

@@ -1,5 +1,5 @@
 /** Шапка стола, полоска жизни на телефоне и док напарников. */
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import type { SheetModel } from './sheetModel'
 import { formatRaceMovementHint } from '../../../shared/dnd/raceGrants'
 import {
@@ -16,6 +16,7 @@ import { canWearArmor, armorProficiencyHint } from '../equipmentProficiency'
 import { listShieldItems, toggleShieldInHand } from '../heldEquip'
 import { CharacterAvatarControl } from '../CharacterAvatarControl'
 import { PlayDeskHeader } from '../PlayDeskHeader'
+import type { PlayDeskHeaderView } from '../playDeskHeaderView'
 import { MobileVitalsBar } from '../MobileVitalsBar'
 import { formatSkillRoll } from '../deskRolls'
 import { appendXpHistory } from '../playDeskUi'
@@ -105,7 +106,14 @@ function formatInitiativeToast(model: SheetModel): string {
   )
 }
 
-export function PlayDeskTop({ model }: { model: SheetModel }) {
+export function PlayDeskTop({
+  model,
+  renderHeader,
+}: {
+  model: SheetModel
+  /** v2: шапка из кита на ПК и телефоне, расчёты и окна общие. */
+  renderHeader?: (view: PlayDeskHeaderView) => ReactNode
+}) {
   const alignmentLabel = alignmentSheetLabel(model.draft.identity)
   const wornArmorKind = equippedArmorPieces(model.draft.inventory.items).armor?.kind
   const ancestryLabel = dragonbornAncestryLabelRu(model.draft.raceGrant?.ancestryId)
@@ -410,92 +418,22 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
     }
   }
 
-  return (
-    <>
-      {raceMpmmNotice ? (
-        <div className="sheet-banner" role="status">
-          <span>{raceMpmmNotice.text_ru}</span>
-          <div className="sheet-banner__actions">
-            <button
-              type="button"
-              className="sheet-chip"
-              onClick={() => {
-                const journal = (model.draft.migrations ?? []).find(
-                  (row: Record<string, unknown>) =>
-                    row.id === raceMpmmNotice.migration_id ||
-                    row.id === 'b08_mpmm_race_remap_v1',
-                )
-                if (journal?.text_ru) {
-                  model.onToast(String(journal.text_ru))
-                } else {
-                  model.onToast(raceMpmmNotice.text_ru)
-                }
-              }}
-            >
-              Смотреть
-            </button>
-            <button
-              type="button"
-              className="sheet-chip"
-              onClick={() => {
-                model.setDraft((prev) => ({
-                  ...prev,
-                  uiNotices: (prev.uiNotices ?? []).map((row) =>
-                    row.id === 'race_updated_mpmm'
-                      ? { ...row, dismissed: true }
-                      : row,
-                  ),
-                }))
-              }}
-            >
-              Закрыть
-            </button>
-          </div>
-        </div>
-      ) : null}
-      {/* Header chip UIKIT-02 off; banner so old astral (catalog id, no picks) still see «нужен выбор». */}
-      {raceSpellSetupItems.length > 0 ? (
-        <div
-          className="sheet-banner"
-          role="status"
-          data-testid="race-spell-needs-setup"
-        >
-          <span>
-            {raceSpellSetupItems.map((item) => item.label).join(' · ')}
-          </span>
-          <div className="sheet-banner__actions">
-            <button
-              type="button"
-              className="sheet-chip"
-              onClick={() => {
-                void model.openRaceSetupFromNeedsSetup()
-              }}
-            >
-              Выбрать
-            </button>
-          </div>
-        </div>
-      ) : null}
-      {model.isPlayDesk ? (
-        <div className="play-desk__top" data-onboarding="combat-header">
-          <CharacterAvatarControl
-            character={model.baseCharacter}
-            size="sm"
-            showActions={false}
-            onOpen={() => model.setIdentityOpen(true)}
-            onChanged={(updated) => {
-              model.setBaseCharacter(updated)
-              model.onSaved(updated)
-            }}
-          />
-          <PlayDeskHeader
+  const v2MobileAc =
+    renderHeader &&
+    !model.isPlayDesk &&
+    !model.wildShapeFormLabel2024 &&
+    !isBladesongActive2024(model.draft.play.resources)
+      ? model.draft.ac
+      : null
+  const header = (
+    <PlayDeskHeader
+            renderView={renderHeader}
             name={model.draft.name}
             raceName={raceLine}
             className={model.classSummary || model.primaryClass?.name || ''}
             alignment={alignmentLabel}
             alignmentHint={alignmentHint}
             rulesEdition={model.baseCharacter.rules_edition}
-            useFullVitalLabels={model.isV2Sheet}
             level={model.characterLevel}
             experience={model.draft.identity.experience}
             progressionMode={
@@ -535,7 +473,7 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
             play={model.draft.play}
             activeEffects={model.draft.play.effects}
             unlockedFeatures={model.unlockedFeatures}
-            autoAc={model.armorClass.ac}
+            autoAc={v2MobileAc ?? model.armorClass.ac}
             acHint={model.armorClass.summary}
             formVitalLabel={model.wildShapeFormLabel2024 ?? null}
             onOpenAc={() => model.setAcBreakdownOpen(true)}
@@ -772,6 +710,89 @@ export function PlayDeskTop({ model }: { model: SheetModel }) {
               })
             }}
           />
+  )
+
+  return (
+    <>
+      {raceMpmmNotice ? (
+        <div className={renderHeader ? 'ui-sheet-banner' : 'sheet-banner'} role="status">
+          <span>{raceMpmmNotice.text_ru}</span>
+          <div className={renderHeader ? 'ui-sheet-banner__actions' : 'sheet-banner__actions'}>
+            <button
+              type="button"
+              className={renderHeader ? 'ui-sheet-chip ui-sheet-chip--md ui-sheet-chip--default' : 'sheet-chip'}
+              onClick={() => {
+                const journal = (model.draft.migrations ?? []).find(
+                  (row: Record<string, unknown>) =>
+                    row.id === raceMpmmNotice.migration_id ||
+                    row.id === 'b08_mpmm_race_remap_v1',
+                )
+                if (journal?.text_ru) {
+                  model.onToast(String(journal.text_ru))
+                } else {
+                  model.onToast(raceMpmmNotice.text_ru)
+                }
+              }}
+            >
+              Смотреть
+            </button>
+            <button
+              type="button"
+              className={renderHeader ? 'ui-sheet-chip ui-sheet-chip--md ui-sheet-chip--default' : 'sheet-chip'}
+              onClick={() => {
+                model.setDraft((prev) => ({
+                  ...prev,
+                  uiNotices: (prev.uiNotices ?? []).map((row) =>
+                    row.id === 'race_updated_mpmm'
+                      ? { ...row, dismissed: true }
+                      : row,
+                  ),
+                }))
+              }}
+            >
+              Закрыть
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {/* Header chip UIKIT-02 off; banner so old astral (catalog id, no picks) still see «нужен выбор». */}
+      {raceSpellSetupItems.length > 0 ? (
+        <div
+          className={renderHeader ? 'ui-sheet-banner' : 'sheet-banner'}
+          role="status"
+          data-testid="race-spell-needs-setup"
+        >
+          <span>
+            {raceSpellSetupItems.map((item) => item.label).join(' · ')}
+          </span>
+          <div className={renderHeader ? 'ui-sheet-banner__actions' : 'sheet-banner__actions'}>
+            <button
+              type="button"
+              className={renderHeader ? 'ui-sheet-chip ui-sheet-chip--md ui-sheet-chip--default' : 'sheet-chip'}
+              onClick={() => {
+                void model.openRaceSetupFromNeedsSetup()
+              }}
+            >
+              Выбрать
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {renderHeader ? (
+        header
+      ) : model.isPlayDesk ? (
+        <div className="play-desk__top" data-onboarding="combat-header">
+          <CharacterAvatarControl
+            character={model.baseCharacter}
+            size="sm"
+            showActions={false}
+            onOpen={() => model.setIdentityOpen(true)}
+            onChanged={(updated) => {
+              model.setBaseCharacter(updated)
+              model.onSaved(updated)
+            }}
+          />
+          {header}
           {(model.draft.play.effects ?? []).length > 0 ||
           model.dockCompanions.length > 0 ? (
             <div className="play-desk__top-extras">

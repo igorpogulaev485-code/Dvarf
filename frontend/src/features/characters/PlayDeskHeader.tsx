@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ClassLevelEntry } from '../../shared/dnd/classLevels'
 import {
   exhaustionHpCurrentForEdition,
@@ -70,13 +70,9 @@ import { formatModifier } from './sheetTypes'
 import type { NeedsSetupItem } from './needsSetup'
 import { suppressesUnconsciousAtZeroHp } from '../../shared/dnd/rageEngine'
 
-type SpeedMode = {
-  key: 'walk' | 'climb' | 'swim' | 'fly'
-  label: string
-  value: number
-}
+import type { PlayDeskHeaderView, SpeedMode } from './playDeskHeaderView'
 
-type PlayDeskHeaderProps = {
+export type PlayDeskHeaderProps = {
   name: string
   raceName: string
   className: string
@@ -177,8 +173,6 @@ type PlayDeskHeaderProps = {
   onCoinPadOpenChange?: (open: boolean) => void
   /** Absolute beginner: «?» next to key numbers (КД, хиты, БМ…). */
   showValueTips?: boolean
-  /** v2 sheet: full «Вдохновение» on header chip (no Г./Вдохн.). */
-  useFullVitalLabels?: boolean
   /** B-08: Stone's Endurance reduction amount (rolled 1d12+Con). */
   stonesEnduranceReduction?: number | null
   /** B-08: Hadozee Dodge reduction amount (1d6+level). */
@@ -202,6 +196,8 @@ type PlayDeskHeaderProps = {
   /** B20: pending setup items for the header indicator. */
   needsSetupItems?: NeedsSetupItem[]
   onNeedsSetupSelect?: (item: NeedsSetupItem) => void
+  /** v2: своя разметка шапки поверх тех же расчётов и окон. */
+  renderView?: (view: PlayDeskHeaderView) => ReactNode
 }
 
 export function PlayDeskHeader({
@@ -283,9 +279,9 @@ export function PlayDeskHeader({
   coinPadOpen: coinPadOpenProp,
   onCoinPadOpenChange,
   showValueTips = false,
-  useFullVitalLabels = false,
   needsSetupItems: _needsSetupItems = [],
   onNeedsSetupSelect: _onNeedsSetupSelect,
+  renderView,
 }: PlayDeskHeaderProps) {
   const turnEco = useTurnEconomy()
   const alignmentLabel = alignment.trim()
@@ -510,6 +506,257 @@ export function PlayDeskHeader({
     }
     const check = rollCheck(0, 'normal')
     applyFace(check.die)
+  }
+
+  const dialogs = (
+    <>
+      <HpPadDialog
+        open={hpPadOpen}
+        hpCurrent={shownHpCurrent}
+        hpMax={shownHpMax}
+        hpTemp={hpTemp}
+        constitutionMod={constitutionMod}
+        play={play}
+        onClose={() => setHpPadOpen(false)}
+        onOpenMaxSettings={() => {
+          setHpPadOpen(false)
+          setMaxDialogOpen(true)
+        }}
+        onHeal={applyHeal}
+        onDamage={applyDamage}
+        onSetTemp={(temp) => onPlayChange({ ...play, hpTemp: Math.max(0, temp) })}
+        onPlayChange={onPlayChange}
+        onCombatChange={onCombatChange}
+        onToast={onToast}
+        damageProfile={damageProfile}
+        hasEvasion={hasEvasion}
+        hasUncannyDodge={hasUncannyDodge}
+        heavyArmorMaster={heavyArmorMaster}
+        hasShieldMasterEvasion={hasShieldMasterEvasion}
+        stonesEnduranceReduction={stonesEnduranceReduction}
+        hadozeeDodgeReduction={hadozeeDodgeReduction}
+        raceSlug={raceSlug}
+        hasParry={hasParry}
+        parryReduction={parryReduction}
+        onParryUsed={onParryUsed}
+        offerShieldReaction={offerShieldReaction}
+        onCastShield={onCastShield}
+        offerAbsorbElements={offerAbsorbElements}
+        onCastAbsorbElements={onCastAbsorbElements}
+        offerHellishRebuke={offerHellishRebuke}
+        onCastHellishRebuke={onCastHellishRebuke}
+        canRedirectToMount={canRedirectToMount}
+        mountName={mountName}
+        onRedirectDamageToMount={onRedirectDamageToMount}
+        diceOnTable={Boolean(turnEco?.diceOnTable)}
+        openEnterOwnNumber={turnEco?.openEnterOwnNumber}
+      />
+
+      <CoinPadDialog
+        open={coinPadOpen}
+        coins={coins}
+        onClose={() => setCoinPadOpen(false)}
+        onChange={onCoinsChange}
+        onToast={onToast}
+      />
+      {/* CoinPad is portaled to document.body — safe above sticky stage toolbars. */}
+
+      <NumberPadDialog
+        open={xpPadOpen}
+        title="Опыт"
+        current={xp.xp}
+        min={0}
+        formatValue={formatXp}
+        addLabel="Начислить"
+        subtractLabel="Убавить"
+        onClose={() => setXpPadOpen(false)}
+        onAdd={(delta) => {
+          const next = xp.xp + delta
+          onExperienceChange(next, { reason: xpReason })
+          if (xpCrossedLevelThreshold(xp.xp, next, level)) {
+            setXpPadOpen(false)
+            onRequestLevelUp?.()
+          }
+        }}
+        onSubtract={(delta) =>
+          onExperienceChange(Math.max(0, xp.xp - delta), { reason: xpReason })
+        }
+        header={
+          <div className="xp-pad-header">
+            <div className="xp-pad-header__ends">
+              <div className="xp-pad-header__end">
+                <strong>{xp.level}</strong>
+                <span>{formatXp(xp.floor)}</span>
+              </div>
+              <div className="xp-pad-header__end xp-pad-header__end--right">
+                <strong>{nextLevel ?? '20'}</strong>
+                <span>
+                  {xp.nextThreshold == null ? '—' : formatXp(xp.nextThreshold)}
+                </span>
+              </div>
+            </div>
+            <div
+              className="xp-progress__bar xp-pad-header__bar"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(xp.ratio * 100)}
+            >
+              <div className="xp-progress__fill" style={{ width: `${xp.ratio * 100}%` }} />
+            </div>
+            <p className="xp-pad-header__current">
+              сейчас {formatXp(xp.xp)}
+              {xp.nextThreshold != null
+                ? ` · порог ${formatXp(xpToReachLevel(xp.level + 1))}`
+                : ''}
+            </p>
+            {xpReady && nextLevel != null ? (
+              <XpLevelOffer
+                nextLevel={nextLevel}
+                onLevelUp={() => {
+                  setXpPadOpen(false)
+                  onRequestLevelUp?.()
+                }}
+              />
+            ) : null}
+            <label className="xp-pad-header__reason">
+              За что
+              <input
+                type="text"
+                value={xpReason}
+                placeholder="бой, квест, награда…"
+                onChange={(event) => setXpReason(event.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className="linkish xp-pad-header__history-btn"
+              onClick={() => setXpHistoryOpen((open) => !open)}
+            >
+              {xpHistoryOpen ? 'Скрыть историю' : `История (${xpHistory.length})`}
+            </button>
+            {xpHistoryOpen ? (
+              <ul className="xp-pad-header__history">
+                {xpHistory.length === 0 ? (
+                  <li className="xp-pad-header__history-empty">Пока пусто</li>
+                ) : (
+                  xpHistory.slice(0, 12).map((row) => (
+                    <li key={row.id}>
+                      <strong>
+                        {row.delta > 0 ? '+' : ''}
+                        {formatXp(row.delta)}
+                      </strong>
+                      <span>{row.reason || 'без описания'}</span>
+                      <time dateTime={row.at}>
+                        {new Date(row.at).toLocaleString('ru-RU', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </time>
+                    </li>
+                  ))
+                )}
+              </ul>
+            ) : null}
+          </div>
+        }
+      />
+
+      <MaxHpByLevelsDialog
+        open={maxDialogOpen}
+        classes={classes}
+        constitutionMod={constitutionMod}
+        hitDie={hitDie}
+        hpMax={hpMax}
+        hpCurrent={hpCurrent}
+        draconicResilience={draconicResilience}
+        dwarvenToughness={dwarvenToughness}
+        extraFlatBonuses={maxHpExtraBonuses}
+        onClose={() => setMaxDialogOpen(false)}
+        onApply={({ hpMax: nextMax, hpCurrent: nextCurrent }) => {
+          onCombatChange({ hpMax: nextMax, hpCurrent: nextCurrent })
+          setMaxDialogOpen(false)
+        }}
+      />
+    </>
+  )
+
+  if (renderView) {
+    return (
+      <>
+        {renderView({
+          name,
+          raceLabel,
+          alignmentLabel,
+          alignmentHint,
+          editionLabel,
+          level,
+          classChips,
+          xp,
+          milestones,
+          xpReady,
+          shownHpCurrent,
+          shownHpMax,
+          hpTemp,
+          hpExhaustNote,
+          hpPulse,
+          showDeath,
+          play,
+          autoAc,
+          acHint,
+          shieldInHand,
+          shieldAvailable,
+          formVitalLabel,
+          shownSpeed,
+          climbSpeed,
+          swimSpeed,
+          flySpeed,
+          speed,
+          flyBlockedNote,
+          speedExhaustNote,
+          primarySpeed,
+          secondarySpeeds,
+          speedTitle,
+          jumpLongFt,
+          jumpHighFt,
+          initiative,
+          proficiencyBonus,
+          inspiration,
+          exhaustionStage,
+          coins,
+          showValueTips,
+          onOpenHp: () => setHpPadOpen(true),
+          onOpenXp: () => setXpPadOpen(true),
+          onOpenCoins: () => setCoinPadOpen(true),
+          onOpenRest,
+          onOpenIdentity,
+          onOpenAc,
+          onToggleShield,
+          onOpenInitiative,
+          onInitiativeRoll,
+          onOpenSpeed,
+          onAltSpeedChange,
+          onToggleInspiration,
+          onCycleExhaustion: () =>
+            onExhaustionChange(clampExhaustion(play.exhaustion >= 6 ? 0 : play.exhaustion + 1)),
+          onToggleDying: () =>
+            onPlayChange({
+              ...play,
+              isDying: !play.isDying,
+              deathSuccesses: play.isDying ? 0 : play.deathSuccesses,
+              deathFails: play.isDying ? 0 : play.deathFails,
+            }),
+          onDeathSuccesses: (next) =>
+            onPlayChange({ ...play, isDying: true, deathSuccesses: clampDeathMarks(next) }),
+          onDeathFails: (next) =>
+            onPlayChange({ ...play, isDying: true, deathFails: clampDeathMarks(next) }),
+          onRollDeathSave: rollDeathSave,
+        })}
+        {dialogs}
+      </>
+    )
   }
 
   return (
@@ -827,11 +1074,7 @@ export function PlayDeskHeader({
             >
               <IconSpark className="play-desk-header__chip-icon" />
               <span className="play-desk-vital__label-row">
-                {useFullVitalLabels
-                  ? 'Вдохновение'
-                  : editionLabel === '2024'
-                    ? 'Г.вдохн.'
-                    : 'Вдохн.'}
+                {editionLabel === '2024' ? 'Г.вдохн.' : 'Вдохн.'}
               </span>
               <b>{inspiration ? 'да' : '—'}</b>
               {showValueTips ? <HoverTipCard tip={VITAL_TIPS.inspiration} /> : null}
@@ -992,176 +1235,7 @@ export function PlayDeskHeader({
         </div>
       </div>
 
-      <HpPadDialog
-        open={hpPadOpen}
-        hpCurrent={shownHpCurrent}
-        hpMax={shownHpMax}
-        hpTemp={hpTemp}
-        constitutionMod={constitutionMod}
-        play={play}
-        onClose={() => setHpPadOpen(false)}
-        onOpenMaxSettings={() => {
-          setHpPadOpen(false)
-          setMaxDialogOpen(true)
-        }}
-        onHeal={applyHeal}
-        onDamage={applyDamage}
-        onSetTemp={(temp) => onPlayChange({ ...play, hpTemp: Math.max(0, temp) })}
-        onPlayChange={onPlayChange}
-        onCombatChange={onCombatChange}
-        onToast={onToast}
-        damageProfile={damageProfile}
-        hasEvasion={hasEvasion}
-        hasUncannyDodge={hasUncannyDodge}
-        heavyArmorMaster={heavyArmorMaster}
-        hasShieldMasterEvasion={hasShieldMasterEvasion}
-        stonesEnduranceReduction={stonesEnduranceReduction}
-        hadozeeDodgeReduction={hadozeeDodgeReduction}
-        raceSlug={raceSlug}
-        hasParry={hasParry}
-        parryReduction={parryReduction}
-        onParryUsed={onParryUsed}
-        offerShieldReaction={offerShieldReaction}
-        onCastShield={onCastShield}
-        offerAbsorbElements={offerAbsorbElements}
-        onCastAbsorbElements={onCastAbsorbElements}
-        offerHellishRebuke={offerHellishRebuke}
-        onCastHellishRebuke={onCastHellishRebuke}
-        canRedirectToMount={canRedirectToMount}
-        mountName={mountName}
-        onRedirectDamageToMount={onRedirectDamageToMount}
-        diceOnTable={Boolean(turnEco?.diceOnTable)}
-        openEnterOwnNumber={turnEco?.openEnterOwnNumber}
-      />
-
-      <CoinPadDialog
-        open={coinPadOpen}
-        coins={coins}
-        onClose={() => setCoinPadOpen(false)}
-        onChange={onCoinsChange}
-        onToast={onToast}
-      />
-      {/* CoinPad is portaled to document.body — safe above sticky stage toolbars. */}
-
-      <NumberPadDialog
-        open={xpPadOpen}
-        title="Опыт"
-        current={xp.xp}
-        min={0}
-        formatValue={formatXp}
-        addLabel="Начислить"
-        subtractLabel="Убавить"
-        onClose={() => setXpPadOpen(false)}
-        onAdd={(delta) => {
-          const next = xp.xp + delta
-          onExperienceChange(next, { reason: xpReason })
-          if (xpCrossedLevelThreshold(xp.xp, next, level)) {
-            setXpPadOpen(false)
-            onRequestLevelUp?.()
-          }
-        }}
-        onSubtract={(delta) =>
-          onExperienceChange(Math.max(0, xp.xp - delta), { reason: xpReason })
-        }
-        header={
-          <div className="xp-pad-header">
-            <div className="xp-pad-header__ends">
-              <div className="xp-pad-header__end">
-                <strong>{xp.level}</strong>
-                <span>{formatXp(xp.floor)}</span>
-              </div>
-              <div className="xp-pad-header__end xp-pad-header__end--right">
-                <strong>{nextLevel ?? '20'}</strong>
-                <span>
-                  {xp.nextThreshold == null ? '—' : formatXp(xp.nextThreshold)}
-                </span>
-              </div>
-            </div>
-            <div
-              className="xp-progress__bar xp-pad-header__bar"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(xp.ratio * 100)}
-            >
-              <div className="xp-progress__fill" style={{ width: `${xp.ratio * 100}%` }} />
-            </div>
-            <p className="xp-pad-header__current">
-              сейчас {formatXp(xp.xp)}
-              {xp.nextThreshold != null
-                ? ` · порог ${formatXp(xpToReachLevel(xp.level + 1))}`
-                : ''}
-            </p>
-            {xpReady && nextLevel != null ? (
-              <XpLevelOffer
-                nextLevel={nextLevel}
-                onLevelUp={() => {
-                  setXpPadOpen(false)
-                  onRequestLevelUp?.()
-                }}
-              />
-            ) : null}
-            <label className="xp-pad-header__reason">
-              За что
-              <input
-                type="text"
-                value={xpReason}
-                placeholder="бой, квест, награда…"
-                onChange={(event) => setXpReason(event.target.value)}
-              />
-            </label>
-            <button
-              type="button"
-              className="linkish xp-pad-header__history-btn"
-              onClick={() => setXpHistoryOpen((open) => !open)}
-            >
-              {xpHistoryOpen ? 'Скрыть историю' : `История (${xpHistory.length})`}
-            </button>
-            {xpHistoryOpen ? (
-              <ul className="xp-pad-header__history">
-                {xpHistory.length === 0 ? (
-                  <li className="xp-pad-header__history-empty">Пока пусто</li>
-                ) : (
-                  xpHistory.slice(0, 12).map((row) => (
-                    <li key={row.id}>
-                      <strong>
-                        {row.delta > 0 ? '+' : ''}
-                        {formatXp(row.delta)}
-                      </strong>
-                      <span>{row.reason || 'без описания'}</span>
-                      <time dateTime={row.at}>
-                        {new Date(row.at).toLocaleString('ru-RU', {
-                          day: '2-digit',
-                          month: '2-digit',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </time>
-                    </li>
-                  ))
-                )}
-              </ul>
-            ) : null}
-          </div>
-        }
-      />
-
-      <MaxHpByLevelsDialog
-        open={maxDialogOpen}
-        classes={classes}
-        constitutionMod={constitutionMod}
-        hitDie={hitDie}
-        hpMax={hpMax}
-        hpCurrent={hpCurrent}
-        draconicResilience={draconicResilience}
-        dwarvenToughness={dwarvenToughness}
-        extraFlatBonuses={maxHpExtraBonuses}
-        onClose={() => setMaxDialogOpen(false)}
-        onApply={({ hpMax: nextMax, hpCurrent: nextCurrent }) => {
-          onCombatChange({ hpMax: nextMax, hpCurrent: nextCurrent })
-          setMaxDialogOpen(false)
-        }}
-      />
+      {dialogs}
     </section>
   )
 }

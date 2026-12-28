@@ -31,6 +31,19 @@ type Props = {
    * Desktop keeps measure + +N clamp (default).
    */
   chipLayout?: 'clamp' | 'scroll'
+  /** v2: своя разметка чипов эффектов с теми же действиями. */
+  renderChip?: (chip: EffectChipView) => ReactNode
+}
+
+export type EffectChipView = {
+  id: string
+  face: string
+  details: string[]
+  inactive: boolean
+  actions: ReactNode[]
+  onHeroismTurnStart?: () => void
+  onDismiss: () => void
+  dismissLabel: string
 }
 
 function EffectChip({
@@ -41,6 +54,7 @@ function EffectChip({
   onToast,
   onHeroismTurnStart,
   rows,
+  renderChip,
 }: {
   effect: ActiveEffect
   open: boolean
@@ -49,6 +63,7 @@ function EffectChip({
   onToast?: (message: string) => void
   onHeroismTurnStart?: () => void
   rows: ActiveEffect[]
+  renderChip?: (chip: EffectChipView) => ReactNode
 }) {
   const face = formatEffectChipFace(effect)
   const details = formatEffectChipDetails(effect)
@@ -230,6 +245,23 @@ function EffectChip({
     )
   }
 
+  if (renderChip) {
+    return renderChip({
+      id: effect.id,
+      face,
+      details,
+      inactive,
+      actions: actionNodes,
+      onHeroismTurnStart:
+        effect.slug === 'heroism' && !inactive ? onHeroismTurnStart : undefined,
+      onDismiss: () => {
+        onChange(rows.filter((row) => row.id !== effect.id))
+        onToast?.(`Снят эффект «${effect.name}»`)
+      },
+      dismissLabel: `Снять «${effect.name}»`,
+    })
+  }
+
   return (
     <Chip
       role="listitem"
@@ -284,6 +316,7 @@ export function ActiveEffectsPanel({
   onToast,
   onHeroismTurnStart,
   chipLayout = 'clamp',
+  renderChip,
 }: Props) {
   const [openTipId, setOpenTipId] = useState<string | null>(null)
   const [visibleCount, setVisibleCount] = useState<number | null>(null)
@@ -389,6 +422,26 @@ export function ActiveEffectsPanel({
 
   if (rows.length === 0) {
     return null
+  }
+
+  if (renderChip) {
+    return (
+      <>
+        {rows.map((effect) => (
+          <EffectChip
+            key={effect.id}
+            effect={effect}
+            rows={rows}
+            open={false}
+            onToggleOpen={() => undefined}
+            onChange={onChange}
+            onToast={onToast}
+            onHeroismTurnStart={onHeroismTurnStart}
+            renderChip={renderChip}
+          />
+        ))}
+      </>
+    )
   }
 
   const chipNodes = shown.map((effect) => (

@@ -13,15 +13,12 @@ type Props = {
   initialLog?: DiceLogEntry[]
   /** Start open (e2e / screenshots). */
   defaultOpen?: boolean
-  /** Controlled open (v2 TabBar к20). */
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
-  /** На v2 телефоне к20 только в TabBar оболочки. */
-  hideMobileFab?: boolean
   /** Open session → show «Только себе» and post free rolls. */
   openSessionId?: string | null
   /** Sheet history for one-time journal merge. */
   sheetRollHistory?: RollHistoryEntry[] | null
+  /** v2: панель открывает к20 оболочки, своя кнопка не рисуется. */
+  shell?: { open: boolean; onOpenChange: (open: boolean) => void }
 }
 
 /**
@@ -33,26 +30,26 @@ export function DiceRollerHost({
   characterId,
   initialLog,
   defaultOpen = false,
-  open: controlledOpen,
-  onOpenChange,
-  hideMobileFab = false,
   openSessionId = null,
   sheetRollHistory = null,
+  shell,
 }: Props) {
-  const [internalOpen, setInternalOpen] = useState(defaultOpen)
-  const open = controlledOpen ?? internalOpen
-  const setOpen = useCallback(
-    (next: boolean | ((v: boolean) => boolean)) => {
-      const value = typeof next === 'function' ? next(open) : next
-      onOpenChange?.(value)
-      if (controlledOpen === undefined) setInternalOpen(value)
-    },
-    [controlledOpen, onOpenChange, open],
-  )
+  const [localOpen, setLocalOpen] = useState(defaultOpen)
+  const open = shell ? shell.open : localOpen
+  const shellChange = shell?.onOpenChange
+  const shellRef = useRef(shellChange)
+  useLayoutEffect(() => {
+    shellRef.current = shellChange
+  }, [shellChange])
+  const setOpen = useCallback((next: boolean) => {
+    if (shellRef.current) shellRef.current(next)
+    else setLocalOpen(next)
+  }, [])
+  const desktopMq = shell ? '(min-width: 1024px)' : DESKTOP_MQ
   const [focusJournal, setFocusJournal] = useState(false)
   const [journalTab, setJournalTab] = useState<'mine' | 'table'>('mine')
   const [desktop, setDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia(DESKTOP_MQ).matches : true,
+    typeof window !== 'undefined' ? window.matchMedia(desktopMq).matches : true,
   )
   const [coords, setCoords] = useState<{
     bottom: number
@@ -63,12 +60,12 @@ export function DiceRollerHost({
   const fabRef = useRef<HTMLButtonElement | null>(null)
 
   useEffect(() => {
-    const mq = window.matchMedia(DESKTOP_MQ)
+    const mq = window.matchMedia(desktopMq)
     const sync = () => setDesktop(mq.matches)
     sync()
     mq.addEventListener('change', sync)
     return () => mq.removeEventListener('change', sync)
-  }, [])
+  }, [desktopMq])
 
   useEffect(() => {
     return subscribeDiceJournalOpen((req) => {
@@ -77,10 +74,16 @@ export function DiceRollerHost({
       setFocusJournal(true)
       setOpen(true)
     })
-  }, [characterId])
+  }, [characterId, setOpen])
+
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (!open) setFocusJournal(false)
+  }
 
   const place = useCallback(() => {
-    const fab = fabRef.current
+    const fab = fabRef.current ?? (shellRef.current ? document.querySelector('.fab-dice') : null)
     if (!fab) return
     const r = fab.getBoundingClientRect()
     const pad = 12
@@ -113,14 +116,10 @@ export function DiceRollerHost({
   const close = useCallback(() => {
     setOpen(false)
     setFocusJournal(false)
-  }, [])
+  }, [setOpen])
   const liftForMobileNav =
-    !hideMobileFab &&
     typeof document !== 'undefined' &&
     Boolean(document.querySelector('.mobile-scene-nav'))
-  const showFab =
-    !hideMobileFab ||
-    (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches)
 
   const panel = (
     <DiceRollerPanel
@@ -136,20 +135,20 @@ export function DiceRollerHost({
 
   return (
     <>
-      {showFab ? (
-        <div className="ui-dice-fab-slot no-print">
-          <DiceFab
-            ref={fabRef}
-            active={open}
-            liftForMobileNav={liftForMobileNav}
-            onClick={() => {
-              setFocusJournal(false)
-              setOpen(!open)
-            }}
-            data-testid="dice-fab"
-          />
-        </div>
-      ) : null}
+      {shell ? null : (
+      <div className="ui-dice-fab-slot no-print">
+        <DiceFab
+          ref={fabRef}
+          active={open}
+          liftForMobileNav={liftForMobileNav}
+          onClick={() => {
+            setFocusJournal(false)
+            setOpen(!open)
+          }}
+          data-testid="dice-fab"
+        />
+      </div>
+      )}
 
       {desktop ? (
         <FloatingPanel

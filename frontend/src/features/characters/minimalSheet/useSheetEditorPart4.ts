@@ -748,7 +748,7 @@ export function useSheetEditorPart4(model: SheetModel) {
   model.setRollHistoryOpen = (open: boolean) => {
     if (open) openDiceJournal(model.character.id)
   }
-  const playDeskMq = model.isV2Sheet ? '(min-width: 768px)' : '(min-width: 960px)'
+  const playDeskMq = model.v2Sheet ? '(min-width: 1024px)' : '(min-width: 960px)'
   const [isPlayDesk, setIsPlayDesk] = useState(
     () => typeof window !== 'undefined' && window.matchMedia(playDeskMq).matches,
   )
@@ -1125,12 +1125,12 @@ export function useSheetEditorPart4(model: SheetModel) {
   model.undoConsumableSpendFromLog = undoConsumableSpendFromLog
 
   useEffect(() => {
-    const mq = window.matchMedia(model.isV2Sheet ? '(min-width: 768px)' : '(min-width: 960px)')
+    const mq = window.matchMedia(playDeskMq)
     const onChange = () => setIsPlayDesk(mq.matches)
     onChange()
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)
-  }, [model.isV2Sheet])
+  }, [playDeskMq])
 
   /**
    * Default desk_split is ON for every sheet. Once per character: collapse when

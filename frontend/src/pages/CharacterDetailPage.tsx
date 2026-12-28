@@ -14,6 +14,10 @@ import { getMe } from '../shared/api/auth'
 import { getCharacter, type CharacterDetail } from '../shared/api/characters'
 import { isV2Enabled } from '../features/v2shell/v2Flag'
 import { V2NotFoundPage } from './v2/V2NotFoundPage'
+import { V2SheetPage } from '../features/v2sheet/V2SheetPage'
+import { V2HelpPanel } from '../features/v2shell/V2HelpPanel'
+import { SheetBanner } from '../ui/v2/SheetKit'
+import { ShellButton, ShellNote } from '../ui/v2/ShellKit'
 import { parseCharacterInOtherLobby } from '../features/lobby/joinConflict'
 import { parseStartRulesMismatch } from '../features/lobby/joinStartMismatch'
 import { ApiRequestError } from '../shared/api/client'
@@ -38,8 +42,6 @@ import {
   type ToastPayload,
 } from '../ui'
 import { forceReleaseBodyScrollLock } from '../ui/bodyScrollLock'
-import { V2SheetShell } from '../features/v2shell/V2SheetShell'
-import { V2SheetChromeActions } from '../features/v2shell/V2SheetChromeActions'
 
 type LocationState = {
   toast?: string
@@ -88,6 +90,8 @@ export function CharacterDetailPage() {
   )
   const [userId, setUserId] = useState<string | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [v2] = useState(() => isV2Enabled())
+  const [diceOpen, setDiceOpen] = useState(false)
   const [tourArmed, setTourArmed] = useState(false)
   const [welcomeSessionHide, setWelcomeSessionHide] = useState(false)
   const onboarding = useOnboardingState(userId)
@@ -295,120 +299,17 @@ export function CharacterDetailPage() {
   const classicSheetLabel =
     character?.rules_edition === '2024' ? 'Классический лист 2024' : 'Классический лист 2014'
 
-  const v2 = isV2Enabled()
-  const [sheetDiceOpen, setSheetDiceOpen] = useState(false)
-  const editionSubtitle = character
-    ? `Редакция ${character.rules_edition === '2024' ? '2024' : '2014'}`
-    : undefined
-  const sheetTitle = character?.name ?? 'Лист персонажа'
+  if (missing && isV2Enabled()) return <V2NotFoundPage />
 
-  if (missing && v2) return <V2NotFoundPage />
+  const restartTips = () => {
+    setWelcomeSessionHide(false)
+    onboarding.restartTips()
+    onboarding.markHelpOpened()
+    setTourArmed(true)
+  }
 
-  const sheetBody = (
-      <Stack gap={4} className={`sheet-play-stack${v2 ? ' sheet-play-stack--v2' : ''}`}>
-        {v2 ? null : (
-        <div className="sheet-topbar sheet-topbar--play">
-          <Link className="back-link" to="/characters">
-            ← К списку
-          </Link>
-          {character ? (
-            <div className="sheet-topbar__actions">
-              <Button
-                type="button"
-                variant="ghost"
-                className="sheet-topbar__help"
-                data-onboarding="help"
-                onClick={() => {
-                  onboarding.markHelpOpened()
-                  setHelpOpen(true)
-                }}
-              >
-                Справка
-              </Button>
-              <div className="sheet-topbar__desk-only">
-                <button
-                  type="button"
-                  className="back-link"
-                  data-onboarding="classic"
-                  onClick={() => navigate(`/characters/${character.id}/classic`)}
-                >
-                  <span className="sheet-topbar__classic-full">{classicSheetLabel}</span>
-                  <span className="sheet-topbar__classic-short">Классический</span>
-                </button>
-                <Button variant="ghost" onClick={() => setLobbyOpen(true)}>
-                  В лобби
-                </Button>
-              </div>
-              <div className="sheet-topbar__more" ref={moreRef}>
-                <button
-                  type="button"
-                  className="sheet-topbar__more-btn"
-                  aria-expanded={moreOpen}
-                  aria-haspopup="menu"
-                  aria-label="Ещё действия"
-                  onClick={() => setMoreOpen((open) => !open)}
-                >
-                  ⋯
-                </button>
-                {moreOpen ? (
-                  <div className="sheet-topbar__more-pop" role="menu">
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        const classicPath = `/characters/${character.id}/classic`
-                        setMoreOpen(false)
-                        navigate(classicPath)
-                      }}
-                    >
-                      {classicSheetLabel}
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setMoreOpen(false)
-                        setLobbyOpen(true)
-                      }}
-                    >
-                      В лобби
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
-        </div>
-        )}
-
-        {v2 && character ? (
-          <V2SheetChromeActions
-            classicLabel={classicSheetLabel}
-            onClassic={() => navigate(`/characters/${character.id}/classic`)}
-            onLobby={() => setLobbyOpen(true)}
-          />
-        ) : null}
-
-        {loading ? <Text tone="muted">Открываем лист...</Text> : null}
-        {error ? <Text tone="danger">{error}</Text> : null}
-
-        {remoteNotice != null ? (
-          <div className="sheet-banner" role="status">
-            <Text>
-              Лист сохранён в другой вкладке (v{remoteNotice}). Локальные несохранённые правки могут
-              устареть.
-            </Text>
-            <div className="sheet-banner__actions">
-              <Button variant="ghost" onClick={() => setRemoteNotice(null)} disabled={refreshing}>
-                Позже
-              </Button>
-              <Button onClick={() => void refreshFromServer()} disabled={refreshing}>
-                {refreshing ? 'Обновляем…' : 'Обновить'}
-              </Button>
-            </div>
-          </div>
-        ) : null}
-
+  const editor = (
+    <>
         {character ? (
           <MinimalSheetEditor
             key={character.id}
@@ -442,34 +343,11 @@ export function CharacterDetailPage() {
             onRemoteSave={handleRemoteSave}
           />
         ) : null}
-      </Stack>
+    </>
   )
 
-  return (
+  const overlays = (
     <>
-      {v2 ? (
-        <V2SheetShell
-          title={sheetTitle}
-          subtitle={editionSubtitle}
-          diceOpen={sheetDiceOpen}
-          onDice={() => setSheetDiceOpen((value) => !value)}
-        >
-          {sheetBody}
-        </V2SheetShell>
-      ) : (
-        <main className="page page--app">{sheetBody}</main>
-      )}
-
-      {character && !loading ? (
-        <DiceRollerHost
-          characterId={character.id}
-          openSessionId={character.open_session_id}
-          open={v2 ? sheetDiceOpen : undefined}
-          onOpenChange={v2 ? setSheetDiceOpen : undefined}
-          hideMobileFab={v2}
-        />
-      ) : null}
-
       <CharacterReadyDialog
         open={onboarding.showReadyBridge}
         onOpenWithTour={() => {
@@ -527,18 +405,11 @@ export function CharacterDetailPage() {
         }
         onDone={() => onboarding.markEdition2024DiffDone()}
       />
-      {!v2 ? (
-        <HelpDrawer
-          open={helpOpen}
-          onClose={() => setHelpOpen(false)}
-          onRestartTips={() => {
-            setWelcomeSessionHide(false)
-            onboarding.restartTips()
-            onboarding.markHelpOpened()
-            setTourArmed(true)
-          }}
-        />
-      ) : null}
+      {v2 ? (
+        <V2HelpPanel open={helpOpen} page="characters" onClose={() => setHelpOpen(false)} onRestartTips={restartTips} />
+      ) : (
+        <HelpDrawer open={helpOpen} onClose={() => setHelpOpen(false)} onRestartTips={restartTips} />
+      )}
 
       <Dialog
         open={lobbyOpen}
@@ -650,5 +521,173 @@ export function CharacterDetailPage() {
         onClose={closeToast}
       />
     </>
+  )
+
+  if (v2) {
+    return (
+      <>
+        <V2SheetPage
+          title={character?.name || 'Лист персонажа'}
+          diceOpen={diceOpen}
+          onDiceToggle={() => setDiceOpen((open) => !open)}
+          actions={
+            character
+              ? {
+                  classicLabel: classicSheetLabel,
+                  onClassic: () => navigate(`/characters/${character.id}/classic`),
+                  onLobby: () => setLobbyOpen(true),
+                  onHelp: () => {
+                    onboarding.markHelpOpened()
+                    setHelpOpen(true)
+                  },
+                }
+              : null
+          }
+        >
+          {loading || error ? (
+            <div className="v2-sheet-page__status">
+              {loading ? <ShellNote>Открываем лист...</ShellNote> : null}
+              {error ? <ShellNote tone="error">{error}</ShellNote> : null}
+            </div>
+          ) : null}
+          {remoteNotice != null ? (
+            <SheetBanner
+              actions={
+                <>
+                  <ShellButton tone="outline" size="sm" onClick={() => setRemoteNotice(null)} disabled={refreshing}>
+                    Позже
+                  </ShellButton>
+                  <ShellButton size="sm" onClick={() => void refreshFromServer()} disabled={refreshing}>
+                    {refreshing ? 'Обновляем…' : 'Обновить'}
+                  </ShellButton>
+                </>
+              }
+            >
+              Лист сохранён в другой вкладке (v{remoteNotice}). Локальные несохранённые правки могут
+              устареть.
+            </SheetBanner>
+          ) : null}
+          {editor}
+        </V2SheetPage>
+        {character && !loading ? (
+          <DiceRollerHost
+            characterId={character.id}
+            openSessionId={character.open_session_id}
+            shell={{ open: diceOpen, onOpenChange: setDiceOpen }}
+          />
+        ) : null}
+        {overlays}
+      </>
+    )
+  }
+
+  return (
+    <main className="page page--app">
+      <Stack gap={4} className="sheet-play-stack">
+        <div className="sheet-topbar sheet-topbar--play">
+          <Link className="back-link" to="/characters">
+            ← К списку
+          </Link>
+          {character ? (
+            <div className="sheet-topbar__actions">
+              <Button
+                type="button"
+                variant="ghost"
+                className="sheet-topbar__help"
+                data-onboarding="help"
+                onClick={() => {
+                  onboarding.markHelpOpened()
+                  setHelpOpen(true)
+                }}
+              >
+                Справка
+              </Button>
+              <div className="sheet-topbar__desk-only">
+                <button
+                  type="button"
+                  className="back-link"
+                  data-onboarding="classic"
+                  onClick={() => navigate(`/characters/${character.id}/classic`)}
+                >
+                  <span className="sheet-topbar__classic-full">{classicSheetLabel}</span>
+                  <span className="sheet-topbar__classic-short">Классический</span>
+                </button>
+                <Button variant="ghost" onClick={() => setLobbyOpen(true)}>
+                  В лобби
+                </Button>
+              </div>
+              <div className="sheet-topbar__more" ref={moreRef}>
+                <button
+                  type="button"
+                  className="sheet-topbar__more-btn"
+                  aria-expanded={moreOpen}
+                  aria-haspopup="menu"
+                  aria-label="Ещё действия"
+                  onClick={() => setMoreOpen((open) => !open)}
+                >
+                  ⋯
+                </button>
+                {moreOpen ? (
+                  <div className="sheet-topbar__more-pop" role="menu">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        const classicPath = `/characters/${character.id}/classic`
+                        setMoreOpen(false)
+                        navigate(classicPath)
+                      }}
+                    >
+                      {classicSheetLabel}
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMoreOpen(false)
+                        setLobbyOpen(true)
+                      }}
+                    >
+                      В лобби
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        {loading ? <Text tone="muted">Открываем лист...</Text> : null}
+        {error ? <Text tone="danger">{error}</Text> : null}
+
+        {remoteNotice != null ? (
+          <div className="sheet-banner" role="status">
+            <Text>
+              Лист сохранён в другой вкладке (v{remoteNotice}). Локальные несохранённые правки могут
+              устареть.
+            </Text>
+            <div className="sheet-banner__actions">
+              <Button variant="ghost" onClick={() => setRemoteNotice(null)} disabled={refreshing}>
+                Позже
+              </Button>
+              <Button onClick={() => void refreshFromServer()} disabled={refreshing}>
+                {refreshing ? 'Обновляем…' : 'Обновить'}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        {editor}
+      </Stack>
+
+      {character && !loading ? (
+        <DiceRollerHost
+          characterId={character.id}
+          openSessionId={character.open_session_id}
+        />
+      ) : null}
+
+      {overlays}
+    </main>
   )
 }

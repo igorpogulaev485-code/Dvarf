@@ -17,6 +17,8 @@ export type AppShellProps = {
   phoneHelp?: boolean
   /** Скрыть шапку и правовую строку (опрос оформления). */
   bare?: boolean
+  /** Лист персонажа: рельс 72 на ПК, своя шапка, без правовой строки. */
+  sheet?: boolean
   showCreate?: boolean
   /** На 768 и 390 «+» стоит в потоке рядом с правовой строкой, под содержимым. */
   inlineCreate?: boolean
@@ -42,6 +44,7 @@ export function AppShell({
   activeNav = 'characters',
   phoneHelp = false,
   bare = false,
+  sheet = false,
   showCreate = true,
   inlineCreate = false,
   diceOpen = false,
@@ -53,7 +56,8 @@ export function AppShell({
   onHelp,
   onUser,
 }: AppShellProps) {
-  const mode = useShellMode(forceMode)
+  const shellMode = useShellMode(forceMode)
+  const mode = sheet && shellMode === 'wide' ? 'rail' : shellMode
   const mobile = mode === 'phone' || mode === 'tablet'
 
   useEffect(() => {
@@ -80,13 +84,13 @@ export function AppShell({
     document.documentElement.setAttribute('data-width', width)
   }, [mode])
 
-  const createVisible = showCreate && !guest && !bare
+  const createVisible = showCreate && !guest && !bare && !sheet
   const createInFlow = createVisible && mobile && inlineCreate
   const initials = `${(userName ?? 'Г').trim().slice(0, 1).toUpperCase() || 'Г'}.`
 
   return (
     <div
-      className={`v2-shell v2-shell--${mode}${mobile ? ' v2-shell--mobile' : ''}`}
+      className={`v2-shell v2-shell--${mode}${mobile ? ' v2-shell--mobile' : ''}${sheet ? ' v2-shell--sheet' : ''}`}
     >
       {!mobile ? (
         <Sidebar
@@ -96,7 +100,7 @@ export function AppShell({
         />
       ) : null}
       <div className="v2-shell__main">
-        {bare ? null : (
+        {bare || sheet ? null : (
           <PageHeader
             title={title}
             subtitle={subtitle}
@@ -108,7 +112,7 @@ export function AppShell({
           />
         )}
         <div className={`v2-shell__content${bare ? ' v2-shell__content--bare' : ''}`}>{children}</div>
-        {bare ? null : (
+        {bare || sheet ? null : (
           <div className={`v2-shell__legal${createInFlow ? ' v2-shell__legal--create' : ''}`}>
             <LegalLine />
             {createInFlow ? <FabCreate onClick={onCreate} /> : null}

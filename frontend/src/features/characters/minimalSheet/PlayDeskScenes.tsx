@@ -315,7 +315,6 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
       {model.showCompact('attacks') ? (
         <>
           <PlayDeskAttacksCompact
-            kitRows={model.isV2Sheet}
             weapons={
               getActiveSelfForm(model.draft.companions)?.form?.form_source_ref?.startsWith(
                 'starry_form:archer',
@@ -2025,7 +2024,6 @@ export function PlayDeskScenes({ model }: { model: SheetModel }) {
       {model.showCompact('spells') ? (
         <>
           <PlayDeskSpellsCompact
-            kitRows={model.isV2Sheet}
             spells={model.draft.spells}
             abilities={model.effectiveAbilities}
             proficiencyBonus={model.proficiencyBonus}

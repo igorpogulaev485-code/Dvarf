@@ -1,5 +1,5 @@
 /** Каркас Play Desk: собирает шапку, сцены и диалоги в прежнем порядке. */
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import type { SheetModel } from './sheetModel'
 import { EquipmentProficienciesPanel } from '../EquipmentProficienciesPanel'
 import { Button, Text } from '../../../ui'
@@ -27,7 +27,21 @@ import { openDiceJournal } from '../../diceRoller'
 import { usesHeroicInspiration } from '../../../shared/dnd/heroicInspiration'
 import { acquireBodyScrollLock } from '../../../ui/bodyScrollLock'
 
-export function PlayDeskLayout({ model }: { model: SheetModel }) {
+/** v2: шапка и инструменты сцен из кита, тело стола пока прежнее. */
+export type PlayDeskChrome = {
+  header: ReactNode
+  stageTop?: ReactNode
+  abilityColumn: ReactNode
+  hideHotConditions: boolean
+}
+
+export function PlayDeskLayout({
+  model,
+  chrome,
+}: {
+  model: SheetModel
+  chrome?: PlayDeskChrome
+}) {
   const { leftRef, stageRef } = usePlayDeskRailCap(Boolean(model.isPlayDesk))
 
   useEffect(() => {
@@ -43,24 +57,25 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
     }
   }, [model.ownershipOpen, model.setOwnershipOpen])
 
+  const deskClass = [
+    'play-desk',
+    model.isPlayDesk ? 'play-desk--wide' : 'play-desk--mobile',
+    model.deskSplit ? 'play-desk--split' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
-    <div
-      className={[
-        'play-desk',
-        model.isPlayDesk ? 'play-desk--wide' : 'play-desk--mobile',
-        model.deskSplit ? 'play-desk--split' : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-    >
+    <div className={chrome ? 'v2-sheet' : deskClass}>
       {/*
         TurnEconomy wraps the whole desk (header + scenes + dialogs) so death save /
         HP pad / rest / initiative consumers share diceOnTable + EnterOwn.
         SCN-01: SceneTurnControls still live in the scene toolbar.
       */}
       <TurnEconomyDeskHost model={model}>
-      <PlayDeskTop model={model} />
+      {chrome ? chrome.header : <PlayDeskTop model={model} />}
 
+      <DeskBody className={chrome ? `v2-sheet__body ${deskClass}` : null}>
       <div className="play-desk__body">
         <aside
           className="play-desk__left"
@@ -68,7 +83,7 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
             leftRef.current = node
           }}
         >
-          {model.abilityColumn}
+          {chrome ? chrome.abilityColumn : model.abilityColumn}
           <div className="play-desk__rail-foot">
             {model.passivesCompact}
             <OwnershipSummary
@@ -88,7 +103,8 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
             stageRef.current = node
           }}
         >
-          {model.isPlayDesk ? (
+          {chrome?.stageTop}
+          {model.isPlayDesk && !chrome ? (
             <div
               className="play-desk__modes"
               aria-label="Сцены листа"
@@ -247,6 +263,7 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
           <TurnEconomyStrip />
 
           {!model.isPlayDesk &&
+          !chrome &&
           (model.draft.sheetUi.deskMode === 'companions' ||
             model.draft.sheetUi.deskMode === 'features') ? (
             <div
@@ -268,6 +285,7 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
             concentration={model.draft.play.concentration}
             resources={model.draft.play.resources}
             mobileMoreOverflow={false}
+            hideConditions={chrome?.hideHotConditions}
             onOpenConditions={() => model.setHotConditionsOpen(true)}
             onClearConcentration={() => model.clearConcentrationDismissingCompanions(null)}
             onResourceUsedChange={(id, used) => {
@@ -286,7 +304,7 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
             }}
           />
 
-          {!model.isPlayDesk && model.draft.sheetUi.deskMode === 'combat' ? (
+          {!model.isPlayDesk && !chrome && model.draft.sheetUi.deskMode === 'combat' ? (
             <div className="mobile-combat-seg-stack">
               {model.hasMagicSources ? (
               <div
@@ -481,7 +499,7 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
             />
           ) : null}
 
-          {!model.isPlayDesk && model.draft.sheetUi.deskMode === 'explore' ? (
+          {!model.isPlayDesk && !chrome && model.draft.sheetUi.deskMode === 'explore' ? (
             <div
               className="mobile-combat-roll mobile-combat-roll--explore"
               role="group"
@@ -596,7 +614,7 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
             />
           ) : null}
 
-          {!model.isPlayDesk && model.draft.sheetUi.deskMode === 'social' ? (
+          {!model.isPlayDesk && !chrome && model.draft.sheetUi.deskMode === 'social' ? (
             <div
               className="mobile-combat-roll mobile-combat-roll--social"
               role="group"
@@ -770,7 +788,7 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
       </div>{/* stage */}
       </div>{/* body */}
 
-      {!model.isPlayDesk ? (
+      {!model.isPlayDesk && !chrome ? (
         <BottomSceneNav
           mode={model.draft.sheetUi.deskMode}
           onModeChange={model.setDeskMode}
@@ -887,7 +905,12 @@ export function PlayDeskLayout({ model }: { model: SheetModel }) {
       <SheetDialogsRolls model={model} />
       <SheetDialogsResources model={model} />
       <SheetDialogsSetup model={model} />
+      </DeskBody>
       </TurnEconomyDeskHost>
     </div>
   )
+}
+
+function DeskBody({ className, children }: { className: string | null; children: ReactNode }) {
+  return className ? <div className={className}>{children}</div> : <>{children}</>
 }

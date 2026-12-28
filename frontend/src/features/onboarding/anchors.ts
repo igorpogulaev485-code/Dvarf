@@ -85,6 +85,7 @@ export function resolveSheetTourAnchor(
   }
   if (stepId === 'hot_bar') {
     if (opts.hasVisible('hot-bar')) return 'hot-bar'
+    if (opts.hasVisible('sheet-effects')) return 'sheet-effects'
     return preferred
   }
   if (stepId === 'desk_modes') {
