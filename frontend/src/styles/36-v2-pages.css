@@ -199,10 +199,14 @@ html[data-v2][data-ability-colors='theme'] .v2-shell [data-abil] { --abil: var(-
 .v2-session__meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .v2-session__title { font-weight: 600; font-size: 14px; line-height: 1.2; }
 
-.v2-shell--rail .v2-appearance,
-.v2-shell--mobile .v2-appearance,
-.v2-shell--rail .v2-cabinet__pair,
+.v2-shell--phone .v2-appearance,
 .v2-shell--mobile .v2-cabinet__pair { grid-template-columns: minmax(0, 1fr); }
+.v2-shell--rail .v2-appearance .v2-bg-row,
+.v2-shell--tablet .v2-appearance .v2-bg-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.v2-shell--rail .v2-appearance .v2-accent-grid,
+.v2-shell--tablet .v2-appearance .v2-accent-grid,
+.v2-shell--tablet .v2-appearance .v2-font-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.v2-shell--rail .v2-cabinet__pair .v2-form__pair--wide { grid-template-columns: minmax(0, 1fr); }
 .v2-shell--rail .v2-appearance__block--accent,
 .v2-shell--mobile .v2-appearance__block--accent { min-height: 0; }
 .v2-shell--phone .v2-bg-row,
