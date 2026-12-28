@@ -7,6 +7,8 @@ type CharacterTileProps = {
   size?: CharacterTileSize
   name: string
   subtitle: string
+  /** Короткий хвост мета-строки (год редакции): остаётся видимым, когда начало обрезается. */
+  subtitleTail?: string | null
   hpLine?: string | null
   hpRatio?: number | null
   avatarUrl?: string | null
@@ -26,6 +28,7 @@ export function CharacterTile({
   size = 'large',
   name,
   subtitle,
+  subtitleTail = null,
   hpLine = null,
   hpRatio = null,
   avatarUrl = null,
@@ -60,9 +63,22 @@ export function CharacterTile({
           <h3 className="ui-character-tile__name" title={name}>
             {name}
           </h3>
-          <p className="ui-character-tile__sub" title={subtitle}>
-            {subtitle}
-          </p>
+          {subtitleTail ? (
+            <p
+              className="ui-character-tile__sub ui-character-tile__sub--tail"
+              title={subtitle ? `${subtitle} · ${subtitleTail}` : subtitleTail}
+            >
+              {subtitle ? <span className="ui-character-tile__sub-main">{subtitle}</span> : null}
+              <span className="ui-character-tile__sub-tail">
+                {subtitle ? ' · ' : ''}
+                {subtitleTail}
+              </span>
+            </p>
+          ) : (
+            <p className="ui-character-tile__sub" title={subtitle}>
+              {subtitle}
+            </p>
+          )}
           {!compact && hpLine ? (
             <p className="ui-character-tile__hp">
               {hpLine}
