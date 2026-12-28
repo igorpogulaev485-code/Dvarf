@@ -39,6 +39,7 @@ import {
   raceCardMeta,
 } from '../features/createPipeline/catalogCardMeta'
 import { CatalogDetailPanel } from '../features/createPipeline/CatalogDetailPanel'
+import { V2DruidTceOptions } from '../features/createPipeline/V2DruidTceOptions'
 import { CreatePipelineShell } from '../features/createPipeline/CreatePipelineShell'
 import { CREATE_V2_EDITION_LOCK, createV2EditionLabel } from '../features/createPipeline/createV2Copy'
 import { isV2Enabled } from '../features/v2shell/v2Flag'
@@ -2238,6 +2239,7 @@ function CreateCharacterPage2014() {
     cards = (
       <CatalogCardList
         resetToken={step}
+        sourcesAlwaysOpen={isV2Enabled()}
         items={featStepChoices.map((entry) => ({
           id: entry.id,
           title: entry.name_ru,
@@ -2276,6 +2278,7 @@ function CreateCharacterPage2014() {
         ) : null}
         <div className="create-pipeline__method-row">
           <Button
+            variant={isV2Enabled() ? 'secondary' : 'primary'}
             disabled={!selectedFeat && !state.featSetup}
             onClick={() => setFeatSetupOpen(true)}
           >
@@ -2464,6 +2467,7 @@ function CreateCharacterPage2014() {
         emptyTitle={state.background?.nameRu ?? 'Предыстория'}
       >
         <Button
+          variant={isV2Enabled() ? 'secondary' : 'primary'}
           disabled={!selectedBackground}
           onClick={() => {
             if (!selectedBackground) return
@@ -2571,6 +2575,31 @@ function CreateCharacterPage2014() {
               })
             }}
           />
+          {isV2Enabled() &&
+          (selectedClass?.name_ru === 'Друид' || selectedClass?.slug === 'druid') ? (
+            <V2DruidTceOptions
+              classEntryId={
+                classSetup.classEntryId || state.classEntryId || selectedClass?.id || 'druid'
+              }
+              classLevel={
+                state.classes.find(
+                  (row) =>
+                    row.id ===
+                    (classSetup.classEntryId || state.classEntryId || selectedClass?.id),
+                )?.level ?? 1
+              }
+              featurePicks={state.featurePicks ?? emptyFeaturePicks()}
+              onChange={(next) =>
+                patchState({
+                  featurePicks: next,
+                  sheetDraft: {
+                    ...state.sheetDraft,
+                    feature_picks: featurePicksToSheet(next),
+                  },
+                })
+              }
+            />
+          ) : null}
         </Stack>
       ) : (
       <CatalogDetailPanel
@@ -2579,6 +2608,7 @@ function CreateCharacterPage2014() {
         emptyTitle={state.classRef?.nameRu ?? 'Класс'}
       >
         <Button
+          variant={isV2Enabled() ? 'secondary' : 'primary'}
           disabled={!selectedClass}
           onClick={() => {
             if (!selectedClass) return

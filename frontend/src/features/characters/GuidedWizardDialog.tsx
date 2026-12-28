@@ -155,7 +155,9 @@ import {
   PACT_TOME_CANTRIPS_LIMIT,
 } from './pactTomeEffects'
 import type { SheetSpell } from './spells'
-import { Button, Dialog, Field, Input, Stack, Text } from '../../ui'
+import { Button, Dialog, Field, Input, Stack, Text, ToggleChip } from '../../ui'
+import { isV2Enabled } from '../v2shell/v2Flag'
+import { V2SubclassCardList } from '../createPipeline/V2SubclassCardList'
 
 export type GuidedFeatContext = {
   armor: Partial<Record<ArmorProfKey, boolean>>
@@ -651,6 +653,23 @@ function FeatureChoiceStepBody({
               ? replicateKnown.length > 0
               : selectedList.includes(option.id)
             : selected === option.id
+          const fightingStyleKit =
+            isV2Enabled() && Boolean(choice.options_from?.includes('fighting_styles'))
+          if (fightingStyleKit) {
+            return (
+              <ToggleChip
+                key={option.id}
+                main={option.label}
+                checked={active}
+                disabled={pendingReplicate}
+                onChange={() => {
+                  onFeaturePicksChange(
+                    setFeaturePick(featurePicks, step.classEntryId, step.featureId, option.id),
+                  )
+                }}
+              />
+            )
+          }
           return (
             <Button
               key={option.id}
@@ -1650,24 +1669,35 @@ export function GuidedWizardDialog({
         {step.kind === 'subclass' ? (
           <Stack gap={12}>
             <Text>{step.promptRu}</Text>
-            <Field label="Архетип из справочника">
-              <CatalogCombobox
-                id={`wizard-subclass-${step.classEntryId}`}
-                kind="subclass"
+            {isV2Enabled() ? (
+              <V2SubclassCardList
                 edition={edition}
                 parentId={subclassParentId}
+                selectedName={subclassSelectedName}
                 disabled={!subclassParentId}
-                value={subclassSelectedName}
-                placeholder="Начни вводить: Клятва мести, Школа воплощения…"
-                commitOnSelect
-                optionLabel={subclassCatalogOptionLabel}
                 filterEntry={subclassCatalogFilter}
-                onChange={(_value, selected) => {
-                  if (!selected) return
-                  onPickSubclass?.(step.classEntryId, selected)
-                }}
+                onPick={(selected) => onPickSubclass?.(step.classEntryId, selected)}
               />
-            </Field>
+            ) : (
+              <Field label="Архетип из справочника">
+                <CatalogCombobox
+                  id={`wizard-subclass-${step.classEntryId}`}
+                  kind="subclass"
+                  edition={edition}
+                  parentId={subclassParentId}
+                  disabled={!subclassParentId}
+                  value={subclassSelectedName}
+                  placeholder="Начни вводить: Клятва мести, Школа воплощения…"
+                  commitOnSelect
+                  optionLabel={subclassCatalogOptionLabel}
+                  filterEntry={subclassCatalogFilter}
+                  onChange={(_value, selected) => {
+                    if (!selected) return
+                    onPickSubclass?.(step.classEntryId, selected)
+                  }}
+                />
+              </Field>
+            )}
             {!subclassParentId ? (
               <Text tone="muted">Сначала зафиксируй класс из справочника — иначе архетипы не отфильтруются.</Text>
             ) : subclassSelectedName ? (

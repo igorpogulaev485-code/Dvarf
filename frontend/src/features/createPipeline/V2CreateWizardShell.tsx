@@ -72,7 +72,7 @@ export function V2CreateWizardShell({
 }: V2CreateWizardShellProps) {
   const [summaryOpen, setSummaryOpen] = useState(false)
   const stepsRef = useRef<HTMLElement | null>(null)
-  const stageRef = useRef<HTMLElement | null>(null)
+  const stageRef = useRef<HTMLDivElement | null>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
   const currentIndex = steps.indexOf(step)
@@ -85,7 +85,7 @@ export function V2CreateWizardShell({
   }, [step])
 
   useEffect(() => {
-    for (const selector of ['.v2-create__catalog', '.v2-create__stage', '.v2-create__body']) {
+    for (const selector of ['.v2-create__catalog', '.v2-create__stage', '.v2-create__stage-scroll', '.v2-create__body']) {
       const el = document.querySelector(selector)
       if (el instanceof HTMLElement) el.scrollTop = 0
     }
@@ -131,11 +131,12 @@ export function V2CreateWizardShell({
   const summaryBody = detailPrimary ? cards : detail
   const summaryTitle = detailPrimary ? 'Сводка' : 'Сводка выбора'
   const closeSummary = () => setSummaryOpen(false)
-  useFitWholeDetailViewport(stageRef, true, step)
+  useFitWholeDetailViewport(stageRef, true, `${step}:${detailPrimary ? '1' : '0'}`)
 
   return (
     <div
       className={`v2-create${detailPrimary ? ' v2-create--detail-primary' : ''}`}
+      data-create-step={step}
     >
       <header className="v2-create__header">
         <Stack gap={6} className="v2-create__intro">
@@ -244,8 +245,10 @@ export function V2CreateWizardShell({
 
       <div className="v2-create__body">
         <aside className="v2-create__catalog">{cards}</aside>
-        <section ref={stageRef} className="v2-create__stage">
-          {detail}
+        <section className="v2-create__stage">
+          <div ref={stageRef} className="v2-create__stage-scroll">
+            {detail}
+          </div>
         </section>
       </div>
 

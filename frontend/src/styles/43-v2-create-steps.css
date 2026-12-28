@@ -1,0 +1,284 @@
+/* Этап 4.2: шаги выбора внутри каркаса v2. Не патчит 41-v2-create.css. */
+
+html[data-v2] .v2-create__catalog .create-pipeline__card,
+html[data-v2] .v2-create__stage .create-pipeline__card,
+html[data-v2] .v2-create__subclass-cards .create-pipeline__card,
+html[data-v2] .v2-create__tce-options .create-pipeline__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  border-radius: 12px;
+  background: var(--card-solid);
+  color: var(--ink);
+}
+
+html[data-v2] .v2-create__catalog .create-pipeline__card--selected,
+html[data-v2] .v2-create__stage .create-pipeline__card--selected,
+html[data-v2] .v2-create__subclass-cards .create-pipeline__card--selected,
+html[data-v2] .v2-create__tce-options .create-pipeline__card--selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+html[data-v2] .v2-create__catalog .create-pipeline__card-title,
+html[data-v2] .v2-create__stage .create-pipeline__card-title,
+html[data-v2] .v2-create__subclass-cards .create-pipeline__card-title,
+html[data-v2] .v2-create__tce-options .create-pipeline__card-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+html[data-v2] .v2-create__catalog .create-pipeline__card-sub,
+html[data-v2] .v2-create__stage .create-pipeline__card-sub {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+html[data-v2] .v2-create__catalog .create-pipeline__card-source,
+html[data-v2] .v2-create__catalog .create-pipeline__card-meta,
+html[data-v2] .v2-create__stage .create-pipeline__card-source,
+html[data-v2] .v2-create__stage .create-pipeline__card-meta,
+html[data-v2] .v2-create__subclass-cards .create-pipeline__card-source,
+html[data-v2] .v2-create__subclass-cards .create-pipeline__card-meta,
+html[data-v2] .v2-create__tce-options .create-pipeline__card-source,
+html[data-v2] .v2-create__tce-options .create-pipeline__card-meta {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+html[data-v2] .v2-create__catalog .create-pipeline__card-list,
+html[data-v2] .v2-create__subclass-cards .create-pipeline__card-list,
+html[data-v2] .v2-create__tce-options .create-pipeline__card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-v2] .v2-create__stage .ui-toggle-chip,
+html[data-v2] .v2-create__catalog .ui-toggle-chip,
+html[data-v2] .v2-create .ui-toggle-chip {
+  max-width: 100%;
+}
+
+html[data-v2] .v2-create__stage h2,
+html[data-v2] .v2-create__stage .ui-text:is(h2) {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--heading, var(--ink));
+}
+
+html[data-v2] .v2-create__stage .ui-stack,
+html[data-v2] .v2-create__stage .create-2024__setup {
+  gap: 8px;
+}
+
+html[data-v2] .v2-create__stage .create-2024__pick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html[data-v2] .v2-create__stage .create-pipeline__section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+html[data-v2] .v2-create__stage .create-pipeline__detail-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+html[data-v2] .v2-create__stage-scroll .create-pipeline__detail-head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  margin: 0 -15px 10px;
+  padding: 15px 15px 12px;
+  background: var(--card-solid);
+  box-shadow: 0 10px 0 var(--card-solid);
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  html[data-v2] .v2-create__stage-scroll .create-pipeline__detail-head {
+    margin: 0 -12px 8px;
+    padding: 10px 12px 10px;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-v2] .v2-create__stage-scroll .create-pipeline__detail-head {
+    margin: 0 -12px 8px;
+    padding: 10px 12px 10px;
+  }
+}
+
+html[data-v2] .v2-create__tce-options {
+  scroll-margin-top: 12px;
+  padding-bottom: 8px;
+}
+
+html[data-v2] .v2-create__stage .create-2024__mastery {
+  margin-top: 12px;
+  overflow-x: hidden;
+}
+
+html[data-v2] .v2-create .chip-row,
+html[data-v2] .v2-create__stage .chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html[data-v2] .v2-create__tce-options .ui-toggle-chip {
+  margin-top: 8px;
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+  html[data-v2] .v2-create__stage .ui-toggle-chip,
+  html[data-v2] .v2-create__stage .ui-chip {
+    min-height: 26px;
+    padding: 2px 7px;
+  }
+
+  html[data-v2] .v2-create__stage .ui-stack,
+  html[data-v2] .v2-create__stage .create-2024__setup {
+    gap: 4px;
+  }
+
+  html[data-v2] .v2-create__stage .create-pipeline__section-title {
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  html[data-v2] .v2-create__catalog .create-pipeline__card {
+    padding: 4px 8px;
+    gap: 0;
+  }
+
+  html[data-v2] .v2-create__catalog .create-pipeline__card-list {
+    gap: 6px;
+    padding-bottom: 0;
+  }
+
+  html[data-v2] .v2-create__catalog .create-pipeline__filters {
+    gap: 6px;
+    padding-bottom: 6px;
+  }
+
+  html[data-v2] .v2-create__catalog .create-pipeline__filters .ui-input,
+  html[data-v2] .v2-create__catalog .ui-input {
+    min-height: 36px;
+  }
+
+  html[data-v2] .v2-create__stage h2,
+  html[data-v2] .v2-create__stage .ui-text:is(h2) {
+    font-size: 17px;
+  }
+
+  html[data-v2] .v2-create__stage .create-pipeline__detail-head {
+    gap: 1px;
+  }
+
+  html[data-v2] .v2-create__stage .ui-stack,
+  html[data-v2] .v2-create__stage .create-2024__setup {
+    gap: 4px;
+  }
+
+  html[data-v2] .v2-create__stage .ui-toggle-chip {
+    min-height: 28px;
+    padding-block: 2px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='class'] .v2-create__stage .ui-stack,
+  html[data-v2] .v2-create[data-create-step='class'] .v2-create__stage .create-2024__setup,
+  html[data-v2] .v2-create[data-create-step='background'] .v2-create__stage .ui-stack {
+    gap: 2px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='class'] .v2-create__stage h2,
+  html[data-v2] .v2-create[data-create-step='class'] .v2-create__stage .ui-text:is(h2) {
+    font-size: 16px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='class'] .v2-create__stage .ui-text--muted {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 1023px) {
+  html[data-v2] .v2-create[data-create-step='background'] .v2-create__stage .ui-stack {
+    gap: 4px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='background'] .v2-create__stage .ui-text--muted {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  html[data-v2] .v2-create[data-create-step='background'] .v2-create__stage .ui-field .ui-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-v2] .v2-create__stage .ui-toggle-chip,
+  html[data-v2] .v2-create__stage .ui-chip {
+    min-height: 28px;
+    padding-block: 3px;
+  }
+
+  html[data-v2] .v2-create__stage .ui-stack,
+  html[data-v2] .v2-create__stage .create-2024__setup {
+    gap: 4px;
+  }
+
+  html[data-v2] .v2-create__stage h2,
+  html[data-v2] .v2-create__stage .ui-text:is(h2) {
+    font-size: 17px;
+  }
+
+  html[data-v2] .v2-create[data-create-step='class'] .v2-create__stage .ui-text--muted {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+html[data-v2][data-theme='leaf-classic'] .v2-create__catalog .create-pipeline__card,
+html[data-v2][data-theme='leaf-classic'] .v2-create__stage .create-pipeline__card,
+html[data-v2][data-theme='leaf-classic'] .v2-create__subclass-cards .create-pipeline__card,
+html[data-v2][data-theme='leaf-classic'] .v2-create__tce-options .create-pipeline__card {
+  background: var(--card-solid);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+html[data-v2][data-theme='leaf-classic'] .v2-create__catalog .create-pipeline__card--selected,
+html[data-v2][data-theme='leaf-classic'] .v2-create__stage .create-pipeline__card--selected,
+html[data-v2][data-theme='leaf-classic'] .v2-create__subclass-cards .create-pipeline__card--selected,
+html[data-v2][data-theme='leaf-classic'] .v2-create__tce-options .create-pipeline__card--selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}

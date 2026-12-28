@@ -138,10 +138,54 @@ export function catalog2014(): CatalogRow[] {
         Number(b.sort_order ?? i * 10),
       ),
     )
+  const featSpec = loadJson('backend/data/feats/phb2014_feat_catalog_spec.json') as {
+    feats: Array<Record<string, unknown>>
+  }
+  const feats = featSpec.feats
+    .filter((entry) => String(entry.source ?? 'phb') === 'phb')
+    .map((entry, i) =>
+      row(
+        'feat',
+        '2014',
+        String(entry.slug),
+        String(entry.name_ru),
+        (entry.name_en as string) ?? null,
+        (entry.source as string) ?? 'phb',
+        (entry.data as Record<string, unknown>) ?? entry,
+        Number(entry.sort_order ?? i * 10),
+      ),
+    )
   const spells = (loadJson('frontend/public/spells-2014.json') as CatalogRow[]).filter(
     (entry) => entry.kind === 'spell',
   )
-  return [...races, ...subraces, ...classes, ...backgrounds, ...spells]
+  const classBySlug = new Map(classes.map((entry) => [entry.slug, entry]))
+  const subclassSpec = loadJson('backend/data/classes/phb2014_subclass_catalog_spec.json') as {
+    classes: Array<{
+      parent_slug: string
+      subclasses: Array<Record<string, unknown>>
+    }>
+  }
+  const subclasses = subclassSpec.classes.flatMap((group, groupIndex) => {
+    const parent = classBySlug.get(group.parent_slug)
+    if (!parent) return []
+    return group.subclasses.map((entry, i) =>
+      row(
+        'subclass',
+        '2014',
+        String(entry.slug),
+        String(entry.name_ru),
+        (entry.name_en as string) ?? null,
+        (entry.source as string) ?? 'phb',
+        {
+          ...entry,
+          summary_ru: typeof entry.notes_ru === 'string' ? entry.notes_ru : undefined,
+        },
+        Number(entry.sort_order ?? groupIndex * 100 + i),
+        parent.id,
+      ),
+    )
+  })
+  return [...races, ...subraces, ...classes, ...backgrounds, ...feats, ...subclasses, ...spells]
 }
 
 type PackFile = {
@@ -216,10 +260,12 @@ export function filterCatalog(
   rows: CatalogRow[],
   kind: string | null,
   edition: string | null,
+  parentId: string | null = null,
 ): CatalogRow[] {
   return rows.filter((item) => {
     if (kind && item.kind !== kind) return false
     if (edition && item.rules_edition !== edition && item.rules_edition !== 'both') return false
+    if (parentId && item.parent_id !== parentId) return false
     return true
   })
 }

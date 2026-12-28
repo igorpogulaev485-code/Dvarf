@@ -299,6 +299,23 @@ function BackgroundDetail({
   const gear = data.equipment_or_gold as
     | { pack_summary_ru?: string; gold_alternative_gp?: number }
     | undefined
+  const v2 = typeof document !== 'undefined' && isV2Enabled()
+
+  if (v2) {
+    return (
+      <Stack gap={8}>
+        {hideHeader ? null : (
+          <div className="create-pipeline__detail-head">
+            <Header entry={entry} />
+          </div>
+        )}
+        <Text tone="muted">
+          Черта происхождения, увеличение характеристик и снаряжение — из этой предыстории. Смена
+          предыстории отзовёт пакет.
+        </Text>
+      </Stack>
+    )
+  }
 
   return (
     <Stack gap={12}>
