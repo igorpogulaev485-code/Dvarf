@@ -1,6 +1,6 @@
 import { TabItem } from './TabItem'
 import { IconNavCharacters, IconNavLobby, IconNavSite } from './v2/navIcons'
-import { K20Glyph } from './v2/k20Glyph'
+import { DiceFab } from './DiceFab'
 import type { ShellNavId } from './Sidebar'
 
 export type TabBarDevice = 'phone' | 'tablet'
@@ -41,15 +41,7 @@ export function TabBar({
         active={active === 'lobbies'}
         onClick={() => onNavigate('lobbies')}
       />
-      <button
-        type="button"
-        className={`tab-fab${diceOpen ? ' is-on' : ''}`}
-        aria-label="к20"
-        aria-pressed={diceOpen}
-        onClick={onDice}
-      >
-        <K20Glyph />
-      </button>
+      <DiceFab placement="tab" active={diceOpen} onClick={onDice} />
       <TabItem
         label="Кабинет"
         kind="avatar"

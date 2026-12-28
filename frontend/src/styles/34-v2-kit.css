@@ -14,15 +14,11 @@
   color: var(--accent);
 }
 .ui-brand--rail {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 13px;
-  letter-spacing: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  font-size: 15px;
 }
 
 .ui-help-btn {
@@ -58,7 +54,8 @@
   cursor: pointer;
   font: inherit;
 }
-.ui-user-chip:hover {
+.ui-user-chip:hover,
+.ui-user-chip[data-state='hover'] {
   border-color: var(--accent);
 }
 .ui-user-chip.is-active {
@@ -124,17 +121,22 @@
 
 .ui-bg-swatch {
   appearance: none;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  flex: 0 0 auto;
   gap: 6px;
   width: 112px;
   height: 92px;
+  margin: 0;
   padding: 6px 6px 8px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--card-solid, var(--card));
+  background: var(--card);
   cursor: pointer;
-  font: inherit;
+  font-family: var(--font-ui);
+  font-weight: 400;
   color: var(--heading, var(--ink));
 }
 .ui-bg-swatch.is-selected {
@@ -144,14 +146,19 @@
 .ui-bg-swatch__preview {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  flex: 0 0 auto;
   gap: 5px;
+  width: 100%;
   height: 44px;
+  overflow: hidden;
   padding: 10px 8px;
   border: 1px solid var(--line-soft, color-mix(in srgb, var(--line) 55%, transparent));
   border-radius: 6px;
   box-sizing: border-box;
 }
 .ui-bg-swatch__line {
+  flex: 0 0 auto;
   height: 4px;
   border-radius: 2px;
   background: var(--line-mid, color-mix(in srgb, var(--line) 70%, transparent));
@@ -165,6 +172,8 @@
   font-size: 11.52px;
   line-height: 1.2;
   text-align: center;
+  flex: 0 0 auto;
+  width: 100%;
   height: 26px;
 }
 
@@ -191,6 +200,8 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
+  border: 1px solid var(--line-soft);
+  box-sizing: border-box;
   flex: 0 0 auto;
 }
 .ui-accent-swatch__name {
@@ -267,17 +278,19 @@
   justify-content: center;
   width: 56px;
   height: 53px;
-  padding: 8px 4px;
+  padding: 8px 0;
   gap: 4px;
-  background: var(--card-solid, var(--card));
+  background: var(--card);
+  color: var(--text-label, var(--text-body));
   border-left: 0;
+  white-space: nowrap;
   font-weight: 400;
   font-size: 10px;
   letter-spacing: 0.01em;
   text-align: center;
 }
 .ui-nav-item--rail.is-active {
-  background: var(--accent-soft);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--card);
   color: var(--accent);
   box-shadow: none;
 }
@@ -320,6 +333,9 @@
   height: 36px;
   background: rgba(var(--accent-rgb, 78, 93, 52), 0.2);
 }
+.ui-tab-item.is-active .ui-tab-item__ico svg {
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb, 78, 93, 52), 0.5));
+}
 .ui-tab-item__avatar {
   width: 22px;
   height: 22px;
@@ -336,7 +352,7 @@
   width: 36px;
   height: 36px;
   background: rgba(var(--accent-rgb, 78, 93, 52), 0.2);
-  border-color: var(--accent);
+  border-color: transparent;
 }
 
 .ui-sidebar {
@@ -361,7 +377,7 @@
 .ui-sidebar--rail {
   width: 72px;
   align-items: center;
-  padding: 14px 8px 18px;
+  padding: 14px 8px 96px;
   gap: 18px;
   border-right-color: var(--line);
 }
@@ -387,9 +403,10 @@
   right: 0;
   bottom: 0;
   z-index: 40;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 52px minmax(0, 1fr) minmax(0, 1fr);
+  justify-items: center;
   align-items: center;
-  justify-content: space-around;
   height: calc(64px + env(safe-area-inset-bottom, 0px));
   padding: 0 13px env(safe-area-inset-bottom, 0px);
   background: var(--tabbar-bg, var(--card-solid));
@@ -399,6 +416,11 @@
 .ui-tabbar--tablet {
   padding-left: 24px;
   padding-right: 24px;
+}
+.ui-tabbar > .ui-tab-item {
+  min-width: 0;
+  width: 100%;
+  white-space: nowrap;
 }
 
 .ui-page-header {
@@ -461,4 +483,373 @@
 .ui-button--icon.ui-button--lg {
   width: var(--control-h-lg);
   min-width: var(--control-h-lg);
+}
+
+/* CharacterTile — Figma 289:732. Высота по содержимому, чтобы «Открыть» не выходила за карточку. */
+.ui-character-tile {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 120px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card, 18px);
+  background: var(--card);
+  color: var(--ink);
+  overflow: hidden;
+}
+.ui-character-tile--compact {
+  gap: 8px;
+  padding: 10px 12px;
+}
+.ui-character-tile__art.plaque-art {
+  position: absolute;
+  top: 5px;
+  right: 11px;
+  width: 116px;
+  height: 68px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--art-opacity, 0.28);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 70%, transparent 100%);
+}
+.ui-character-tile__art .ui-class-art {
+  position: absolute;
+  left: 26px;
+  top: 2px;
+}
+.ui-character-tile--compact .ui-character-tile__art.plaque-art {
+  top: 31px;
+  right: 7px;
+  width: 40px;
+  height: 26px;
+}
+.ui-character-tile--compact .ui-character-tile__art .ui-class-art {
+  left: 12px;
+  top: 0;
+}
+.ui-class-art {
+  display: block;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.ui-class-art__svg {
+  display: block;
+  overflow: visible;
+}
+/* В Фигме обводка остаётся 1.7 px и на 64, и на 26 px. */
+.ui-class-art__svg * {
+  vector-effect: non-scaling-stroke;
+}
+.ui-character-tile__header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.ui-character-tile--compact .ui-character-tile__header {
+  min-height: 40px;
+}
+.ui-character-tile__avatar {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 23px;
+}
+.ui-character-tile__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ui-character-tile--compact .ui-character-tile__avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+  line-height: 16.8px;
+  letter-spacing: -0.28px;
+}
+.ui-character-tile__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ui-character-tile__name,
+.ui-character-tile__sub,
+.ui-character-tile__hp {
+  /* Отступ с отрицательным полем оставляет место ореолу при обрезке строки. */
+  box-sizing: border-box;
+  max-width: calc(100% + 8px);
+  margin: -4px;
+  padding: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* Гравюра лежит под текстом, как в Фигме; ореол цвета карточки держит читаемость. */
+  text-shadow:
+    0 0 1px var(--card-solid, var(--card)),
+    0 0 2px var(--card-solid, var(--card)),
+    0 0 3px var(--card-solid, var(--card)),
+    0 0 5px var(--card-solid, var(--card));
+}
+.ui-character-tile__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 21.6px;
+  color: var(--ink);
+}
+.ui-character-tile--compact .ui-character-tile__name {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20.3px;
+}
+.ui-character-tile__sub {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16.2px;
+  /* Тот же тон, что --text-body на карточке, но непрозрачный: гравюра не просвечивает сквозь буквы. */
+  color: color-mix(in srgb, var(--ink) 78%, var(--card-solid, var(--card)));
+}
+html[data-v2][data-theme='leaf-classic'] .ui-character-tile__sub {
+  color: color-mix(in srgb, #ffffff 60%, var(--card-solid, var(--card)));
+}
+.ui-character-tile__hp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 14.4px;
+  color: var(--ink);
+}
+.ui-character-tile__hp-track {
+  width: 64px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+.ui-character-tile__hp-track > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.ui-character-tile__draft {
+  font-family: var(--font-ui);
+  font-size: 11.52px;
+  color: var(--muted);
+}
+.ui-character-tile__menu {
+  flex: 0 0 auto;
+}
+.ui-character-tile__action {
+  appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 100%;
+  margin: auto 0 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 18.9px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ui-character-tile--compact .ui-character-tile__action {
+  margin-top: 0;
+}
+
+/* Варианты базовых атомов из Фигмы. */
+.ui-button--link {
+  min-height: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 23.2px;
+}
+html[data-v2] .ui-button--icon svg {
+  width: 20px;
+  height: 20px;
+}
+.ui-segmented--toolbar,
+.ui-segmented--phone {
+  border-radius: 999px;
+}
+.ui-segmented--toolbar {
+  min-height: 30px;
+}
+.ui-segmented--toolbar .ui-segmented__item {
+  padding: 4px 9px;
+  border-inline-end: 0;
+  font-size: 12px;
+  line-height: 14.4px;
+  color: var(--desk-muted, var(--muted));
+}
+.ui-segmented--phone {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+}
+.ui-segmented--phone .ui-segmented__item {
+  flex: 1 1 0;
+  padding: 0 8px;
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 16.9px;
+  color: var(--text-sub, var(--ink));
+}
+.ui-pagination--compact .ui-pagination__row--full {
+  display: none;
+}
+.ui-pagination--compact .ui-pagination__row--compact {
+  display: flex;
+  flex-wrap: nowrap;
+}
+.ui-pagination--compact .ui-pagination__tools-sep,
+.ui-pagination--compact .ui-pagination__size {
+  display: none;
+}
+.ui-field--narrow {
+  width: 108px;
+}
+.ui-field--narrow .ui-field__hint {
+  white-space: nowrap;
+}
+html[data-v2] .ui-field .ui-input--narrow {
+  flex: 0 0 auto;
+}
+
+/* Состояния базовых атомов под v2 — переменные state/* из коллекции Color. */
+html[data-v2] .ui-button--danger[data-state='hover'] {
+  background: #912018;
+}
+html[data-v2] .ui-input,
+html[data-v2] .ui-select,
+html[data-v2] .ui-textarea {
+  background-color: var(--state-input-bg);
+  color: var(--ink);
+  border-color: var(--line);
+  font-family: var(--font-ui);
+}
+html[data-v2] .ui-input--title {
+  font-family: var(--font-display);
+}
+html[data-v2] .ui-input:focus,
+html[data-v2] .ui-input[data-state='focus'] {
+  outline: 2px solid var(--state-focus-ring);
+  border-color: var(--accent);
+}
+html[data-v2] .ui-input--invalid,
+html[data-v2] .ui-input[aria-invalid='true'] {
+  background-color: var(--state-invalid-bg);
+  border-color: var(--danger);
+}
+html[data-v2] .ui-input--invalid:focus,
+html[data-v2] .ui-input[aria-invalid='true']:focus {
+  outline-color: color-mix(in srgb, var(--danger) 35%, white);
+}
+html[data-v2] .ui-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+html[data-v2] .ui-textarea {
+  min-height: 88px;
+  padding: 12px 14px;
+  font-size: 14.72px;
+  line-height: 1.25;
+}
+html[data-v2] .ui-password-input__toggle:hover,
+html[data-v2] .ui-password-input[data-state='hover'] .ui-password-input__toggle {
+  opacity: 1;
+  background: var(--state-class-chip-bg);
+}
+html[data-v2] .ui-segmented__item:hover:not(.is-on),
+html[data-v2] .ui-segmented__item[data-state='hover']:not(.is-on) {
+  background: var(--state-hover-soft);
+  color: var(--ink);
+}
+html[data-v2] .ui-segmented__item.is-on {
+  color: var(--on-accent);
+}
+html[data-v2] .ui-segmented--phone .ui-segmented__item.is-on {
+  background: var(--scene-chip-on-bg);
+  color: var(--heading);
+}
+html[data-v2] .ui-toggle-chip:hover:not(:disabled):not(.is-on),
+html[data-v2] .ui-toggle-chip[data-state='hover']:not(.is-on) {
+  background: var(--state-hover-soft);
+}
+html[data-v2] .ui-toggle-chip.is-on {
+  color: var(--on-accent);
+  box-shadow: none;
+}
+html[data-v2] .ui-chip {
+  background: var(--state-chip-bg);
+}
+html[data-v2] .ui-empty {
+  background: var(--card);
+  border-radius: var(--radius-item);
+}
+html[data-v2] .ui-empty .ui-stack {
+  align-items: center;
+  gap: 8px;
+}
+html[data-v2] .ui-empty .ui-text:first-child {
+  font-weight: 400;
+  font-size: 16.8px;
+  line-height: 1.45;
+}
+html[data-v2] .ui-empty .ui-button {
+  width: auto;
+}
+html[data-v2] .ui-dialog-backdrop {
+  background: rgba(28, 25, 23, 0.72);
+}
+html[data-v2] .ui-dialog {
+  box-shadow: 0 16px 40px rgba(45, 45, 42, 0.18);
+}
+html[data-v2] .ui-dialog .ui-dialog__title {
+  font-size: 16.8px;
+  line-height: 1.25;
+}
+html[data-v2] .ui-dialog__close {
+  margin: 0;
+  color: var(--muted);
+  font-size: 22px;
 }

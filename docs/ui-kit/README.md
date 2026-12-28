@@ -635,8 +635,10 @@ LOCK-доски §2b–2l не переписываем; меняется пор
 |------|-----|
 | Токены L3/I2, swatch/*, classic/* | `frontend/src/styles/32-v2-foundations.css` |
 | Подложки + DiceFab эталон | `frontend/src/styles/33-v2-approved.css`, плитки `frontend/public/v2/bg/` |
-| Атомы кита v2 | `frontend/src/ui/{Brand,HelpButton,UserChip,LobbyAvatar,AppearanceBgSwatch,AppearanceAccentSwatch,Sidebar,TabBar,PageHeader,FabCreate}.tsx` |
+| Атомы кита v2 | `frontend/src/ui/{Brand,HelpButton,UserChip,LobbyAvatar,AppearanceBgSwatch,AppearanceAccentSwatch,Sidebar,TabBar,PageHeader,FabCreate,CharacterTile,ClassArt}.tsx` |
+| Гравюры 13 классов | `frontend/src/assets/classes-sprite.svg`, разметка в `frontend/src/ui/classSpriteSymbols.ts` |
+| DiceFab v2 | `DiceFab` с `placement="float" \| "tab" \| "inline"` |
 | AppShell | `frontend/src/features/v2shell/AppShell.tsx` |
-| Витрина | `/dev/v2-kit` (только DEV) |
+| Витрина | `/dev/v2-kit` (только DEV), матрицы состояний в `frontend/src/features/v2shell/V2KitBoard.tsx` |
 
-Брейкпоинты: ≥1440 sidebar 260 · 1024–1439 rail 72 · ≤1023 без сайдбара, TabBar + к20 по центру · 768 две колонки · 390 одна.
+Брейкпоинты: ≥1440 sidebar 260 · 1024–1439 rail 72 с надписью КриD20 · ≤1023 без сайдбара, TabBar + к20 по центру, прокрутка вплотную к TabBar · 768 две колонки · 390 одна.

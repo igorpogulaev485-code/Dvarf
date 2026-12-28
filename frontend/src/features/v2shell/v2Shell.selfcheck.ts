@@ -7,6 +7,9 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { shellModeFromWidth } from './useShellMode'
+import { CLASS_ARTS, resolveClassSymbolId } from '../../ui/ClassArt'
+import { getClassSymbolInner } from '../../ui/classSpriteSymbols'
+import { BG_SWATCHES } from '../../ui/AppearanceBgSwatch'
 
 assert.equal(shellModeFromWidth(1440), 'wide')
 assert.equal(shellModeFromWidth(1280), 'rail')
@@ -70,5 +73,43 @@ const app = readFileSync(join(here, '../../App.tsx'), 'utf8')
 assert.match(app, /path="\/register"/)
 assert.match(app, /V2CharactersPage/)
 assert.match(app, /isV2Enabled/)
+
+const read = (rel: string) => readFileSync(join(here, '../..', rel), 'utf8')
+
+for (const file of ['32-v2-foundations', '33-v2-approved', '34-v2-kit', '35-v2-shell']) {
+  assert.doesNotMatch(read(`styles/${file}.css`), /!important/, file)
+}
+
+const shell = read('styles/35-v2-shell.css')
+assert.match(shell, /\.v2-shell--rail \{\s*grid-template-columns: var\(--sidebar-rail, 72px\)/)
+assert.match(shell, /\.v2-shell--phone \.v2-shell__grid/)
+assert.match(shell, /\.v2-shell--tablet \.v2-shell__grid[\s\S]*?repeat\(2,/)
+assert.doesNotMatch(read('ui/Brand.tsx'), /К20/)
+assert.match(read('features/v2shell/AppShell.tsx'), /<DiceFab placement="float"/)
+assert.match(read('ui/TabBar.tsx'), /<DiceFab placement="tab"/)
+
+const sprite = read('assets/classes-sprite.svg')
+const symbols = [...sprite.matchAll(/<symbol id="([^"]+)"[^>]*>([\s\S]*?)<\/symbol>/g)]
+assert.equal(symbols.length, 13)
+assert.equal(CLASS_ARTS.length, 13)
+for (const [, id, body] of symbols) {
+  assert.equal(getClassSymbolInner(id), body.trim(), id)
+}
+for (const art of CLASS_ARTS) {
+  assert.equal(resolveClassSymbolId(art.name), art.id)
+  assert.equal(resolveClassSymbolId(art.id.replace('cls-', '')), art.id)
+}
+
+assert.match(read('styles/34-v2-kit.css'), /\.ui-class-art__svg \* \{\s*vector-effect: non-scaling-stroke/)
+
+assert.equal(BG_SWATCHES.length, 12)
+for (const swatch of BG_SWATCHES) {
+  assert.equal(swatch.token, `var(--swatch-bg-${swatch.id})`)
+  assert.match(tokens, new RegExp(`--swatch-bg-${swatch.id}: #`))
+}
+
+const preview = read('pages/V2KitPreviewPage.tsx')
+assert.doesNotMatch(preview, /Сетка каркаса/)
+assert.match(preview, /variant="secondary" size="sm">\s*Добавить/)
 
 console.log('v2Shell.selfcheck: ok')
