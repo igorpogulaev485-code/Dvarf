@@ -1,5 +1,30 @@
 export { Button } from './Button'
 export type { ButtonSize } from './Button'
+export { Brand } from './Brand'
+export { HelpButton } from './HelpButton'
+export { UserChip } from './UserChip'
+export { LobbyAvatar } from './LobbyAvatar'
+export { ClassArt, CLASS_ARTS, resolveClassSymbolId } from './ClassArt'
+export { CharacterTile } from './CharacterTile'
+export type { CharacterTileSize } from './CharacterTile'
+export {
+  AppearanceBgSwatch,
+  BG_SWATCHES,
+  LIGHT_BG_SWATCHES,
+  DARK_BG_SWATCHES,
+} from './AppearanceBgSwatch'
+export type { AppearanceBgId } from './AppearanceBgSwatch'
+export { AppearanceAccentSwatch, ACCENT_SWATCHES } from './AppearanceAccentSwatch'
+export type { AppearanceAccentId } from './AppearanceAccentSwatch'
+export { Sidebar } from './Sidebar'
+export type { SidebarMode, ShellNavId } from './Sidebar'
+export { TabBar } from './TabBar'
+export type { TabBarDevice, TabBarNavId } from './TabBar'
+export { PageHeader } from './PageHeader'
+export { FabCreate } from './FabCreate'
+export { NavItem } from './NavItem'
+export { TabItem } from './TabItem'
+export { LegalLine } from './LegalLine'
 export { BarChart } from './BarChart'
 export type { BarChartItem } from './BarChart'
 export {
@@ -29,6 +54,7 @@ export { Combobox } from './Combobox'
 export type { ComboboxOption } from './Combobox'
 export { Dialog } from './Dialog'
 export { DiceFab } from './DiceFab'
+export type { DiceFabPlacement } from './DiceFab'
 export { DiceFaces } from './DiceFaces'
 export type { DiceFaceView } from './DiceFaces'
 export { JournalTab } from './JournalTab'

@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import type { InputHTMLAttributes } from 'react'
 
-type PasswordInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>
+type PasswordInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
+  defaultVisible?: boolean
+  /** Статичный показ состояния наведения кнопки-глаза (витрина кита). */
+  previewHover?: boolean
+}
 
 function EyeIcon({ open }: { open: boolean }) {
   if (open) {
@@ -23,11 +27,16 @@ function EyeIcon({ open }: { open: boolean }) {
   )
 }
 
-export function PasswordInput({ className = '', ...props }: PasswordInputProps) {
-  const [visible, setVisible] = useState(false)
+export function PasswordInput({
+  className = '',
+  defaultVisible = false,
+  previewHover = false,
+  ...props
+}: PasswordInputProps) {
+  const [visible, setVisible] = useState(defaultVisible)
 
   return (
-    <div className="ui-password-input">
+    <div className="ui-password-input" data-state={previewHover ? 'hover' : undefined}>
       <input
         {...props}
         type={visible ? 'text' : 'password'}

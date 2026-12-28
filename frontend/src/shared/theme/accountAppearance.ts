@@ -90,6 +90,8 @@ export function mergeAppearanceFromUser(
 
 export function applyAccountAppearance(appearance: AccountAppearance): void {
   const root = document.documentElement
+  // Витрина и каркас v2 держат L3/I2 сами — кабинетный theme_id их не затирает.
+  if (root.hasAttribute('data-v2')) return
   root.setAttribute('data-theme', appearance.themeId)
   root.setAttribute('data-ability-colors', appearance.abilityColors)
   try {

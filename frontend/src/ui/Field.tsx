@@ -7,6 +7,8 @@ type FieldProps = {
   hint?: string
   /** Hide label visually (a11y) — kit variant. */
   labelSrOnly?: boolean
+  /** Узкое поле 108 px (Figma Field Narrow). */
+  narrow?: boolean
   className?: string
 }
 
@@ -16,10 +18,11 @@ export function Field({
   children,
   hint,
   labelSrOnly = false,
+  narrow = false,
   className = '',
 }: FieldProps) {
   return (
-    <label className={`ui-field ${className}`.trim()} htmlFor={htmlFor}>
+    <label className={`ui-field${narrow ? ' ui-field--narrow' : ''} ${className}`.trim()} htmlFor={htmlFor}>
       <span className={`ui-field__label${labelSrOnly ? ' ui-field__label--sr' : ''}`}>
         {label}
       </span>

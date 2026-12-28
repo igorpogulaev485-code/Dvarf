@@ -1,0 +1,74 @@
+/* Единый эталон утверждённых элементов оболочки КриD20.
+   Подложки: плитки 256×256 из Фигмы (Подложки), холст по design-system §6.
+   Кубик C: дословно из shared-approved.css и Figma DiceFab 8:5 — не перерисовывать. */
+
+html[data-v2] .tab-fab,
+html[data-v2] .fab-dice,
+html[data-v2] .ui-dice-fab-v2,
+html[data-v2] .ui-dice-fab {
+  appearance: none;
+  box-sizing: border-box;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: var(--shadow-k20);
+  cursor: pointer;
+}
+html[data-v2] .fab-dice {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 50;
+}
+html[data-v2] .tab-fab {
+  position: relative;
+  top: -10px;
+  z-index: 41;
+  flex: 0 0 52px;
+  align-self: center;
+}
+html[data-v2] .tab-fab:hover,
+html[data-v2] .fab-dice:hover,
+html[data-v2] .ui-dice-fab-v2:hover,
+html[data-v2] .ui-dice-fab-v2[data-state='hover'],
+html[data-v2] .ui-dice-fab:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+html[data-v2] .tab-fab.is-on,
+html[data-v2] .tab-fab.is-on:hover,
+html[data-v2] .fab-dice.is-on,
+html[data-v2] .fab-dice.is-on:hover,
+html[data-v2] .ui-dice-fab-v2.is-on,
+html[data-v2] .ui-dice-fab-v2.is-on:hover,
+html[data-v2] .ui-dice-fab.is-on,
+html[data-v2] .ui-dice-fab.is-on:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+html[data-v2] .tab-fab svg,
+html[data-v2] .fab-dice svg,
+html[data-v2] .ui-dice-fab-v2 svg,
+html[data-v2] .ui-dice-fab svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+html[data-v2][data-width='phone'] .fab-dice,
+html[data-v2][data-width='tablet'] .fab-dice {
+  display: none;
+}
