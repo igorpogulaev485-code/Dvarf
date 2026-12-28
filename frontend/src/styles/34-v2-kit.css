@@ -631,6 +631,22 @@
   /* Тот же тон, что --text-body на карточке, но непрозрачный: гравюра не просвечивает сквозь буквы. */
   color: color-mix(in srgb, var(--ink) 78%, var(--card-solid, var(--card)));
 }
+.ui-character-tile__sub--tail {
+  display: flex;
+  align-items: baseline;
+}
+.ui-character-tile__sub-main {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-character-tile__sub-tail {
+  flex: 0 0 auto;
+  white-space: pre;
+}
 html[data-v2][data-theme='leaf-classic'] .ui-character-tile__sub {
   color: color-mix(in srgb, #ffffff 60%, var(--card-solid, var(--card)));
 }
@@ -675,10 +691,11 @@ html[data-v2][data-theme='leaf-classic'] .ui-character-tile__sub {
   width: 100%;
   margin: auto 0 0;
   padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--ink);
+  /* Цвета кнопки «Открыть» с экранов «Мои персонажи v2» (Figma 289:772). */
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: rgba(var(--accent-rgb), 0.15);
+  color: var(--accent);
   font-family: var(--font-ui);
   font-weight: 600;
   font-size: 13px;
